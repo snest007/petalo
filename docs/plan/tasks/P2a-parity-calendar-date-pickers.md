@@ -55,7 +55,8 @@ run the full tree matrix).
 The listed components' own files (rule 3); `tests/a11y-tree-baseline.json`, `tests/a11y-audit-baseline.json`,
 `tests/i18n-audit-baseline.json` (only this card's entries); `docs/plan/a11y-audit.md`, `docs/plan/i18n-audit.md`
 (only these components' rows); `tests-storybook/known-issues.ts` (remove markers only); and, for new text keys, the
-generated language packs (`registry/i18n/**`, regenerate — don't hand-edit).
+generated language packs (`registry/i18n/**`, regenerate). Update the owning mappings in `scripts/a11y-audit.mjs`
+and `scripts/i18n-audit.mjs` for verified text and source-backed reachability within this card.
 
 ## Acceptance
 

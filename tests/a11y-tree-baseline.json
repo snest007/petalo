@@ -20403,54 +20403,6 @@
     },
     {
       "matrix": "webcomponents/ltr",
-      "caseId": "calendar-announcement-override",
-      "path": "/ax/0/children/2/properties/keyshortcuts",
-      "kind": "state:keyshortcuts",
-      "owner": "P2a",
-      "fingerprint": "ae91db76bb5ca31304df4177498962a9b21c35ed165b349a0aae45465a7e7ba1"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "calendar-announcement-range-start",
-      "path": "/ax/0/children/2/properties/keyshortcuts",
-      "kind": "state:keyshortcuts",
-      "owner": "P2a",
-      "fingerprint": "ae91db76bb5ca31304df4177498962a9b21c35ed165b349a0aae45465a7e7ba1"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "calendar-min-max",
-      "path": "/ax/0/properties/disabled",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "2f2ffc491d46e373a9157f201a91154e5057a2dd798da25a147faf4db8d99784"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "calendar-min-max",
-      "path": "/ax/3/properties/disabled",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "6e85269a88a6dfa866735f9556cb006461b444aa2d2f566b09c7ce9f90d242ca"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "calendar-min-max",
-      "path": "/snapshot/0/states/0",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "937fa6d900951ac3b0d5ba8d9a6a226f5f8162dcde87b19ca86ccab744b311e4"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "calendar-min-max",
-      "path": "/snapshot/3/states/0",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "6ccc3cc25e761045d966bfac4198aa1ae69408111c11ec00158242fb21bf5619"
-    },
-    {
-      "matrix": "webcomponents/ltr",
       "caseId": "card-action",
       "path": "/ax/0/children/0/children/0/children/0/children/0/children/0",
       "kind": "missing-node",
@@ -119384,54 +119336,6 @@
       "kind": "name",
       "owner": "P6",
       "fingerprint": "d3b1c604ba2152f236e3dafc464f0f7f7c23c7b98355f492c21843c2c13f5a34"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-announcement-override",
-      "path": "/ax/0/children/2/properties/keyshortcuts",
-      "kind": "state:keyshortcuts",
-      "owner": "P2a",
-      "fingerprint": "ae91db76bb5ca31304df4177498962a9b21c35ed165b349a0aae45465a7e7ba1"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-announcement-range-start",
-      "path": "/ax/0/children/2/properties/keyshortcuts",
-      "kind": "state:keyshortcuts",
-      "owner": "P2a",
-      "fingerprint": "ae91db76bb5ca31304df4177498962a9b21c35ed165b349a0aae45465a7e7ba1"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-min-max",
-      "path": "/ax/0/properties/disabled",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "2f2ffc491d46e373a9157f201a91154e5057a2dd798da25a147faf4db8d99784"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-min-max",
-      "path": "/ax/3/properties/disabled",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "6e85269a88a6dfa866735f9556cb006461b444aa2d2f566b09c7ce9f90d242ca"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-min-max",
-      "path": "/snapshot/0/states/0",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "937fa6d900951ac3b0d5ba8d9a6a226f5f8162dcde87b19ca86ccab744b311e4"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "calendar-min-max",
-      "path": "/snapshot/3/states/0",
-      "kind": "state:disabled",
-      "owner": "P2a",
-      "fingerprint": "6ccc3cc25e761045d966bfac4198aa1ae69408111c11ec00158242fb21bf5619"
     },
     {
       "matrix": "webcomponents/rtl",

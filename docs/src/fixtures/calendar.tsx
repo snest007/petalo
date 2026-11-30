@@ -69,14 +69,28 @@ const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["rea
 export default defineFixtures<CalendarFixture>({
   name: "calendar",
   a11yDiff: {
+    "calendar-announcement-override": {
+      "ignore": [],
+      "reason": "UI5 CalendarHeaderTemplate.js:32 emits the i18n-defaults.js:257 value \"Shift + F4\". Compare the year button using the valid ARIA shortcut \"Shift+F4\" under the existing Calendar shortcut guard.",
+      "calendarHeaderBug": { "shortcutAX": "/ax/0/children/2" }
+    },
+    "calendar-announcement-range-start": {
+      "ignore": [],
+      "reason": "UI5 CalendarHeaderTemplate.js:32 emits the i18n-defaults.js:257 value \"Shift + F4\". Compare the year button using the valid ARIA shortcut \"Shift+F4\" under the existing Calendar shortcut guard.",
+      "calendarHeaderBug": { "shortcutAX": "/ax/0/children/2" }
+    },
     "calendar-min-max": {
       "ignore": [
+        "/ax/0/properties/disabled",
+        "/ax/3/properties/disabled",
+        "/snapshot/0/states/0",
+        "/snapshot/3/states/0",
         "/ours/ax/0",
         "/ours/ax/0/children/4",
         "/ui5/ax/0",
         "/ui5/ax/0/children/4"
       ],
-      "reason": "React/DOM difference in calendar: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. Documented UI5 bug: CalendarHeaderTemplate.js:32–33 emits the i18n-defaults.js:257–258 shortcut \"Shift + F4\", invalid ARIA shortcut grammar; this exact year/year-range node alone is corrected to \"Shift+F4\" under strict runtime checks.",
+      "reason": "Unwrap the exact unnamed, state-free generic containers. CalendarHeaderTemplate.js:28,45 removes the unavailable arrows from Tab and omits aria-disabled. Calendar.js:850–865 blocks activation. Keep Petalo's disabled semantics on the two arrow buttons, independently asserted in the paired boundary test. The existing Calendar shortcut guard corrects the invalid shortcut from i18n-defaults.js:257 that CalendarHeaderTemplate.js:32 emits.",
       "calendarHeaderBug": {
         "shortcutAX": "/ax/2"
       }
@@ -207,5 +221,6 @@ export default defineFixtures<CalendarFixture>({
     { id: "calendar-month-picker", props: { dates: ["2024-03-12"], picker: "month" } },
     { id: "calendar-year-picker", props: { dates: ["2024-03-12"], picker: "year" } },
   ] satisfies import("../fixture-types").FixtureCase<CalendarFixture>[]).filter(fixture => !fixture.id.includes("-l10n-") || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
-  react: (props) => props.locale ? <FioriLocaleProvider locale={props.locale} texts={props.locale === "de-DE" ? de : props.locale === "zh-CN" ? zh : ar}>{renderFixture(props)}</FioriLocaleProvider> : renderFixture(props),
+  react: (props) => props.locale ? <FioriLocaleProvider locale={props.locale} texts={props.locale === "de-DE" ? de : props.locale === "zh-CN" ? zh : ar}>{renderFixture(props)}</FioriLocaleProvider> :
+    props.announcementText ? <FioriLocaleProvider texts={{ LIST_ITEM_SELECTED: "Provider selection" }}>{renderFixture(props)}</FioriLocaleProvider> : renderFixture(props),
 })

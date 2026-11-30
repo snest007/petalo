@@ -435,11 +435,11 @@
     },
     "calendar": {
       "accessibleMembers": 0,
-      "texts": 27,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 27,
-      "unverified": 27
+      "gap": 0,
+      "unverified": 0
     },
     "expandable-text": {
       "accessibleMembers": 0,

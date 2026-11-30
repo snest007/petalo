@@ -380,6 +380,7 @@ for (const [component, reason] of [
   ['button-badge', 'ButtonBadgeTemplate hides the Tag state icon.'],
   ['split-button', 'SplitButtonTemplate only renders decorative Button icons.'],
   ['numeric-input', 'NumericInputTemplate hides private step icons; InputPopoverTemplate uses a decorative state icon.'],
+  ['calendar', 'CalendarHeaderTemplate.js renders both arrows in Icon.js default Decorative mode. Icon.js:_getAriaTypeDescription reaches these keys only in Image or Interactive mode.'],
 ]) unrendered(component, ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], reason)
 unrendered('navigation-menu', ['NAVIGATION_MENU_SELECTABLE_ITEM_HIDDEN_TEXT'],
   'NavigationMenuItem.js only assigns this text when an associated SideNavigation item is selectable. The standalone menu has no associated item or duplicated selectable parent.')

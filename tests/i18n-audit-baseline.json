@@ -192,7 +192,7 @@
   },
   "calendar": {
     "owner": "P2a",
-    "gapCount": 3,
+    "gapCount": 0,
     "okKeys": [
       "CALENDAR_HEADER_MONTH_BUTTON",
       "CALENDAR_HEADER_MONTH_BUTTON_SHORTCUT",
@@ -220,6 +220,7 @@
       "DAY_PICKER_SELECTED_RANGE_START",
       "DAY_PICKER_TODAY",
       "DAY_PICKER_WEEK_NUMBER_TEXT",
+      "LIST_ITEM_SELECTED",
       "MONTH_PICKER_DESCRIPTION",
       "YEAR_PICKER_DESCRIPTION",
       "YEAR_RANGE_PICKER_DESCRIPTION"
@@ -386,7 +387,7 @@
   },
   "date-picker": {
     "owner": "P2a",
-    "gapCount": 37,
+    "gapCount": 36,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
       "BUTTON_ARIA_TYPE_ATTENTION",
@@ -435,6 +436,7 @@
       "DIALOG_RESIZE_HANDLE_ARIA_LABEL",
       "DIALOG_RESIZE_HANDLE_TOOLTIP",
       "INPUT_SUGGESTIONS_CANCEL_BUTTON",
+      "LIST_ITEM_SELECTED",
       "MONTH_PICKER_DESCRIPTION",
       "RESPONSIVE_POPOVER_CLOSE_DIALOG_BUTTON",
       "VALUE_STATE_ERROR",
@@ -447,7 +449,7 @@
   },
   "date-range-picker": {
     "owner": "P2a",
-    "gapCount": 37,
+    "gapCount": 36,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
       "BUTTON_ARIA_TYPE_ATTENTION",
@@ -504,6 +506,7 @@
       "DIALOG_RESIZE_HANDLE_ARIA_LABEL",
       "DIALOG_RESIZE_HANDLE_TOOLTIP",
       "INPUT_SUGGESTIONS_CANCEL_BUTTON",
+      "LIST_ITEM_SELECTED",
       "MONTH_PICKER_DESCRIPTION",
       "RESPONSIVE_POPOVER_CLOSE_DIALOG_BUTTON",
       "VALUE_STATE_ERROR",
@@ -516,7 +519,7 @@
   },
   "date-time-picker": {
     "owner": "P2a",
-    "gapCount": 35,
+    "gapCount": 34,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
       "BUTTON_ARIA_TYPE_ATTENTION",
@@ -574,6 +577,7 @@
       "DIALOG_RESIZE_HANDLE_TOOLTIP",
       "INPUT_SUGGESTIONS_CANCEL_BUTTON",
       "INPUT_SUGGESTIONS_TITLE",
+      "LIST_ITEM_SELECTED",
       "MONTH_PICKER_DESCRIPTION",
       "RESPONSIVE_POPOVER_CLOSE_DIALOG_BUTTON",
       "SEGMENTEDBUTTON_ARIA_DESCRIBEDBY",

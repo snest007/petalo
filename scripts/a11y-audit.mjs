@@ -137,6 +137,45 @@ for (const [key, equivalent] of [
   ["CALENDAR_HEADER_MONTH_NEXT_BUTTON_SHORTCUT", "nextButtonShortcut"],
 ]) verifiedTexts[`calendar.${key}`] = { equivalent: `Calendar.texts.${equivalent}`, proof: "tests/calendar.spec.ts: Calendar header arrows preserve UI5 descriptions and localized shortcuts in every picker and direction", status: "fixed in E4" }
 verifiedTexts["calendar.LIST_ITEM_SELECTED"] = { equivalent: "Calendar.texts.selected", proof: "tests/calendar.spec.ts: Calendar [ltr/rtl] [single/range/multiple] selection announces with native conditions and assertive politeness; Calendar selection text override reaches the assertive announcement", status: "fixed in E4" }
+for (const [labels, proof] of [
+  [{
+    CALENDAR_HEADER_MONTH_BUTTON: "Calendar.labels.monthButton",
+    CALENDAR_HEADER_YEAR_BUTTON: "Calendar.labels.yearButton",
+    CALENDAR_HEADER_YEAR_RANGE_BUTTON: "Calendar.labels.yearRangeButton",
+    CALENDAR_HEADER_MONTH_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousMonth",
+    CALENDAR_HEADER_MONTH_NEXT_BUTTON_TITLE: "Calendar.labels.nextMonth",
+    CALENDAR_HEADER_YEAR_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousYear",
+    CALENDAR_HEADER_YEAR_NEXT_BUTTON_TITLE: "Calendar.labels.nextYear",
+    CALENDAR_HEADER_YEAR_RANGE_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousYearRange",
+    CALENDAR_HEADER_YEAR_RANGE_NEXT_BUTTON_TITLE: "Calendar.labels.nextYearRange",
+    CALENDAR_HEADER_MONTH_BUTTON_SHORTCUT: "Calendar.labels.monthShortcut",
+    CALENDAR_HEADER_YEAR_BUTTON_SHORTCUT: "Calendar.labels.yearShortcut",
+    CALENDAR_HEADER_YEAR_RANGE_BUTTON_SHORTCUT: "Calendar.labels.yearRangeShortcut",
+    MONTH_PICKER_DESCRIPTION: "Calendar.labels.monthPicker",
+    YEAR_PICKER_DESCRIPTION: "Calendar.labels.yearPicker",
+    YEAR_RANGE_PICKER_DESCRIPTION: "Calendar.labels.yearRangePicker",
+  }, "Calendar header arrows preserve UI5 descriptions and localized shortcuts in every picker and direction"],
+  [{
+    CAL_LEGEND_ROLE_DESCRIPTION: "CalendarLegend aria-roledescription / locale pack",
+    CAL_LEGEND_TODAY_TEXT: "CalendarLegend.todayText",
+    CAL_LEGEND_SELECTED_TEXT: "CalendarLegend.selectedDayText",
+    CAL_LEGEND_WORKING_DAY_TEXT: "CalendarLegend.workingDayText",
+    CAL_LEGEND_NON_WORKING_DAY_TEXT: "CalendarLegend.nonWorkingDayText",
+  }, "calendar: calendar-special preserves native grid selection channels and legend day names"],
+  [{
+    DAY_PICKER_NON_WORKING_DAY: "Calendar.labels.nonWorkingDay",
+    DAY_PICKER_TODAY: "Calendar.labels.today",
+    DAY_PICKER_WEEK_NUMBER_TEXT: "Calendar.labels.weekNumber",
+    DAY_PICKER_CALENDAR_WEEK: "Calendar.labels.calendarWeek",
+  }, "calendar: calendar-today preserves native grid selection channels and legend day names"],
+  [{
+    DAY_PICKER_SELECTED_RANGE_START: "Calendar.labels.rangeStart",
+    DAY_PICKER_SELECTED_RANGE_BETWEEN: "Calendar.labels.rangeBetween",
+    DAY_PICKER_SELECTED_RANGE_END: "Calendar.labels.rangeEnd",
+  }, "calendar: calendar-range preserves native grid selection channels and legend day names"],
+]) for (const [key, equivalent] of Object.entries(labels)) {
+  verifiedTexts[`calendar.${key}`] = { equivalent, proof: `tests/calendar.spec.ts: ${proof}`, status: "ok" }
+}
 for (const [key, equivalent] of [["LIST_ITEM_POSITION", "itemPosition"], ["LIST_ITEM_GROUP_HEADER", "groupHeader"]]) verifiedTexts[`combobox.${key}`] = { equivalent: `ComboBox.texts.${equivalent}`, proof: "tests/combobox.spec.ts: ComboBox [ltr/rtl] keyboard announcements use displayed rows, group headers and additional text; ComboBox lets callers override group and displayed-position announcement texts", status: "fixed in E4" }
 for (const [owner, key, equivalent] of [
   ["button", "BUTTON_BADGE_ONE_ITEM", "ButtonBadge.texts.oneItem via Button.badge"],

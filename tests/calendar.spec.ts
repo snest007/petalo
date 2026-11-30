@@ -171,26 +171,71 @@ test("Calendar year header keeps visible range and purpose through paging", asyn
 })
 
 test("Calendar header arrows preserve UI5 descriptions and localized shortcuts in every picker and direction", async ({ page }) => {
-  for (const dir of ["ltr", "rtl"]) for (const picker of ["single", "month-picker", "year-picker", "yearrange-picker"]) for (const native of [false, true]) {
+  const modes = [
+    { picker: "single", period: "Month", grid: "Gregorian calendar" },
+    { picker: "month-picker", period: "Year", grid: "Month Picker" },
+    { picker: "year-picker", period: "Year Range", grid: "Year Picker" },
+    { picker: "yearrange-picker", period: "Year Range", grid: "Year Range Picker" },
+  ]
+  for (const dir of ["ltr", "rtl"]) for (const { picker, period, grid } of modes) for (const native of [false, true]) {
     const id = `calendar-${picker === "yearrange-picker" ? "year-picker" : picker}`
     await page.goto(native ? `/ui5.html?dir=${dir}&only=${id}` : `/index.html?fixtures&dir=${dir}&only=${id}`)
     await page.waitForSelector("html[data-ready=true]")
     const cell = page.locator(`[data-fixture="${id}"]`)
     if (picker === "yearrange-picker") await cell.locator(native ? '[data-ui5-cal-header-btn-year-range]' : '[data-slot="calendar-year-range-button"]').click()
-    for (const [direction, shortcut] of [["previous", "Pagedown"], ["next", "Pageup"]]) {
+    await expect(cell.getByRole("grid")).toHaveAttribute("aria-roledescription", grid)
+    for (const [direction, title, shortcut] of [["previous", "Previous", "Pagedown"], ["next", "Next", "Pageup"]]) {
       const button = cell.locator(native ? `[data-ui5-cal-header-btn-${direction === "previous" ? "prev" : "next"}]` : `[data-slot="calendar-${direction}"]`)
-      const label = await button.getAttribute("aria-label")
-      await expect(button).toHaveAccessibleDescription(label!)
+      const label = `${title} ${period}`
+      await expect(button).toHaveAccessibleName(label)
+      await expect(button).toHaveAccessibleDescription(label)
       await expect(button).toHaveAttribute("aria-keyshortcuts", shortcut)
       await expect(button).toHaveAttribute("title", `${label} (${shortcut})`)
+    }
+    if (picker === "single") {
+      const month = cell.getByRole("button", { name: "Month March", exact: true })
+      await expect(month).toHaveAccessibleDescription("Month March")
+      await expect(month).toHaveAttribute("aria-keyshortcuts", "F4")
+    }
+    if (picker === "single" || picker === "month-picker") {
+      const year = cell.getByRole("button", { name: "Year 2024", exact: true })
+      await expect(year).toHaveAccessibleDescription("Year 2024")
+      await expect(year).toHaveAttribute("aria-keyshortcuts", native ? "Shift + F4" : "Shift+F4")
+    }
+    if (picker === "year-picker") {
+      const purpose = "Year range from 2015 to 2034"
+      const range = cell.getByRole("button", { name: native ? purpose : `2015 - 2034 ${purpose}`, exact: true })
+      await expect(range).toHaveAccessibleDescription(purpose)
+      await expect(range).toHaveAttribute("aria-keyshortcuts", native ? "Shift + F4" : "Shift+F4")
     }
   }
 })
 
-for (const id of ["calendar-multiple", "calendar-range", "calendar-special"]) test(`calendar: ${id} preserves native grid selection channels and legend day names`, async ({ page, browser }) => {
+for (const dir of ["ltr", "rtl"]) test(`Calendar ${dir} boundary arrows stay disabled and cannot page past the date range`, async ({ page }) => {
+  const id = "calendar-min-max"
+  for (const native of [false, true]) {
+    await page.goto(`/${native ? "ui5" : "index"}.html?fixtures&only=${id}&dir=${dir}`)
+    await page.waitForSelector("html[data-ready=true]")
+    const calendar = page.locator(`[data-fixture="${id}"]`)
+    const month = calendar.locator(native ? "[data-ui5-cal-header-btn-month]" : '[data-slot="calendar-month-button"]')
+    for (const name of ["Previous Month", "Next Month"]) {
+      const arrow = calendar.getByRole("button", { name, exact: true })
+      await expect(arrow).toHaveAttribute("tabindex", "-1")
+      if (native) await expect(arrow).not.toHaveAttribute("aria-disabled")
+      else await expect(arrow).toHaveAttribute("aria-disabled", "true")
+      await arrow.dispatchEvent("mousedown", { button: 0 })
+      await expect(month).toHaveAccessibleName("Month March")
+      await arrow.press("Enter")
+      await expect(month).toHaveAccessibleName("Month March")
+    }
+  }
+})
+
+for (const id of ["calendar-multiple", "calendar-range", "calendar-special", "calendar-today"]) test(`calendar: ${id} preserves native grid selection channels and legend day names`, async ({ page, browser }) => {
   const reference = await browser.newPage()
   try {
     for (const [current, native] of [[page, false], [reference, true]] as const) {
+      if (id === "calendar-today") await current.clock.setFixedTime(new Date(2024, 2, 12, 12))
       await current.goto(`/${native ? "ui5" : "index"}.html?${native ? "" : "fixtures&"}only=${id}`)
       await current.waitForSelector("html[data-ready=true]")
       const cell = current.locator(`[data-fixture="${id}"]`)
@@ -202,7 +247,26 @@ for (const id of ["calendar-multiple", "calendar-range", "calendar-special"]) te
           await expect(day).toHaveAccessibleDescription(description)
           await expect(day).toHaveAttribute("title", description)
         }
-      } else await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(id === "calendar-range" ? 10 : 3)
+        const legend = cell.getByRole("list")
+        await expect(legend).toHaveAttribute("aria-roledescription", "Calendar Legend")
+        // The native template slots the custom items. The four built-in labels
+        // are owned by the list itself in both implementations.
+        for (const name of ["Today", "Selected Day", "Working Day", "Non-Working Day"]) {
+          await expect(legend.getByText(name, { exact: true })).toBeVisible()
+        }
+      } else if (id === "calendar-today") {
+        await expect(grid.getByRole("columnheader", { name: "Week Number", exact: true })).toBeVisible()
+        await expect(grid.getByRole("rowheader", { name: /^Calendar Week \d+$/ }).first()).toBeVisible()
+        await expect(grid.getByRole("gridcell", { name: "March 12, 2024 Today", exact: true })).toBeVisible()
+        await expect(grid.getByRole("gridcell", { name: "March 16, 2024 Non-Working Day", exact: true })).toBeVisible()
+      } else {
+        await expect(grid.getByRole("gridcell", { selected: true })).toHaveCount(id === "calendar-range" ? 10 : 3)
+        if (id === "calendar-range") {
+          for (const name of ["March 5, 2024 First date of range", "March 6, 2024 in a selected range", "March 14, 2024 Last date of range"]) {
+            await expect(grid.getByRole("gridcell", { name, exact: true, selected: true })).toBeVisible()
+          }
+        }
+      }
     }
   } finally { await reference.close() }
 })
@@ -255,6 +319,24 @@ test("Calendar selection text override reaches the assertive announcement", asyn
   await expect(day).toHaveAttribute("aria-selected", "true")
   await expect(page.locator('[data-slot="calendar-announcement"]')).toHaveText("Delivery date selected")
 })
+
+for (const [locale, selected] of [["de-DE", "Ausgewählt"], ["zh-CN", "已选择"], ["ar-EG", "محدد"]]) {
+  test(`Calendar ${locale} announces the localized selected state from its provider`, async ({ page }) => {
+    const id = `calendar-l10n-${locale}`
+    const dir = locale === "ar-EG" ? "rtl" : "ltr"
+    for (const native of [false, true]) {
+      await page.goto(`/${native ? "ui5" : "index"}.html?fixtures&only=${id}&locale=${locale}&dir=${dir}`)
+      await page.waitForSelector("html[data-ready=true]")
+      const day = page.locator(`[data-fixture="${id}"]`).locator(native ?
+        `[role="gridcell"][data-sap-timestamp="${Date.UTC(2024, 2, 13) / 1000}"]` : '[role="gridcell"][data-date="20240313"]')
+      const region = page.locator(native ? ".ui5-invisiblemessage-assertive" : '[data-slot="calendar-announcement"]')
+      await day.click()
+      await expect(day).toHaveAttribute("aria-selected", "true")
+      await expect(region).toHaveAttribute("aria-live", "assertive")
+      await expect(region).toHaveText(selected)
+    }
+  })
+}
 
 for (const dir of ["ltr", "rtl"]) test(`Calendar ${dir} repeated Selected keeps UI5's earlier clear timer`, async ({ page, browser }) => {
   const reference = await browser.newPage()
