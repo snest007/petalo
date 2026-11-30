@@ -312,7 +312,10 @@ for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_
       for (const path of [`/index.html?fixtures&ref=wcr&${query}`, `/wcr.html?${query}`]) {
         await page.goto(path)
         await expect(page.locator("html")).toHaveAttribute("data-ready", "true")
+        // Keep full violation details. Axe's final report only needs a
+        // representative node for each rule's other outcomes.
         const result = await new AxeBuilder({ page }).include('[data-fixture^="analytical-table-"]')
+          .options({ resultTypes: ["violations"] })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
         if (!path.startsWith("/wcr.html")) {
           expect(result.violations, path).toEqual([])
