@@ -13,9 +13,9 @@ import type { FioriIconData } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
 import { useValueStateTexts, valueStateIcons, type ValueState } from "@/components/ui/input"
-import { useIsPhone } from "@/lib/use-is-phone"
+import { useIsMobileDevice, useIsPhone } from "@/lib/use-is-phone"
 import { Button } from "@/components/ui/button"
-import { ResponsivePopover, ResponsivePopoverAnchor, ResponsivePopoverContent } from "@/components/ui/responsive-popover"
+import { ResponsivePopover, ResponsivePopoverAnchor, ResponsivePopoverContent, type ResponsivePopoverContentProps } from "@/components/ui/responsive-popover"
 import { usePopupMediaRange } from "@/components/ui/popover"
 
 // The field + value-help popover that ui5-date-picker, ui5-daterange-picker, ui5-datetime-picker and
@@ -39,8 +39,14 @@ type PickerFieldProps = Omit<React.ComponentProps<"input">, "value" | "defaultVa
   onOpenChange: (open: boolean) => void
   valueState?: ValueState
   valueStateMessage?: React.ReactNode | null
+  /** Localized state type for the DateTimeInput description, separate from the visible message. */
+  valueStateDescriptionType?: string
+  /** Expose the desktop value-state message as the popover's header. */
+  desktopValueStateHeader?: boolean
   /** Value-help icon. */
   icon: FioriIconData
+  /** Expose the desktop icon as decoration while keeping its pointer action. */
+  decorativeDesktopIcon?: boolean
   /** Accessible names of the value-help icon, closed / open. */
   openIconLabel?: string
   closeIconLabel?: string
@@ -61,9 +67,12 @@ type PickerFieldProps = Omit<React.ComponentProps<"input">, "value" | "defaultVa
   f4Closes?: boolean
   /** Phone title, defaulting to the field name. */
   phoneHeaderText?: string
+  phoneRegionLabels?: ResponsivePopoverContentProps["phoneRegionLabels"]
   phoneFooter?: React.ReactNode
   /** TimePicker owns the numeric popover opened by phone input focus. */
   phoneInputFocus?: () => void
+  /** Focus the first available phone dialog control, including links. */
+  phoneFocusFirst?: boolean
   phonePreventInitialFocus?: boolean
   cancelLabel?: string
 }
@@ -81,7 +90,10 @@ function PickerField({
   onOpenChange,
   valueState = "none",
   valueStateMessage,
+  valueStateDescriptionType,
+  desktopValueStateHeader,
   icon,
+  decorativeDesktopIcon,
   openIconLabel = "Open Picker",
   closeIconLabel = "Close Picker",
   roleDescription,
@@ -95,8 +107,10 @@ function PickerField({
   inputRef: inputRefProp,
   f4Closes,
   phoneHeaderText,
+  phoneRegionLabels,
   phoneFooter,
   phoneInputFocus,
+  phoneFocusFirst,
   phonePreventInitialFocus,
   cancelLabel: cancelLabelProp,
   disabled,
@@ -106,6 +120,7 @@ function PickerField({
   onBlur,
   onFocus,
   onClick,
+  "aria-description": ariaDescription,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: PickerFieldProps) {
@@ -115,6 +130,8 @@ function PickerField({
   const cancelLabel = cancelLabelProp ?? t("INPUT_SUGGESTIONS_CANCEL_BUTTON", "Cancel") // UI5 INPUT_SUGGESTIONS_CANCEL_BUTTON
 
   const phone = useIsPhone()
+  const mobileDevice = useIsMobileDevice()
+  const decorativeIcon = decorativeDesktopIcon && !mobileDevice
   const Root = phone ? ResponsivePopover : PopoverPrimitive.Root
   const Anchor = phone ? ResponsivePopoverAnchor : PopoverPrimitive.Anchor
   const open = openProp && !disabled && !readOnly
@@ -125,11 +142,35 @@ function PickerField({
   const autoId = React.useId()
   const baseId = id ?? autoId
   const messageId = `${baseId}-vsm`
+  const descriptionId = `${baseId}-state-description`
+  const customMessageRef = React.useRef<HTMLDivElement>(null)
+  const [customMessageText, setCustomMessageText] = React.useState("")
 
   const hasState = valueState !== "none"
   const message = valueStateMessage === undefined && hasState ? valueStateTexts[valueState] : valueStateMessage
-  const showMessage = hasState && message != null && !readOnly && !disabled
-  const showHeader = showMessage && valueState !== "positive"
+  const describeState = hasState && valueStateDescriptionType !== undefined && message != null
+  const hasMessage = hasState && message != null && !readOnly && !disabled
+  const showHeader = hasMessage && valueState !== "positive"
+  const showMessage = describeState ? showHeader && !mobileDevice : hasMessage
+  // DateTimeInput.js:ariaValueStateHiddenText, hasValueStateMessage and
+  // DatePickerInputTemplate.js: keep the type when open, include the custom
+  // slot only when closed, and include the default message only on desktop.
+  const describeMessage = describeState && !open && (valueStateMessage !== undefined || (!mobileDevice && valueState !== "positive"))
+  const textMessage = typeof message === "string" || typeof message === "number" ? String(message) : undefined
+  const readCustomMessage = describeMessage && textMessage === undefined
+  const description = describeState
+    ? [valueStateDescriptionType, describeMessage ? textMessage ?? customMessageText : undefined].filter(Boolean).join(" ")
+    : ""
+  const directDescriptionId = description && !ariaDescribedBy && ariaDescription ? `${baseId}-description` : undefined
+  React.useLayoutEffect(() => {
+    const node = customMessageRef.current
+    if (!readCustomMessage || !node) return
+    const readText = () => setCustomMessageText(node.textContent?.trim() ?? "")
+    readText()
+    const observer = new MutationObserver(readText)
+    observer.observe(node, { subtree: true, childList: true, characterData: true })
+    return () => observer.disconnect()
+  }, [readCustomMessage, message])
 
   const commit = (text: string) => {
     if (text !== lastValue.current) {
@@ -198,7 +239,8 @@ function PickerField({
             aria-roledescription={roleDescription}
             aria-haspopup="grid"
             aria-invalid={valueState === "negative" || undefined}
-            aria-describedby={cn(ariaDescribedBy, showMessage && messageId) || undefined}
+            aria-description={ariaDescription}
+            aria-describedby={cn(description && descriptionId, ariaDescribedBy, directDescriptionId, !describeState && showMessage && messageId) || undefined}
             disabled={disabled}
             readOnly={readOnly}
             value={value}
@@ -228,14 +270,16 @@ function PickerField({
             }}
             {...props}
           />
+          {description && <span id={descriptionId} className="sr-only">{description}</span>}
+          {directDescriptionId && <span id={directDescriptionId} className="sr-only">{ariaDescription}</span>}
           {!readOnly && (
             <span className="fiori-picker-field__icon-root">
             <span
               data-slot="picker-field-icon"
-              role="button"
-              aria-label={open ? closeIconLabel : openIconLabel}
+              role={decorativeIcon ? undefined : "button"}
+              aria-label={decorativeIcon ? undefined : open ? closeIconLabel : openIconLabel}
               title={open ? closeIconLabel : openIconLabel}
-              aria-hidden={disabled || undefined}
+              aria-hidden={disabled || decorativeIcon || undefined}
               data-pressed={open ? "" : undefined}
               className="fiori-picker-field__icon"
               onMouseDown={(e) => {
@@ -252,16 +296,18 @@ function PickerField({
             </span>
             </span>
           )}
-          {showMessage && (
+          {(showMessage || readCustomMessage) && (
             <div
+              ref={readCustomMessage ? customMessageRef : undefined}
               id={messageId}
-              role="status"
+              hidden={!showMessage}
+              role={showMessage ? "status" : undefined}
               data-popover=""
               data-sap-ui-fastnavgroup-container="true"
               data-value-state={valueState}
               className="fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem] group-focus-within/field:block group-data-open/field:hidden"
             >
-              <Icon icon={valueStateIcons[valueState]} />
+              {hasState && <Icon icon={valueStateIcons[valueState]} />}
               {message}
             </div>
           )}
@@ -274,9 +320,29 @@ function PickerField({
         headerText={phoneHeaderText ?? props["aria-label"] ?? (f4Closes ? "All Items" : "Enter date")}
         phoneField phoneClassName={cn("fiori-picker-phone", popoverClassName)} preventFocusRestore
         phoneOwnerRef={inputRef}
+        phoneRegionLabels={phoneRegionLabels}
         phoneHeader={<div className="fiori-responsive-popover__rows"><div className="fiori-responsive-popover__row fiori-picker-phone__title"><span>{phoneHeaderText ?? props["aria-label"] ?? (f4Closes ? "All Items" : "Enter date")}</span></div></div>}
         phoneFooter={phoneFooter ?? footer ?? <div className="fiori-dt-picker-footer"><Button variant="transparent" onClick={close}>{cancelLabel}</Button></div>}
-        onOpenAutoFocus={(e) => { e.preventDefault(); if (!phonePreventInitialFocus) requestAnimationFrame(() => contentRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()) }}
+        onOpenAutoFocus={(e) => {
+          if (phoneFocusFirst && !phonePreventInitialFocus) {
+            // Popup.js:applyFocus includes focusable links in custom messages.
+            // The dialog primitive skips links during its initial focus pass.
+            const controls = e.currentTarget instanceof HTMLElement
+              ? e.currentTarget.querySelectorAll<HTMLElement>("a[href], area[href], button, input, select, textarea, [tabindex]")
+              : []
+            for (const control of controls) {
+              if (control.tabIndex < 0 || control.matches(":disabled")) continue
+              control.focus()
+              if (control.ownerDocument.activeElement === control) {
+                e.preventDefault()
+                break
+              }
+            }
+            return
+          }
+          e.preventDefault()
+          if (!phonePreventInitialFocus) requestAnimationFrame(() => contentRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus())
+        }}
         onCloseAutoFocus={(e) => { e.preventDefault(); inputRef.current?.blur() }}
         onEscapeKeyDown={(e) => { if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); close() } else e.preventDefault() }}
         onKeyDown={(e) => handleKey(e, true)}
@@ -306,7 +372,8 @@ function PickerField({
           onKeyDown={(e) => handleKey(e, true)}
           className={cn("fiori-popover fiori-picker-popover z-50 flex max-h-(--radix-popover-content-available-height) flex-col", popoverClassName)}
         >
-          <PickerPopoverBody valueState={showHeader ? valueState : "none"} message={message} footer={footer}>
+          <PickerPopoverBody valueState={showHeader ? valueState : "none"} message={message} footer={footer}
+            valueStateHeaderElement={desktopValueStateHeader ? "header" : undefined}>
             {children}
           </PickerPopoverBody>
         </PopoverPrimitive.Content>
@@ -319,12 +386,13 @@ type PickerPopoverBodyProps = {
   /** Shown as the header when not "none" / "positive". */
   valueState?: ValueState
   message?: React.ReactNode
+  valueStateHeaderElement?: "div" | "header"
   footer?: React.ReactNode
   children?: React.ReactNode
 }
 
 /** What the picker popover shows: value state header, content, footer. */
-function PickerPopoverBody({ valueState = "none", message, footer, children }: PickerPopoverBodyProps) {
+function PickerPopoverBody({ valueState = "none", message, valueStateHeaderElement: Header = "div", footer, children }: PickerPopoverBodyProps) {
   const valueStateTexts = useValueStateTexts()
 
   // The footer's side padding follows the popup's media range (S / M-L / XL), like every UI5 popup.
@@ -333,10 +401,10 @@ function PickerPopoverBody({ valueState = "none", message, footer, children }: P
   return (
     <>
       {header && (
-        <div data-value-state={valueState} className="fiori-value-state-message fiori-picker-popover__header">
+        <Header role={Header === "header" ? "group" : undefined} data-value-state={valueState} className="fiori-value-state-message fiori-picker-popover__header">
           <Icon icon={valueStateIcons[valueState]} />
           {message ?? valueStateTexts[valueState]}
-        </div>
+        </Header>
       )}
       <div className="fiori-picker-popover__content">{children}</div>
       {footer && (

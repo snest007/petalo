@@ -3,6 +3,72 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-01 — Group the DatePicker desktop validation header
+
+The owner approved a desktop validation header with `role="group"`.
+`PopoverTemplate.js:beforeContent` renders the SAP header, which Chromium
+exposes as a banner. A page with an application banner reproduces the
+duplicate and non-unique banner violations. Group the validation
+message inside the DatePicker dialog and keep its contents accessible.
+
+The approval also covers one retained `/snapshot/0/role` fingerprint
+update and one stale `/ax/0/role` deletion in
+`date-picker-popover-negative` in each Web Components direction. No
+records are added. See the [P2a evidence](returns/P2a.md#datepicker-desktop-validation-header).
+
+## 2026-12-01 — Update retained DatePicker phone focus fingerprints
+
+The owner approved three existing P2a fingerprint updates in Phone LTR.
+The whole-page comparison stores the Petalo dialog as an `extra-node`
+at `/ax/0/children/0` in `date-picker-phone`,
+`date-picker-phone-negative` and `date-picker-phone-default-title`.
+Each stored subtree moves the `focused` property from the active day
+to Previous Month, matching SAP for these three fixtures. A replay that
+focuses only the former day cell restores all three original fingerprints.
+The update adds and removes zero records. See the
+[P2a evidence](returns/P2a.md#datepicker-phone-initial-focus).
+
+## 2026-12-01 — Update retained DatePicker phone region fingerprints
+
+The owner approved refreshing 15 existing P2a records and removing 12
+stale records in Phone LTR after DatePicker gained named Header, Content
+and Footer regions. The whole-page tree pairs the Petalo dialog with the
+leading SAP alert, so its stored differences include the region wrappers.
+Direct captures compare the actual dialog regions, and a replay with only
+the new roles and names removed restores every original fingerprint.
+The approval covers `date-picker-phone`, `date-picker-phone-negative` and
+`date-picker-phone-default-title`. In each case the refreshed paths are
+`/ax/0/children/0` and `/snapshot/0/children/0` through `/3`. The stale
+paths are `/snapshot/0/children/4` through `/7`. The update adds zero
+identities. See the [P2a evidence](returns/P2a.md#datepicker-phone-dialog-regions).
+
+## 2026-12-01 — Replace disabled DatePicker comparison records
+
+The owner approved replacing 46 old P2a records with two `missing-node`
+records in `date-picker-disabled`, one at `/ax/0/children/1` in each Web
+Components direction. Each retains the same SAP subtree with both disabled,
+programmatically focusable icon hosts. The exact replacement follows
+matching the textbox. See the [P2a evidence](returns/P2a.md#disabled-datepicker-interaction).
+
+## 2026-11-30 — Replace closed DatePicker state comparison records
+
+The owner approved replacing 186 old P2a records with 16 `extra-node`
+records for the same desktop `Open Picker` button. The matched textbox and
+state description expose the button at its own position in both captures.
+This exception covers `/snapshot/2` and `/ax/0/children/2` in
+`date-picker-negative`, `date-picker-critical`, `date-picker-positive` and
+`date-picker-information` in the Web Components LTR and RTL matrices. See
+the [P2a evidence](returns/P2a.md#closed-value-state-matrix-comparison).
+
+## 2026-11-30 — Update six retained DatePicker phone fingerprints
+
+The owner approved updating six existing P2a records to ship the SAP default dialog name. The phone body
+capture pairs the Petalo dialog with SAP's leading page alert and serializes the Petalo dialog in one AX
+subtree. Both recorded differences carry the old name even though the actual dialog pair now matches.
+The approval covers `/snapshot/0/name` and `/ax/0/children/0` in `date-picker-phone`,
+`date-picker-phone-negative` and `date-picker-phone-default-title`. The body ratchet and direct dialog
+name assertions run together. See the [P2a evidence](returns/P2a.md).
+
 ## 2026-11-25 — Preserve accessible controls in DynamicDateRange editors
 
 The owner approved keeping the amount spinbutton, named step buttons, visible-label associations for

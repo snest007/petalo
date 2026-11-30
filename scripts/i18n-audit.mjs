@@ -241,6 +241,8 @@ function resolveKey(name, key, seen = new Set()) {
   if (!owner) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
+  // Other pickers import DatePicker's state and date utilities without rendering its field.
+  if (name === 'date-picker' && seen.size > 1 && /^(?:VALUE_STATE_TYPE_|DIALOG_(?:HEADER|CONTENT|FOOTER)_ARIA_LABEL$)/.test(key)) return undefined
   if (owner.rows[key]) return owner.rows[key]
   // DateTimePicker renders both Calendar and TimePicker. Their native DayPicker
   // and SegmentedButton each consume LIST_ITEM_SELECTED; implementing one must
@@ -382,6 +384,31 @@ for (const [component, reason] of [
   ['numeric-input', 'NumericInputTemplate hides private step icons; InputPopoverTemplate uses a decorative state icon.'],
   ['calendar', 'CalendarHeaderTemplate.js renders both arrows in Icon.js default Decorative mode. Icon.js:_getAriaTypeDescription reaches these keys only in Image or Interactive mode.'],
 ]) unrendered(component, ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], reason)
+unrendered('date-picker', ['ICON_ARIA_TYPE_IMAGE'],
+  'DatePicker.js:_iconMode uses Decorative on desktop and Interactive on touch. DatePickerPopoverTemplate.js renders a decorative value-state icon.')
+unrendered('date-picker', ['ICON_ARIA_TYPE_INTERACTIVE'],
+  'Icon.js:_getAriaTypeDescription supplies accessibilityInfo.type. DatePickerInputTemplate.js renders the touch Icon directly, and IconTemplate.js exposes button role and open/close name without that metadata.')
+unrendered('date-picker', ['BUSY_INDICATOR_TITLE', 'BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'],
+  'DatePickerPopoverTemplate.js:defaultFooter creates a plain Transparent Cancel button. ButtonTemplate.js only renders BusyIndicator when loading and a badge when shouldRenderBadge.')
+unrendered('date-picker', ['BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION'],
+  'Button.js:effectiveAccRoleTranslation supplies accessibilityInfo.type. DatePickerPopoverTemplate.js renders its Cancel button directly, and ButtonTemplate.js renders its native role without that metadata.')
+unrendered('date-picker', ['DIALOG_FULLSCREEN_MAXIMIZE', 'DIALOG_FULLSCREEN_RESTORE'],
+  'ResponsivePopoverTemplate.js stretches the phone Dialog without enabling showFullscreenButton. Dialog.js:onBeforeRendering guards the fullscreen control with that property and !onPhone.')
+unrendered('date-picker', ['LABEL_COLON'],
+  'DatePickerInputTemplate.js renders DateTimeInput. DatePicker.js reads text from associated consumer labels, and Label.js owns the optional colon.')
+unrendered('date-picker', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'DatePickerPopoverTemplate.js leaves the ResponsivePopover resizable property disabled. Popover.js:_showResizeHandle gates the resize controls.')
+unrendered('date-picker', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'DatePickerInputTemplate.js forwards a slot element to DateTimeInput. DateTimeInput.js:ariaValueStateHiddenText flattens its assigned text, but Input.js:linksInAriaValueStateHiddenText queries only that slot element’s DOM children. The native link probe found zero link shortcuts.')
+unrendered('date-picker', ['VALUE_STATE_SUCCESS'],
+  'DatePicker.hasValueStateText and Input.hasValueStateMessage exclude the default Positive message. DateTimeInput.ariaValueStateHiddenText retains VALUE_STATE_TYPE_SUCCESS.')
+unrendered('date-picker', ['INPUT_AVALIABLE_VALUES', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_COLLAPSED',
+  'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT', 'INPUT_SUGGESTIONS_OK_BUTTON',
+  'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'DatePickerInputTemplate.js never enables Input suggestions on DateTimeInput. Input.js:showSuggestions defaults to false.')
+unrendered('date-range-picker', ['TIMEPICKER_CANCEL_BUTTON'],
+  'DateRangePickerTemplate.js supplies its phone footer with DateRangePicker.js:_cancelButtonText. DatePicker.js:showFooter suppresses the footer on desktop.')
 unrendered('navigation-menu', ['NAVIGATION_MENU_SELECTABLE_ITEM_HIDDEN_TEXT'],
   'NavigationMenuItem.js only assigns this text when an associated SideNavigation item is selectable. The standalone menu has no associated item or duplicated selectable parent.')
 unrendered('navigation-menu', ['MENU_POPOVER_ACCESSIBLE_NAME', 'MENU_ITEM_END_CONTENT_ACCESSIBLE_NAME'],

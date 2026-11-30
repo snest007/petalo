@@ -90,12 +90,12 @@
       "unverified": 26
     },
     "date-picker": {
-      "accessibleMembers": 4,
-      "texts": 15,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 19,
-      "unverified": 19
+      "gap": 0,
+      "unverified": 0
     },
     "date-range-picker": {
       "accessibleMembers": 4,

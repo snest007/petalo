@@ -1,10 +1,10 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import { expect, test, type Page } from "@playwright/test"
 import ts from "typescript"
 import { staleCaseCoverage, treeBaselineDate } from "./a11y-tree-baseline"
 import { writeMatrixCoverage } from "./a11y-tree-coverage"
-import { allowedDifferences, compareCase, recordComparison, writeComparisonReport } from "./a11y-tree-normalize"
+import { allowedDifferences, captureAX, compareCase, diffTree, recordComparison, writeComparisonReport } from "./a11y-tree-normalize"
 
 // Read the checked-in self-contained cases expressions without importing React
 // renderers. Runtime coverage also checks both pages so no new case can disappear.
@@ -82,7 +82,7 @@ test("phone fixture definitions agree with both runtime pages", async ({ browser
   } finally { await ours.close(); await reference.close() }
 })
 
-for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE || id === process.env.E4_A11Y_CASE)) test(`phone accessibility tree ${id}`, async ({ browser }) => {
+for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE || id === process.env.E4_A11Y_CASE)) test(`phone accessibility tree ${id}`, async ({ browser }, testInfo) => {
   test.setTimeout(90_000)
   const ours = await browser.newPage(options), reference = await browser.newPage(options)
   const readers = [diagnostics(ours), diagnostics(reference)]
@@ -148,6 +148,22 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
     // UI5's phone Popup exposes its covered opener in the page AX tree.
     const selector = id.startsWith("input-suggestions-phone") ? '[role="dialog"]' : "body"
     const differences = await compareCase(ours, reference, id, `phone/ltr/${id}`, allowed[id], selector)
+    if (id.startsWith("date-picker-phone")) {
+      // The native body's first accessible root is a page alert. Compare the
+      // actual dialog roots too, retaining the opener and alerts in the body report.
+      // ResponsivePopoverTemplate.js renders the native Dialog in the picker shadow tree.
+      const [reactDialog, nativeDialog] = await Promise.all([
+        captureAX(ours, '[data-slot="picker-popover"][role="dialog"]:visible'),
+        captureAX(reference, 'ui5-date-picker ui5-dialog[open] [role="dialog"]:visible'),
+      ])
+      const popup = { ours: reactDialog, ui5: nativeDialog, differences: diffTree(reactDialog, nativeDialog) }
+      writeFileSync(testInfo.outputPath("date-picker-dialog-tree.json"), JSON.stringify(popup, null, 2) + "\n")
+      const name = id === "date-picker-phone-default-title" ? "Enter date for" : "Enter date for Appointment"
+      for (const capture of [reactDialog, nativeDialog]) {
+        expect(capture.snapshot).toMatchObject([{ role: "dialog", name }])
+        expect(capture.ax).toMatchObject([{ role: "dialog", name, properties: { modal: true } }])
+      }
+    }
     expect(differences.length, `${differences.length} difference lines; full capture: test-results/a11y-tree-report.json\n${differences.slice(0, 20).join("\n")}`).toBe(0)
   } catch (error) {
     if (stage !== "tree comparison") recordComparison(`phone/ltr/${id}`, {

@@ -44,7 +44,7 @@ export const Required: Story = { args: { required: true } }
 export const InvalidText: Story = { args: { value: "Invalid entry" } }
 export const Open: Story = { args: { open: true }, parameters: { docs: { story: { inline: false, height: "560px" } } } }
 export const OpenNegative: Story = { args: { open: true, valueState: "negative" }, parameters: { docs: { story: { inline: false, height: "600px" } } } }
-export const CustomTexts: Story = { args: { openIconLabel: "Choose a delivery slot", closeIconLabel: "Close delivery selection", pickerLabel: "Delivery selection", valueStateMessage: "Choose an available delivery slot.", calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" } } }
+export const CustomTexts: Story = { args: { openIconLabel: "Choose a delivery slot", closeIconLabel: "Close delivery selection", pickerLabel: "Delivery selection", valueState: "negative", valueStateMessage: "Choose an available delivery slot.", texts: { negativeType: "Delivery date unavailable", phoneHeaderRegion: "Selection title", phoneContentRegion: "Available dates", phoneFooterRegion: "Selection actions" }, calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" } } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const LabelledField: Story = { render: function LabelledPicker() {
   const id = React.useId()
@@ -76,7 +76,22 @@ function S2DocsPage() {
   {
     "prop": "cancelLabel",
     "text": "Cancel",
-    "key": "CALENDAR_FOOTER_CANCEL_BUTTON"
+    "key": "TIMEPICKER_CANCEL_BUTTON"
+  },
+  {
+    "prop": "texts.phoneHeaderRegion",
+    "text": "Header",
+    "key": "DIALOG_HEADER_ARIA_LABEL"
+  },
+  {
+    "prop": "texts.phoneContentRegion",
+    "text": "Content",
+    "key": "DIALOG_CONTENT_ARIA_LABEL"
+  },
+  {
+    "prop": "texts.phoneFooterRegion",
+    "text": "Footer",
+    "key": "DIALOG_FOOTER_ARIA_LABEL"
   },
   {
     "prop": "valueStateMessage.negative",
@@ -89,9 +104,24 @@ function S2DocsPage() {
     "key": "VALUE_STATE_WARNING"
   },
   {
-    "prop": "valueStateMessage.positive",
-    "text": "Entry successfully validated",
-    "key": "VALUE_STATE_SUCCESS"
+    "prop": "texts.positiveType",
+    "text": "Value State Success",
+    "key": "VALUE_STATE_TYPE_SUCCESS"
+  },
+  {
+    "prop": "texts.negativeType",
+    "text": "Value State Error",
+    "key": "VALUE_STATE_TYPE_ERROR"
+  },
+  {
+    "prop": "texts.criticalType",
+    "text": "Value State Warning",
+    "key": "VALUE_STATE_TYPE_WARNING"
+  },
+  {
+    "prop": "texts.informationType",
+    "text": "Value State Information",
+    "key": "VALUE_STATE_TYPE_INFORMATION"
   },
   {
     "prop": "valueStateMessage.information",
@@ -194,17 +224,17 @@ function S2DocsPage() {
     "key": "YEAR_RANGE_PICKER_DESCRIPTION"
   },
   {
-    "prop": "pickerLabel",
-    "text": "Choose Date",
-    "key": "Application text; no identical UI5 2.28 default"
+    "prop": "pickerLabel / texts.pickerLabel",
+    "text": "Enter date for {0}",
+    "key": "DATEPICKER_POPOVER_ACCESSIBLE_NAME"
   },
   {
     "prop": "phoneHeaderText",
-    "text": "Input aria-label prop; otherwise \"Enter date\"",
-    "key": "DATEPICKER_MOBILE_HEADER_TITLE (phone fallback in PickerField)"
+    "text": "Input accessible name or \"Enter date\"",
+    "key": "DATEPICKER_MOBILE_HEADER_TITLE"
   }
 ]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API. phoneHeaderText wins over the literal input aria-label prop. The phone title does not fall back to pickerLabel or aria-labelledby.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
+  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. The phone title follows the input's accessible name when phoneHeaderText is omitted.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
 }
 
 export const German: Story = { globals: { locale: "de" }, args: { value: "", formatPattern: "medium" } }

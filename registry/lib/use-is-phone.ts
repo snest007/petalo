@@ -30,4 +30,17 @@ function subscribe(listener: () => void) {
 function useIsPhone() {
   return React.useSyncExternalStore(subscribe, getIsPhone, () => false)
 }
-export { useIsPhone }
+
+// UI5 Device.js:isDesktop treats Windows 8+ touch devices as desktop, even
+// when isTablet() is true. DateTimeInput uses the non-desktop touch modes.
+function getIsMobileDevice() {
+  if (typeof window === "undefined") return false
+  const override = document.documentElement.dataset.fioriDevice
+  if (override) return override === "phone" || override === "tablet"
+  const windowsVersion = Number(navigator.userAgent.match(/Windows NT (\d+(?:\.\d+)?)/)?.[1] ?? 0)
+  return windowsVersion < 6.2 && ("ontouchstart" in window || navigator.maxTouchPoints > 0)
+}
+function useIsMobileDevice() {
+  return React.useSyncExternalStore(subscribe, getIsMobileDevice, () => false)
+}
+export { useIsPhone, useIsMobileDevice }

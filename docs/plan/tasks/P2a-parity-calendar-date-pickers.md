@@ -48,6 +48,18 @@ run the full tree matrix).
 - No new features, no API removals (rule 7); additive props only where UI5 has an equivalent property.
 - Don't touch other groups' components, the baseline entries of other owners, or the comparison harness (changes to
   `tests/a11y-tree*.ts` or the normaliser need a concrete harness bug, called out in the commit message).
+- The [2026-11-30 owner decision](../decisions.md#2026-11-30--update-six-retained-datepicker-phone-fingerprints)
+  covers six existing DatePicker phone fingerprints for the SAP dialog name.
+- The [closed DatePicker state decision](../decisions.md#2026-11-30--replace-closed-datepicker-state-comparison-records)
+  covers the 16 replacement desktop opener records in the four closed value states in LTR and RTL.
+- The [disabled DatePicker decision](../decisions.md#2026-12-01--replace-disabled-datepicker-comparison-records)
+  covers the two moved disabled icon subtree records in LTR and RTL.
+- The [DatePicker phone regions decision](../decisions.md#2026-12-01--update-retained-datepicker-phone-region-fingerprints)
+  covers the 15 retained fingerprints and 12 stale records in the three Phone LTR cases.
+- The [DatePicker phone focus decision](../decisions.md#2026-12-01--update-retained-datepicker-phone-focus-fingerprints)
+  covers three existing Phone LTR fingerprints for the initial focus move.
+- The [DatePicker desktop validation header decision](../decisions.md#2026-12-01--group-the-datepicker-desktop-validation-header)
+  covers the group role, two retained fingerprints and two stale records for the negative popover in LTR and RTL.
 - Pixel parity still holds (rule 4): run `tests/visual.spec.ts` for every component you change.
 
 ## Files

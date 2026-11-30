@@ -4,6 +4,11 @@ import { staleCaseCoverage, treeBaselineDate } from "./a11y-tree-baseline"
 import { treeReportDirectory, treeReportFile, writeMatrixCoverage } from "./a11y-tree-coverage"
 import { allowedDifferences, compareCase, pageAX, writeComparisonReport } from "./a11y-tree-normalize"
 
+const datePickerPopupInputs = new Map([
+  ["date-picker-popover", "date-picker-value"],
+  ["date-picker-popover-negative", "date-picker-negative"],
+])
+
 for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessibility trees ${direction}`, async ({ browser }) => {
     test.setTimeout(300_000)
     const ours = await browser.newPage(), reference = await browser.newPage()
@@ -34,7 +39,38 @@ for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessi
       const [oursAX, referenceAX] = await Promise.all([pageAX(ours), pageAX(reference)])
       const failures: string[] = []
       for (const id of ids) {
-        if (id === "list-custom-focused") {
+        const popupInput = datePickerPopupInputs.get(id)
+        if (popupInput) {
+          // The pinned pixel fixture compares a bare Calendar against a SAP
+          // popover shell. Open the owning DatePicker on both sides for AX.
+          const reactPopup = await browser.newPage(), nativePopup = await browser.newPage()
+          try {
+            await Promise.all([reactPopup, nativePopup].map(async (page, index) => {
+              const native = index === 1
+              await page.clock.setFixedTime(treeBaselineDate)
+              await page.goto(`/${native ? "ui5" : "index"}.html?fixtures&${query}&only=${popupInput}`)
+              await page.waitForSelector("html[data-ready=true]")
+              const fixture = page.locator(`[data-fixture="${popupInput}"]`)
+              await fixture.getByRole("textbox").press("F4")
+              const dialog = page.getByRole("dialog", { name: "Enter date for Date", exact: true })
+              await expect(dialog).toBeVisible()
+              await expect((native ? fixture : dialog).getByRole("gridcell", { selected: true })).toBeFocused()
+              if (native) {
+                await expect(fixture.locator("ui5-responsive-popover")).toHaveJSProperty("modal", false)
+                await expect(dialog).toHaveAttribute("aria-modal", "true")
+                await expect(dialog).not.toHaveAttribute("tabindex")
+              } else {
+                await expect(dialog).not.toHaveAttribute("aria-modal")
+                await expect(dialog).toHaveAttribute("tabindex", "-1")
+              }
+              if (popupInput === "date-picker-negative") {
+                const header = native ? dialog.getByRole("banner") : dialog.locator('header[role="group"]')
+                await expect(header).toMatchAriaSnapshot(`- ${native ? "banner" : "group"}: Invalid entry`)
+              }
+            }))
+            failures.push(...await compareCase(reactPopup, nativePopup, id, `webcomponents/${direction}/${id}`, allowed[id], '[role="dialog"]:visible'))
+          } finally { await Promise.all([reactPopup.close(), nativePopup.close()]) }
+        } else if (id === "list-custom-focused") {
           // Other focused/popup fixtures can take focus on the shared matrix page.
           // This state specifically tests CustomAnnouncement's focus-time name:
           // mount the existing owning fixture alone and capture its real focus.

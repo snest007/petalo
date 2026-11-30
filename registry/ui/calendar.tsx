@@ -3,7 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
-import { createPortal } from "react-dom"
+import { createPortal, flushSync } from "react-dom"
 import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 
 // UI5 2.28 Calendar fastNavigation metadata; UI5Element.onEnterDOM marks this root unless overridden.
@@ -168,6 +168,34 @@ function withYear(d: Date, year: number) {
   return modifyDateBy(d, year - d.getFullYear(), "year")
 }
 
+/** @internal The DatePicker routes selection announcements across its popup lifecycle. */
+const CalendarSelectionAnnouncementContext = React.createContext<{
+  announceOutsideCalendar?: (message: string) => void
+  commitBeforeClose?: boolean
+} | null>(null)
+
+/** @internal Shares the native announcement lifetime between Calendar and DatePicker. */
+function useCalendarSelectionAnnouncement(owner?: string) {
+  const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
+  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
+  React.useEffect(() => () => {
+    for (const timer of timers.current) clearTimeout(timer)
+    timers.current.clear()
+  }, [])
+  const announce = React.useCallback((message: string) => {
+    setAnnouncement((old) => ({ text: message, sequence: old.sequence + 1 }))
+    // InvisibleMessage.js:announce keeps an independent 3000 ms timer
+    // for each call and clears only if the current text still matches.
+    const timer = setTimeout(() => {
+      timers.current.delete(timer)
+      setAnnouncement((old) => old.text === message ? { ...old, text: "" } : old)
+    }, 3000)
+    timers.current.add(timer)
+  }, [])
+  const region = <span data-slot="calendar-announcement" data-owner={owner} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>
+  return { announce, region }
+}
+
 function Calendar({
   selectionMode = "single",
   selectedDates: selectedProp,
@@ -208,27 +236,18 @@ function Calendar({
   const [secondDate, setSecondDate] = React.useState<Date | null>(null)
   const [legendType, setLegendType] = React.useState<string | null>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
-  const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
+  const parentAnnouncement = React.useContext(CalendarSelectionAnnouncementContext)
+  const { announce, region } = useCalendarSelectionAnnouncement(props.id)
   const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
   React.useEffect(() => setAnnouncementTarget(rootRef.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? document.body), [])
-  const announcementTimers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
-  React.useEffect(() => () => {
-    for (const timer of announcementTimers.current) clearTimeout(timer)
-    announcementTimers.current.clear()
-  }, [])
   const announceSelected = () => {
     // DayPicker.js:_updateSelectedDates and _toggleTimestampInSelection translate LIST_ITEM_SELECTED.
     const message = textsProp?.selected ?? t("LIST_ITEM_SELECTED", "Selected")
-    setAnnouncement((old) => ({ text: message, sequence: old.sequence + 1 }))
-    // DayPicker.js:_updateSelectedDates/_toggleTimestampInSelection call
-    // InvisibleMessage.js:announce: each call keeps its own 3000 ms timer and
-    // clears only if the current text still equals that call's message. Repeating
-    // Selected must not cancel the first clear; a different message survives it.
-    const timer = setTimeout(() => {
-      announcementTimers.current.delete(timer)
-      setAnnouncement((old) => old.text === message ? { ...old, text: "" } : old)
-    }, 3000)
-    announcementTimers.current.add(timer)
+    const notify = parentAnnouncement?.announceOutsideCalendar ?? announce
+    // DayPicker.js:_updateSelectedDates writes to the phone dialog's live
+    // region before DatePicker.js:onSelectedDatesChange closes the dialog.
+    if (parentAnnouncement?.commitBeforeClose) flushSync(() => notify(message))
+    else notify(message)
   }
   const [legendTexts, setLegendTexts] = React.useState<Record<string, string>>({})
   React.useLayoutEffect(() => {
@@ -603,7 +622,7 @@ function Calendar({
         </div>
         {legend}
       </div>
-      {announcementTarget && createPortal(<span data-slot="calendar-announcement" data-owner={props.id} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>, announcementTarget)}
+      {!parentAnnouncement?.announceOutsideCalendar && announcementTarget && createPortal(region, announcementTarget)}
     </LegendContext.Provider>
   )
 }
@@ -1029,6 +1048,8 @@ function CalendarLegendItem({ type, text, className, ...props }: CalendarLegendI
 
 export {
   Calendar,
+  CalendarSelectionAnnouncementContext,
+  useCalendarSelectionAnnouncement,
   CalendarLegend,
   CalendarLegendItem,
   type CalendarDayType,

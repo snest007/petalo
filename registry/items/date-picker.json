@@ -1,6 +1,7 @@
 {
   "title": "DatePicker",
   "description": "Fiori date picker: a date field with lenient parsing, value states and a calendar value help.",
+  "dependencies": ["react-dom"],
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/input",
