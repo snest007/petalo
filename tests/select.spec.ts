@@ -49,7 +49,7 @@ for (const channel of ["name", "name-ref", "description", "description-ref"]) te
   await page.waitForSelector("html[data-ready=true]")
   const reference = await browser.newPage()
   try {
-    await reference.goto("/ui5.html")
+    await reference.goto(`/ui5.html?only=${id}`)
     await reference.waitForSelector("html[data-ready=true]")
     const ours = page.locator(`[data-fixture="${id}"]`).getByRole("combobox"), ui5 = reference.locator(`[data-fixture="${id}"]`).getByRole("combobox")
     for (const target of [ours, ui5]) {
@@ -67,7 +67,7 @@ test("Select group summary and selection announcements preserve UI5 text and pol
   await expect(trigger).toHaveAccessibleDescription("3 results are available in 2 groups")
   const reference = await browser.newPage()
   try {
-    await reference.goto("/ui5.html")
+    await reference.goto("/ui5.html?only=select-a11y-groups")
     await reference.waitForSelector("html[data-ready=true]")
     await expect(reference.locator('[data-fixture="select-a11y-groups"]').getByRole("combobox")).toHaveAccessibleDescription("3 results are available in 2 groups")
   } finally { await reference.close() }

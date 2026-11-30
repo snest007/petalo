@@ -251,7 +251,12 @@ test("responsive pop-in retains the custom label and hides a secondary column", 
   const value = first.locator('[data-slot="analytical-table-pop-in-value"]')
   await expect(header).toHaveText("Inventory category:")
   await expect(value).toHaveText("Shelter")
-  await expect(first).toHaveAccessibleName("Product Alpine Tent Inventory category: Shelter")
+  // WCR useA11y.setCellProps prepends the main column header to the pop-in name
+  // only on the Apple path selected by useCanUseVoiceOver.
+  const voiceOver = await page.evaluate(() => /Mac|iPhone|iPad|iPod/.test(navigator.platform))
+  await expect(first).toHaveAccessibleName(
+    voiceOver ? "Product Alpine Tent Inventory category: Shelter" : "Alpine Tent Inventory category: Shelter",
+  )
   const refs = (await first.getAttribute("aria-labelledby"))?.split(" ")
   expect(refs).toContain(await header.getAttribute("id"))
   expect(refs).toContain(await value.getAttribute("id"))

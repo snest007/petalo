@@ -83,11 +83,11 @@ test("segmented-button: RTL mirrors horizontal keyboard navigation", async ({ pa
 
 for (const item of [false, true]) for (const channel of ["name", "name-ref", "description", "description-ref"]) test(`segmented-button: ${item ? "item" : "root"} ${channel} reaches the UI5 owning element`, async ({ page, browser }) => {
   const id = `segmented-button-a11y-${item ? "item" : "root"}-${channel}`
-  await page.goto("/index.html?fixtures")
+  await page.goto(`/index.html?fixtures&only=${id}`)
   await page.waitForSelector("html[data-ready=true]")
   const native = await browser.newPage()
   try {
-    await native.goto("/ui5.html")
+    await native.goto(`/ui5.html?only=${id}`)
     await native.waitForSelector("html[data-ready=true]")
     const oursCell = page.locator(`[data-fixture="${id}"]`), nativeCell = native.locator(`[data-fixture="${id}"]`)
     const role = item ? "option" : "listbox"
