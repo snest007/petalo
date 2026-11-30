@@ -11,7 +11,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | P (accessibility and localization parity) | P1–P6, P2a | **Next: [P2a Calendar and date pickers](tasks/P2a-parity-calendar-date-pickers.md)**, then H6 → H6b → H6c. The other P cards follow new component work. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
-| E (quality infrastructure) | E13 | [E13 Linux CI accessibility reproduction](tasks/E13-linux-ci-accessibility-reproduction.md) is in progress. |
+| E (quality infrastructure) | E13, E13b | [E13b AnalyticalTable scan timeouts](tasks/E13b-analytical-table-axe-timeouts.md) continues the [E13 return](returns/E13.md). |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 
 The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
@@ -289,6 +289,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E11b Close the E11 review gaps](tasks/done/E11b-close-review-gaps.md) — S (same branch as E11)
 - [x] [E12 Slim AGENTS.md without losing a rule](tasks/done/E12-slim-agents-md.md) — S (text only; any time, not in parallel with another card that edits AGENTS.md)
 - [ ] [E13 Diagnose Linux CI accessibility failures](tasks/E13-linux-ci-accessibility-reproduction.md) — S (after H14 publication)
+- [ ] [E13b Resolve AnalyticalTable scan timeouts](tasks/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 

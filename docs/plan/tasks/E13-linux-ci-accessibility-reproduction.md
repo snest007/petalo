@@ -33,6 +33,12 @@ revision. Pages and the published Registry install check passed.
    fixture readiness. Preserve the reference comparisons and existing
    thresholds. Record any broader harness repair as follow-up work.
 
+The delivered test changes are in `tests/analytical-table.spec.ts`,
+`tests/segmented-button.spec.ts`, `tests/select.spec.ts`,
+`tests-storybook/accessibility.ts` and `tests-storybook/named-controls.spec.ts`.
+The first-pass findings are in `docs/plan/returns/E13.md`. Continue the
+remaining scan checks in [E13b](E13b-analytical-table-axe-timeouts.md).
+
 ## Acceptance
 
 Record the exact revision, image architecture, commands, failure locations
