@@ -1,6 +1,6 @@
 # E13b — Resolve AnalyticalTable scan timeouts
 
-Continue on `codex/E13` in `.worktrees/E13` from the [E13 return](../returns/E13.md).
+Continue on `codex/E13` in `.worktrees/E13` from the E13 return.
 Use at most two local hypotheses per failing check, a two-hour stop and zero
 pushes. Work on the eight `fixtures axe` cases across four themes and both
 directions before P2a.
