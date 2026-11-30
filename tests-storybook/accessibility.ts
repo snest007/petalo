@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, type Page, type TestInfo } from "@playwright/test"
+import { expect, type Locator, type Page, type TestInfo } from "@playwright/test"
 import { classifyS3UnnamedModeControl, s3ComponentDefect, type AuditContext } from "./known-issues"
 
 export async function waitForStoryFinished(page: Page) {
@@ -26,15 +26,51 @@ export async function axeViolations(page: Page, theme: string, include?: string)
   return result.violations
 }
 
+function isBlankAnalyticalTableCell(cell: Locator) {
+  return cell.evaluate(node => {
+    if (!node.matches('[data-slot="analytical-table-cell"]') || node.hasAttribute("aria-label") ||
+        node.textContent?.trim() || node.childElementCount !== 1) return false
+    const content = node.firstElementChild!
+    const labelledBy = node.getAttribute("aria-labelledby")
+
+    // WCR's default Cell and useA11y.setCellProps reference the empty value
+    // in a group row. If VoiceOver adds a header reference, check its name as usual.
+    if (node.parentElement?.matches('[role="row"][data-grouped="true"]') &&
+        content.matches('span[data-slot="analytical-table-cell-content"][aria-hidden="true"]:empty')) {
+      return !!content.id && labelledBy === content.id
+    }
+
+    // WCR's row-highlight and row-navigation hooks render indicator cells.
+    // useRowSelectionColumn hides its checkbox and setCellProps names the
+    // selection action in the cell's description and exposes its selection state.
+    if (!node.hasAttribute("data-display") || labelledBy !== null) return false
+    switch (node.getAttribute("data-column-id")) {
+      case "__ui5wcr__internal_highlight_column":
+        return content.matches('span[data-slot="analytical-table-row-highlight"]:empty')
+      case "__ui5wcr__internal_navigation_column":
+        return content.matches('span[data-slot="analytical-table-row-navigation"]:empty')
+      case "__ui5wcr__internal_selection_column":
+        return node.hasAttribute("aria-selected") && !!node.getAttribute("aria-describedby") &&
+          content.matches('button[data-slot="analytical-table-row-check"][role="checkbox"][aria-hidden="true"][tabindex="-1"]')
+      default:
+        return false
+    }
+  })
+}
+
 export async function expectNamedControls(page: Page, context?: AuditContext, testInfo?: TestInfo) {
   await waitForStoryFinished(page)
   for (const role of ["button", "link", "textbox", "searchbox", "combobox", "checkbox", "radio", "spinbutton", "slider", "switch", "tab", "option", "menuitem", "menuitemcheckbox", "menuitemradio", "treeitem", "gridcell", "columnheader", "rowheader", "progressbar", "listbox", "dialog", "alertdialog"] as const) {
     for (const control of await page.getByRole(role).all()) {
       // A blank data cell is valid ARIA: it has nothing to name. UI5 renders these too, e.g. VariantManagement's
       // manage table leaves the Standard row's Delete cell empty (OpenUI5 ColumnListItemRenderer.js gives the blank
-      // cell role=gridcell without a name). Only exempt a cell that is completely empty: no element children and
-      // no text. Any content, including an unnamed icon or button inside it, is still checked.
+      // cell role=gridcell without a name). Exempt cells without text or element children.
       if (role === "gridcell" && await control.evaluate((node) => node.childElementCount === 0 && !node.textContent?.trim())) continue
+      if (role === "gridcell" && context?.story.startsWith("data-analytical-table--") &&
+          await isBlankAnalyticalTableCell(control)) {
+        await expect(control).toHaveAccessibleName("")
+        continue
+      }
       // component defect, fixed by E4 — see docs/plan/handoff/S3-a11y-candidates
       // This sole approved P4 listbox is checked against its actual owning node.
       // No callback, generic selector or other role can bypass name assertions.

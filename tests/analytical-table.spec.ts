@@ -251,7 +251,12 @@ test("responsive pop-in retains the custom label and hides a secondary column", 
   const value = first.locator('[data-slot="analytical-table-pop-in-value"]')
   await expect(header).toHaveText("Inventory category:")
   await expect(value).toHaveText("Shelter")
-  await expect(first).toHaveAccessibleName("Product Alpine Tent Inventory category: Shelter")
+  // WCR useA11y.setCellProps prepends the main column header to the pop-in name
+  // only on the Apple path selected by useCanUseVoiceOver.
+  const voiceOver = await page.evaluate(() => /Mac|iPhone|iPad|iPod/.test(navigator.platform))
+  await expect(first).toHaveAccessibleName(
+    voiceOver ? "Product Alpine Tent Inventory category: Shelter" : "Alpine Tent Inventory category: Shelter",
+  )
   const refs = (await first.getAttribute("aria-labelledby"))?.split(" ")
   expect(refs).toContain(await header.getAttribute("id"))
   expect(refs).toContain(await value.getAttribute("id"))
@@ -307,7 +312,10 @@ for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_
       for (const path of [`/index.html?fixtures&ref=wcr&${query}`, `/wcr.html?${query}`]) {
         await page.goto(path)
         await expect(page.locator("html")).toHaveAttribute("data-ready", "true")
+        // Keep full violation details. Axe's final report only needs a
+        // representative node for each rule's other outcomes.
         const result = await new AxeBuilder({ page }).include('[data-fixture^="analytical-table-"]')
+          .options({ resultTypes: ["violations"] })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze()
         if (!path.startsWith("/wcr.html")) {
           expect(result.violations, path).toEqual([])
