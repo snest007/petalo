@@ -256,7 +256,7 @@ test("ratchet retains removed cases and assigns every real component group", asy
   const { caseOwner, staleCaseCoverage } = await import("./a11y-tree-baseline")
   expect(caseOwner("sapui5-adapt-filters-dialog-group")).toBe("P4")
   expect(caseOwner("shellbar-search-scopes")).toBe("P6")
-  expect(caseOwner("table-loading")).toBe("P3")
+  expect(caseOwner("table-loading")).toBe("P3b")
   expect(caseOwner("calendar-legend")).toBe("P2a")
   expect(caseOwner("date-picker-phone")).toBe("P2a")
   expect(caseOwner("date-range-picker-phone")).toBe("P2a2")
