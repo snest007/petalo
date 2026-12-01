@@ -3,6 +3,15 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-02 — Start the List and Tree extension rollout
+
+The owner scheduled [X12 List](tasks/X12-list-extension.md) followed by
+[X13 Tree](tasks/X13-tree-extension.md) after P3b. P1 can advance against its
+own files during this rollout. List uses Button for its detail action, so a
+P1 Button change requires a List check on the latest integration candidate.
+The [approved contract](../extension-contract.md) sets the tiers and
+requires a consumer-backed reason for each additional content or layout API.
+
 ## 2026-12-01 — Split the remaining data parity work into P3b
 
 The owner approved [P3b](tasks/done/P3b-parity-list-tree-tables-uploads.md) after P3
