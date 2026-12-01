@@ -9,8 +9,20 @@ How to select, dispatch and hand off a card. Any agent can take either session r
 - **Card session** — implements one card and hands back a committed branch from its own worktree.
 - **Orchestrator / reviewer** — picks cards, writes prompts and follow-up cards, reviews isolated merge candidates
   and advances local `main`. Component implementation belongs to the card session.
-- **Owner** — starts sessions, pastes prompts and final messages between them, decides anything marked
-  "owner's decision", authorizes pushes.
+- **Owner** — sets priorities and the delivery point, decides anything marked "owner's decision", and authorizes
+  pushes.
+
+## Serial work
+
+- Use the active project chat to advance work and report progress. The same chat can carry out both roles for a
+  serial card. When the delivery point includes local integration, switch to the reviewer role after the implementation
+  return and use a separate worktree. Arrange an independent reviewer when the card requires one. See
+  [INTEGRATION.md](INTEGRATION.md).
+- At a meaningful checkpoint, briefly report the card status, next action and its owner, and any downstream
+  dependency or owner decision. Distinguish a passing stage, card acceptance, and integration into local `main`.
+  Continue with the next authorized step within the same card and verification budget after the update.
+- End the run when it reaches the agreed delivery point, the card's return conditions require it, or further
+  authorized progress depends on resolving a blocker or an owner decision.
 
 ## Picking cards
 
@@ -28,15 +40,16 @@ The card file carries the scope and any review findings, so prompts stay short.
 
 **New card**
 ```text
-Read AGENTS.md, then do card <ID> (docs/plan/tasks/<file>.md). Worktree .worktrees/<ID>, branch codex/<ID> from local main.
+Read AGENTS.md, then do card <ID> (docs/plan/tasks/<file>.md). Worktree .worktrees/<ID>, branch codex/<ID> from local main. Continue until <ready for review or merged into local main>.
 ```
 
 **Follow-up card** (same branch, after the reviewer committed the card with its "Review findings" to main)
 ```text
-Read AGENTS.md, then continue on codex/<ID> in .worktrees/<ID> with card <IDb> (merge local main first; the card's Review findings section says where to start).
+Read AGENTS.md, then continue on codex/<ID> in .worktrees/<ID> with card <IDb>. Merge local main first and start with the card's Review findings. Continue until <ready for review or merged into local main>.
 ```
 
-Test scripts choose free ports. Prompts need the card path and branch.
+Choose one delivery point in each prompt. For long-running Codex work, the same prompt can be used with `/goal`.
+Test scripts choose free ports.
 
 ## Card session flow (summary of AGENTS.md)
 
@@ -56,8 +69,9 @@ Test scripts choose free ports. Prompts need the card path and branch.
 
 ## After a card returns
 
-The reviewer follows [INTEGRATION.md](INTEGRATION.md) to verify the branch. If a follow-up is needed, hand the owner
-its one-line prompt once the card and its findings are on local `main`.
+When local integration is the agreed delivery point, the orchestrator takes the return through the review process.
+If review calls for a follow-up, put the findings in its card and report the next action once the follow-up card and
+its findings are on local `main`. See [INTEGRATION.md](INTEGRATION.md).
 
 ## Milestones and pushing
 
