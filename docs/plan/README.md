@@ -9,7 +9,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
 | P (accessibility and localization parity) | P1, P2, P4–P6 | [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. Other P cards follow the Calendar chain. |
-| X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
+| X (extension rollout) | X12, X13 and remaining candidates | [X12 List](tasks/X12-list-extension.md) follows P3b. [X13 Tree](tasks/X13-tree-extension.md) follows X12. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
 | A–D, F–G | — | Complete. E9 was cancelled. |
@@ -127,6 +127,8 @@ Turn candidates into S or M cards as each group is scheduled. Start after its P 
 scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P3b → X12 → X13.
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
+- [ ] [X12 List](tasks/X12-list-extension.md) — M (after P3b)
+- [ ] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
 
 <details>
 <summary>Extension rollout candidates X1–X40</summary>
@@ -152,10 +154,6 @@ scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P
 - [ ] **X10 Colour pickers** — M, after P2; apply the inventory tiers to `color-palette`, `color-palette-popover`, `color-picker`, preserving defaults and validating owned parts, locale and installed consumers.
 
 - [ ] **X11 Time and picker field** — M, after P2; apply the inventory tiers to `time-picker`, `picker-field`, preserving defaults and validating owned parts, locale and installed consumers.
-
-- [ ] **X12 List** — M, after P3b; apply the inventory tiers to `list`, preserving defaults and validating owned parts, locale and installed consumers.
-
-- [ ] **X13 Tree** — M, after P3b; apply the inventory tiers to `tree`, preserving defaults and validating owned parts, locale and installed consumers.
 
 - [ ] **X14 Table** — M, after P3b; apply the inventory tiers to `table`, preserving defaults and validating owned parts, locale and installed consumers.
 
