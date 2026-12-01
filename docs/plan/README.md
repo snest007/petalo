@@ -11,7 +11,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | P (accessibility and localization parity) | P1–P6 | The remaining P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
-| E (quality infrastructure) | — | E13 and E13b completed and merged locally. |
+| E (quality infrastructure) | [E14](tasks/E14-workflow-tooling.md) | Verify WCR fixture selection and prepare reviewed merge candidates. |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 
 The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
@@ -292,6 +292,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E12 Slim AGENTS.md without losing a rule](tasks/done/E12-slim-agents-md.md) — S (text only; any time, not in parallel with another card that edits AGENTS.md)
 - [x] [E13 Diagnose Linux CI accessibility failures](tasks/done/E13-linux-ci-accessibility-reproduction.md) — S (after H14 publication), [findings](returns/done/E13.md)
 - [x] [E13b Resolve AnalyticalTable scan timeouts](tasks/done/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch), [verification](returns/done/E13b.md)
+- [ ] [E14 WCR fixture ownership and merge candidate preparation](tasks/E14-workflow-tooling.md) — S (after P2a2)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 
