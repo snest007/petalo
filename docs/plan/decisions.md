@@ -3,6 +3,14 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-01 — Advance serial cards from one project chat
+
+The owner approved using one project chat to advance serial work and see progress. During P2a2, the run ended at the
+DateRangePicker checkpoint. The owner had to prompt it to start DateTimePicker, the next step already listed in the
+update. The serial workflow makes that checkpoint a progress update and gives each run an explicit delivery point.
+P2a demonstrated review and integration from a separate worktree in the same chat. See the
+[serial workflow](RUN.md#serial-work) and the [P2a integration record](returns/done/P2a.md#integration-verification).
+
 ## 2026-12-01 — Keep disabled DatePicker closed on F4
 
 The owner approved an exact rule 9 exception for the two disabled icon
