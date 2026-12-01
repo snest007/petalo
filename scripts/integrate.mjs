@@ -95,7 +95,7 @@ function scopeOf(branch, tip = branch) {
     const owner = ownedComponent(file) ?? REVIEW_OWNED.map((re) => file.match(re)?.[1]).find(Boolean)
     // The card must name the component as a file/path ("registry/ui/<owner>.tsx", "<owner>.css",
     // "tests/<owner>.spec.ts", "`<owner>`"), not just use the word in prose ("…opens a button").
-    const named = owner && new RegExp(`(^|[\\s\`/(])${owner.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.(tsx?|css|json|js|spec\\.ts|ui5\\.ts)|\`|/)`, "m").test(card?.text ?? "")
+    const named = owner && new RegExp(`(^|[\\s\`/(])${owner.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.(?:(?:(?:spec|ui5|wcr|cases|stories)\\.)?tsx?|css|json|js)|\`|/)`, "m").test(card?.text ?? "")
     if (named) return { file, verdict: "ok", why: `owned by ${owner}` }
     const base = file.split("/").pop()
     if (messages.includes(file) || messages.includes(base)) return { file, verdict: "called-out", why: "named in a commit message" }
@@ -201,13 +201,15 @@ if (cmd === "prepare") {
   // Preserve installed-consumer and recorded-page evidence at integration milestones.
   const ok = install.ok && milestone.ok && smoke.ok && usageBuild.ok
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
+  const upstream = sh(["git", "rev-parse", "--verify", "--quiet", "main@{upstream}"], { allowFail: true })
+  const range = upstream.ok ? [`${upstream.out}..main`] : ["-1", "main"]
+  const merges = git(["log", "--first-parent", "--merges", "--format=- %h %s", ...range, "--"])
   const report = [
     `# Integration report — ${date}`, "",
     `main: ${git("rev-parse --short main")} — ${git("log -1 --format=%s main")}`,
     `Result: **${ok ? "PASS" : "FAIL"}**`, "",
-    `main before merging: ${existsSync(join(OUT, "main-before.txt")) ? readFileSync(join(OUT, "main-before.txt"), "utf8").trim() : "(unknown)"}`,
-    "", "## Branches merged in this integration", "",
-    existsSync(join(OUT, "merged.txt")) ? readFileSync(join(OUT, "merged.txt"), "utf8").trim().split("\n").map((b) => `- ${b}`).join("\n") : "- (none recorded)",
+    upstream.ok ? `## Local merges ahead of upstream ${upstream.out.slice(0, 12)}` : "## Latest merge on local main",
+    "", merges || "(none)",
     "", "## Verification", "",
     `- install: ${install.ok ? "PASS" : "FAIL"} | Log: .integration/install.log`,
     milestone.out,
@@ -242,7 +244,7 @@ if (cmd === "prepare") {
     console.log(`✔ removed ${b}${path ? ` and worktree ${path}` : ""}`)
   }
   sh("git worktree prune")
-  // The integration is finished: next one starts with a fresh record.
+  // Remove records left by older versions of the direct-to-main merge command.
   for (const f of ["merged.txt", "main-before.txt"]) if (existsSync(join(OUT, f))) rmSync(join(OUT, f))
 } else {
   fail(`Unknown command "${cmd}". See the header of scripts/integrate.mjs.`)

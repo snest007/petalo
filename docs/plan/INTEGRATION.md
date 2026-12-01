@@ -68,8 +68,8 @@ before drafting a third follow-up. Record the decision in [decisions.md](decisio
 1. In a clean, separate orchestrator worktree based on current local `main`, run
    `node scripts/integrate.mjs merge <reviewed-branch>`. This checks the named local branch's scope and prepares
    its exact commit as an uncommitted merge candidate. Resolve conflicts in this worktree, keep both sides of shared
-   inventory additions, and regenerate with `pnpm generate && pnpm registry:build`. If two cards touched a component file, preserve both behaviours and
-   run both cards' specs.
+   inventory additions, and regenerate with `pnpm generate && pnpm registry:build`. If two cards touched a component
+   file, preserve both behaviours and run both cards' specs.
 2. Verify the candidate before advancing `main`. Repeat scoped Tier 2 where it applies under the
    [verification budget](../../AGENTS.md#verification-budget). Use `pnpm test:summary` to check merge impact with the
    card's specs and affected inventory checks (`tests/a11y-tree*.spec.ts`, `tests/i18n.spec.ts`,
@@ -115,7 +115,8 @@ At the end of a wave, after about 3–5 merged cards, or when the owner asks to 
    listed by `plan-check`.
 
 For integration milestones requiring installed-consumer and recorded-usage proofs, `node scripts/integrate.mjs verify`
-wraps the milestone command on clean local `main` and writes `.integration/REPORT.md`.
+wraps the milestone command on clean local `main` and writes `.integration/REPORT.md`. The report lists first-parent
+merges ahead of the local upstream-tracking ref, or the latest merge when no upstream is configured.
 
 ## 7. Report to the owner
 
