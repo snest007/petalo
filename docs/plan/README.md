@@ -127,7 +127,7 @@ Turn candidates into S or M cards as each group is scheduled. Start after its P 
 scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P3b → X12 → X13.
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
-- [ ] [X12 List](tasks/X12-list-extension.md) — M (after P3b)
+- [x] [X12 List](tasks/X12-list-extension.md) — M (after P3b)
 - [ ] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
 
 <details>
