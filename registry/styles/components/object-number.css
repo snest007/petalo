@@ -43,10 +43,6 @@
   white-space: nowrap;
   font-family: var(--sapFontLightFamily);
 }
-/* SAPUI5 renders the unit after a space inside the number text. */
-.fiori-object-number__text + .fiori-object-number__unit::before {
-  content: "\00a0";
-}
 .fiori-object-number[data-emphasized] .fiori-object-number__text {
   font-weight: bold;
 }

@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
+import { compareObjectDisplay } from "./object-display-native"
 
 const sapui5Port = Number(process.env.SAPUI5_PORT ?? 4174)
 const cases = [
@@ -8,6 +9,17 @@ const cases = [
   ["zh-CN", "zh-CN", "ltr"],
   ["ar-EG", "ar", "rtl"],
 ] as const
+
+test("ObjectNumber emphasized, state, inverted and large displays match pinned OpenUI5 pixels", async ({ page }, info) => {
+  test.setTimeout(360_000)
+  await compareObjectDisplay(page, sapui5Port, "ObjectNumber", [
+    { number: "379.99", unit: "USD" },
+    { number: "12,897.00", unit: "EUR", emphasized: false },
+    { number: "-25.00", unit: "EUR", state: "Error" },
+    { number: "1,200", unit: "PC", state: "Success", inverted: true },
+    { number: "379.99", unit: "USD", large: true },
+  ], info)
+})
 
 async function references(target: Locator, attribute: "aria-labelledby" | "aria-describedby") {
   return target.evaluate((element, name) => {

@@ -107,7 +107,8 @@ function ObjectNumber({
       {...props}
     >
       <span className="fiori-object-number__inner">
-        <span id={`${id}-number`} className="fiori-object-number__text">{shownNumber}</span>
+        {/* OpenUI5 ObjectNumberRenderer.renderText adds _getSpaceSeparator in the number span. */}
+        <span id={`${id}-number`} className="fiori-object-number__text">{shownNumber}{hasUnit ? " " : null}</span>
         {hasUnit && <span id={`${id}-unit`} className="fiori-object-number__unit">{unit}</span>}
       </span>
       {hasNumber && emphasized && <span id={`${id}-emphasized`} className="sr-only">{resolvedTexts.emphasized}</span>}
