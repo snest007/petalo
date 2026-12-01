@@ -1,6 +1,7 @@
-# P2a DatePicker checkpoint
+# P2a acceptance return
 
-Calendar is complete at `537de22`. DatePicker remains open on `codex/P2a`.
+Calendar and DatePicker passed card acceptance on `codex/P2a`.
+The branch is ready for independent review. Integration into local main is pending.
 
 ## Verified DatePicker changes
 
@@ -633,16 +634,60 @@ pixel checks with zero failures, flakes, skips or retries. Full main and
 Storybook suite runs and CI pushes were zero for these two approvals.
 Logs are under `.integration/P2a/split-disabled/`.
 
-## Remaining work
+## DatePicker phone tree closeout
 
-DatePicker retains 52 records in the three Phone LTR whole-page cases.
-The phone follow-up should compare the actual
-dialog as the primary surface while explicitly checking the covered
-field, opener and live regions on the surrounding page. The current
-phone reports save both captures. Their dialog-only differences include
-native focus guards, the idle polite outlet and the validation icon
-wrapper. Verify the remaining semantics before changing fingerprints.
+The three phone fixtures now pair the live modal roots exposed by
+`ResponsivePopoverTemplate.js`. SAP's whole-page snapshot starts
+with an idle global alert while Petalo's starts with the dialog.
+Positional comparison of those roots produced the remaining 52 records.
+
+The test saves both unmodified body trees and checks the surrounding
+controls separately. SAP exposes the covered textbox and Close Picker
+button along with two idle global alerts. The test checks their names,
+value, states, description relation and live attributes. Petalo's modal
+hides the background from the accessibility tree. The backing DOM checks
+the name, value, popup role, validation description and Close Picker
+button. Both sides verify the dialog name, modal state and initial focus
+on Previous Month.
+
+The modal comparison retains Header, Content, Footer, validation text,
+Calendar, Cancel and the assertive selection outlet. The fixture
+allowances verify the exact native focus guards, Cancel form and text
+wrappers, negative-state icon wrapper and empty polite outlet before
+normalization. `Popup.js:_registerInvisibleMessageRegion` allocates
+the polite and assertive outlets. `DayPicker.js:_updateSelectedDates`
+uses the assertive outlet, which the existing selection regression
+observes while connected. The Calendar year shortcut correction checks
+the same invalid `Shift + F4` value as the desktop case.
+The comparer checks Radix's focus fallback and the native dialog's
+absence of a root tabindex separately.
+
+The fresh capture covered all 1,295 cases and 16,318 retained
+fingerprints. The only old-baseline failures were stale P2a records:
+17 in the named case, 17 in the default title and 18 in negative.
+The scoped prune removes all 52. Calendar and DatePicker now have
+zero owning tree records and zero accessibility audit gaps.
+The only localization gap is the documented absent SAP feature
+`DatePicker.showClearIcon` (`INPUT_CLEAR_ICON_ACC_NAME`).
+The full capture and repeat-scoped logs are under
+`.integration/P2a/phone-closeout/` and `test-results/`.
+
+## Final verification
+
+- Generate, typecheck, Registry build, Storybook build and both audit ratchets passed.
+- Two focused rounds passed 12 phone-dialog, selection announcement and disabled interaction checks.
+- Full main passed 2,123 checks. Full Storybook passed 4,760 checks.
+  Two scoped Calendar and DatePicker Storybook runs passed 278 checks.
+  These runs had zero failures, flakes, skips and retries.
+- Six matrices matched 16,318 retained fingerprints across 1,295 cases
+  after the prune. Two additional AnalyticalTable RTL cases in the full
+  run also had zero tree differences.
+- Full main and full Storybook each ran once in this closeout. CI pushes
+  were zero. The verification budget uses the full-suite fallback for
+  shared files. The card and this note remain in place for reviewer archival.
+
+## Integration checks
+
 Review P2's shared phone opener in the joint candidate before integration.
-
-Both deferred components are tracked in [P2a2](../tasks/P2a2-parity-range-datetime-pickers.md).
-P2a stays open for the DatePicker phone comparison.
+The [P2a2 card](../tasks/P2a2-parity-range-datetime-pickers.md) owns
+DateRangePicker and DateTimePicker. Both parity cards precede H6.

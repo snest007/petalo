@@ -299,7 +299,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 }
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
-type Allowed = { navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -732,6 +732,23 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.inputPhoneAlerts) {
       if (!id.startsWith("input-suggestions-phone")) throw new Error("Empty phone outlets allowance is specific to Input")
       removeEmptyInputPhoneAlerts(native)
+    }
+    if (allowed?.datePickerPhonePoliteAlert) {
+      if (!/^phone\/ltr\/date-picker-phone(?:-default-title|-negative)?$/.test(key)) {
+        throw new Error("Idle polite outlet allowance applies only to the paired DatePicker phone dialogs")
+      }
+      const [dialog] = native.ax as { role: string; children: unknown[] }[]
+      const [snapshot] = native.snapshot
+      expect(dialog.role).toBe("dialog")
+      expect(snapshot.role).toBe("dialog")
+      // Popup.js:_registerInvisibleMessageRegion creates both outlets.
+      // DayPicker.js:_updateSelectedDates uses Assertive, which stays compared.
+      expect(dialog.children.at(-2)).toEqual({
+        role: "alert", name: "", properties: { atomic: true, live: "polite", relevant: "additions text" }, children: [],
+      })
+      expect(snapshot.children.at(-2)).toEqual({ role: "alert", states: [], children: [] })
+      dialog.children.splice(-2, 1)
+      snapshot.children.splice(-2, 1)
     }
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")

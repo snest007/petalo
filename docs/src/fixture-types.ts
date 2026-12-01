@@ -52,6 +52,8 @@ type FixtureA11yDiff = {
   messageBoxNameRef?: true
   /** InputSuggestionsTemplate's phone Dialog allocates empty Popup announcement outlets. */
   inputPhoneAlerts?: true
+  /** The DatePicker phone Dialog uses the assertive outlet for selection. */
+  datePickerPhonePoliteAlert?: true
   /** PopoverTemplate's nested banner appears as a group in the desktop Input. */
   inputSuggestionBanner?: { ax: string; snapshot: string }
   /** Only exact, closed PopupTemplate shells painted in place by the fixture. */

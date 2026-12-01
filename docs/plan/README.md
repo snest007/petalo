@@ -108,7 +108,7 @@ Register Wave H components under the P group for their demo category. Apply
 [new-component acceptance](../../AGENTS.md#definition-of-done-every-card) to any proposed baseline entry.
 
 - [ ] [P1 Actions and text/choice fields](tasks/P1-parity-actions-fields.md) — L (after E4, E5)
-- [ ] [P2a Calendar and DatePicker](tasks/P2a-parity-calendar-date-pickers.md) — L (after E4, E5; **first**)
+- [x] [P2a Calendar and DatePicker](tasks/P2a-parity-calendar-date-pickers.md) — L (after E4, E5; **first**)
 - [ ] [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [ ] [P3 Data (incl. custom-content announcements)](tasks/P3-parity-data.md) — L (after E4, E5)
