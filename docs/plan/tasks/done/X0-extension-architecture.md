@@ -24,7 +24,7 @@ structural layer is what this card designs.
 - `docs/plan/tasks/done/H1-analytical-table-foundation.md` → "Extension contract". This is the deepest contract in the
   plan so far: instance access, controlled state, content-only render slots, styling hooks, prop getters with owned
   ARIA filtered out. Start from it and generalise it; don't contradict it.
-- `docs/plan/tasks/H6-calendar-extension-points.md`, `H6b-…`, `H6c-…`: the Calendar extension points planned so far.
+- `docs/plan/tasks/done/H6-calendar-extension-points.md`, `H6b-…`, `H6c-…`: the Calendar extension points planned so far.
 - `docs/spikes/fiscal-calendar/`: the gaps (G1–G6) and the "Outside Calendar" needs.
 - AGENTS.md rules 3, 5, 7, 9 and 10: ownership, texts, public API stability, accessibility, localization.
 - External models (read their docs; **don't add dependencies**):
@@ -105,7 +105,7 @@ Apply the contract to `Calendar` and the date pickers concretely:
 
 ## Deliverable 4 — plan updates (drafts for the owner)
 
-- Rewrite `docs/plan/tasks/H6-calendar-extension-points.md` to implement the approved Calendar design. Rewrite H6b as
+- Rewrite `docs/plan/tasks/done/H6-calendar-extension-points.md` to implement the approved Calendar design. Rewrite H6b as
   well if the design absorbs it. Keep H6c.
 - Add a note to `H1-analytical-table-foundation.md`: its extension contract conforms to `docs/extension-contract.md`,
   and any differences are listed.

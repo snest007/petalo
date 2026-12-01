@@ -18,7 +18,7 @@ import {
 } from "@/lib/fiori-dates"
 import { appointment2 } from "@/lib/fiori-icons"
 import { useIsPhone } from "@/lib/use-is-phone"
-import { Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement, type CalendarLabels, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement, calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type SpecialDate } from "@/components/ui/calendar"
 import { createPortal } from "react-dom"
 import type { ValueState } from "@/components/ui/input"
 import { examplePlaceholder, PickerField } from "@/components/ui/picker-field"
@@ -63,6 +63,11 @@ type DatePickerProps = Omit<React.ComponentProps<"input">, "value" | "defaultVal
   onOpenChange?: (open: boolean) => void
   wrapperClassName?: string
   calendarLabels?: Partial<CalendarLabels>
+  /** @experimental Configure the calendar content, layout, texts and paging.
+   * The date field owns value, focus, locale, bounds and opening/closing.
+   * The optional selection observer runs after the field action.
+   */
+  calendarProps?: CalendarFieldProps
   /** Closed icon tooltip and touch button name. */
   openIconLabel?: string
   /** Open icon tooltip and touch button name. */
@@ -213,6 +218,7 @@ function DatePicker({
   onOpenChange,
   placeholder,
   calendarLabels,
+  calendarProps,
   openIconLabel,
   closeIconLabel,
   pickerLabel,
@@ -320,6 +326,7 @@ function DatePicker({
     >
       {s.open && (
         <Calendar
+          {...calendarFieldExtensions(calendarProps)}
           autoFocus={!phone}
           className="fiori-date-picker__calendar"
           locale={locale}
@@ -340,6 +347,7 @@ function DatePicker({
             // delivered. Keep the committed announcement connected until then.
             if (phone) queueMicrotask(() => s.setOpen(false))
             else s.setOpen(false)
+            calendarProps?.onSelectedDatesChange?.(dates.map(date => new Date(date)))
           }}
         />
       )}

@@ -4,6 +4,7 @@ import { Calendar, CalendarLegend, CalendarLegendItem, type CalendarSelectionMod
 import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
 
 import { defineDemo } from "./types"
+import { FiscalCalendarExample } from "../../spikes/calendar-composition/production"
 
 const today = new Date()
 const at = (offset: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset)
@@ -12,6 +13,7 @@ function CalendarDemo() {
   const [mode, setMode] = React.useState<CalendarSelectionMode>("single")
   const [dates, setDates] = React.useState<Date[]>([])
   return (
+    <>
     <div id="calendar-demo" className="flex flex-wrap items-start gap-6">
       <Calendar
         key={mode}
@@ -58,6 +60,15 @@ function CalendarDemo() {
         </p>
       </div>
     </div>
+    <section className="mt-8 space-y-3">
+      <h3>Customise</h3>
+      <p>Calendar extension points are experimental. Use <code>classNames</code> for Calendar parts and use
+        <code>renderDay</code> for content inside an owned day cell. Append an accessible name with <code>getDayLabel</code>.</p>
+      <p>A structural <code>components</code> replacement receives <code>defaultContent</code>. Use the exported
+        Calendar parts and <code>useCalendar</code> to arrange rows and cells with the owned keyboard and accessibility behavior.</p>
+      <FiscalCalendarExample />
+    </section>
+    </>
   )
 }
 

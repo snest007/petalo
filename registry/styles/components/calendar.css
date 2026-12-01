@@ -126,6 +126,7 @@
 }
 .fiori-calheader-middlebtn:focus-visible:after,
 .fiori-calheader-arrowbtn:focus-visible:after {
+  pointer-events:none;
   content:"";
   display:var(--fiori-calendar-header-middle-button-focus-after-display);
   width:var(--fiori-calendar-header-middle-button-focus-after-width);
@@ -243,6 +244,7 @@
   background:var(--sapList_Hover_Background);
 }
 .fiori-dp-item:focus-visible:after {
+  pointer-events:none;
   content:"";
   border:var(--fiori-daypicker-item-not-selected-focus-border);
   position:absolute;
@@ -251,6 +253,7 @@
   border-radius:var(--fiori-daypicker-item-border-radius-focus-after);
 }
 .fiori-dp-item.fiori-dp-item--now:before {
+  pointer-events:none;
   position:absolute;
   inset:var(--fiori-daypicker-item-now-not-selected-inset);
   border:.125rem solid var(--fiori-daypicker-item-now-border-color);
@@ -521,6 +524,7 @@
   opacity:.5;
 }
 .fiori-mp-item:focus-visible:after {
+  pointer-events:none;
   content:"";
   position:absolute;
   inset:.0625rem;
@@ -590,6 +594,7 @@
   opacity:.5;
 }
 .fiori-yp-item:focus-visible:after {
+  pointer-events:none;
   content:"";
   position:absolute;
   inset:.0625rem;
@@ -659,6 +664,7 @@
   opacity:.5;
 }
 .fiori-yrp-item:focus-visible:after {
+  pointer-events:none;
   content:"";
   position:absolute;
   inset:.0625rem;

@@ -16,6 +16,12 @@ function DateTimePickerDemo() {
       <p className="mt-4 text-(length:--sapFontSmallSize) text-(--sapContent_LabelColor)">
         Choose a day and a time, then OK. Committed: <span data-testid="date-time-picker-value">{value || "—"}</span>
       </p>
+      <section className="mt-6 space-y-2">
+        <h3>Customise</h3>
+        <p>Experimental <code>calendarProps</code> forwards Calendar classes, layout, rendering, labels and
+          paging. The field controls selection, formatting, locale, bounds and popup focus. The Calendar selection
+          callback observes the field action.</p>
+      </section>
     </>
   )
 }

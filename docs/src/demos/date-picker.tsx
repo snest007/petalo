@@ -35,6 +35,12 @@ function DatePickerDemo() {
         Committed: <span data-testid="date-picker-value">{value || "—"}</span> ·{" "}
         <span data-testid="date-picker-date">{date ? date.toDateString() : "—"}</span>
       </p>
+      <section className="mt-6 space-y-2">
+        <h3>Customise</h3>
+        <p>Experimental <code>calendarProps</code> forwards Calendar classes, layout, rendering, labels and
+          paging. The field controls selection, formatting, locale, bounds and popup focus. The Calendar selection
+          callback observes the field action.</p>
+      </section>
     </>
   )
 }

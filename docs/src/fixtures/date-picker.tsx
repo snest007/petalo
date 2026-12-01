@@ -1,13 +1,53 @@
+import * as React from "react"
 import { FioriLocaleProvider } from "@/lib/fiori-locale"
 import de from "../../../registry/i18n/de.json"
 import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
-import { Calendar } from "@/components/ui/calendar"
+import { Calendar, type CalendarFieldProps, type CalendarProps } from "@/components/ui/calendar"
 import { DatePicker } from "@/components/ui/date-picker"
+import { DateRangePicker } from "@/components/ui/date-range-picker"
+import { DateTimePicker } from "@/components/ui/date-time-picker"
 import type { ValueState } from "@/components/ui/input"
 import { PickerPopoverBody } from "@/components/ui/picker-field"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
+
+type ExtensionFieldKind = "date-picker" | "date-range-picker" | "date-time-picker"
+
+export function calendarExtensionField(kind: ExtensionFieldKind) {
+  const { only, locale } = readPageOptions()
+  return only === `${kind}-value` && new URLSearchParams(location.search).has("calendar-field-extension")
+    ? <CalendarFieldExtensionProbe kind={kind} locale={locale} />
+    : null
+}
+
+function CalendarFieldExtensionProbe({ kind, locale }: { kind: ExtensionFieldKind; locale?: string }) {
+  const initial = kind === "date-time-picker" ? "2024-03-12 15:25:40" : kind === "date-range-picker" ? "2024-03-12 - 2024-03-14" : "2024-03-12"
+  const [value, setValue] = React.useState(initial)
+  const [events, setEvents] = React.useState<string[]>([])
+  const outside = new Date(2050, 0, 1)
+  const calendarProps: CalendarFieldProps & Partial<CalendarProps> = {
+    focusedDate: outside, defaultFocusedDate: outside, selectedDates: [outside], defaultSelectedDates: [outside],
+    selectionMode: "multiple", initialPicker: "yearrange", picker: "year", selectionLevel: "year",
+    locale: "ja-JP", firstDayOfWeek: 3, minDate: outside, maxDate: outside, autoFocus: false,
+    itemPicker: { items: [{ key: 1, text: "Foreign item" }], rowSize: 1, label: "Foreign item grid" },
+    classNames: { DayCell: "extension-day-cell" },
+    renderDay: day => <span data-calendar-content-locale={day.locale}>{day.defaultContent}</span>,
+    getDayLabel: day => day.date.getDate() === 18 ? "Warehouse delivery day" : "",
+    onSelectedDatesChange: dates => setEvents(old => [...old, `calendar:${dates.map(date => date.getDate()).join(",")}`]),
+  }
+  const common = {
+    value, locale, calendarProps, "aria-label": "Booking value", pickerLabel: "Booking calendar",
+    minDate: new Date(2024, 2, 10), maxDate: new Date(2024, 2, 26),
+    onValueChange: (next: string) => { setValue(next); setEvents(old => [...old, `field:${next}`]) },
+  }
+  return <div id={`${kind}-extension-probe`}>
+    {kind === "date-picker" && <DatePicker {...common} formatPattern="yyyy-MM-dd" />}
+    {kind === "date-range-picker" && <DateRangePicker {...common} formatPattern="yyyy-MM-dd" />}
+    {kind === "date-time-picker" && <DateTimePicker {...common} formatPattern="yyyy-MM-dd HH:mm:ss" />}
+    <output data-testid="calendar-field-events">{events.join("|")}</output>
+  </div>
+}
 
 export type PickerFieldFixture = { locale?: string; pattern?: string; value?: string; placeholder?: string; valueState?: ValueState; disabled?: boolean; readOnly?: boolean; popover?: boolean }
 
@@ -52,6 +92,8 @@ export function datePickerFixtureMessage() {
 // March 2024 so no day is marked as today; the negative one adds the value state header.
 // Localized cases own their provider and filtering; shared fixture routing stays unchanged.
 const renderFixture: import("../fixture-types").FixtureSet<PickerFieldFixture>["react"] = ({ value, popover, pattern, ...p }) => {
+  const extension = calendarExtensionField("date-picker")
+  if (extension) return extension
   if (popover) return (
     <div className="overflow-hidden p-3">
       <div className={popoverSurface}>

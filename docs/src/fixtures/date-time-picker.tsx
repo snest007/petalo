@@ -9,7 +9,7 @@ import { useFioriLocale } from "@/lib/fiori-locale"
 import { PickerPopoverBody } from "@/components/ui/picker-field"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
-import { fieldCases, popoverSurface, type PickerFieldFixture } from "./date-picker"
+import { calendarExtensionField, fieldCases, popoverSurface, type PickerFieldFixture } from "./date-picker"
 
 export function dateTimePickerFixtureAria() {
   if (readPageOptions().only !== "date-time-picker-value") return
@@ -142,6 +142,8 @@ export default defineFixtures<PickerFieldFixture>({
 })
 
 function DateTimeField({ value, pattern, ...props }: Omit<PickerFieldFixture, "popover">) {
+  const extension = calendarExtensionField("date-time-picker")
+  if (extension) return extension
   const aria = dateTimePickerFixtureAria()
   const field = <DateTimePicker formatPattern={pattern ?? PATTERN} wrapperClassName="w-(--w)" defaultValue={value}
     id={aria?.fieldId} aria-label={!aria ? "Date and time" : aria.mode === "direct" ? aria.name : undefined}

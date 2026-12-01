@@ -6,7 +6,7 @@ import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
-import { fieldCases, type PickerFieldFixture } from "./date-picker"
+import { calendarExtensionField, fieldCases, type PickerFieldFixture } from "./date-picker"
 
 export function dateRangePickerFixtureAria() {
   if (readPageOptions().only !== "date-range-picker-value") return
@@ -63,6 +63,8 @@ export default defineFixtures<PickerFieldFixture>({
   ],
   cases: fieldCases("date-range-picker", "Mar 5, 2024 - Mar 14, 2024"),
   react: ({ value, popover: _popover, ...props }) => {
+    const extension = calendarExtensionField("date-range-picker")
+    if (extension) return extension
     const aria = dateRangePickerFixtureAria()
     const field = <DateRangePicker
       wrapperClassName="w-(--w)"

@@ -1,8 +1,9 @@
+import * as React from "react"
 import { FioriLocaleProvider } from "@/lib/fiori-locale"
 import de from "../../../registry/i18n/de.json"
 import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
-import { Calendar, CalendarLegend, CalendarLegendItem, type CalendarPicker, type CalendarSelectionMode, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarLegend, CalendarLegendItem, CalendarNavButton, CalendarRow, useCalendar, type CalendarComponents, type CalendarPartProps, type CalendarPicker, type CalendarSelectionMode, type SpecialDate } from "@/components/ui/calendar"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
 
@@ -18,6 +19,7 @@ export type CalendarFixture = {
   announcementText?: string
   special?: boolean
   legendOnly?: "defaults" | "custom"
+  neutralExtension?: boolean
 }
 
 /** yyyy-MM-dd -> local Date */
@@ -38,7 +40,122 @@ export const SPECIAL: { value: string; type: SpecialDate["type"] }[] = [
 // clock) with today marked, so the marker itself is compared too.
 export const CUSTOM_LEGEND = [{ type: "Type17", text: "Delivery" }, { type: "Type20", text: "Stocktake" }] as const
 
-const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["react"] = ({ locale, dates = [], mode = "single", min, max, hideWeekNumbers, picker, special, announcementText, legendOnly }) => legendOnly ? (
+const neutral = ({ defaultContent }: CalendarPartProps) => <>{defaultContent}</>
+const neutralComponents = { Header: neutral, DayGrid: () => <CalendarGrid />, Grid: neutral, Row: neutral, DayCell: neutral, NavButton: neutral, HeaderButton: neutral, WeekNumber: neutral }
+
+function ProbeHeader({ defaultContent }: CalendarPartProps) {
+  const calendar = useCalendar()
+  return <>{defaultContent}<output hidden data-testid="calendar-facade">{Object.keys(calendar).sort().join(",")}</output></>
+}
+
+function ProbeDayGrid() {
+  const calendar = useCalendar()
+  const day = calendar.dayGrid?.days.find(item => item.isFocused)
+  const props = day && calendar.getCellProps(day.date, { id: "hostile", role: "button", tabIndex: 7, "aria-selected": false, className: "getter-probe" })
+  const week = calendar.dayGrid?.weeks[0]
+  const row = calendar.dayGrid?.rows[0]
+  const roles = [
+    calendar.getGridProps().role,
+    row && calendar.getRowProps(row.key).role,
+    week && calendar.getRowHeaderProps(week).role,
+    calendar.getHeaderButtonProps("month").role,
+  ]
+  return <>
+    <CalendarGrid />
+    <output hidden data-testid="calendar-getter">{JSON.stringify({ role: props?.role, selected: props?.["aria-selected"], tabIndex: props?.tabIndex, className: props?.className, roles })}</output>
+  </>
+}
+
+function ProbeItemGrid() {
+  const model = useCalendar().gridPicker!
+  return <>{Array.from({ length: Math.ceil(model.items.length / model.rowSize) }, (_, rowKey) =>
+    <CalendarRow key={rowKey} rowKey={rowKey}>
+      {model.items.slice(rowKey * model.rowSize, (rowKey + 1) * model.rowSize).map(item =>
+        <CalendarCell key={String(item.key)} item={item} data-testid={`item-${item.key}`} />)}
+    </CalendarRow>)}</>
+}
+
+function AuditHeader() {
+  return <>
+    <CalendarNavButton direction={-1} className="h6-audit-nav">Previous</CalendarNavButton>
+    <CalendarHeaderButton kind="month" className="h6-audit-button">Delivery month</CalendarHeaderButton>
+    <CalendarHeaderButton kind="year-range" className="h6-audit-range">Delivery year range</CalendarHeaderButton>
+    <CalendarNavButton direction={1} className="h6-audit-nav">Next</CalendarNavButton>
+  </>
+}
+
+function AuditGrid() {
+  const calendar = useCalendar()
+  const rows = calendar.dayGrid?.rows ?? []
+  return <CalendarGrid className="h6-audit-grid">
+    {rows.map(row => <CalendarRow key={row.key} rowKey={row.key} className="h6-audit-row">
+      {row.days.map(day => <CalendarCell key={day.date.getTime()} item={day.date} className="h6-audit-cell">
+        <span data-h6-cell-content>{day.defaultContent}</span>
+      </CalendarCell>)}
+    </CalendarRow>)}
+  </CalendarGrid>
+}
+
+function CalendarExtensionProbe({ mode, locale }: { mode: string; locale?: string }) {
+  const [events, setEvents] = React.useState(0)
+  const [revision, setRevision] = React.useState(0)
+  const [focusedKey, setFocusedKey] = React.useState<string | number>(0)
+  const [selectedKeys, setSelectedKeys] = React.useState<(string | number)[]>([])
+  const [picker, setPicker] = React.useState<CalendarPicker>("day")
+  const selected = d("2024-03-12")
+  const itemMode = mode === "items" || mode === "controlled-items"
+  const controlledItems = mode === "controlled-items"
+  const controlledView = mode === "controlled-view"
+  const itemPicker = itemMode ? {
+    items: Array.from({ length: revision === 2 ? 0 : 10 }, (_, index) => ({
+      key: revision * 10 + index, text: `Item ${revision * 10 + index}`, disabled: index === 1, date: selected,
+    })),
+    rowSize: 3, label: "Calendar items",
+    ...(controlledItems ? { focusedKey, onFocusedKeyChange: setFocusedKey, selectedKeys } : {}),
+    onSelectedKeysChange: (keys: (string | number)[]) => setSelectedKeys(keys),
+  } : undefined
+  const components: CalendarComponents = itemMode ? { Header: ProbeHeader, GridPicker: ProbeItemGrid }
+    : mode === "broken" ? { DayGrid: () => <span>Calendar cells without wrappers</span> }
+    : mode === "audit" ? { Header: AuditHeader, DayGrid: AuditGrid }
+    : { Header: ProbeHeader, DayGrid: ProbeDayGrid, DayCell: neutral, HeaderButton: neutral, Legend: neutral, LegendItem: neutral }
+  return <div id="calendar-extension-probe">
+    <span id="calendar-day-description" hidden>Warehouse schedule</span>
+    <Calendar locale={locale} aria-label="Extension calendar" defaultFocusedDate={selected} defaultSelectedDates={[selected]}
+      {...(controlledView ? {
+        picker, onPickerChange: setPicker,
+        labels: { previousShortcut: "Alt+PageUp" },
+        texts: { previousButtonShortcut: "Shift+PageUp", nextButtonShortcut: "Shift+PageDown" },
+      } : {})}
+      classNames={{ Header: "probe-header", DayCell: "probe-part-cell", LegendItem: "probe-legend-item" }}
+      components={components}
+      getDayProps={mode === "custom" ? () => ({
+        role: "button", "aria-selected": false, tabIndex: 7, id: "stolen-day", ref: () => { throw new Error("The hostile ref must never run") },
+        "aria-describedby": "calendar-day-description", className: "probe-consumer-cell", style: { outlineColor: "var(--sapLinkColor)" },
+        onClick: () => setEvents(value => value + 1),
+        onKeyDown: event => { event.preventDefault(); event.stopPropagation(); setEvents(value => value + 1) },
+      }) : undefined}
+      getDayLabel={mode === "custom" ? day => day.date.getDate() === 12 ? "Delivery window" : "" : undefined}
+      renderDay={mode === "custom" ? day => <>{day.defaultContent}<button type="button" className="absolute end-0 top-0" aria-label="Details" data-date="19700101" data-locale={day.locale}>ⓘ</button></> : undefined}
+      renderMonth={item => <span data-testid="calendar-custom-month" data-locale={item.locale}>{mode === "custom" ? item.text.slice(0, 1) : item.defaultContent}</span>}
+      renderYear={item => <span data-testid="calendar-custom-year" data-locale={item.locale}>{mode === "custom" ? "Year" : item.defaultContent}</span>}
+      getPage={(date, direction) => direction < 0 ? null : new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7)}
+      itemPicker={itemPicker}
+      legend={mode === "custom" ? <CalendarLegend hideNonWorkingDay hideSelectedDay hideToday hideWorkingDay>
+        <CalendarLegendItem type="Type01" text="Delivery" marker={<span>◆</span>}><button type="button">Delivery details</button></CalendarLegendItem>
+        <CalendarLegendItem type="Type05" text="Training" />
+      </CalendarLegend> : undefined}
+      specialDates={mode === "custom" ? [{ date: selected, type: "Type01" }, { date: d("2024-03-13"), type: "Type05" }] : undefined}
+    />
+    {itemMode && <><button type="button" onClick={() => setRevision(1)}>Replace items</button><button type="button" onClick={() => setRevision(2)}>Remove items</button></>}
+    <output data-testid="calendar-observer">{events}</output>
+    <output data-testid="calendar-item-selection">{selectedKeys.join(",")}</output>
+  </div>
+}
+
+const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["react"] = ({ locale, dates = [], mode = "single", min, max, hideWeekNumbers, picker, special, announcementText, legendOnly, neutralExtension }) => {
+  const probeMode = neutralExtension && new URLSearchParams(location.search).get("calendar-h6")
+  if (probeMode) return <CalendarExtensionProbe mode={probeMode} locale={readPageOptions().locale} />
+  return legendOnly ? (
     <CalendarLegend hideToday={legendOnly === "custom"} hideSelectedDay={legendOnly === "custom"}
       hideWorkingDay={legendOnly === "custom"} hideNonWorkingDay={legendOnly === "custom"}>
       {legendOnly === "custom" && CUSTOM_LEGEND.map(item => <CalendarLegendItem key={item.type} {...item} />)}
@@ -46,6 +163,7 @@ const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["rea
   ) : (
     <Calendar
       locale={locale}
+      components={neutralExtension ? neutralComponents : undefined}
       aria-label={locale ? "Calendar" : undefined}
       texts={announcementText ? { selected: announcementText } : undefined}
       selectionMode={mode}
@@ -65,6 +183,7 @@ const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["rea
       }
     />
   )
+}
 
 export default defineFixtures<CalendarFixture>({
   name: "calendar",
@@ -130,6 +249,18 @@ export default defineFixtures<CalendarFixture>({
       }
     },
     "calendar-range": {
+      "ignore": [
+        "/ours/ax/0",
+        "/ours/ax/0/children/4",
+        "/ui5/ax/0",
+        "/ui5/ax/0/children/4"
+      ],
+      "reason": "React/DOM difference in calendar: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. Documented UI5 bug: CalendarHeaderTemplate.js:32–33 emits the i18n-defaults.js:257–258 shortcut \"Shift + F4\", invalid ARIA shortcut grammar; this exact year/year-range node alone is corrected to \"Shift+F4\" under strict runtime checks.",
+      "calendarHeaderBug": {
+        "shortcutAX": "/ax/2"
+      }
+    },
+    "calendar-extension-neutral": {
       "ignore": [
         "/ours/ax/0",
         "/ours/ax/0/children/4",
@@ -210,6 +341,7 @@ export default defineFixtures<CalendarFixture>({
     { id: "calendar-announcement-override", props: { dates: ["2024-03-12"], announcementText: "Delivery date selected" } },
     { id: "calendar-announcement-range-start", props: { mode: "range", dates: ["2024-03-12"] } },
     { id: "calendar-single", props: { dates: ["2024-03-12"] } },
+    { id: "calendar-extension-neutral", props: { dates: ["2024-03-12"], neutralExtension: true } },
     { id: "calendar-today", props: {} },
     { id: "calendar-range", props: { mode: "range", dates: ["2024-03-05", "2024-03-14"] } },
     { id: "calendar-multiple", props: { mode: "multiple", dates: ["2024-03-05", "2024-03-06", "2024-03-21"] } },
