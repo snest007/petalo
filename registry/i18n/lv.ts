@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Vērtības statusa informācija",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Vērtības statuss: veiksmīgs",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Vērtības statuss: brīdinājums",
+  "OI_ARIA_ROLE": "Objekta identifikators",
   "PANEL_ICON": "Izvērst/sakļaut",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produkti",

@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Đánh giá tình trạng thông tin",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Đánh giá tình trạng thành công",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Đánh giá tình trạng cảnh báo",
+  "OI_ARIA_ROLE": "Bộ nhận dạng đối tượng",
   "PANEL_ICON": "Mở rộng/Thu gọn",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Sản phẩm",

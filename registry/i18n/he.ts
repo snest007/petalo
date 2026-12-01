@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "מידע על מצב ערך",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "מצב הערך – הצלחה",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "מצב הערך – אזהרה",
+  "OI_ARIA_ROLE": "מזהה אובייקט",
   "PANEL_ICON": "הרחב/צמצם",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "מוצרים",

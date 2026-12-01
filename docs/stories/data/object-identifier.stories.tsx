@@ -30,20 +30,25 @@ export const Playground: Story = {}
 export const TitleOnly: Story = { args: { text: undefined } }
 export const TextOnly: Story = { args: { title: undefined } }
 export const ActiveTitle: Story = { args: { titleActive: true } }
+export const CustomTitleName: Story = { args: { titleActive: true, texts: { identifier: "Assembly identifier" } } }
 export const HeadingTitle: Story = { args: { titleLevel: "H2" } }
 export const LongText: Story = { args: { title: "Robot Arm Series 9 — Precision Assembly for Industrial Manufacturing", text: "Purchase order PO-48865 · Robotech International" } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const WithAttributes: Story = { render: () => <div className="grid gap-3"><ObjectIdentifier title="Robot Arm Series 9" text="PO-48865" /><ObjectAttribute title="Manufacturer" text="Robotech" /><ObjectAttribute title="Supplier" text="Robotech (234242343)" active onPress={fn()} /></div> }
 
 
-// Current defaults are read from registry/ui/object-identifier.tsx and its shared calendar/input/clock primitives.
-// UI5 keys come from the installed 2.28 English i18n defaults; non-identical wording is identified explicitly.
+// ObjectIdentifier.js:enhanceAccessibilityState in OpenUI5 1.154 owns the active title link's name.
 function S2DocsPage() {
   const textKeys = [
   {
     "prop": "title / text / ObjectAttribute.title / text",
     "text": "Provided by the application; no built-in text",
-    "key": "Application text; no identical UI5 2.28 default"
+    "key": "Application text"
+  },
+  {
+    "prop": "texts.identifier",
+    "text": "Object Identifier",
+    "key": "OI_ARIA_ROLE"
   }
 ]
   return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>

@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "حالة القيمة ’معلومات‘",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "حالة القيمة ’تم بنجاح‘",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "حالة القيمة ’تحذير‘",
+  "OI_ARIA_ROLE": "معرف الكائن",
   "PANEL_ICON": "توسيع/طي",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "المنتجات",

@@ -1204,8 +1204,10 @@
   },
   "object-identifier": {
     "owner": "P3",
-    "gapCount": 3,
-    "okKeys": []
+    "gapCount": 2,
+    "okKeys": [
+      "OI_ARIA_ROLE"
+    ]
   },
   "object-number": {
     "owner": "P3",

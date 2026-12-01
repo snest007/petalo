@@ -4,6 +4,7 @@
 
 import * as React from "react"
 
+import { useFioriTexts } from "@/lib/fiori-locale"
 import { cn } from "@/lib/utils"
 
 // ObjectIdentifier and ObjectAttribute after SAPUI5's sap.m.ObjectIdentifier / sap.m.ObjectAttribute (Horizon) and
@@ -12,9 +13,17 @@ import { cn } from "@/lib/utils"
 // ObjectIdentifier: a bold title (a link when `titleActive`) with a secondary text below, in the label color.
 // ObjectAttribute: "Title: text" in the label color; `active` turns the text into a link.
 
+type ObjectIdentifierTexts = {
+  /** Prefix of the accessible name of the active title. */
+  identifier: string
+}
+
+const defaultTexts: ObjectIdentifierTexts = { identifier: "Object Identifier" } // OpenUI5 OI_ARIA_ROLE
+const textKeys = { identifier: "OI_ARIA_ROLE" } as const
+
 /**
- * @accessibility title/text name the object. Native aria-label / aria-labelledby land on the outer div; titleActive creates the inner link named by title. ObjectAttribute links take their name from text.
- * @accessibility Tab reaches active title/attribute links. Enter invokes onTitlePress/onPress when no href is supplied; href enables native link navigation. titleLevel sets the title heading element.
+ * @accessibility Native aria-label / aria-labelledby remain on the outer div. aria-labelledby also labels the active title link together with the identifier kind, title and secondary text.
+ * @accessibility Tab reaches active title/attribute links. Enter and Space activate the identifier title. ObjectAttribute handles Enter. titleLevel sets the title heading element.
  */
 type ObjectIdentifierProps = Omit<React.ComponentProps<"div">, "title"> & {
   title?: React.ReactNode
@@ -23,21 +32,43 @@ type ObjectIdentifierProps = Omit<React.ComponentProps<"div">, "title"> & {
   titleActive?: boolean
   titleHref?: string
   onTitlePress?: (event: React.MouseEvent<HTMLAnchorElement>) => void
+  texts?: Partial<ObjectIdentifierTexts>
   /** Heading level for the title (SAPUI5 renders it as text by default). */
   titleLevel?: "H1" | "H2" | "H3" | "H4" | "H5" | "H6"
 }
 
-function ObjectIdentifier({ title, text, titleActive, titleHref, onTitlePress, titleLevel, className, ...props }: ObjectIdentifierProps) {
+function ObjectIdentifier({
+  title, text, titleActive, titleHref, onTitlePress, titleLevel, texts, className, ...props
+}: ObjectIdentifierProps) {
+  const id = React.useId()
+  const resolvedTexts = useFioriTexts(defaultTexts, textKeys, texts)
+  const linkId = `${id}-link`
+  const kindId = `${id}-kind`
+  const textId = `${id}-text`
+  const hasText = text != null && text !== ""
+  // ObjectIdentifier.js:enhanceAccessibilityState appends the hidden kind,
+  // then reads the link's own title and the secondary text as its name.
+  const labelIds = [props["aria-labelledby"], kindId, linkId, hasText ? textId : undefined].filter(Boolean).join(" ")
   const titleNode =
     title == null || title === "" ? null : titleActive ? (
       <a
         className="fiori-object-identifier__link"
+        id={linkId}
         href={titleHref}
         role={titleHref ? undefined : "link"}
         tabIndex={0}
+        aria-labelledby={labelIds}
         onClick={onTitlePress}
         onKeyDown={(e) => {
+          if (e.key === " ") e.preventDefault()
           if (e.key === "Enter" && !titleHref) {
+            e.preventDefault()
+            e.currentTarget.click()
+          }
+        }}
+        onKeyUp={(e) => {
+          // ObjectIdentifier.js:onkeyup and Link.js:onkeyup activate on Space release.
+          if (e.key === " " && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) {
             e.preventDefault()
             e.currentTarget.click()
           }
@@ -52,9 +83,10 @@ function ObjectIdentifier({ title, text, titleActive, titleHref, onTitlePress, t
   return (
     <div data-slot="object-identifier" className={cn("fiori-object-identifier", className)} {...props}>
       {titleNode && <TitleTag className="fiori-object-identifier__title">{titleNode}</TitleTag>}
-      {text != null && text !== "" && (
-        <div className={cn("fiori-object-identifier__text", titleNode && "fiori-object-identifier__text--below")}>{text}</div>
+      {hasText && (
+        <div id={titleActive && titleNode ? textId : undefined} className={cn("fiori-object-identifier__text", titleNode && "fiori-object-identifier__text--below")}>{text}</div>
       )}
+      {titleActive && titleNode && <span id={kindId} hidden>{resolvedTexts.identifier}</span>}
     </div>
   )
 }
@@ -101,4 +133,4 @@ function ObjectAttribute({ title, text, active, href, onPress, className, ...pro
   )
 }
 
-export { ObjectIdentifier, ObjectAttribute, type ObjectIdentifierProps, type ObjectAttributeProps }
+export { ObjectIdentifier, ObjectAttribute, type ObjectIdentifierProps, type ObjectIdentifierTexts, type ObjectAttributeProps }

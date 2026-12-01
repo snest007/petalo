@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Informationer om værdistatus",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Værdistatus uden fejl",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Værdistatus advarsel",
+  "OI_ARIA_ROLE": "Objekt-ID",
   "PANEL_ICON": "Ekspander/komprimer",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produkter",

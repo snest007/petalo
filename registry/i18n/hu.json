@@ -344,6 +344,7 @@
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Értékállapot-információ",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Értékállapot - sikeres",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Értékállapot - figyelmeztetés",
+  "OI_ARIA_ROLE": "Objektumazonosító",
   "PANEL_ICON": "Kibontás/visszazárás",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Termékek",

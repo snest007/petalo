@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Väärtuse olek Teave",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Väärtuse olek Õnnestumine",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Väärtuse olek Hoiatus",
+  "OI_ARIA_ROLE": "Objekti tunnus",
   "PANEL_ICON": "Laienda/ahenda",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Tooted",

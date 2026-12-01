@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Stare valoare Informații",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Stare valoare Reuşit",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Stare valoare Avertizare",
+  "OI_ARIA_ROLE": "Identificator obiect",
   "PANEL_ICON": "Expandare/comprimare",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produse",

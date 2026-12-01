@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Informazioni sullo stato del valore",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Stato valore Corretta esecuzione",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Stato valore Avvertimento",
+  "OI_ARIA_ROLE": "ID oggetto",
   "PANEL_ICON": "Esplodi/Comprimi",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Prodotti",

@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Стойност за статус „Информация”“",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Стойност за статус „Успешно изпълнение“",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Стойност за статус „Предупреждение“",
+  "OI_ARIA_ROLE": "Идентификатор на обект",
   "PANEL_ICON": "Разширяване/скриване",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Продукти",

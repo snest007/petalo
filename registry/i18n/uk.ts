@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Стан значення: інформація",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Стан значення: успіх",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Стан значення: застереження",
+  "OI_ARIA_ROLE": "Ідентифікатор об'єкта",
   "PANEL_ICON": "Розгорнути/згорнути",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Продукти",

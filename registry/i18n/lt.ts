@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Reikšmės būsenos informacija",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Reikšmės būsena: sėkmingai",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Reikšmės būsenos įspėjimas",
+  "OI_ARIA_ROLE": "Objekto identifikatorius",
   "PANEL_ICON": "Išplėsti / sutraukti",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produktai",
