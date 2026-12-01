@@ -22,6 +22,12 @@
   outline: none;
   border-radius: 0.125rem;
 }
+/* OpenUI5 ObjectIdentifier.js:_getTitleControl uses a Link. Link.less
+   derives its decoration from the theme, including the high-contrast underline. */
+.fiori-object-identifier__link {
+  text-decoration: var(--sapLink_TextDecoration);
+  text-shadow: var(--sapContent_TextShadow);
+}
 .fiori-object-identifier__link:hover,
 .fiori-object-attribute__link:hover {
   color: var(--sapLink_Hover_Color);

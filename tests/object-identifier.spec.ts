@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { compareObjectDisplay } from "./object-display-native"
 
 const sapui5Port = Number(process.env.SAPUI5_PORT ?? 4174)
 const cases = [
@@ -7,6 +8,14 @@ const cases = [
   ["zh-CN", "zh-CN", "ltr", "对象标识符"],
   ["ar-EG", "ar", "rtl", "معرف الكائن"],
 ] as const
+
+test("ObjectIdentifier passive and active displays match pinned OpenUI5 pixels", async ({ page }, info) => {
+  test.setTimeout(360_000)
+  await compareObjectDisplay(page, sapui5Port, "ObjectIdentifier", [
+    { title: "Robot Arm Series 9", text: "PO-48865" },
+    { title: "10223882001820", text: "Jologa", titleActive: true },
+  ], info)
+})
 
 for (const [locale, language, dir, identifier] of cases) {
   test(`ObjectIdentifier title names and activates like OpenUI5 (${locale})`, async ({ page, context }) => {
