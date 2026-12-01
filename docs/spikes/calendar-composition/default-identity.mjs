@@ -15,25 +15,9 @@ const harness = createConsumerHarness()
 const ports = []
 let browser
 const failures = []
-const out = ".integration/H6/default-identity"
+const out = ".integration/H6a/default-identity"
 mkdirSync(out, { recursive: true })
 let checked = 0
-
-async function capture(page, target, phone) {
-  const options = { animations: "disabled", caret: "hide" }
-  if (!phone) return target.screenshot(options)
-
-  // Match Playwright's screenshot assertion readiness: two consecutive
-  // identical frames from the same render. The full-viewport phone popup
-  // can still be rasterizing its icons on the first screenshot.
-  let previous = await page.screenshot(options)
-  for (let frame = 0; frame < 6; frame++) {
-    const current = await page.screenshot(options)
-    if (previous.equals(current)) return current
-    previous = current
-  }
-  throw new Error(`Phone screenshot did not settle: ${page.url()}`)
-}
 
 try {
   for (const [index, root] of roots.entries()) {
@@ -78,7 +62,8 @@ try {
                 await page.mouse.move(0, 666)
               }
               const target = phone ? page.locator("body") : cell
-              const pixels = await capture(page, target, phone)
+              const options = { animations: "disabled", caret: "hide" }
+              const pixels = phone ? await page.screenshot(options) : await target.screenshot(options)
               return { pixels, tree: await target.ariaSnapshot() }
             }))
             const tree = before.tree === after.tree
@@ -101,12 +86,12 @@ try {
       }
     }
   }
-  // Two pairs at a time so asset and font loads do not saturate Chromium.
-  const scenarios = themes.flatMap(theme => ["cozy", "compact"].flatMap(density => ["ltr", "rtl"].map(dir => [theme, density, dir])))
-  for (let index = 0; index < scenarios.length; index += 2) {
-    const results = await Promise.allSettled(scenarios.slice(index, index + 2).map(scenario => run(...scenario)))
-    const error = results.find(result => result.status === "rejected")
-    if (error) throw error.reason
+  // Use one fixture pair at a time. The controls for the three phone
+  // cases showed equal geometry and exact pixels with two active pages.
+  for (const theme of themes) {
+    for (const density of ["cozy", "compact"]) {
+      for (const dir of ["ltr", "rtl"]) await run(theme, density, dir)
+    }
   }
   assert(checked > 0)
   console.log(`Default identity: ${checked - failures.length}/${checked} matched in exact pixels and accessible tree.`)
