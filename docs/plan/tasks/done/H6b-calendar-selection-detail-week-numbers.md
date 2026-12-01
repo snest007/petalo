@@ -1,7 +1,7 @@
 # H6b — Calendar: activated day in selection events, custom week numbers
 
 > **Approved with X0 on 2026-11-17.** The two policies remain a separate S card after H6 and P2a merge.
-> They conform to [the extension contract](../../extension-contract.md) and the Calendar composition design.
+> They conform to [the extension contract](../../../extension-contract.md) and the Calendar composition design.
 > No fiscal props/components are added. Do not overlap H6/H6c/P2 on Calendar files.
 
 **Goal:** close the two gaps the fiscal-calendar spike found that H6 doesn't cover (G4 and G3 in

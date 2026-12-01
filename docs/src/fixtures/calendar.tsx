@@ -3,7 +3,7 @@ import { FioriLocaleProvider } from "@/lib/fiori-locale"
 import de from "../../../registry/i18n/de.json"
 import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
-import { Calendar, CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarLegend, CalendarLegendItem, CalendarNavButton, CalendarRow, useCalendar, type CalendarComponents, type CalendarPartProps, type CalendarPicker, type CalendarSelectionMode, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarLegend, CalendarLegendItem, CalendarNavButton, CalendarRow, useCalendar, type CalendarComponents, type CalendarPartProps, type CalendarPicker, type CalendarSelectionDetail, type CalendarSelectionMode, type SpecialDate } from "@/components/ui/calendar"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
 
@@ -152,8 +152,44 @@ function CalendarExtensionProbe({ mode, locale }: { mode: string; locale?: strin
   </div>
 }
 
+function SelectFromContext({ defaultContent }: CalendarPartProps) {
+  const { select } = useCalendar()
+  return <>{defaultContent}<button type="button" onClick={() => select(d("2024-03-19"), { source: "pointer" })}>Select from custom header</button></>
+}
+
+function WeekNumberProbe({ week, weekNumber, defaultContent }: CalendarPartProps) {
+  return <span data-default-week={week?.defaultNumber} data-resolved-week={weekNumber}>
+    {defaultContent}
+  </span>
+}
+
+function CalendarPolicyProbe({ mode, locale }: { mode: string; locale?: string }) {
+  const [selection, setSelection] = React.useState("")
+  const weeks = mode === "week"
+  const picker = mode === "year" || mode === "month" ? mode : undefined
+  const focus = d(weeks ? "2026-12-28" : "2024-03-12")
+  function record(dates: Date[], { date, source, picker }: CalendarSelectionDetail) {
+    const key = (day: Date) => `${day.getFullYear()}/${day.getMonth() + 1}/${day.getDate()}`
+    setSelection(`${key(date)} ${picker} ${source} | ${dates.map(key).join(",")}`)
+  }
+  return <section id="calendar-policy-probe">
+    <Calendar aria-label="Delivery calendar" locale={locale} defaultFocusedDate={focus} defaultSelectedDates={[focus]}
+      selectionLevel={picker} selectionMode={mode === "range" || mode === "multiple" ? mode : undefined}
+      onSelectedDatesChange={record}
+      components={weeks ? { WeekNumber: WeekNumberProbe } : { Header: SelectFromContext }}
+      renderDay={weeks ? day => day.defaultContent : undefined}
+      getWeekNumber={weeks ? week => week.defaultNumber + 100 : undefined}
+      labels={weeks ? { weekNumber: "Delivery week", calendarWeek: number => `Delivery week ${number}` } : undefined}
+    />
+    <output data-testid="calendar-policy-selection">{selection}</output>
+  </section>
+}
+
 const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["react"] = ({ locale, dates = [], mode = "single", min, max, hideWeekNumbers, picker, special, announcementText, legendOnly, neutralExtension }) => {
-  const probeMode = neutralExtension && new URLSearchParams(location.search).get("calendar-h6")
+  const query = new URLSearchParams(location.search)
+  const policyMode = neutralExtension && query.get("calendar-h6b")
+  if (policyMode) return <CalendarPolicyProbe mode={policyMode} locale={readPageOptions().locale} />
+  const probeMode = neutralExtension && query.get("calendar-h6")
   if (probeMode) return <CalendarExtensionProbe mode={probeMode} locale={readPageOptions().locale} />
   return legendOnly ? (
     <CalendarLegend hideToday={legendOnly === "custom"} hideSelectedDay={legendOnly === "custom"}

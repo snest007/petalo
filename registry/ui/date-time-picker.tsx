@@ -388,9 +388,9 @@ function DateTimeSelection({
         labels={calendarLabels}
         selectedDates={day ? [day] : []}
         defaultFocusedDate={day ?? undefined}
-        onSelectedDatesChange={(ds) => {
+        onSelectedDatesChange={(ds, detail) => {
           if (ds.length) onDayChange(ds[ds.length - 1])
-          calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)))
+          calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)), detail)
         }}
       />
   return (

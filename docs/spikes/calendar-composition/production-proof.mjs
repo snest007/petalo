@@ -77,13 +77,33 @@ createRoot(document.getElementById("root")!).render(<main><h1>Fiscal date contro
         await cell(14).press("Enter")
         await expect(cell(14)).toHaveAttribute("aria-selected", "true")
         await expect(calendar.getByRole("alert")).toContainText(dir === "rtl" ? "P١٤" : "P14")
+      } else {
+        const cell = date => calendar.locator(`[data-date="${date}"]`)
+        const row = calendar.getByRole("row").filter({ has: page.locator('[data-date="20260310"]') })
+        const label = dir === "rtl" ? "١١" : "11"
+        const header = row.getByRole("rowheader", { name: `Fiscal week ${label}` })
+        await expect(header).toHaveText(label)
+        await expect(header.locator("[data-fiscal-week]")).toHaveAttribute("data-fiscal-week", "11")
+        await cell("20260330").click()
+        await expect(cell("20260330")).toHaveAttribute("aria-selected", "true")
+        await expect(cell("20260329")).toHaveAttribute("aria-selected", "false")
+        // Activate a day before the current range using the public keyboard/select model.
+        let focusedDate = "20260330"
+        for (const previousWeek of ["20260323", "20260316", "20260309"]) {
+          await cell(focusedDate).press("ArrowUp")
+          await expect(cell(previousWeek)).toBeFocused()
+          focusedDate = previousWeek
+        }
+        await cell(focusedDate).press("Enter")
+        await expect(cell("20260329")).toHaveAttribute("aria-selected", "true")
+        await expect(cell("20260330")).toHaveAttribute("aria-selected", "false")
       }
       const axe = await new AxeBuilder({ page }).analyze()
       assert.deepEqual(axe.violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)]), [], `${theme} ${mode} ${dir}`)
     }
   }
   assert.deepEqual(errors, [])
-  console.log("Installed Calendar entry builds strictly and runs 16 fiscal examples with axe, keyed selection, and RTL.")
+  console.log("Installed Calendar entry builds strictly and runs 16 fiscal examples with axe, keyed selection, activated-date ranges, fiscal week headers and RTL.")
 } finally {
   await browser?.close()
   harness.stopServers()

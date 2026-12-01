@@ -34,7 +34,8 @@ function CalendarFieldExtensionProbe({ kind, locale }: { kind: ExtensionFieldKin
     classNames: { DayCell: "extension-day-cell" },
     renderDay: day => <span data-calendar-content-locale={day.locale}>{day.defaultContent}</span>,
     getDayLabel: day => day.date.getDate() === 18 ? "Warehouse delivery day" : "",
-    onSelectedDatesChange: dates => setEvents(old => [...old, `calendar:${dates.map(date => date.getDate()).join(",")}`]),
+    getWeekNumber: week => week.defaultNumber + 100,
+    onSelectedDatesChange: (dates, detail) => setEvents(old => [...old, `calendar:${dates.map(date => date.getDate()).join(",")}:${detail.date.getDate()}:${detail.picker}:${detail.source}`]),
   }
   const common = {
     value, locale, calendarProps, "aria-label": "Booking value", pickerLabel: "Booking calendar",

@@ -250,10 +250,18 @@ A DayGrid replacement can use `CalendarGrid` for the owned grid. Keep the `defau
 markup. Custom day content belongs inside one owned gridcell. Arbitrary keyed calendars keep keyed
 focus and selection and suppress Gregorian F4 shortcuts.
 
+The selection callback receives `CalendarSelectionDetail` as its second argument.
+`detail.date` identifies the activated day, month or year while `detail.picker`
+and `detail.source` describe the interaction. The date is independent of the
+proposed selection, including multi-day and week selections.
+`getWeekNumber(week)` can replace `week.defaultNumber`. The owned row header
+passes the resolved number to `labels.calendarWeek` and to the `WeekNumber`
+replacement as `weekNumber` alongside `defaultContent`.
+
 DatePicker, DateRangePicker and DateTimePicker accept `calendarProps` for these extensions. The field
 owns input value and parsing, calendar dates and focus, locale, bounds, selection mode, autoFocus and
 popup lifecycle. `calendarLabels` precedes `calendarProps.texts`. The optional Calendar selection
-observer receives copied dates after the field handles the selection. Use a standalone Calendar for
+observer receives copied dates and the activation detail after the field handles the selection. Use a standalone Calendar for
 the keyed `itemPicker` model.
 
 Run `node docs/spikes/calendar-composition/production-proof.mjs` for real Registry installation,

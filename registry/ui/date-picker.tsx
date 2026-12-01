@@ -339,7 +339,7 @@ function DatePicker({
           labels={calendarLabels}
           selectedDates={date ? [date] : []}
           defaultFocusedDate={date ?? undefined}
-          onSelectedDatesChange={(dates) => {
+          onSelectedDatesChange={(dates, detail) => {
             const d = dates[dates.length - 1]
             if (!d) return
             commit(formatPickerDate(d, pattern, dateLocale))
@@ -347,7 +347,7 @@ function DatePicker({
             // delivered. Keep the committed announcement connected until then.
             if (phone) queueMicrotask(() => s.setOpen(false))
             else s.setOpen(false)
-            calendarProps?.onSelectedDatesChange?.(dates.map(date => new Date(date)))
+            calendarProps?.onSelectedDatesChange?.(dates.map(date => new Date(date)), detail)
           }}
         />
       )}

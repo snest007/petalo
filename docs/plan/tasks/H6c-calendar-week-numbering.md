@@ -13,7 +13,7 @@ change; if not, this card doesn't depend on it.
 ## Evidence (measured 2026-11-17)
 
 Our Calendar and ui5-calendar were rendered side by side over 11 year-boundary months (2020–2028), 66 week rows per
-configuration. The full table is in `docs/plan/tasks/H6b-calendar-selection-detail-week-numbers.md` → "Out of scope".
+configuration. The full table is in `docs/plan/tasks/done/H6b-calendar-selection-detail-week-numbers.md` → "Out of scope".
 Summary:
 
 - Without `firstDayOfWeek`, de-DE, en-US, en-GB and ar-EG match UI5. zh-CN differs in 34 of 66 rows.

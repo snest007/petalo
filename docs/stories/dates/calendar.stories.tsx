@@ -15,7 +15,7 @@ const meta = {
     selectionMode: { ...base.argTypes?.selectionMode, control: "inline-radio", options: ["single", "multiple", "range"] },
     classNames: { control: false }, components: { control: false }, itemPicker: { control: false },
     renderDay: { control: false }, getDayLabel: { control: false }, getDayProps: { control: false },
-    renderMonth: { control: false }, renderYear: { control: false }, getPage: { control: false },
+    renderMonth: { control: false }, renderYear: { control: false }, getPage: { control: false }, getWeekNumber: { control: false },
     initialPicker: { control: "select", options: ["day", "month", "year", "yearrange"] },
     selectionLevel: { control: "select", options: ["day", "month", "year"] },
     locale: { ...base.argTypes?.locale, control: "text" }, hideWeekNumbers: { control: "boolean" },
@@ -28,7 +28,7 @@ const meta = {
   },
   render: function DeliveryCalendar(args: CalendarProps) {
     const [, updateArgs] = useArgs<CalendarProps>()
-    return <Calendar key={`${args.initialPicker}-${args.selectionLevel}`} {...args} onSelectedDatesChange={(selectedDates) => { args.onSelectedDatesChange?.(selectedDates); updateArgs({ selectedDates }) }} />
+    return <Calendar key={`${args.initialPicker}-${args.selectionLevel}`} {...args} onSelectedDatesChange={(selectedDates, detail) => { args.onSelectedDatesChange?.(selectedDates, detail); updateArgs({ selectedDates }) }} />
   },
 } satisfies Meta<typeof Calendar>
 export default meta
@@ -62,6 +62,11 @@ export const CalendarStyleAndState: Story = {
 }
 export const CalendarPostingDates: Story = {
   render: () => <FiscalCalendarExample mode="day" />,
+}
+// Fiscal weeks use the consumer's 4-4-5 table. UI5 has no paired fiscal policy.
+export const CalendarFiscalWeeksRTL: Story = {
+  globals: { dir: "rtl" },
+  render: () => <FiscalCalendarExample mode="day" locale="ar-EG" />,
 }
 export const CalendarFiscalPeriods: Story = {
   render: () => <FiscalCalendarExample />,
