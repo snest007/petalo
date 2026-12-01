@@ -7,14 +7,14 @@ import { createPortal } from "react-dom"
 import { normalizeLocaleDigits } from "@/lib/fiori-numbers"
 import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 
-import { dayKey, getWeekInfo, modifyDateBy, resolvePattern, startOfDay } from "@/lib/fiori-dates"
+import { dayKey, modifyDateBy, resolvePattern, startOfDay } from "@/lib/fiori-dates"
 import { appointment2 } from "@/lib/fiori-icons"
 import { useIsPhone } from "@/lib/use-is-phone"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
   Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement,
-  calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type SpecialDate,
+  calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type CalendarWeekNumbering, type SpecialDate,
 } from "@/components/ui/calendar"
 import {
   formatPickerDate, parsePickerDate, useDatePickerAnnouncementTarget, useDatePickerFieldName, usePickerState,
@@ -49,6 +49,8 @@ type DateRangePickerProps = Omit<React.ComponentProps<"input">, "value" | "defau
   maxDate?: Date
   hideWeekNumbers?: boolean
   firstDayOfWeek?: number
+  /** Non-Default schemes set the week rule and override firstDayOfWeek. */
+  calendarWeekNumbering?: CalendarWeekNumbering
   specialDates?: SpecialDate[]
   valueState?: ValueState
   onValueStateChange?: (state: ValueState, valid: boolean) => void
@@ -87,6 +89,7 @@ function DateRangePicker({
   maxDate,
   hideWeekNumbers,
   firstDayOfWeek,
+  calendarWeekNumbering,
   specialDates,
   valueState: valueStateProp,
   onValueStateChange,
@@ -251,7 +254,8 @@ function DateRangePicker({
           minDate={minDate}
           maxDate={maxDate}
           hideWeekNumbers={hideWeekNumbers}
-          firstDayOfWeek={firstDayOfWeek ?? getWeekInfo(locale).firstDay}
+          firstDayOfWeek={firstDayOfWeek}
+          calendarWeekNumbering={calendarWeekNumbering}
           specialDates={specialDates}
           labels={calendarLabels}
           defaultSelectedDates={dates}

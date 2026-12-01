@@ -19,6 +19,7 @@ const meta = {
     initialPicker: { control: "select", options: ["day", "month", "year", "yearrange"] },
     selectionLevel: { control: "select", options: ["day", "month", "year"] },
     locale: { ...base.argTypes?.locale, control: "text" }, hideWeekNumbers: { control: "boolean" },
+    calendarWeekNumbering: { control: "select", options: ["Default", "ISO_8601", "MiddleEastern", "WesternTraditional"] },
     firstDayOfWeek: { control: "select", options: [0, 1, 2, 3, 4, 5, 6] }, autoFocus: { control: "boolean" },
     selectedDates: { ...base.argTypes?.selectedDates, control: false }, defaultSelectedDates: { control: false },
     focusedDate: { control: false }, defaultFocusedDate: { control: false },
@@ -74,4 +75,8 @@ export const CalendarFiscalPeriods: Story = {
 export const CalendarFiscalPeriodsRTL: Story = {
   globals: { dir: "rtl" },
   render: () => <FiscalCalendarExample locale="ar-EG" />,
+}
+
+export const WeekNumbering: Story = {
+  args: { selectedDates: [new Date(2027, 0, 15)], locale: "de-DE", calendarWeekNumbering: "ISO_8601" },
 }

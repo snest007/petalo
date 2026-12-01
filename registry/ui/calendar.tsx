@@ -16,11 +16,12 @@ import {
   formatYear,
   getDayNames,
   getMonthNames,
-  getWeekInfo,
+  getCalendarWeekInfo,
   isSameDay,
   modifyDateBy,
   startOfDay,
-  weekNumber,
+  calendarWeekNumber,
+  type CalendarWeekNumbering,
 } from "@/lib/fiori-dates"
 import { slimArrowLeft, slimArrowRight } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
@@ -141,8 +142,10 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   hideWeekNumbers?: boolean
   /** BCP 47 locale for names, first day of week and weekend. Default "en-US". */
   locale?: string
-  /** 0 = Sunday ... 6 = Saturday; defaults to the locale's. */
+  /** First visible column, 0 = Sunday through 6 = Saturday. Uses the locale by default. */
   firstDayOfWeek?: number
+  /** Week numbering scheme. A non-Default scheme also takes precedence over firstDayOfWeek. */
+  calendarWeekNumbering?: CalendarWeekNumbering
   specialDates?: SpecialDate[]
   /** A <CalendarLegend>, rendered below the calendar. Focusing a legend item highlights only its special days. */
   legend?: React.ReactNode
@@ -253,6 +256,7 @@ function Calendar({
   hideWeekNumbers,
   locale: localeProp,
   firstDayOfWeek,
+  calendarWeekNumbering = "Default",
   specialDates,
   legend,
   selectionLevel = "day",
@@ -563,15 +567,14 @@ function Calendar({
     }
   }
   const header = (kind: CalendarHeaderKind | CalendarDirection) => typeof kind === "number" ? arrow(kind) : middleButton(kind)
-  const weekInfo = getWeekInfo(dateLocale)
+  const weekInfo = getCalendarWeekInfo(dateLocale, calendarWeekNumbering, firstDayOfWeek)
   const context = scopedCalendar({
     focusedDate: new Date(focused),
     selectedDates: selected.map(date => new Date(date)),
     picker: activePicker,
     labels,
     locale,
-    weekConfig: { ...weekInfo, weekend: [...weekInfo.weekend], firstDay: firstDayOfWeek ?? weekInfo.firstDay,
-      minimalDays: firstDayOfWeek === undefined ? weekInfo.minimalDays : 1 },
+    weekConfig: { firstDay: weekInfo.firstDay, minimalDays: weekInfo.minimalDays, weekend: [...weekInfo.weekend] },
     components, classNames,
     focus: (date, moveDOMFocus) => new Date(setFocused(date, moveDOMFocus)),
     select: (date, action) => { if (!itemPicker) { setFocused(date); selectDay(startOfDay(date), action) } },
@@ -628,7 +631,7 @@ function Calendar({
                 secondDate={secondDate}
                 selectionMode={selectionMode}
                 locale={dateLocale}
-                firstDayOfWeek={firstDayOfWeek}
+                weekInfo={weekInfo}
                 hideWeekNumbers={hideWeekNumbers}
                 specialDates={specialDates?.map((special) => ({ ...special, tooltip: special.tooltip ?? legendTexts[special.type] }))}
                 legendType={legendType}
@@ -750,7 +753,7 @@ type DayPickerProps = {
   secondDate: Date | null
   selectionMode: CalendarSelectionMode
   locale: string
-  firstDayOfWeek?: number
+  weekInfo: ReturnType<typeof getCalendarWeekInfo>
   hideWeekNumbers?: boolean
   specialDates?: SpecialDate[]
   legendType: string | null
@@ -776,7 +779,7 @@ function DayPicker({
   secondDate,
   selectionMode,
   locale,
-  firstDayOfWeek,
+  weekInfo,
   hideWeekNumbers,
   specialDates,
   legendType,
@@ -794,8 +797,7 @@ function DayPicker({
 }: DayPickerProps) {
   const runtime = useCalendarRuntime()
   const { classNames, locale: resolvedLocale } = runtime.facade
-  const weekInfo = getWeekInfo(locale)
-  const firstDay = firstDayOfWeek ?? weekInfo.firstDay
+  const { firstDay } = weekInfo
   const longNames = getDayNames(locale, "long")
   // DayPicker._buildDayNames uses LocaleData.getDays("abbreviated", "Gregorian")
   // from CLDR days/format. Include a day in Intl to request that format context;
@@ -889,7 +891,8 @@ function DayPicker({
   const weekFormatter = getWeekNumber && new Intl.NumberFormat(resolvedLocale, { useGrouping: false })
   const rowModels = weeks.map(week => {
     const key = dayKey(week[0])
-    const defaultNumber = weekNumber(week[6], firstDay, firstDayOfWeek === undefined ? weekInfo.minimalDays : 1)
+    // DayPicker.js:_buildWeeks formats the row's last day using pattern w.
+    const defaultNumber = calendarWeekNumber(week[6], weekInfo)
     const info: CalendarWeekInfo = {
       days: week.map(date => new Date(date)),
       weekStart: new Date(week[0]), weekEnd: new Date(week[6]), defaultNumber, locale: resolvedLocale,
@@ -1399,6 +1402,7 @@ export {
   type CalendarLegendItemType,
   type CalendarPicker,
   type CalendarProps,
+  type CalendarWeekNumbering,
   type CalendarSelectionDetail,
   type CalendarSelectionMode,
   type CalendarTexts,

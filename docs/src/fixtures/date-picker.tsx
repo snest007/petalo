@@ -3,7 +3,7 @@ import { FioriLocaleProvider } from "@/lib/fiori-locale"
 import de from "../../../registry/i18n/de.json"
 import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
-import { Calendar, type CalendarFieldProps, type CalendarProps } from "@/components/ui/calendar"
+import { Calendar, type CalendarFieldProps, type CalendarProps, type CalendarWeekNumbering } from "@/components/ui/calendar"
 import { DatePicker } from "@/components/ui/date-picker"
 import { DateRangePicker } from "@/components/ui/date-range-picker"
 import { DateTimePicker } from "@/components/ui/date-time-picker"
@@ -16,9 +16,24 @@ type ExtensionFieldKind = "date-picker" | "date-range-picker" | "date-time-picke
 
 export function calendarExtensionField(kind: ExtensionFieldKind) {
   const { only, locale } = readPageOptions()
-  return only === `${kind}-value` && new URLSearchParams(location.search).has("calendar-field-extension")
-    ? <CalendarFieldExtensionProbe kind={kind} locale={locale} />
-    : null
+  if (only !== `${kind}-value`) return null
+  const query = new URLSearchParams(location.search)
+  const numbering = query.get("calendar-field-weeks")
+  if (numbering === "Default" || numbering === "MiddleEastern") return <CalendarFieldWeekProbe kind={kind} calendarWeekNumbering={numbering} />
+  return query.has("calendar-field-extension") ? <CalendarFieldExtensionProbe kind={kind} locale={locale} /> : null
+}
+
+function CalendarFieldWeekProbe({ kind, calendarWeekNumbering }: { kind: ExtensionFieldKind; calendarWeekNumbering: CalendarWeekNumbering }) {
+  const date = new Date(2027, 0, 15)
+  const firstDayOfWeek = 0
+  const locale = "de-DE"
+  const common = { locale, firstDayOfWeek, calendarWeekNumbering, "aria-label": "Delivery dates" }
+  return <div id={`${kind}-week-probe`}>
+    <div data-week-reference><Calendar locale={locale} firstDayOfWeek={firstDayOfWeek} calendarWeekNumbering={calendarWeekNumbering} defaultSelectedDates={[date]} /></div>
+    {kind === "date-picker" && <DatePicker {...common} formatPattern="yyyy-MM-dd" defaultValue="2027-01-15" />}
+    {kind === "date-range-picker" && <DateRangePicker {...common} formatPattern="yyyy-MM-dd" defaultValue="2027-01-15 - 2027-01-17" />}
+    {kind === "date-time-picker" && <DateTimePicker {...common} formatPattern="yyyy-MM-dd HH:mm:ss" defaultValue="2027-01-15 15:25:40" />}
+  </div>
 }
 
 function CalendarFieldExtensionProbe({ kind, locale }: { kind: ExtensionFieldKind; locale?: string }) {

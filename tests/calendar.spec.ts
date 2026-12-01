@@ -1,4 +1,12 @@
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
+import { dirname, join } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
+import pixelmatch from "pixelmatch"
+import { PNG } from "pngjs"
+import { calendarWeekNumber, getCalendarWeekInfo, getWeekInfo } from "../registry/lib/fiori-dates"
+import { fioriWeekData } from "../registry/lib/fiori-week-data"
+import { calendarWeekMonths, calendarWeekSchemes, nativeCalendarWeeks } from "./calendar-week-cases"
 
 // Scoped to the Calendar demo (#calendar-demo); the date pickers' popovers render their own calendars.
 const demo = (page: Page) => page.locator("#calendar-demo")
@@ -655,6 +663,116 @@ for (const [locale, dir, expected] of [
       expect(headerBox).not.toBeNull()
       expect(dayBox).not.toBeNull()
       expect(Math.sign(headerBox!.x - dayBox!.x)).toBe(dir === "rtl" ? 1 : -1)
+    }
+  })
+}
+
+
+test("Calendar H6c generated week data matches every pinned UI5 CLDR locale", () => {
+  const require = createRequire(import.meta.url)
+  const ui5 = createRequire(require.resolve("@ui5/webcomponents/package.json"))
+  const cldr = join(dirname(ui5.resolve("@ui5/webcomponents-localization/package.json")), "dist/generated/assets/cldr")
+  const expected: Record<string, number[]> = { "001": [1, 1] }
+  for (const file of readdirSync(cldr).filter(file => file.endsWith(".json"))) {
+    const data = JSON.parse(readFileSync(join(cldr, file), "utf8"))
+    expected[file.slice(0, -5).replaceAll("_", "-")] = [data["weekData-firstDay"], data["weekData-minDays"]]
+  }
+  expect(fioriWeekData).toEqual(expected)
+  expect(getWeekInfo("de-Latn-DE-u-ca-gregory").minimalDays).toBe(4)
+  expect(getWeekInfo("zh-Hant").firstDay).toBe(0)
+  expect(getWeekInfo("pt-Latn-PT").minimalDays).toBe(4)
+  expect(getWeekInfo("und").minimalDays).toBe(1)
+})
+
+for (const [locale, capture] of Object.entries(nativeCalendarWeeks)) {
+  test(`Calendar H6c matches the native six-week rows for ${locale}`, () => {
+    // The explicit-column matrix is isolated from UI5's shared formatSettings.
+    // Its literals come from the pinned UniversalDate model used by DayPicker.
+    for (const [schemeIndex, scheme] of calendarWeekSchemes.entries()) {
+      for (const [overrideIndex, firstDayOfWeek] of [undefined, 0, 1].entries()) {
+        const config = getCalendarWeekInfo(locale, scheme, firstDayOfWeek)
+        for (const [monthIndex, [year, month]] of calendarWeekMonths.entries()) {
+          const offset = (new Date(year, month - 1, 1).getDay() - config.firstDay + 7) % 7
+          const actual = Array.from({ length: 6 }, (_, row) => calendarWeekNumber(new Date(year, month - 1, 7 - offset + row * 7), config))
+          expect(actual.join(" "), `${scheme}, firstDay ${firstDayOfWeek}, ${year}-${month}`).toBe(capture[schemeIndex * 3 + overrideIndex][monthIndex])
+        }
+      }
+    }
+  })
+}
+
+const weekFixtureChecks = [
+  ["de-DE", "de-DE", "ltr"],
+  ["zh-CN", "zh-CN", "ltr"],
+  ["en-US", "en-US", "ltr"],
+  ["ar-EG", "ar-EG", "rtl"],
+  ["iso", "en-US", "ltr"],
+  ["middle-eastern", "de-DE", "ltr"],
+] as const
+
+for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"]) {
+  for (const density of ["cozy", "compact"]) {
+    test(`Calendar H6c paired year-boundary weeks match UI5 in ${theme} ${density}`, async ({ browser }, info) => {
+      test.setTimeout(150_000)
+      mkdirSync(info.outputPath(), { recursive: true })
+      const ours = await browser.newPage()
+      const native = await browser.newPage()
+      try {
+        await Promise.all([ours, native].map(page => page.clock.setFixedTime(new Date(2026, 10, 18, 12))))
+        const failures: string[] = []
+        for (const [name, locale, dir] of weekFixtureChecks) {
+          for (const suffix of ["", "-dec-2020"]) {
+            const id = `calendar-weeks-${name}${suffix}`
+            const query = `theme=${theme}&density=${density}&locale=${locale}&dir=${dir}&only=${id}`
+            const capture = async (page: Page, path: string) => {
+              await page.goto(`/${path}.html?fixtures&${query}`)
+              await page.waitForSelector("html[data-ready=true]")
+              const fixture = page.locator(`[data-fixture="${id}"]`)
+              const headers = fixture.getByRole("rowheader")
+              await expect(headers).toHaveCount(6)
+              const rows = await Promise.all((await headers.all()).map(header => header.ariaSnapshot()))
+              await page.mouse.move(0, 0)
+              const image = await fixture.screenshot({ animations: "disabled", caret: "hide" })
+              return { rows, image }
+            }
+            const [react, ui5] = await Promise.all([capture(ours, "index"), capture(native, "ui5")])
+            expect.soft(react.rows, `${id} row-header trees`).toEqual(ui5.rows)
+            const actual = PNG.sync.read(react.image)
+            const expected = PNG.sync.read(ui5.image)
+            if (actual.width === expected.width && actual.height === expected.height) {
+              const diff = new PNG({ width: actual.width, height: actual.height })
+              const ratio = pixelmatch(actual.data, expected.data, diff.data, actual.width, actual.height, { threshold: 0.1 }) / (actual.width * actual.height)
+              if (ratio <= 0.02) continue
+              failures.push(`${id} ${(100 * ratio).toFixed(2)}% differs`)
+              writeFileSync(info.outputPath(`${id}-diff.png`), PNG.sync.write(diff))
+            } else failures.push(`${id} ${actual.width}x${actual.height} vs ${expected.width}x${expected.height}`)
+            writeFileSync(info.outputPath(`${id}-react.png`), react.image)
+            writeFileSync(info.outputPath(`${id}-ui5.png`), ui5.image)
+          }
+        }
+        expect(failures).toEqual([])
+      } finally {
+        await Promise.all([ours.close(), native.close()])
+      }
+    })
+  }
+}
+
+for (const kind of ["date-picker", "date-range-picker", "date-time-picker"]) {
+  test(`Calendar H6c forwards the same week policy through ${kind}`, async ({ page }) => {
+    for (const [numbering, firstVisibleDay] of [["Default", "20261227"], ["MiddleEastern", "20261226"]]) {
+      await page.goto(`/index.html?fixtures&only=${kind}-value&calendar-field-weeks=${numbering}`)
+      const probe = page.locator(`#${kind}-week-probe`)
+      const reference = probe.locator("[data-week-reference]")
+      await expect(reference.getByRole("gridcell").first()).toHaveAttribute("data-date", firstVisibleDay)
+      await probe.getByRole("textbox").press("F4")
+      const dialog = page.getByRole("dialog")
+      await expect(dialog.getByRole("gridcell").first()).toHaveAttribute("data-date", firstVisibleDay)
+      const snapshots = async (root: ReturnType<Page["locator"]>) => {
+        await expect(root.getByRole("rowheader")).toHaveCount(6)
+        return Promise.all((await root.getByRole("rowheader").all()).map(header => header.ariaSnapshot()))
+      }
+      expect(await snapshots(dialog)).toEqual(await snapshots(reference))
     }
   })
 }
