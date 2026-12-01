@@ -1,14 +1,19 @@
 # P3 — Accessibility and localization parity: data
 
-**Goal:** shrink this group's share of the two ratchet baselines to zero: every `tests/a11y-tree-baseline.json`
-entry with `owner: "P3"`, every `tests/a11y-audit-baseline.json` gap/unverified count for these components, and
-every `tests/i18n-audit-baseline.json` gap for them. Depends on **E4 and E5 merged** (they create the baselines and
-the provider). P1–P6 touch disjoint component files and may run in parallel; run at most two at a time (they all
-run the full tree matrix).
+**Goal:** close accessibility and localization parity for `timeline`,
+`object-number` and `object-identifier`. Depends on E4 and E5 merged.
 
-## Components
+The owner approved moving List, Tree, Table, DataTable and UploadCollection
+to [P3b](P3b-parity-list-tree-tables-uploads.md). ObjectStatus follows
+[P3a](P3a-object-status-localization.md) and retains its P3 audit ownership.
 
-`table`, `data-table`, `list`, `tree`, `timeline`, `upload-collection`, `object-status`, `object-number`, `object-identifier` — includes the custom-content announcements (`CustomAnnouncement.js`, `ListItemCustom.js:97–128`, `TableCustomAnnouncement.js:38–85`) E5 deferred.
+## Review findings
+
+The first P3 run verified OpenUI5 names, descriptions, keyboard and locale
+for ObjectIdentifier and ObjectNumber. Its Web Components visual filter
+did not contain either component. Complete the paired OpenUI5 pixel check
+for the two components and retain the Timeline tree, audit and Storybook
+evidence. See the existing P3 return note on `codex/P3`.
 
 ## How
 
@@ -46,7 +51,8 @@ generated language packs (`registry/i18n/**`, regenerate — don't hand-edit).
 
 ## Acceptance
 
-AGENTS.md definition of done; `owner: "P3"` entries in the tree baseline: **0**; audit/i18n gap counts for these
-components: 0 except rows recorded as `absent-feature` (listed in the final message with their UI5 property) and
-justified `a11yDiff`s; Storybook suite green twice. If the card turns out bigger than L, finish whole components,
-stop, and report which components remain — the owner splits the rest into `P3b`.
+Follow the AGENTS.md definition of done. Tree and audit gaps for the three
+components reach zero, apart from documented absent features and exact
+source-backed differences. Include native OpenUI5 pixel evidence for both
+object display controls and paired Web Components pixel evidence for Timeline.
+Verify Storybook within the applicable tier and record final counts.
