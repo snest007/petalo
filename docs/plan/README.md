@@ -8,8 +8,8 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1, P2, P4–P6 | [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. Other P cards follow the Calendar chain. |
-| X (extension rollout) | X12, X13 and remaining candidates | [X12 List](tasks/X12-list-extension.md) follows P3b. [X13 Tree](tasks/X13-tree-extension.md) follows X12. |
+| P (accessibility and localization parity) | P1, P1b–P1i, P2, P4–P6 | Close [P1](tasks/P1-parity-actions-fields.md), then verify [P1b NumericInput](tasks/P1b-numeric-input-popup.md). P1c–P1i are queued. P3, P3a and P3b are complete. |
+| X (extension rollout) | Remaining candidates | [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
 | A–D, F–G | — | Complete. E9 was cancelled. |
@@ -96,7 +96,15 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 
 | Card | Components (owner value in the baselines) |
 |---|---|
-| P1 | button, split-button, button-badge, segmented-button, toggle-button, label, input, textarea, checkbox, radio-group, switch, slider, rating-indicator, step-input, numeric-input, select, form |
+| P1 | segmented-button, label, split-button, button-badge |
+| P1b | numeric-input |
+| P1c | button, toggle-button |
+| P1d | input, textarea |
+| P1e | checkbox, radio-group, switch |
+| P1f | slider, rating-indicator |
+| P1g | step-input |
+| P1h | select |
+| P1i | form |
 | P2 | combobox, multi-combobox, multi-input, token, tokenizer, file-uploader, color-palette, color-palette-popover, color-picker, time-picker, picker-field, dynamic-date-range |
 | P2a | calendar, date-picker (split from P2 on 2026-11-17) |
 | P2a2 | date-range-picker, date-time-picker (split from P2a on 2026-12-01) |
@@ -109,7 +117,15 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 Register Wave H components under the P group for their demo category. Apply
 [new-component acceptance](../../AGENTS.md#definition-of-done-every-card) to any proposed baseline entry.
 
-- [ ] [P1 Actions and text/choice fields](tasks/P1-parity-actions-fields.md) — L (after E4, E5)
+- [ ] [P1 SegmentedButton, Label, SplitButton and ButtonBadge](tasks/P1-parity-actions-fields.md) — closeout (after E4, E5)
+- [ ] [P1b NumericInput focused value-state popup](tasks/P1b-numeric-input-popup.md) — M (after P1)
+- [ ] [P1c Button and ToggleButton](tasks/P1c-parity-button-toggle-button.md) — L (coordinate P2, P5 and P6)
+- [ ] [P1d Input and Textarea](tasks/P1d-parity-input-textarea.md) — L
+- [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L
+- [ ] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
+- [ ] [P1g StepInput](tasks/P1g-parity-step-input.md) — L (after P1b)
+- [ ] [P1h Select](tasks/P1h-parity-select.md) — L
+- [ ] [P1i Form](tasks/P1i-parity-form.md) — M
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
@@ -127,23 +143,23 @@ Turn candidates into S or M cards as each group is scheduled. Start after its P 
 scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P3b → X12 → X13.
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
-- [ ] [X12 List](tasks/X12-list-extension.md) — M (after P3b)
-- [ ] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
+- [x] [X12 List](tasks/done/X12-list-extension.md) — M (after P3b)
+- [x] [X13 Tree](tasks/done/X13-tree-extension.md) — M (after P3b and X12)
 
 <details>
 <summary>Extension rollout candidates X1–X40</summary>
 
-- [ ] **X1 Action buttons** — M, after P1; apply the inventory tiers to `button`, `toggle-button`, `segmented-button`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X1 Action buttons** — M, after P1 and P1c; apply the inventory tiers to `button`, `toggle-button`, `segmented-button`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X2 Text fields and label** — M, after P1; apply the inventory tiers to `input`, `textarea`, `label`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X2 Text fields and label** — M, after P1 and P1d; apply the inventory tiers to `input`, `textarea`, `label`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X3 Choice controls** — M, after P1; apply the inventory tiers to `checkbox`, `radio-group`, `switch`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X3 Choice controls** — M, after P1e; apply the inventory tiers to `checkbox`, `radio-group`, `switch`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X4 Numeric controls** — M, after P1; apply the inventory tiers to `slider`, `step-input`, `rating-indicator`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X4 Numeric controls** — M, after P1f and P1g; apply the inventory tiers to `slider`, `step-input`, `rating-indicator`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X5 Select** — M, after P1; apply the inventory tiers to `select`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X5 Select** — M, after P1h; apply the inventory tiers to `select`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X6 Form** — S, after P1; apply the inventory tiers to `form`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X6 Form** — S, after P1i; apply the inventory tiers to `form`, preserving defaults and validating owned parts, locale and installed consumers.
 
 - [ ] **X7 Comboboxes** — M, after P2; apply the inventory tiers to `combobox`, `multi-combobox`, preserving defaults and validating owned parts, locale and installed consumers.
 

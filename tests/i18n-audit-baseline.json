@@ -179,7 +179,7 @@
     ]
   },
   "button": {
-    "owner": "P1",
+    "owner": "P1c",
     "gapCount": 6,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
@@ -249,7 +249,7 @@
     ]
   },
   "checkbox": {
-    "owner": "P1",
+    "owner": "P1e",
     "gapCount": 7,
     "okKeys": [
       "VALUE_STATE_ERROR",
@@ -852,7 +852,7 @@
     ]
   },
   "form": {
-    "owner": "P1",
+    "owner": "P1i",
     "gapCount": 0,
     "okKeys": [
       "FORM_ACCESSIBLE_NAME",
@@ -942,7 +942,7 @@
     ]
   },
   "input": {
-    "owner": "P1",
+    "owner": "P1d",
     "gapCount": 1,
     "okKeys": [
       "ARIA_LABEL_LIST_SELECTABLE",
@@ -1329,7 +1329,7 @@
     ]
   },
   "radio-group": {
-    "owner": "P1",
+    "owner": "P1e",
     "gapCount": 2,
     "okKeys": [
       "VALUE_STATE_ERROR",
@@ -1339,7 +1339,7 @@
     ]
   },
   "rating-indicator": {
-    "owner": "P1",
+    "owner": "P1f",
     "gapCount": 2,
     "okKeys": [
       "RATING_INDICATOR_ARIA_DESCRIPTION",
@@ -1395,7 +1395,7 @@
     ]
   },
   "select": {
-    "owner": "P1",
+    "owner": "P1h",
     "gapCount": 46,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
@@ -1465,7 +1465,7 @@
     ]
   },
   "slider": {
-    "owner": "P1",
+    "owner": "P1f",
     "gapCount": 25,
     "okKeys": [
       "RANGE_SLIDER_ARIA_DESCRIPTION",
@@ -1481,7 +1481,7 @@
     ]
   },
   "step-input": {
-    "owner": "P1",
+    "owner": "P1g",
     "gapCount": 25,
     "okKeys": [
       "NUMBERINPUT_DEC_ICON_TITLE",
@@ -1496,7 +1496,7 @@
     ]
   },
   "switch": {
-    "owner": "P1",
+    "owner": "P1e",
     "gapCount": 5,
     "okKeys": [
       "ACC_STATE_READONLY"
@@ -1603,7 +1603,7 @@
     "okKeys": []
   },
   "textarea": {
-    "owner": "P1",
+    "owner": "P1d",
     "gapCount": 10,
     "okKeys": [
       "FORM_TEXTFIELD_REQUIRED",
@@ -1685,7 +1685,7 @@
     "okKeys": []
   },
   "toggle-button": {
-    "owner": "P1",
+    "owner": "P1c",
     "gapCount": 8,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",

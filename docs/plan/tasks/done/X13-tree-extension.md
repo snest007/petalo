@@ -1,8 +1,8 @@
 # X13 — Tree extension contract
 
-Implement full T1 for `tree` after [P3b](../returns/done/P3b.md) and
-after X12 is accepted and integrated. Follow the
-[approved extension contract](../../extension-contract.md).
+Implement full T1 for `tree` after [P3b](../../returns/done/P3b.md) and
+after [X12](../../returns/done/X12.md) is accepted and integrated. Follow the
+[approved extension contract](../../../extension-contract.md).
 
 ## Scope
 

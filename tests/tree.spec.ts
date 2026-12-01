@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
+import { allowedDifferences, compareCase } from "./a11y-tree-normalize"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/tree`)
@@ -8,6 +9,78 @@ test.beforeEach(async ({ page }) => {
 
 const tree = (page: Page) => page.locator("#tree-demo")
 const node = (page: Page, name: string) => tree(page).getByRole("treeitem", { name: `${name} Tree Item Is Active`, exact: true })
+
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`tree: styled workspace preserves controlled expansion and selection in ${dir}`, async ({ page }) => {
+    await page.goto(`/?dir=${dir}#/tree`)
+    const workspace = page.locator("#tree-demo-examples #contract-workspace-tree")
+    const body = workspace.getByRole("tree", { name: "Contract documents", exact: true })
+    const parent = body.getByRole("treeitem", { name: /Active contracts/ })
+    const child = body.getByRole("treeitem", { name: /Northwind renewal/ })
+    await expect(workspace).toHaveAttribute("data-ref-ready", "true")
+    await expect(workspace).toHaveClass(/\bw-full\b/)
+    await expect(workspace).toHaveClass(/\bmax-w-lg\b/)
+    await expect(body).toHaveClass(/\bcontract-tree-body\b/)
+    await expect(parent.locator('[data-slot="tree-item-title"]')).toHaveClass(/\bfont-bold\b/)
+    await expect(parent.locator('[data-slot="tree-item-toggle"]')).toHaveAttribute("title", "Show documents")
+    await expect(parent).toHaveAttribute("aria-expanded", "false")
+    await expect(child).toHaveCount(0)
+    await parent.focus()
+    await expect(parent).toBeFocused()
+    await parent.press("ArrowRight")
+    await expect(parent).toHaveAttribute("aria-expanded", "true")
+    await expect(parent).toHaveAttribute("data-expanded", "true")
+    const groupId = await parent.getAttribute("aria-owns")
+    const group = body.locator(`[id="${groupId}"]`)
+    await expect(group).toHaveAttribute("role", "group")
+    await expect(group).toHaveClass(/\bcontract-tree-group\b/)
+    await expect(child).toHaveAttribute("aria-level", "2")
+    await expect(child).toHaveAttribute("aria-posinset", "1")
+    await expect(child).toHaveAttribute("aria-setsize", "2")
+    await expect(child.locator('[data-slot="tree-item-custom-content"]')).toHaveClass(/\bcontract-tree-file\b/)
+    await parent.press("ArrowRight")
+    await expect(child).toBeFocused()
+    await child.press("Space")
+    await expect(child).toHaveAttribute("aria-selected", "true")
+    await expect(child).toHaveAccessibleDescription("Marked for export")
+    await expect(workspace.locator("footer")).toHaveText("Marked for export: 1")
+    await expect(page.locator('[data-slot="tree-announcement"][data-owner="contract-workspace-tree"]')).toHaveText("Marked for export")
+    await child.press("ArrowLeft")
+    await expect(parent).toBeFocused()
+    await parent.press("ArrowLeft")
+    await expect(parent).toHaveAttribute("aria-expanded", "false")
+    await expect(parent).not.toHaveAttribute("aria-owns")
+    await expect(child).toHaveCount(0)
+    await expect(body.locator('[data-slot="tree-item"][tabindex="0"]')).toHaveCount(1)
+  })
+
+  test(`tree: neutral style classes preserve SAP tree and default pixels in ${dir}`, async ({ page, context }) => {
+    const plain = await context.newPage()
+    const native = await context.newPage()
+    const allowed = allowedDifferences("docs/src/fixtures")
+    try {
+      for (const id of ["tree-basic", "tree-mode-multiple", "tree-a11y-custom"]) {
+        const query = `only=${id}&dir=${dir}`
+        await Promise.all([
+          page.goto(`/?fixtures&${query}&tree-neutral-style`),
+          plain.goto(`/?fixtures&${query}`),
+          native.goto(`/ui5.html?${query}`),
+        ])
+        await Promise.all([page, plain, native].map(current => current.waitForSelector("html[data-ready=true]")))
+        const styled = page.locator(`[data-fixture="${id}"]`)
+        const defaults = plain.locator(`[data-fixture="${id}"]`)
+        await expect(styled.locator('[data-slot="tree-body"]')).toHaveClass(/\btree-fixture-body\b/)
+        expect(await compareCase(page, native, id, `x13/${dir}/${id}`, allowed[id])).toEqual([])
+        expect(await styled.ariaSnapshot()).toBe(await defaults.ariaSnapshot())
+        expect((await styled.screenshot({ animations: "disabled" })).equals(
+          await defaults.screenshot({ animations: "disabled" }),
+        )).toBe(true)
+      }
+    } finally {
+      await Promise.all([plain.close(), native.close()])
+    }
+  })
+}
 
 test("tree: additional text keeps its native accessible name and a readable visible-text boundary", async ({ page, browser }) => {
   const notes = node(page, "Notes.txt 2 KB")

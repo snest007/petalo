@@ -10,7 +10,15 @@ export type TreeBaseline = { version: 1; entries: BaselineEntry[] }
 // docs/plan/README.md wave P is the owning-card map; keep aliases explicit.
 export const groups: Record<string, string[]> = {
   H1: ["analytical-table"],
-  P1: "button split-button button-badge numeric-input segmented-button toggle-button label input textarea checkbox radio-group switch slider rating-indicator step-input select form".split(" "),
+  P1: ["segmented-button", "label", "split-button", "button-badge"],
+  P1b: ["numeric-input"],
+  P1c: ["button", "toggle-button"],
+  P1d: ["input", "textarea"],
+  P1e: ["checkbox", "radio-group", "switch"],
+  P1f: ["slider", "rating-indicator"],
+  P1g: ["step-input"],
+  P1h: ["select"],
+  P1i: ["form"],
   P2: "combobox multi-combobox multi-input token tokenizer file-uploader color-palette color-palette-popover color-picker time-picker picker-field dynamic-date-range".split(" "),
   P2a: ["calendar", "date-picker"],
   P2a2: ["date-range-picker", "date-time-picker"],
