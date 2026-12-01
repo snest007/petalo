@@ -65,9 +65,10 @@ before drafting a third follow-up. Record the decision in [decisions.md](decisio
 
 ## 4b. Done → merge
 
-1. In the separate orchestrator worktree, start from current local `main` and name the branch reviewed in step 1 in
-   `git merge --no-ff --no-commit <reviewed-branch>`. Keep both sides of shared inventory additions and regenerate
-   with `pnpm generate && pnpm registry:build`. If two cards touched a component file, preserve both behaviours and
+1. In a clean, separate orchestrator worktree based on current local `main`, run
+   `node scripts/integrate.mjs merge <reviewed-branch>`. This checks the named local branch's scope and prepares
+   its exact commit as an uncommitted merge candidate. Resolve conflicts in this worktree, keep both sides of shared
+   inventory additions, and regenerate with `pnpm generate && pnpm registry:build`. If two cards touched a component file, preserve both behaviours and
    run both cards' specs.
 2. Verify the candidate before advancing `main`. Repeat scoped Tier 2 where it applies under the
    [verification budget](../../AGENTS.md#verification-budget). Use `pnpm test:summary` to check merge impact with the
@@ -77,9 +78,6 @@ before drafting a third follow-up. Record the decision in [decisions.md](decisio
    update the Backlog Status table, and run `node scripts/plan-check.mjs` for zero errors.
 4. Commit the verified candidate. Confirm the main checkout is clean and run
    `git -C "<main checkout>" merge --ff-only <orchestrator-branch>`.
-
-Use these steps for card merges. The legacy `node scripts/integrate.mjs merge` writes directly to local `main`
-before candidate verification and defaults to all pending `codex/*` branches when names are omitted.
 
 ## 5. When something fails after merging (it passed on each branch alone)
 

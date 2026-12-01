@@ -60,6 +60,16 @@ test("test:changed: an absent or unpaired new fixture does not select the visual
   expect(componentVisualSpecs("new-widget", (path) => [fixture, reference].includes(path), "")).toEqual(["tests/visual.spec.ts"])
 })
 
+test("a WCR reference edit selects its component and paired visual suite", () => {
+  const fixture = "docs/src/fixtures/analytical-table"
+  const reference = `${fixture}.wcr.tsx`
+  const present = (path: string) => [reference, `${fixture}.tsx`].includes(path)
+  const scope = classifyChanges([reference], [], present)
+  expect([...scope.names]).toEqual(["analytical-table"])
+  expect(scope.shared).toEqual([])
+  expect(componentVisualSpecs([...scope.names][0], present, "")).toEqual(["tests/visual-wcr.spec.ts"])
+})
+
 test("test:changed: failed audit diagnostics omit the child process stack", () => {
   const result = {
     pid: 1, output: [], status: 1, signal: null, stdout: "",
