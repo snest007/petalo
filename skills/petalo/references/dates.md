@@ -26,7 +26,7 @@ Select Gregorian dates in a calendar that remains visible.
 - Enter a contiguous date range in a compact field. → [date-range-picker](dates.md#date-range-picker)
 - Enter both a date and a time in one field. → [date-time-picker](dates.md#date-time-picker)
 
-Main exports: `Calendar`, `CalendarLegend`, `CalendarLegendItem`.
+Main exports: `Calendar`, `CalendarCell`, `CalendarGrid`, `CalendarHeaderButton`, `CalendarLegend`, `CalendarLegendItem`, `CalendarNavButton`, `CalendarRow`.
 
 ```bash
 npx shadcn add @petalo/calendar

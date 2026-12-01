@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
   Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement,
-  type CalendarLabels, type SpecialDate,
+  calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type SpecialDate,
 } from "@/components/ui/calendar"
 import {
   formatPickerDate, parsePickerDate, useDatePickerAnnouncementTarget, useDatePickerFieldName, usePickerState,
@@ -58,6 +58,11 @@ type DateRangePickerProps = Omit<React.ComponentProps<"input">, "value" | "defau
   onOpenChange?: (open: boolean) => void
   wrapperClassName?: string
   calendarLabels?: Partial<CalendarLabels>
+  /** @experimental Configure the calendar content, layout, texts and paging.
+   * The date field owns value, focus, locale, bounds and opening/closing.
+   * The optional selection observer runs after the field action.
+   */
+  calendarProps?: CalendarFieldProps
   openIconLabel?: string
   closeIconLabel?: string
   pickerLabel?: string
@@ -92,6 +97,7 @@ function DateRangePicker({
   onOpenChange,
   placeholder,
   calendarLabels,
+  calendarProps,
   openIconLabel,
   closeIconLabel,
   pickerLabel,
@@ -238,6 +244,7 @@ function DateRangePicker({
     >
       {s.open && (
         <Calendar
+          {...calendarFieldExtensions(calendarProps)}
           autoFocus={!phone}
           selectionMode="range"
           locale={locale}
@@ -250,11 +257,13 @@ function DateRangePicker({
           defaultSelectedDates={dates}
           defaultFocusedDate={dates[0]}
           onSelectedDatesChange={(ds) => {
-            if (ds.length < 2) return // the start alone isn't committed
-            commit(build(ds))
-            // DateRangePicker.js/onSelectedDatesChange updates completed ranges on phone,
-            // but waits for OK before emitting change; Cancel does not undo that public value.
-            if (!phone) s.setOpen(false)
+            if (ds.length >= 2) {
+              commit(build(ds))
+              // DateRangePicker.js/onSelectedDatesChange updates completed ranges on phone,
+              // but waits for OK before emitting change; Cancel does not undo that public value.
+              if (!phone) s.setOpen(false)
+            }
+            calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)))
           }}
         />
       )}

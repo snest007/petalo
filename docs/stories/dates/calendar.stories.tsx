@@ -3,6 +3,7 @@ import { useArgs } from "storybook/preview-api"
 import { fn } from "storybook/test"
 import { Calendar, CalendarLegend, CalendarLegendItem, type CalendarProps } from "@/components/ui/calendar"
 import { fioriMeta } from "../_lib/meta"
+import { FiscalCalendarExample } from "../../spikes/calendar-composition/production"
 
 const day = (date: number) => new Date(2024, 2, date)
 const base = fioriMeta({ name: "calendar", component: Calendar })
@@ -12,6 +13,9 @@ const meta = {
   argTypes: {
     ...base.argTypes,
     selectionMode: { ...base.argTypes?.selectionMode, control: "inline-radio", options: ["single", "multiple", "range"] },
+    classNames: { control: false }, components: { control: false }, itemPicker: { control: false },
+    renderDay: { control: false }, getDayLabel: { control: false }, getDayProps: { control: false },
+    renderMonth: { control: false }, renderYear: { control: false }, getPage: { control: false },
     initialPicker: { control: "select", options: ["day", "month", "year", "yearrange"] },
     selectionLevel: { control: "select", options: ["day", "month", "year"] },
     locale: { ...base.argTypes?.locale, control: "text" }, hideWeekNumbers: { control: "boolean" },
@@ -52,3 +56,17 @@ export const Arabic: Story = { globals: { locale: "ar", dir: "rtl" } }
 export const ShortcutTexts: Story = { args: { texts: { monthShortcut: "F4", nextShortcut: "Pageup", previousShortcut: "Pagedown" } } }
 
 export const LegendCustomOnly: Story = { render: () => <CalendarLegend hideToday hideSelectedDay hideWorkingDay hideNonWorkingDay><CalendarLegendItem type="Type17" text="Delivery" /><CalendarLegendItem type="Type20" text="Stocktake" /></CalendarLegend> }
+
+export const CalendarStyleAndState: Story = {
+  args: { classNames: { DayCell: "data-[selected=true]:font-bold", Header: "font-semibold" } },
+}
+export const CalendarPostingDates: Story = {
+  render: () => <FiscalCalendarExample mode="day" />,
+}
+export const CalendarFiscalPeriods: Story = {
+  render: () => <FiscalCalendarExample />,
+}
+export const CalendarFiscalPeriodsRTL: Story = {
+  globals: { dir: "rtl" },
+  render: () => <FiscalCalendarExample locale="ar-EG" />,
+}

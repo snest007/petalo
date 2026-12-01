@@ -25,6 +25,15 @@ import {
 import { slimArrowLeft, slimArrowRight } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
+import {
+  CalendarContext, CalendarHost, CalendarNavButton, CalendarHeaderButton, CalendarGrid, CalendarRow, CalendarCell,
+  useCalendar, useCalendarRuntime, scopedCalendar, scopedGrid, requirePart, weekKey,
+  type CalendarClassNames, type CalendarComponents, type CalendarContextValue, type CalendarDayInfo, type CalendarDayModel,
+  type CalendarDirection, type CalendarExtraProps, type CalendarGridItem, type CalendarGridModel, type CalendarHeaderKind, type CalendarItemInfo,
+  type CalendarItemKey, type CalendarItemPicker, type CalendarPartName, type CalendarPartProps,
+  type CalendarSelectionAction, type CalendarSlot, type CalendarSource, type CalendarWeekInfo, type Part,
+} from "@/lib/calendar/parts"
+
 
 // Mirrors ui5-calendar (Horizon): a header (previous / month / year / next) over one of four pickers.
 // Day picker: 6 weeks with week numbers, today marker, weekends, other-month days, selection
@@ -137,6 +146,26 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   legend?: React.ReactNode
   /** Which picker is shown first. */
   initialPicker?: CalendarPicker
+  /** Current picker view and changes requested by calendar controls. */
+  picker?: CalendarPicker
+  onPickerChange?: (picker: CalendarPicker) => void
+  /** @experimental Calendar part classes, merged after the default classes. */
+  classNames?: CalendarClassNames
+  /** @experimental Replace content inside protected Calendar hosts. */
+  components?: CalendarComponents
+  /** @experimental Custom content under the owning day gridcell. */
+  renderDay?: (day: CalendarDayInfo) => React.ReactNode
+  /** @experimental Append a description to the complete date name. */
+  getDayLabel?: (day: CalendarDayInfo) => string
+  /** @experimental Decorative and observational props for the owning day gridcell. */
+  getDayProps?: (day: CalendarDayInfo) => CalendarExtraProps | undefined
+  /** @experimental Content for a month or year item. */
+  renderMonth?: (item: CalendarItemInfo) => React.ReactNode
+  renderYear?: (item: CalendarItemInfo) => React.ReactNode
+  /** @experimental Shared header and keyboard paging policy. Null disables the direction. */
+  getPage?: (date: Date, direction: CalendarDirection, picker: CalendarPicker | "item") => Date | null
+  /** @experimental Standalone keyed items with their own selection and focus. */
+  itemPicker?: CalendarItemPicker
   /**
    * What a selection picks (UI5 derives this from the date pattern): "day" (default); "month" makes the
    * month picker select (years lead to months); "year" makes the year picker select.
@@ -146,8 +175,18 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   autoFocus?: boolean
   /** Override header-button, picker, week-number and selected-range names on their owning buttons/grids/cells. */
   labels?: Partial<CalendarLabels>
-  /** Override the selection announcement and the localized shortcuts on the previous/next buttons. */
+  /** Override Calendar text, including the selection announcement. Explicit labels take precedence. */
   texts?: Partial<CalendarTexts & CalendarLabels>
+}
+
+/** Date fields own the value, focus, locale, bounds, and popup lifecycle. */
+type CalendarFieldProps = Pick<CalendarProps, "classNames" | "components" | "renderDay" | "renderMonth" | "renderYear"
+  | "getDayLabel" | "getDayProps" | "getPage" | "legend" | "texts" | "onSelectedDatesChange">
+
+/** @internal Allowlist takes effect for JavaScript consumers as well. */
+function calendarFieldExtensions(options?: CalendarFieldProps): Omit<CalendarFieldProps, "onSelectedDatesChange"> {
+  const { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, legend, texts } = options ?? {}
+  return { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, legend, texts }
 }
 
 const MIN_DATE = (() => {
@@ -215,27 +254,52 @@ function Calendar({
   selectionLevel = "day",
   initialPicker = selectionLevel === "day" ? "day" : selectionLevel,
   autoFocus,
+  picker: pickerProp,
+  onPickerChange,
+  components = {},
+  classNames = {},
+  renderDay,
+  renderMonth,
+  renderYear,
+  getDayLabel,
+  getDayProps,
+  getPage,
+  itemPicker,
   labels: labelsProp,
   texts: textsProp,
   className,
+  ref: consumerRef,
   onKeyDown,
+  onKeyDownCapture,
   ...props
 }: CalendarProps) {
   const { locale: resolvedLocale, localized, t } = useFioriLocale(localeProp)
   const locale = localized ? resolvedLocale : "en-US"
   const dateLocale = new Intl.Locale(locale, { calendar: "gregory", numberingSystem: "latn" }).toString()
 
-  const labels = useFioriTexts(defaultLabels, defaultLabelsKeys, { ...textsProp, ...labelsProp }, localeProp)
+  const labels = useFioriTexts(defaultLabels, defaultLabelsKeys, {
+    ...textsProp,
+    previousShortcut: textsProp?.previousButtonShortcut ?? textsProp?.previousShortcut,
+    nextShortcut: textsProp?.nextButtonShortcut ?? textsProp?.nextShortcut,
+    ...labelsProp,
+  }, localeProp)
   const [selectedInner, setSelectedInner] = React.useState<Date[]>(defaultSelectedDates ?? [])
   const selected = selectedProp ?? selectedInner
   const today = startOfDay(new Date())
   const [focusedInner, setFocusedInner] = React.useState<Date>(() => startOfDay(defaultFocusedDate ?? selected[0] ?? today))
   const focused = clampDay(startOfDay(focusedProp ?? focusedInner), minDate, maxDate)
-  const [picker, setPicker] = React.useState<CalendarPicker>(initialPicker)
+  const [pickerInner, setPickerInner] = React.useState<CalendarPicker>(initialPicker)
+  const picker = pickerProp ?? pickerInner
+  const activePicker = itemPicker ? "item" : picker
   /** Range mode with one day chosen: the hovered / focused day that previews the range end. */
   const [secondDate, setSecondDate] = React.useState<Date | null>(null)
   const [legendType, setLegendType] = React.useState<string | null>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
+  const setRoot = React.useCallback((root: HTMLDivElement | null) => {
+    rootRef.current = root
+    if (typeof consumerRef === "function") return consumerRef(root)
+    if (consumerRef) consumerRef.current = root
+  }, [consumerRef])
   const parentAnnouncement = React.useContext(CalendarSelectionAnnouncementContext)
   const { announce, region } = useCalendarSelectionAnnouncement(props.id)
   const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
@@ -259,13 +323,13 @@ function Calendar({
       const next: Record<string, string> = {}
       for (const item of root.querySelectorAll<HTMLElement>('[data-slot="calendar-legend-item"]')) {
         const type = item.dataset.type
-        if (type && next[type] === undefined) next[type] = item.querySelector('.fiori-calendar-legend-item-text')?.textContent ?? ""
+        if (type && next[type] === undefined) next[type] = item.dataset.legendText ?? ""
       }
       setLegendTexts((previous) => JSON.stringify(previous) === JSON.stringify(next) ? previous : next)
     }
     update()
     const observer = new MutationObserver(update)
-    observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-type"] })
+    observer.observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-type", "data-legend-text"] })
     return () => observer.disconnect()
   }, [legend])
   const yearRangeLabelId = React.useId()
@@ -301,14 +365,16 @@ function Calendar({
     onSelectedDatesChange?.(dates)
   }
   const showPicker = (p: CalendarPicker) => {
+    if (itemPicker) return
     focusPending.current = true
-    setPicker(p)
+    if (pickerProp === undefined) setPickerInner(p)
+    if (p !== picker) onPickerChange?.(p)
   }
 
   React.useEffect(() => {
     if (!focusPending.current) return
     focusPending.current = false
-    rootRef.current?.querySelector<HTMLElement>(`[data-picker="${picker}"] [data-focus-ref]`)?.focus()
+    rootRef.current?.querySelector<HTMLElement>(`[data-picker="${activePicker}"] [data-focus-ref]`)?.focus()
   })
 
   const isDisabled = (d: Date) => dayKey(d) < dayKey(minDate) || dayKey(d) > dayKey(maxDate) || !!isDateDisabled?.(d)
@@ -368,7 +434,7 @@ function Calendar({
   const maxY = maxDate.getFullYear()
   const fy = focused.getFullYear()
   const fm = focused.getMonth()
-  const [hasPrev, hasNext] =
+  const [defaultPrev, defaultNext] =
     picker === "day"
       ? [!(fm === minDate.getMonth() && fy === minY), !(fm === maxDate.getMonth() && fy === maxY)]
       : picker === "month"
@@ -376,18 +442,33 @@ function Calendar({
         : picker === "year"
           ? [yearRange.start > minY, yearRange.end < maxY]
           : [gridStart.current! > minY, gridStart.current! + YEAR_PAGE * RANGE_PAGE - 1 < maxY]
-  const page = (dir: 1 | -1) => {
-    if (dir < 0 ? !hasPrev : !hasNext) return
-    if (picker === "day") setFocused(modifyDateBy(focused, dir, "month", false))
+  // Calendar.js header and DayPicker.js:_onkeydown use different default day
+  // anchoring. A supplied paging adapter deliberately owns both entry points.
+  const pageTarget = (dir: CalendarDirection) => {
+    const date = getPage?.(new Date(focused), dir, activePicker)
+    return date && Number.isFinite(date.getTime()) && dayKey(date) >= dayKey(minDate) && dayKey(date) <= dayKey(maxDate) ? date : null
+  }
+  const previous = pageTarget(-1)
+  const next = pageTarget(1)
+  const hasPrev = getPage ? previous !== null : !itemPicker && defaultPrev
+  const hasNext = getPage ? next !== null : !itemPicker && defaultNext
+  const page = (dir: CalendarDirection, keyboard = false) => {
+    if (getPage) {
+      const target = dir < 0 ? previous : next
+      if (target) setFocused(target)
+      return
+    }
+    if (itemPicker || (!keyboard && !(dir < 0 ? defaultPrev : defaultNext))) return
+    if (picker === "day") setFocused(modifyDateBy(focused, dir, "month", keyboard))
     else if (picker === "month") setFocused(modifyDateBy(focused, 12 * dir, "month"))
     else if (picker === "year") setFocused(modifyDateBy(focused, YEAR_PAGE * dir, "year"))
     else {
-      gridStart.current! += YEAR_PAGE * RANGE_PAGE * dir
+      if (!keyboard) gridStart.current! += YEAR_PAGE * RANGE_PAGE * dir
       setFocused(modifyDateBy(focused, YEAR_PAGE * RANGE_PAGE * dir, "year"))
     }
   }
   const [prevLabel, nextLabel] =
-    picker === "day"
+    picker === "day" || itemPicker
       ? [labels.previousMonth, labels.nextMonth]
       : picker === "month"
         ? [labels.previousYear, labels.nextYear]
@@ -413,109 +494,126 @@ function Calendar({
     },
   })
 
-  const arrow = (dir: 1 | -1) => {
+  const arrow = (dir: CalendarDirection): Part => {
     const disabled = dir < 0 ? !hasPrev : !hasNext
     const label = dir < 0 ? prevLabel : nextLabel
-    const shortcut = dir < 0 ? textsProp?.previousButtonShortcut ?? labels.previousShortcut : textsProp?.nextButtonShortcut ?? labels.nextShortcut
-    return (
-      <div
-        data-slot={dir < 0 ? "calendar-previous" : "calendar-next"}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={label}
-        // CalendarHeaderTemplate.js:previousButton/nextButton and Calendar.js:accInfo
-        // expose the same label as description and the i18n shortcut for every picker.
-        aria-description={label}
-        aria-keyshortcuts={shortcut}
-        // CalendarHeaderTemplate.js previous/next buttons drop out of Tab at the boundary.
-        // Report that disabled state to assistive technology as well.
-        aria-disabled={disabled || undefined}
-        title={`${label} (${shortcut})`}
-        className={cn("fiori-calheader-arrowbtn", disabled && "fiori-calheader-arrowbtn-disabled")}
-        onMouseDown={(e) => {
-          e.preventDefault()
-          if (e.button === 0) page(dir)
-        }}
-        {...headerButton(() => page(dir))}
-      >
-        <Icon icon={dir < 0 ? slimArrowLeft : slimArrowRight} className="fiori-calheader-arrowicon" />
-      </div>
-    )
+    const shortcut = dir < 0 ? labels.previousShortcut : labels.nextShortcut
+    return {
+      name: "NavButton", info: { direction: dir },
+      props: {
+        "data-slot": dir < 0 ? "calendar-previous" : "calendar-next",
+        role: "button",
+        tabIndex: disabled ? -1 : 0,
+        // CalendarHeaderTemplate.js provides the purpose as name, description and title.
+        "aria-label": label,
+        "aria-description": label,
+        "aria-keyshortcuts": shortcut,
+        "aria-disabled": disabled || undefined,
+        title: `${label} (${shortcut})`,
+        className: cn("fiori-calheader-arrowbtn", disabled && "fiori-calheader-arrowbtn-disabled"),
+        onMouseDown: e => { e.preventDefault(); if (e.button === 0) page(dir) },
+        ...headerButton(() => page(dir)),
+      } as CalendarExtraProps,
+      content: <Icon icon={dir < 0 ? slimArrowLeft : slimArrowRight} className="fiori-calheader-arrowicon" />,
+    }
   }
+  const middleButton = (kind: CalendarHeaderKind): Part => {
+    const range = kind === "year-range"
+    const month = kind === "month"
+    const action = () => showPicker(range ? "yearrange" : kind)
+    const label = range ? labels.yearRangeButton(...rangeText) : month ? labels.monthButton(monthText) : labels.yearButton(yearText)
+    const shortcut = range ? labels.yearRangeShortcut : month ? labels.monthShortcut : labels.yearShortcut
+    const hidden = !!itemPicker || (range ? picker !== "year" : month
+      ? picker !== "day" || selectionLevel !== "day"
+      : (picker !== "day" && picker !== "month") || selectionLevel === "year")
+    return {
+      name: "HeaderButton", info: { buttonKind: kind },
+      props: {
+        "data-slot": `calendar-${kind}-button`,
+        role: "button",
+        tabIndex: 0,
+        hidden,
+        "aria-label": label,
+        "aria-description": label,
+        "aria-labelledby": range ? `${yearRangeLabelId}-value ${yearRangeLabelId}-purpose` : undefined,
+        title: `${label} (${shortcut})`,
+        "aria-keyshortcuts": month ? shortcut : shortcut?.replaceAll(" ", ""),
+        className: "fiori-calheader-arrowbtn fiori-calheader-middlebtn",
+        onClick: action,
+        ...headerButton(action),
+      } as CalendarExtraProps,
+      customDefault: range ? <span>{`${rangeText[0]} - ${rangeText[1]}`}</span> : undefined,
+      // CalendarHeaderTemplate.js year range links its visible range and
+      // purpose. Keep both targets when a consumer replaces the visual text.
+      ownedWhenCustomized: range ? <>
+        <span hidden id={`${yearRangeLabelId}-value`}>{`${rangeText[0]} - ${rangeText[1]}`}</span>
+        <span hidden id={`${yearRangeLabelId}-purpose`}>{label}</span>
+      </> : undefined,
+      content: range ? <>
+        <span id={`${yearRangeLabelId}-value`}>{`${rangeText[0]} - ${rangeText[1]}`}</span>
+        <span id={`${yearRangeLabelId}-purpose`} className="sr-only">{label}</span>
+      </> : <span>{month ? monthText : yearText}</span>,
+    }
+  }
+  const header = (kind: CalendarHeaderKind | CalendarDirection) => typeof kind === "number" ? arrow(kind) : middleButton(kind)
+  const weekInfo = getWeekInfo(dateLocale)
+  const context = scopedCalendar({
+    focusedDate: new Date(focused),
+    selectedDates: selected.map(date => new Date(date)),
+    picker: activePicker,
+    labels,
+    locale,
+    weekConfig: { ...weekInfo, weekend: [...weekInfo.weekend], firstDay: firstDayOfWeek ?? weekInfo.firstDay,
+      minimalDays: firstDayOfWeek === undefined ? weekInfo.minimalDays : 1 },
+    components, classNames,
+    focus: (date, moveDOMFocus) => new Date(setFocused(date, moveDOMFocus)),
+    select: (date, { shiftKey }) => { if (!itemPicker) { setFocused(date); selectDay(startOfDay(date), !!shiftKey) } },
+    showPicker, page,
+  }, header)
 
   /* ---------------------------------------------------------------- pickers */
   const handleRootKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
     if (e.defaultPrevented || e.key !== "F4" || e.ctrlKey || e.altKey || e.metaKey) return
     e.preventDefault()
+    if (itemPicker) return
     if (!e.shiftKey) {
       if (picker !== "month" && selectionLevel !== "year") showPicker("month")
     } else showPicker(picker !== "year" ? "year" : "yearrange")
   }
 
+  // Run the owning F4 shortcut before nested custom content can consume it.
+  // Keep the existing root keyboard handlers as the consumer override point.
+  const guardShortcut = !!(getDayProps || renderDay || renderMonth || renderYear || Object.keys(components).length)
+  const handleCapture: React.KeyboardEventHandler<HTMLDivElement> = event => {
+    onKeyDownCapture?.(event)
+    if (guardShortcut && event.key === "F4") handleRootKeyDown(event)
+  }
+
   return (
+    <CalendarContext.Provider value={context}>
     <LegendContext.Provider value={{ setType: setLegendType, labels }}>
-      <div ref={rootRef} data-slot="calendar" data-sap-ui-fastnavgroup="true" className={cn("fiori-calendar", className)} onKeyDown={handleRootKeyDown} {...props}>
-        <div className="fiori-cal-root">
-          <div className="fiori-calheader">
-            <div className="fiori-calheader-root">
-              {arrow(-1)}
-              <div className="fiori-calheader-midcontainer">
-                <div
-                  data-slot="calendar-month-button"
-                  role="button"
-                  tabIndex={0}
-                  hidden={picker !== "day" || selectionLevel !== "day"}
-                  aria-label={labels.monthButton(monthText)}
-                  // UI5 CalendarHeaderTemplate.js gives the purpose as both name and description.
-                  aria-description={labels.monthButton(monthText)}
-                  title={`${labels.monthButton(monthText)} (${labels.monthShortcut})`}
-                  aria-keyshortcuts={labels.monthShortcut}
-                  className="fiori-calheader-arrowbtn fiori-calheader-middlebtn"
-                  onClick={() => showPicker("month")}
-                  {...headerButton(() => showPicker("month"))}
-                >
-                  <span>{monthText}</span>
-                </div>
-                <div
-                  data-slot="calendar-year-button"
-                  role="button"
-                  tabIndex={0}
-                  hidden={(picker !== "day" && picker !== "month") || selectionLevel === "year"}
-                  aria-label={labels.yearButton(yearText)}
-                  aria-description={labels.yearButton(yearText)}
-                  title={`${labels.yearButton(yearText)} (${labels.yearShortcut})`}
-                  aria-keyshortcuts={labels.yearShortcut.replaceAll(" ", "")}
-                  className="fiori-calheader-arrowbtn fiori-calheader-middlebtn"
-                  onClick={() => showPicker("year")}
-                  {...headerButton(() => showPicker("year"))}
-                >
-                  <span>{yearText}</span>
-                </div>
-                <div
-                  data-slot="calendar-year-range-button"
-                  role="button"
-                  tabIndex={0}
-                  hidden={picker !== "year"}
-                  aria-label={labels.yearRangeButton(...rangeText)}
-                  aria-description={labels.yearRangeButton(...rangeText)}
-                  // UI5 CalendarHeaderTemplate.js / CALENDAR_HEADER_YEAR_RANGE_BUTTON: retain the purpose text while including the visible range in the name.
-                  aria-labelledby={`${yearRangeLabelId}-value ${yearRangeLabelId}-purpose`}
-                  title={`${labels.yearRangeButton(...rangeText)} (${labels.yearRangeShortcut})`}
-                  aria-keyshortcuts={labels.yearRangeShortcut.replaceAll(" ", "")}
-                  className="fiori-calheader-arrowbtn fiori-calheader-middlebtn"
-                  onClick={() => showPicker("yearrange")}
-                  {...headerButton(() => showPicker("yearrange"))}
-                >
-                  <span id={`${yearRangeLabelId}-value`}>{`${rangeText[0]} - ${rangeText[1]}`}</span>
-                  <span id={`${yearRangeLabelId}-purpose`} className="sr-only">{labels.yearRangeButton(...rangeText)}</span>
-                </div>
+      <div {...props} ref={setRoot} data-slot="calendar" data-sap-ui-fastnavgroup="true" className={cn("fiori-calendar", className, classNames.Root)}
+        onKeyDownCapture={handleCapture}
+        onKeyDown={event => { if (!guardShortcut || event.key !== "F4") handleRootKeyDown(event) }}
+      >
+        <div data-slot="calendar-layout" className={cn("fiori-cal-root", classNames.Layout)}>
+          <div data-slot="calendar-header-container" className={cn("fiori-calheader", classNames.HeaderContainer)}>
+            <CalendarHost part={{ name: "Header", props: { className: "fiori-calheader-root", "data-slot": "calendar-header" } as CalendarExtraProps, content: <>
+              <CalendarNavButton direction={-1} />
+              <div data-slot="calendar-header-buttons" className={cn("fiori-calheader-midcontainer", classNames.HeaderButtons)}>
+                {itemPicker ? <span>{itemPicker.label}</span> : <>
+                  <CalendarHeaderButton kind="month" />
+                  <CalendarHeaderButton kind="year" />
+                  <CalendarHeaderButton kind="year-range" />
+                </>}
               </div>
-              {arrow(1)}
-            </div>
+              <CalendarNavButton direction={1} />
+            </> }} />
           </div>
-          <div className="fiori-cal-content">
-            {picker === "day" && (
+          <div data-slot="calendar-content" className={cn("fiori-cal-content", classNames.Content)}>
+            {itemPicker && <CustomItemPicker model={itemPicker} />}
+            {!itemPicker && picker === "day" && (
               <DayPicker
                 focused={focused}
                 today={today}
@@ -535,9 +633,13 @@ function Calendar({
                 setSecondDate={setSecondDate}
                 selectDay={selectDay}
                 setSelected={setSelected}
+                page={page}
+                renderDay={renderDay}
+                getDayLabel={getDayLabel}
+                getDayProps={getDayProps}
               />
             )}
-            {picker === "month" && (
+            {!itemPicker && picker === "month" && (
               <GridPicker
                 kind="month"
                 label={labels.monthPicker}
@@ -555,16 +657,18 @@ function Calendar({
                   }
                 })}
                 onMove={(n) => setFocused(modifyDateBy(focused, n, "month"))}
-                onFocusItem={(d) => setFocused(d)}
-                pageSize={12}
-                onSelect={(d) => {
+                onFocusItem={item => setFocused(item.date!)}
+                onPage={dir => page(dir, true)}
+                renderItem={renderMonth}
+                onSelect={item => {
+                  const d = item.date!
                   setFocused(d)
                   if (selectionLevel === "month") setSelected([d])
                   else showPicker("day")
                 }}
               />
             )}
-            {picker === "year" && (
+            {!itemPicker && picker === "year" && (
               <GridPicker
                 kind="year"
                 label={labels.yearPicker}
@@ -581,16 +685,18 @@ function Calendar({
                   }
                 })}
                 onMove={(n) => setFocused(modifyDateBy(focused, n, "year"))}
-                onFocusItem={(d) => setFocused(d)}
-                pageSize={YEAR_PAGE}
-                onSelect={(d) => {
+                onFocusItem={item => setFocused(item.date!)}
+                onPage={dir => page(dir, true)}
+                renderItem={renderYear}
+                onSelect={item => {
+                  const d = item.date!
                   setFocused(d)
                   if (selectionLevel === "year") setSelected([d])
                   else showPicker(selectionLevel === "month" ? "month" : "day")
                 }}
               />
             )}
-            {picker === "yearrange" && (
+            {!itemPicker && picker === "yearrange" && (
               <GridPicker
                 kind="yearrange"
                 label={labels.yearRangePicker}
@@ -608,9 +714,10 @@ function Calendar({
                   }
                 })}
                 onMove={(n) => setFocused(modifyDateBy(focused, n * YEAR_PAGE, "year"))}
-                onFocusItem={(d) => setFocused(d)}
-                pageSize={RANGE_PAGE}
-                onSelect={(d) => {
+                onFocusItem={item => setFocused(item.date!)}
+                onPage={dir => page(dir, true)}
+                onSelect={item => {
+                  const d = item.date!
                   // The chosen range opens in the year picker with its 10th year focused (UI5 centers it).
                   setFocused(modifyDateBy(d, 9, "year"))
                   rangeStart.current = d.getFullYear()
@@ -624,6 +731,7 @@ function Calendar({
       </div>
       {!parentAnnouncement?.announceOutsideCalendar && announcementTarget && createPortal(region, announcementTarget)}
     </LegendContext.Provider>
+    </CalendarContext.Provider>
   )
 }
 
@@ -646,6 +754,10 @@ type DayPickerProps = {
   setSecondDate: (d: Date | null) => void
   selectDay: (d: Date, shift: boolean) => void
   setSelected: (dates: Date[]) => void
+  page: (direction: CalendarDirection, keyboard: boolean) => void
+  renderDay?: CalendarProps["renderDay"]
+  getDayLabel?: CalendarProps["getDayLabel"]
+  getDayProps?: CalendarProps["getDayProps"]
 }
 
 function DayPicker({
@@ -665,7 +777,13 @@ function DayPicker({
   setSecondDate,
   selectDay,
   setSelected,
+  page,
+  renderDay,
+  getDayLabel,
+  getDayProps,
 }: DayPickerProps) {
+  const runtime = useCalendarRuntime()
+  const { classNames, locale: resolvedLocale } = runtime.facade
   const weekInfo = getWeekInfo(locale)
   const firstDay = firstDayOfWeek ?? weekInfo.firstDay
   const longNames = getDayNames(locale, "long")
@@ -702,7 +820,7 @@ function DayPicker({
   const isWeekendDay = (d: Date) => weekInfo.weekend.includes(d.getDay())
 
   const cellDate = (el: EventTarget) => {
-    const key = (el as HTMLElement).closest<HTMLElement>("[data-date]")?.dataset.date
+    const key = (el as HTMLElement).closest<HTMLElement>('[data-slot="calendar-day"]')?.dataset.date
     return key ? days.find((d) => String(dayKey(d)) === key) : undefined
   }
 
@@ -726,7 +844,7 @@ function DayPicker({
     else if (key === "ArrowDown" && plain) setFocused(addDays(focused, 7))
     else if ((key === "PageUp" || key === "PageDown") && !(ctrl && !shift)) {
       const dir = key === "PageUp" ? -1 : 1
-      if (plain) setFocused(modifyDateBy(focused, dir, "month"))
+      if (plain) page(dir, true)
       else if (ctrl && shift && !alt) setFocused(modifyDateBy(focused, 10 * dir, "year"))
       else if ((shift && !alt) || (alt && !shift)) setFocused(modifyDateBy(focused, dir, "year"))
       else handled = false
@@ -753,212 +871,390 @@ function DayPicker({
     }
   }
 
-  return (
-    <div
-      data-picker="day"
-      className="fiori-dp-root"
-      data-hide-week-numbers={hideWeekNumbers ? "" : undefined}
-      onKeyDown={onKeyDown}
-      onKeyUp={onKeyUp}
-      onMouseDown={(e) => {
-        const d = cellDate(e.target)
-        if (d && !isDisabled(d)) setFocused(d, false)
-      }}
-      onClick={(e) => {
-        const d = cellDate(e.target)
-        if (d) selectDay(d, e.shiftKey)
-      }}
-      onMouseOver={(e) => {
-        if (selectionMode !== "range" || selected.length !== 1) return
-        const d = cellDate(e.target)
-        if (d && !isSameDay(d, secondDate)) setSecondDate(d)
-      }}
-    >
-      {/* DayPickerTemplate.js exposes selection on each cell, with no
-          aria-multiselectable on the grid even for Multiple/Range. */}
-      <div role="grid" aria-roledescription="Gregorian calendar" className="fiori-dp-content">
-        <div role="row" className="fiori-dp-days-names-container">
-          {!hideWeekNumbers && (
-            <div role="columnheader" className="fiori-dp-dayname">
-              <span className="fiori-hidden-text">{labels.weekNumber}</span>
-            </div>
-          )}
-          {Array.from({ length: 7 }, (_, i) => {
-            const wd = (firstDay + i) % 7
-            return (
-              <div key={wd} role="columnheader" aria-label={longNames[wd]} className="fiori-dp-dayname">
-                {shortNames[wd]}
-              </div>
-            )
-          })}
-        </div>
-        {weeks.map((week) => {
-          const wn = weekNumber(week[6], firstDay, firstDayOfWeek === undefined ? weekInfo.minimalDays : 1)
-          return (
-            <div key={dayKey(week[0])} role="row" className="fiori-dp-weeks-row">
-              {!hideWeekNumbers && (
-                <div role="rowheader" aria-label={labels.calendarWeek(wn)} className="fiori-dp-weekname-container">
-                  <span className="fiori-dp-weekname">{wn}</span>
-                </div>
-              )}
-              {week.map((d) => {
-                const special = specials.get(dayKey(d))
-                const otherMonth = d.getMonth() !== focused.getMonth()
-                const disabled = isDisabled(d)
-                const now = isSameDay(d, today)
-                const sel = isSelected(d)
-                const between = isBetween(d)
-                const nonWorking = (isWeekendDay(d) || special?.type === "NonWorking") && special?.type !== "Working"
-                const typed = special && special.type !== "Working" && special.type !== "NonWorking"
-                const tooltip = [now && labels.today, nonWorking && labels.nonWorkingDay, typed && special.tooltip].filter(Boolean).join(" ")
-                let ariaLabel = formatLongDate(d, locale) + (tooltip ? ` ${tooltip}` : "")
-                if (selectionMode === "range") {
-                  if (sel && keys.length > 1 && dayKey(d) === keys[keys.length - 1]) ariaLabel = labels.rangeEnd(ariaLabel)
-                  else if (sel && dayKey(d) === keys[0]) ariaLabel = labels.rangeStart(ariaLabel)
-                  else if (between) ariaLabel = labels.rangeBetween(ariaLabel)
-                }
-                const isFocused = isSameDay(d, focused)
-                return (
-                  <div
-                    key={dayKey(d)}
-                    role="gridcell"
-                    data-date={dayKey(d)}
-                    data-focus-ref={isFocused ? "" : undefined}
-                    data-special-day={special ? special.type : undefined}
-                    tabIndex={isFocused ? 0 : -1}
-                    title={tooltip || undefined}
-                    aria-selected={sel || between}
-                    aria-label={ariaLabel}
-                    aria-disabled={disabled || otherMonth || undefined}
-                    className={cn(
-                      "fiori-dp-item",
-                      sel && "fiori-dp-item--selected",
-                      between && "fiori-dp-item--selected-between",
-                      now && "fiori-dp-item--now",
-                      otherMonth && "fiori-dp-item--othermonth",
-                      nonWorking && "fiori-dp-item--weekend",
-                      disabled && "fiori-dp-item--disabled"
-                    )}
-                  >
-                    <span className="fiori-dp-daytext">{d.getDate()}</span>
-                    {special && <div className="fiori-dp-specialday" data-type={special.type} />}
-                  </div>
-                )
-              })}
-            </div>
-          )
+  const cells = new Map<number, Part>()
+  const rows = new Map<number, Part>()
+  const rowHeaders = new Map<number, Part>()
+  const weekModels: CalendarWeekInfo[] = []
+  const rowModels = weeks.map(week => {
+    const key = dayKey(week[0])
+    const wn = weekNumber(week[6], firstDay, firstDayOfWeek === undefined ? weekInfo.minimalDays : 1)
+    const info: CalendarWeekInfo = {
+      days: week.map(date => new Date(date)),
+      weekStart: new Date(week[0]), weekEnd: new Date(week[6]), defaultNumber: wn, locale: resolvedLocale,
+    }
+    weekModels.push(info)
+    const weekHeader: Part = {
+      name: "WeekNumber", info: { week: info },
+      props: { role: "rowheader", "data-slot": "calendar-week-number", "aria-label": labels.calendarWeek(wn), className: "fiori-dp-weekname-container" } as CalendarExtraProps,
+      content: <span className="fiori-dp-weekname">{wn}</span>,
+    }
+    if (!hideWeekNumbers) rowHeaders.set(key, weekHeader)
+    const row = week.map(date => {
+      const dateKey = dayKey(date)
+      const special = specials.get(dateKey)
+      const otherMonth = date.getMonth() !== focused.getMonth()
+      const disabled = isDisabled(date)
+      const now = isSameDay(date, today)
+      const sel = isSelected(date)
+      const between = isBetween(date)
+      const nonWorking = (isWeekendDay(date) || special?.type === "NonWorking") && special?.type !== "Working"
+      const typed = special && special.type !== "Working" && special.type !== "NonWorking"
+      const tooltip = [now && labels.today, nonWorking && labels.nonWorkingDay, typed && special.tooltip].filter(Boolean).join(" ")
+      let ariaLabel = formatLongDate(date, locale) + (tooltip ? ` ${tooltip}` : "")
+      const rangeEnd = selectionMode === "range" && sel && keys.length > 1 && dateKey === keys[keys.length - 1]
+      const rangeStart = selectionMode === "range" && sel && dateKey === keys[0]
+      if (rangeEnd) ariaLabel = labels.rangeEnd(ariaLabel)
+      else if (rangeStart) ariaLabel = labels.rangeStart(ariaLabel)
+      else if (between) ariaLabel = labels.rangeBetween(ariaLabel)
+      const isFocused = isSameDay(date, focused)
+      const marker = special && <div className={cn("fiori-dp-specialday", classNames.SpecialDay)} data-slot="calendar-special-day" data-type={special.type} />
+      const defaultContent = <><span data-slot="calendar-day-text" className={cn("fiori-dp-daytext", classNames.DayText)}>{date.getDate()}</span>{marker}</>
+      const day: CalendarDayInfo = {
+        date: new Date(date), locale: resolvedLocale, isToday: now, isFocused, isSelected: sel,
+        isRangeStart: rangeStart, isRangeEnd: rangeEnd, isInRange: between,
+        isOtherMonth: otherMonth, isWeekend: nonWorking, isDisabled: disabled,
+        specialDate: special ? { ...special, date: new Date(special.date) } : undefined, defaultContent,
+      }
+      const suffix = getDayLabel?.(day)?.trim()
+      cells.set(dateKey, {
+        name: "DayCell", info: { day }, extra: getDayProps?.(day), focusableContent: !!renderDay,
+        content: renderDay ? renderDay(day) : defaultContent,
+        props: {
+          role: "gridcell",
+          "data-slot": "calendar-day",
+          "data-date": dateKey,
+          "data-focus-ref": isFocused ? "" : undefined,
+          "data-focused": isFocused || undefined,
+          "data-special-day": special?.type,
+          "data-special-type": special?.type,
+          "data-today": now || undefined,
+          "data-selected": sel || between || undefined,
+          "data-range-start": rangeStart || undefined,
+          "data-range-end": rangeEnd || undefined,
+          "data-in-range": between || undefined,
+          "data-other-month": otherMonth || undefined,
+          "data-weekend": nonWorking || undefined,
+          "data-disabled": disabled || undefined,
+          tabIndex: isFocused ? 0 : -1,
+          title: tooltip || undefined,
+          "aria-selected": sel || between,
+          "aria-label": suffix ? `${ariaLabel} ${suffix}` : ariaLabel,
+          "aria-disabled": disabled || otherMonth || undefined,
+          className: cn(
+            "fiori-dp-item",
+            sel && "fiori-dp-item--selected",
+            between && "fiori-dp-item--selected-between",
+            now && "fiori-dp-item--now",
+            otherMonth && "fiori-dp-item--othermonth",
+            nonWorking && "fiori-dp-item--weekend",
+            disabled && "fiori-dp-item--disabled"
+          ),
+        } as CalendarExtraProps,
+      })
+      return day
+    })
+    rows.set(key, { name: "Row", info: { week: info },
+      props: { role: "row", "data-slot": "calendar-row", className: "fiori-dp-weeks-row" } as CalendarExtraProps,
+      content: <>{!hideWeekNumbers && <CalendarHost part={weekHeader} />}{row.map(day =>
+        <CalendarCell key={dayKey(day.date)} item={day.date} />)}</>,
+    })
+    return { key, days: row }
+  })
+
+  const grid: Part = {
+    name: "Grid",
+    // DayPickerTemplate.js exposes selection on the cells, without
+    // aria-multiselectable on the grid in Multiple or Range.
+    props: { role: "grid", "aria-roledescription": "Gregorian calendar", "data-slot": "calendar-grid", className: "fiori-dp-content" } as CalendarExtraProps,
+    content: <>
+      <div role="row" data-slot="calendar-column-headers" className={cn("fiori-dp-days-names-container", classNames.Row)}>
+        {!hideWeekNumbers && <div role="columnheader" data-slot="calendar-column-header" className={cn("fiori-dp-dayname", classNames.ColumnHeader)}>
+          <span className="fiori-hidden-text">{labels.weekNumber}</span>
+        </div>}
+        {Array.from({ length: 7 }, (_, i) => {
+          const wd = (firstDay + i) % 7
+          return <div key={wd} role="columnheader" data-slot="calendar-column-header" aria-label={longNames[wd]} className={cn("fiori-dp-dayname", classNames.ColumnHeader)}>{shortNames[wd]}</div>
         })}
       </div>
-    </div>
-  )
+      {rowModels.map(row => <CalendarRow key={row.key} rowKey={row.key} />)}
+    </>,
+  }
+  const scope = scopedGrid(runtime, {
+    grid,
+    row: key => requirePart(rows.get(key), "Unknown Calendar day row"),
+    cell: date => requirePart(date instanceof Date ? cells.get(dayKey(date)) : undefined, "Unknown Calendar day cell"),
+    week: week => requirePart(rowHeaders.get(weekKey(week)), "Unknown Calendar week header"),
+  }, { dayGrid: { days: rowModels.flatMap(row => row.days), rows: rowModels, weeks: weekModels } })
+
+  const replacements = runtime.facade.components
+  const protectEvents = !!(getDayProps || renderDay || replacements.DayCell || replacements.DayGrid || replacements.Grid || replacements.Row)
+  const mouseDown: React.MouseEventHandler<HTMLDivElement> = e => {
+    const d = cellDate(e.target)
+    if (!d || isDisabled(d)) return
+    const element = e.target as HTMLElement
+    const cell = element.closest('[data-slot="calendar-day"]')
+    const control = element.closest('[tabindex="-1"]')
+    const nestedControl = !!control && cell !== control && cell?.contains(control)
+    if (nestedControl) e.preventDefault()
+    setFocused(d, !!nestedControl)
+  }
+  const click: React.MouseEventHandler<HTMLDivElement> = e => {
+    const d = cellDate(e.target)
+    if (d) selectDay(d, e.shiftKey)
+  }
+  const mouseOver: React.MouseEventHandler<HTMLDivElement> = e => {
+    if (selectionMode !== "range" || selected.length !== 1) return
+    const d = cellDate(e.target)
+    if (d && !isSameDay(d, secondDate)) setSecondDate(d)
+  }
+  const dayGrid: Part = {
+    name: "DayGrid",
+    props: {
+      "data-picker": "day",
+      "data-slot": "calendar-day-grid",
+      className: "fiori-dp-root",
+      "data-hide-week-numbers": hideWeekNumbers ? "" : undefined,
+      onKeyDown: protectEvents ? undefined : onKeyDown,
+      onKeyUp: protectEvents ? undefined : onKeyUp,
+      onMouseDown: protectEvents ? undefined : mouseDown,
+      onMouseOver: protectEvents ? undefined : mouseOver,
+      // A bubbling click keeps Chromium's delegated-click wrapper in the AX
+      // tree. Custom content invokes the owning action before target handlers.
+      onClick: e => { if (!protectEvents) click(e) },
+      onKeyDownCapture: protectEvents ? onKeyDown : undefined,
+      onKeyUpCapture: protectEvents ? onKeyUp : undefined,
+      onMouseDownCapture: protectEvents ? mouseDown : undefined,
+      onMouseOverCapture: protectEvents ? mouseOver : undefined,
+      onClickCapture: protectEvents ? click : undefined,
+    } as CalendarExtraProps,
+    content: <CalendarGrid />,
+  }
+  return <CalendarContext.Provider value={scope}><CalendarHost part={dayGrid} /></CalendarContext.Provider>
 }
 
-type GridItem = { key: number; date: Date; text: string; focused: boolean; selected: boolean; disabled: boolean }
+type GridItem = CalendarGridItem & { focused: boolean; selected: boolean; disabled: boolean }
 
-/** Month, year and year-range pickers share UI5's keyboard model: arrows by one / one row, PageUp/Down a page, Home/End the row, Ctrl+Home/End the page. */
-function GridPicker({
-  kind,
-  label,
-  items,
-  rowSize,
-  pageSize,
-  onMove,
-  onFocusItem,
-  onSelect,
-}: {
-  kind: "month" | "year" | "yearrange"
+type GridPickerProps = {
+  kind: CalendarItemInfo["kind"]
   label: string
-  items: GridItem[]
+  items: readonly GridItem[]
   rowSize: number
-  pageSize: number
   onMove: (amount: number) => void
-  onFocusItem: (date: Date) => void
-  onSelect: (date: Date) => void
-}) {
-  const prefix = kind === "month" ? "mp" : kind === "year" ? "yp" : "yrp"
-  const rows = Array.from({ length: Math.ceil(items.length / rowSize) }, (_, r) => items.slice(r * rowSize, r * rowSize + rowSize))
-  const current = items.findIndex((i) => i.focused)
-  const itemFor = (t: EventTarget) => {
-    const key = (t as HTMLElement).closest<HTMLElement>("[data-key]")?.dataset.key
-    return items.find((i) => String(i.key) === key)
+  onFocusItem: (item: GridItem) => void
+  onSelect: (item: GridItem, source: CalendarSource) => void
+  onPage: (direction: CalendarDirection) => void
+  renderItem?: (item: CalendarItemInfo) => React.ReactNode
+  gridRef?: React.Ref<HTMLDivElement>
+  onFocus?: React.FocusEventHandler<HTMLDivElement>
+  onBlur?: React.FocusEventHandler<HTMLDivElement>
+}
+
+function gridKey(key: CalendarItemKey) {
+  return `${typeof key}:${key}`
+}
+
+/** Shared item grid for UI5 month/year/year-range and consumer-defined keyed models. */
+function GridPicker({
+  kind, label, items, rowSize, onMove, onFocusItem, onSelect, onPage, renderItem, gridRef, onFocus, onBlur,
+}: GridPickerProps) {
+  const runtime = useCalendarRuntime()
+  const custom = kind === "item"
+  const { classNames, locale } = runtime.facade
+  const prefix = kind === "month" ? "mp" : kind === "yearrange" ? "yrp" : "yp"
+  const current = items.findIndex(item => item.focused)
+  const itemByKey = new Map(items.map(item => [item.key, item]))
+  const itemByDOMKey = new Map(items.map(item => [custom ? gridKey(item.key) : String(item.key), item]))
+  const itemFor = (target: EventTarget) => {
+    const cell = (target as HTMLElement).closest<HTMLElement>('[data-slot="calendar-cell"]')
+    return itemByDOMKey.get(cell?.dataset.gridIdentity ?? cell?.dataset.key ?? "")
   }
-  const select = (t: EventTarget) => {
-    const item = itemFor(t)
-    if (item && !item.disabled) onSelect(item.date)
+  const select = (target: EventTarget, source: CalendarSource) => {
+    const item = itemFor(target)
+    if (item && !item.disabled) onSelect(item, source)
   }
-  return (
-    <div
-      data-picker={kind}
-      role="grid"
-      aria-roledescription={label}
-      aria-readonly="false"
-      aria-multiselectable="false"
-      className={`fiori-${prefix}-root`}
-      onKeyDown={(e) => {
+  const focusEdge = (key: "Home" | "End", ctrl: boolean) => {
+    const from = ctrl ? 0 : Math.floor(Math.max(current, 0) / rowSize) * rowSize
+    const to = ctrl ? items.length : Math.min(items.length, from + rowSize)
+    const row = items.slice(from, to)
+    const item = custom
+      ? key === "Home" ? row.find(item => !item.disabled) : [...row].reverse().find(item => !item.disabled)
+      : row[key === "Home" ? 0 : row.length - 1]
+    if (item) onFocusItem(item)
+  }
+
+  const cells = new Map<CalendarItemKey, Part>()
+  const infos = items.map(item => {
+    const defaultContent = <span data-slot="calendar-item-text" className={cn(kind === "month" ? "fiori-dp-monthtext" : "fiori-dp-yeartext", classNames.ItemText)}>{item.text}</span>
+    const info: CalendarItemInfo = { ...item, date: item.date ? new Date(item.date) : undefined, kind, locale, defaultContent }
+    cells.set(item.key, {
+      name: "Cell", info: { item: info }, content: renderItem ? renderItem(info) : defaultContent,
+      focusableContent: !!renderItem, customName: item.text,
+      props: {
+        role: "gridcell", "data-slot": "calendar-cell", "data-key": item.key,
+        "data-grid-identity": custom ? gridKey(item.key) : undefined,
+        "data-focus-ref": item.focused ? "" : undefined,
+        "data-focused": item.focused || undefined, "data-selected": item.selected || undefined, "data-disabled": item.disabled || undefined,
+        tabIndex: item.focused ? 0 : -1,
+        // MonthPickerTemplate.js and YearPickerTemplate.js use the visible
+        // month/year as the name. Keep it when content replaces that text.
+        "aria-label": custom || renderItem || runtime.facade.components.Cell ? item.text : undefined,
+        "aria-selected": item.selected, "aria-disabled": item.disabled || undefined,
+        style: custom ? { width: `calc(100% / ${rowSize})` } : undefined,
+        className: cn(`fiori-${prefix}-item`, item.selected && `fiori-${prefix}-item--selected`, item.disabled && `fiori-${prefix}-item--disabled`),
+      } as CalendarExtraProps,
+    })
+    return info
+  })
+  const rows = Array.from({ length: Math.ceil(infos.length / rowSize) }, (_, index): Part => ({
+    name: "Row",
+    props: { role: "row", "data-slot": "calendar-row", className: kind === "month" ? "fiori-mp-quarter" : `fiori-${prefix}-interval-container` } as CalendarExtraProps,
+    content: infos.slice(index * rowSize, (index + 1) * rowSize).map(item => <CalendarCell key={gridKey(item.key)} item={item} />),
+  }))
+  const grid: Part = {
+    name: "GridPicker",
+    props: {
+      ref: gridRef, role: "grid", "data-picker": kind, "data-slot": "calendar-grid-picker",
+      "aria-label": custom ? label : undefined,
+      "aria-roledescription": custom ? undefined : label,
+      "aria-readonly": "false", "aria-multiselectable": "false",
+      tabIndex: custom && current < 0 ? 0 : undefined,
+      className: cn(`fiori-${prefix}-root`, classNames.Grid),
+      onFocusCapture: onFocus, onBlurCapture: onBlur,
+      // UI5 MonthPicker/YearPicker/YearRangePicker._onkeydown retain chronological
+      // Left/Right in RTL. A consumer item grid uses spatial keys.
+      onKeyDownCapture: e => {
         const ctrl = e.ctrlKey || e.metaKey
-        const plain = !ctrl && !e.altKey && !e.shiftKey
-        let handled = true
-        if (e.key === "Enter" && plain) select(e.target)
-        else if (e.key === " " && plain) {
-          // selected on keyup
-        // UI5 MonthPicker/YearPicker/YearRangePicker._onkeydown retain -1/+1 in RTL.
-        } else if (e.key === "ArrowLeft" && plain) onMove(-1)
-        else if (e.key === "ArrowRight" && plain) onMove(1)
-        else if (e.key === "ArrowUp" && plain) onMove(-rowSize)
-        else if (e.key === "ArrowDown" && plain) onMove(rowSize)
-        else if (e.key === "PageUp" && plain) onMove(-pageSize)
-        else if (e.key === "PageDown" && plain) onMove(pageSize)
-        else if ((e.key === "Home" || e.key === "End") && plain) {
-          const row = Math.floor(current / rowSize)
-          onFocusItem(items[e.key === "Home" ? row * rowSize : row * rowSize + rowSize - 1].date)
-        } else if ((e.key === "Home" || e.key === "End") && ctrl && !e.altKey && !e.shiftKey)
-          onFocusItem(items[e.key === "Home" ? 0 : items.length - 1].date)
-        else handled = false
-        if (handled) e.preventDefault()
-      }}
-      onKeyUp={(e) => {
-        if (e.key === " " && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+        if (e.altKey || e.shiftKey) return
+        const rtl = custom && getComputedStyle(e.currentTarget).direction === "rtl"
+        if (e.key === "Enter" && !ctrl) select(e.target, "keyboard")
+        else if (e.key === " " && !ctrl) { /* UI5 commits selection on keyup. */ }
+        else if (e.key === "ArrowLeft" && !ctrl) onMove(rtl ? 1 : -1)
+        else if (e.key === "ArrowRight" && !ctrl) onMove(rtl ? -1 : 1)
+        else if (e.key === "ArrowUp" && !ctrl) onMove(-rowSize)
+        else if (e.key === "ArrowDown" && !ctrl) onMove(rowSize)
+        else if (e.key === "PageUp" && !ctrl) onPage(-1)
+        else if (e.key === "PageDown" && !ctrl) onPage(1)
+        else if (e.key === "Home" || e.key === "End") focusEdge(e.key, ctrl)
+        else return
+        e.preventDefault()
+      },
+      onKeyUpCapture: e => {
+        if (e.key !== " " || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
+        e.preventDefault()
+        select(e.target, "keyboard")
+      },
+      onMouseDownCapture: e => {
+        const item = itemFor(e.target)
+        const element = e.target as HTMLElement
+        const cell = element.closest('[data-slot="calendar-cell"]')
+        const control = element.closest('[tabindex="-1"]')
+        if (item && !item.disabled && control && cell !== control && cell?.contains(control)) {
           e.preventDefault()
-          select(e.target)
+          onFocusItem(item)
         }
+      },
+      onClickCapture: e => select(e.target, "pointer"),
+    } as CalendarExtraProps,
+    content: rows.map((_, rowKey) => <CalendarRow key={rowKey} rowKey={rowKey} />),
+  }
+  const scope = scopedGrid(runtime, {
+    grid,
+    row: key => requirePart(rows[key], "Unknown Calendar item row"),
+    week: () => { throw new Error("Calendar item grids have no week headers") },
+    cell: item => requirePart(item instanceof Date ? undefined : cells.get(item.key), "Unknown Calendar item cell"),
+  }, { gridPicker: {
+    kind, items: infos, rowSize, focusedKey: items[current]?.key, selectedKeys: items.filter(item => item.selected).map(item => item.key),
+    focusItem: key => { const item = itemByKey.get(key); if (item && !item.disabled) onFocusItem(item) },
+    selectItem: (key, source) => { const item = itemByKey.get(key); if (item && !item.disabled) onSelect(item, source) },
+  } })
+  return <CalendarContext.Provider value={scope}><CalendarHost part={grid} /></CalendarContext.Provider>
+}
+
+function CustomItemPicker({ model }: { model: CalendarItemPicker }) {
+  const { facade } = useCalendarRuntime()
+  const { t } = useFioriLocale(facade.locale)
+  const { items, rowSize } = model
+  const [innerKey, setInnerKey] = React.useState(model.defaultFocusedKey)
+  const [innerSelected, setInnerSelected] = React.useState(model.defaultSelectedKeys ?? [])
+  const requested = model.focusedKey ?? innerKey
+  const effective = items.find(item => item.key === requested && !item.disabled) ?? items.find(item => !item.disabled)
+  const index = items.findIndex(item => item === effective)
+  const selected = model.selectedKeys ?? innerSelected
+  const root = React.useRef<HTMLDivElement>(null)
+  const focusInside = React.useRef(false)
+  const pending = React.useRef(false)
+  const previousKey = React.useRef(effective?.key)
+  const { announce, region } = useCalendarSelectionAnnouncement()
+  if (!Number.isInteger(rowSize) || rowSize <= 0) throw new Error("Calendar itemPicker.rowSize must be a positive integer")
+  if (new Set(items.map(item => item.key)).size !== items.length) throw new Error("Calendar itemPicker keys must be unique")
+
+  const focus = (item: GridItem) => {
+    pending.current = true
+    if (model.focusedKey === undefined) setInnerKey(item.key)
+    if (effective?.key !== item.key) model.onFocusedKeyChange?.(item.key)
+    if (effective?.key === item.key) root.current?.querySelector<HTMLElement>("[data-focus-ref]")?.focus()
+  }
+  React.useLayoutEffect(() => {
+    const changedKey = previousKey.current !== effective?.key
+    previousKey.current = effective?.key
+    if (!pending.current && !(changedKey && focusInside.current)) return
+    pending.current = false
+    const grid = root.current
+    ;(grid?.querySelector<HTMLElement>("[data-focus-ref]") ?? grid)?.focus()
+  })
+  const move = (amount: number) => {
+    if (index < 0) return
+    const candidate = Math.max(0, Math.min(items.length - 1, index + amount))
+    const direction = Math.sign(amount)
+    for (let i = candidate; i >= 0 && i < items.length; i += direction) {
+      if (!items[i].disabled) { focusItem(items[i]); return }
+    }
+    for (let i = candidate - direction; direction * (i - index) > 0; i -= direction) {
+      if (!items[i].disabled) { focusItem(items[i]); return }
+    }
+  }
+  const gridItems = items.map(item => ({ ...item, focused: item === effective, selected: selected.includes(item.key), disabled: !!item.disabled }))
+  const focusItem = (item: CalendarGridItem) => {
+    const next = gridItems.find(candidate => candidate.key === item.key)
+    if (next) focus(next)
+  }
+  return <>
+    <GridPicker kind="item" label={model.label} items={gridItems} rowSize={rowSize}
+      gridRef={root}
+      onFocus={() => { focusInside.current = true }}
+      onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) focusInside.current = false }}
+      onMove={move} onPage={facade.page} onFocusItem={focus}
+      onSelect={(item, source) => {
+        focus(item)
+        const keys = [item.key]
+        if (model.selectedKeys === undefined) setInnerSelected(keys)
+        model.onSelectedKeysChange?.([...keys], { item: items.find(candidate => candidate.key === item.key)!, source })
+        // DayPicker.js uses LIST_ITEM_SELECTED. Consumer items include their own name.
+        announce(model.texts?.selected?.(item.text) ?? `${item.text} ${t("LIST_ITEM_SELECTED", "Selected")}`)
       }}
-      onClick={(e) => select(e.target)}
-    >
-      {rows.map((row, r) => (
-        <div key={r} role="row" className={kind === "month" ? "fiori-mp-quarter" : `fiori-${prefix}-interval-container`}>
-          {row.map((item) => (
-            <div
-              key={item.key}
-              role="gridcell"
-              data-key={item.key}
-              data-focus-ref={item.focused ? "" : undefined}
-              tabIndex={item.focused ? 0 : -1}
-              aria-selected={item.selected}
-              aria-disabled={item.disabled || undefined}
-              className={cn(
-                `fiori-${prefix}-item`,
-                item.selected && `fiori-${prefix}-item--selected`,
-                item.disabled && `fiori-${prefix}-item--disabled`
-              )}
-            >
-              <span className={kind === "month" ? "fiori-dp-monthtext" : "fiori-dp-yeartext"}>{item.text}</span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
+    />
+    {region}
+  </>
 }
 
 /* --------------------------------------------------------------------- legend */
 
 type CalendarLegendItemType = "Today" | "Selected" | "Working" | "NonWorking" | `Type${string}`
 
+type CalendarLegendTexts = {
+  today: string
+  selected: string
+  working: string
+  nonWorking: string
+  roleDescription: string
+}
 type CalendarLegendProps = React.ComponentProps<"div"> & {
   hideToday?: boolean
   hideSelectedDay?: boolean
   hideWorkingDay?: boolean
   hideNonWorkingDay?: boolean
+  locale?: string
+  texts?: Partial<CalendarLegendTexts>
   /** Text of the built-in items. */
   todayText?: string
   selectedDayText?: string
@@ -966,7 +1262,7 @@ type CalendarLegendProps = React.ComponentProps<"div"> & {
   nonWorkingDayText?: string
 }
 
-/** Mirrors ui5-calendar-legend: the built-in Today / Selected Day / Working Day / Non-Working Day entries, then yours. */
+/** Mirrors ui5-calendar-legend: the built-in items precede consumer content. */
 function CalendarLegend({
   hideToday,
   hideSelectedDay,
@@ -976,39 +1272,46 @@ function CalendarLegend({
   selectedDayText: selectedDayTextProp,
   workingDayText: workingDayTextProp,
   nonWorkingDayText: nonWorkingDayTextProp,
-  className,
-  children,
+  locale: localeProp, texts, ref: consumerRef, id, className, children,
+  "aria-label": ariaLabel, "aria-labelledby": labelledBy,
   ...props
 }: CalendarLegendProps) {
-  const { t } = useFioriLocale()
-  const todayText = todayTextProp ?? t("CAL_LEGEND_TODAY_TEXT", "Today") // UI5 CAL_LEGEND_TODAY_TEXT
-  const selectedDayText = selectedDayTextProp ?? t("CAL_LEGEND_SELECTED_TEXT", "Selected Day") // UI5 CAL_LEGEND_SELECTED_TEXT
-  const workingDayText = workingDayTextProp ?? t("CAL_LEGEND_WORKING_DAY_TEXT", "Working Day") // UI5 CAL_LEGEND_WORKING_DAY_TEXT
-  const legendRoleDescription = t("CAL_LEGEND_ROLE_DESCRIPTION", "Calendar Legend") // UI5 CAL_LEGEND_ROLE_DESCRIPTION
-  const nonWorkingDayText = nonWorkingDayTextProp ?? t("CAL_LEGEND_NON_WORKING_DAY_TEXT", "Non-Working Day") // UI5 CAL_LEGEND_NON_WORKING_DAY_TEXT
+  const runtime = React.useContext(CalendarContext)
+  const { t } = useFioriLocale(localeProp ?? runtime?.facade.locale)
+  const todayText = todayTextProp ?? texts?.today ?? t("CAL_LEGEND_TODAY_TEXT", "Today") // UI5 CAL_LEGEND_TODAY_TEXT
+  const selectedDayText = selectedDayTextProp ?? texts?.selected ?? t("CAL_LEGEND_SELECTED_TEXT", "Selected Day") // UI5 CAL_LEGEND_SELECTED_TEXT
+  const workingDayText = workingDayTextProp ?? texts?.working ?? t("CAL_LEGEND_WORKING_DAY_TEXT", "Working Day") // UI5 CAL_LEGEND_WORKING_DAY_TEXT
+  const legendRoleDescription = texts?.roleDescription ?? t("CAL_LEGEND_ROLE_DESCRIPTION", "Calendar Legend") // UI5 CAL_LEGEND_ROLE_DESCRIPTION
+  const nonWorkingDayText = nonWorkingDayTextProp ?? texts?.nonWorking ?? t("CAL_LEGEND_NON_WORKING_DAY_TEXT", "Non-Working Day") // UI5 CAL_LEGEND_NON_WORKING_DAY_TEXT
 
   const ctx = React.useContext(LegendContext)
   const [current, setCurrent] = React.useState(0)
   const ref = React.useRef<HTMLDivElement>(null)
+  const setRoot = React.useCallback((node: HTMLDivElement | null) => {
+    ref.current = node
+    if (typeof consumerRef === "function") return consumerRef(node)
+    if (consumerRef) consumerRef.current = node
+  }, [consumerRef])
   const items = () => [...(ref.current?.querySelectorAll<HTMLElement>("[data-slot=calendar-legend-item]") ?? [])]
-  // Roving tab stop: the last focused item keeps tabindex 0.
+  // CalendarLegend.js uses ItemNavigation and retains the last active item.
   React.useLayoutEffect(() => {
-    items().forEach((el, i) => (el.tabIndex = i === current ? 0 : -1))
+    const all = items()
+    all.forEach((el, i) => (el.tabIndex = i === Math.min(current, all.length - 1) ? 0 : -1))
   })
-  return (
-    <div
-      ref={ref}
-      data-slot="calendar-legend"
-      role="list"
-      aria-roledescription={legendRoleDescription}
-      className={cn("fiori-calendar-legend-root", className)}
-      onFocus={(e) => {
-        const i = items().indexOf(e.target as HTMLElement)
+  const part: Part = {
+    name: "Legend",
+    props: {
+      id, ref: setRoot, "data-slot": "calendar-legend", role: "list", "aria-roledescription": legendRoleDescription,
+      "aria-label": ariaLabel, "aria-labelledby": labelledBy, className: cn("fiori-calendar-legend-root", className),
+      onFocus: e => {
+        const item = (e.target as HTMLElement).closest<HTMLElement>('[data-slot="calendar-legend-item"]')
+        if (!item) return
+        const i = items().indexOf(item)
         if (i >= 0) setCurrent(i)
-        ctx?.setType((e.target as HTMLElement).dataset.type ?? null)
-      }}
-      onBlur={() => ctx?.setType(null)}
-      onKeyDown={(e) => {
+        ctx?.setType(item.dataset.type ?? null)
+      },
+      onBlur: () => ctx?.setType(null),
+      onKeyDown: e => {
         const all = items()
         const i = all.indexOf(e.target as HTMLElement)
         if (i < 0) return
@@ -1016,42 +1319,67 @@ function CalendarLegend({
         if (!step) return
         e.preventDefault()
         all[Math.min(Math.max(i + step, 0), all.length - 1)]?.focus()
-      }}
-      {...props}
-    >
+      },
+    } as CalendarExtraProps,
+    content: <>
       {!hideToday && <CalendarLegendItem type="Today" text={todayText} />}
       {!hideSelectedDay && <CalendarLegendItem type="Selected" text={selectedDayText} />}
       {!hideWorkingDay && <CalendarLegendItem type="Working" text={workingDayText} />}
       {!hideNonWorkingDay && <CalendarLegendItem type="NonWorking" text={nonWorkingDayText} />}
       {children}
-    </div>
-  )
+    </>,
+  }
+  return <CalendarHost part={part} extra={props} />
 }
 
-type CalendarLegendItemProps = Omit<React.ComponentProps<"div">, "children"> & {
+type CalendarLegendItemProps = React.ComponentProps<"div"> & {
   type: CalendarLegendItemType
   text: string
+  /** @experimental Optional content rendered inside the owned listitem. */
+  children?: React.ReactNode
+  /** @experimental Decorative content inside the owned marker. */
+  marker?: React.ReactNode
 }
 
-function CalendarLegendItem({ type, text, className, ...props }: CalendarLegendItemProps) {
-  // The inline wrapper stands for UI5's (inline) custom-element host: it decides how the legend's
-  // columns balance, so it is kept.
-  return (
-    <span className="fiori-calendar-legend-item-host">
-      <div data-slot="calendar-legend-item" data-type={type} role="listitem" tabIndex={-1} className={cn("fiori-calendar-legend-item", className)} {...props}>
-        <div className="fiori-calendar-legend-item-box" />
-        <div className="fiori-calendar-legend-item-text">{text}</div>
-      </div>
-    </span>
-  )
+function CalendarLegendItem({
+  type, text, children, marker, className, id, ref, "aria-label": ariaLabel, "aria-labelledby": labelledBy, ...props
+}: CalendarLegendItemProps) {
+  const context = React.useContext(CalendarContext)?.facade
+  const { locale } = useFioriLocale(context?.locale)
+  const classNames = context?.classNames
+  // CalendarLegendItemTemplate.js keeps the listitem and marker separate
+  // from CalendarLegend.js's DOM focus and highlight delegation.
+  const part: Part = {
+    name: "LegendItem", info: { legendItem: { type, text, locale } }, focusableContent: children !== undefined || marker !== undefined,
+    props: {
+      id, ref, "data-slot": "calendar-legend-item", "data-type": type, "data-legend-text": text,
+      role: "listitem", tabIndex: -1, className: cn("fiori-calendar-legend-item", className),
+      "aria-label": ariaLabel ?? (children !== undefined || context?.components.LegendItem ? text : undefined),
+      "aria-labelledby": labelledBy,
+    } as CalendarExtraProps,
+    content: <>
+      <div data-slot="calendar-legend-marker" className={cn("fiori-calendar-legend-item-box", classNames?.LegendMarker)} aria-hidden={marker !== undefined || undefined}>{marker}</div>
+      <div data-slot="calendar-legend-text" className={cn("fiori-calendar-legend-item-text", classNames?.LegendText)}>{children ?? text}</div>
+    </>,
+  }
+  // The inline host preserves the UI5 column geometry.
+  return <span data-slot="calendar-legend-item-host" className={cn("fiori-calendar-legend-item-host", classNames?.LegendItemHost)}><CalendarHost part={part} extra={props} /></span>
 }
 
 export {
   Calendar,
   CalendarSelectionAnnouncementContext,
   useCalendarSelectionAnnouncement,
+  calendarFieldExtensions,
+  type CalendarFieldProps,
   CalendarLegend,
   CalendarLegendItem,
+  CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarNavButton, CalendarRow, useCalendar,
+  type CalendarClassNames, type CalendarComponents, type CalendarContextValue,
+  type CalendarDayInfo, type CalendarDayModel, type CalendarDirection, type CalendarExtraProps,
+  type CalendarGridItem, type CalendarGridModel, type CalendarHeaderKind, type CalendarItemInfo, type CalendarItemKey, type CalendarItemPicker,
+  type CalendarPartName, type CalendarPartProps, type CalendarSelectionAction, type CalendarSlot, type CalendarSource, type CalendarWeekInfo,
+  type CalendarLegendProps, type CalendarLegendItemProps, type CalendarLegendTexts,
   type CalendarDayType,
   type CalendarLabels,
   type CalendarLegendItemType,

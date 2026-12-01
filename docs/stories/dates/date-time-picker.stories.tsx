@@ -240,3 +240,14 @@ function S2DocsPage() {
 
 export const German: Story = { globals: { locale: "de" }, args: { value: "", formatPattern: "medium" } }
 export const Arabic: Story = { globals: { locale: "ar", dir: "rtl" }, args: { value: "", formatPattern: "medium" } }
+
+
+export const CalendarContent: Story = {
+  args: {
+    calendarProps: {
+      classNames: { DayCell: "data-[selected=true]:font-bold" },
+      renderDay: day => day.defaultContent,
+      getDayLabel: day => day.date.getDate() === 18 ? "Delivery window" : "",
+    },
+  },
+}

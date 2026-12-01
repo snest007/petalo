@@ -219,3 +219,44 @@ in `/tmp/x0-full-run4.log`, `/tmp/x0-full-run4-results.json` and `/tmp/x0-color-
 The [self-review record](VALIDATION.md) tracks the card's deliverables and preserved production limitations. Owner
 approval, activation of rule 11, production H6/H6b, production stories and full rollout cards remain later work as
 specified by X0; this proposal does not merge or publish them.
+
+## H6 production surfaces
+
+The experimental API ships from the Calendar item entry and remains experimental for the first
+published registry release. The runnable [posting date and fiscal period examples](production.tsx)
+import the production Calendar entry. The reference has no fiscal item identity or posting policy.
+
+| Use | API |
+|---|---|
+| Style parts and control the view | `className`, `classNames`, existing `data-slot` names, `initialPicker`, `picker`, `onPickerChange` |
+| Decorate content | `renderDay`, `renderMonth`, `renderYear`, `getDayProps`, `getDayLabel`, LegendItem `children` and `marker` |
+| Compose layouts and policies | `components`, `getPage`, `itemPicker`, `useCalendar`, `CalendarNavButton`, `CalendarHeaderButton`, `CalendarGrid`, `CalendarRow`, `CalendarCell` |
+
+Day cells expose `data-today`, `data-focused`, `data-selected`, `data-range-start`, `data-range-end`,
+`data-in-range`, `data-other-month`, `data-weekend`, `data-disabled` and `data-special-type`.
+The `CalendarSlot` type lists the `classNames` keys. The owning DOM slots include `calendar-header`,
+`calendar-grid`, `calendar-row`, `calendar-week-number`, `calendar-day`, `calendar-grid-picker`,
+`calendar-cell`, `calendar-legend` and `calendar-legend-item`. Existing previous/next and month/year
+button slots stay on the button hosts. The native root ref and native label/description props reach
+the Calendar root. A cell can add `aria-describedby` through its getter. Role, name, selection,
+keyboard identity, tabindex and ref remain owned. Calendar label overrides precede `texts`, then the
+locale provider and English defaults.
+
+`useCalendar()` exposes focused date, selected dates, active picker, labels, locale, week configuration,
+class/component maps, `focus`, `select`, `showPicker` and `page`. Inside a grid replacement it also exposes
+the current day or keyed model and the grid, row, row header and cell getters. Header button getters
+are available throughout. A replacement within an owned Grid or GridPicker arranges rows and cells.
+A DayGrid replacement can use `CalendarGrid` for the owned grid. Keep the `defaultContent` for equivalent
+markup. Custom day content belongs inside one owned gridcell. Arbitrary keyed calendars keep keyed
+focus and selection and suppress Gregorian F4 shortcuts.
+
+DatePicker, DateRangePicker and DateTimePicker accept `calendarProps` for these extensions. The field
+owns input value and parsing, calendar dates and focus, locale, bounds, selection mode, autoFocus and
+popup lifecycle. `calendarLabels` precedes `calendarProps.texts`. The optional Calendar selection
+observer receives copied dates after the field handles the selection. Use a standalone Calendar for
+the keyed `itemPicker` model.
+
+Run `node docs/spikes/calendar-composition/production-proof.mjs` for real Registry installation,
+development ownership warnings, strict consumer compilation and headless axe in four themes and
+both directions. The [default identity command](default-identity.mjs) takes a freshly built pre-H6
+worktree and compares the existing rendered Calendar/date-field fixtures with the current build.

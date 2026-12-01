@@ -80,6 +80,24 @@ const customizationProofs = {
   "CalendarLegend.children": "calendar",
   "CalendarLegend.className": "calendar",
   "CalendarLegendItem.className": "calendar",
+  "Calendar.components": "calendar-h6",
+  "Calendar.renderDay": "calendar-h6",
+  "Calendar.getDayLabel": "calendar-h6",
+  "Calendar.getDayProps": "calendar-h6",
+  "Calendar.renderMonth": "calendar-h6",
+  "Calendar.renderYear": "calendar-h6",
+  "CalendarLegendItem.children": "calendar-h6",
+  "CalendarLegendItem.marker": "calendar-h6",
+  "CalendarCell.className": "calendar-h6",
+  "CalendarCell.children": "calendar-h6",
+  "CalendarGrid.className": "calendar-h6",
+  "CalendarGrid.children": "calendar-h6",
+  "CalendarHeaderButton.className": "calendar-h6",
+  "CalendarHeaderButton.children": "calendar-h6",
+  "CalendarNavButton.className": "calendar-h6",
+  "CalendarNavButton.children": "calendar-h6",
+  "CalendarRow.className": "calendar-h6",
+  "CalendarRow.children": "calendar-h6",
   "Card.children": "card",
   "Card.className": "card",
   "CardContent.children": "card",
@@ -963,6 +981,57 @@ test("Table AI action styling preserves the button name, role and focus target",
   await expect(page.getByRole("switch")).toHaveCount(0)
   expect(warnings).toEqual(expect.arrayContaining(["id", "role", "tabIndex", "aria-label"]
     .map(prop => `TableHeaderCellActionAI: ignored unsupported prop ${prop}`)))
+})
+
+test("calendar-h6 consumer proves its declared renderers and public wrapper props", async ({ page }, info) => {
+  const visit = async (mode: string) => {
+    await page.goto(`/index.html?fixtures&only=calendar-extension-neutral&calendar-h6=${mode}`)
+    return page.locator("#calendar-extension-probe")
+  }
+  const root = await visit("audit")
+  const calendar = root.locator('[data-slot="calendar"]')
+  const grid = calendar.locator(".h6-audit-grid")
+  await expect(grid).toHaveAttribute("role", "grid")
+  await expect(grid.locator(".h6-audit-row[role=row]")).toHaveCount(6)
+  await expect(grid.locator(".h6-audit-cell[role=gridcell] [data-h6-cell-content]")).toHaveCount(42)
+  await expect(grid.locator('.h6-audit-cell[aria-selected="true"][tabindex="0"]')).toHaveCount(1)
+  const month = calendar.getByRole("button", { name: "Month March" })
+  await expect(month).toHaveClass(/h6-audit-button/)
+  await expect(month).toHaveText("Delivery month")
+  const next = calendar.getByRole("button", { name: "Next Month" })
+  await expect(next).toHaveClass(/h6-audit-nav/)
+  await expect(next).toHaveText("Next")
+  await next.click()
+  await expect(grid.locator('[data-date="20240319"]')).toBeFocused()
+  await grid.locator('[data-date="20240319"]').press("Shift+F4")
+  const yearRange = calendar.locator(".h6-audit-range")
+  await expect(yearRange).toHaveAccessibleName(/2015 - 2034 Year range from 2015 to 2034/)
+  await expect(yearRange).toHaveText(/Delivery year range/)
+  const ids = (await yearRange.getAttribute("aria-labelledby"))?.split(" ") ?? []
+  expect(ids).toHaveLength(2)
+  for (const id of ids) await expect(calendar.locator(`[id="${id}"]`)).toHaveCount(1)
+
+  const custom = await visit("custom")
+  const day = custom.locator('[data-slot="calendar-day"][data-date="20240312"]')
+  await expect(day).toHaveAccessibleName(/Delivery window/)
+  await expect(day).toHaveAccessibleDescription("Warehouse schedule")
+  await expect(day).toHaveClass(/probe-consumer-cell/)
+  await expect(day.getByRole("button", { name: "Details" })).toHaveAttribute("tabindex", "-1")
+  const legend = custom.getByRole("listitem", { name: "Delivery", exact: true })
+  await expect(legend.locator('[data-slot="calendar-legend-marker"]')).toHaveAttribute("aria-hidden", "true")
+  await expect(legend.getByRole("button", { name: "Delivery details" })).toHaveAttribute("tabindex", "-1")
+  await day.press("F4")
+  const monthCell = custom.locator('[data-picker="month"] [data-focus-ref]')
+  await expect(monthCell.getByTestId("calendar-custom-month")).toHaveText("M")
+  await expect(monthCell).toHaveAccessibleName("March")
+  await custom.locator('[data-slot="calendar-year-button"]').click()
+  const yearCell = custom.locator('[data-picker="year"] [data-focus-ref]')
+  await expect(yearCell.getByTestId("calendar-custom-year")).toHaveText("Year")
+  await expect(yearCell).toHaveAccessibleName("2024")
+  await info.attach("functional-customization-coverage", {
+    body: JSON.stringify({ name: "calendar-h6", points: Object.entries(customizationProofs).filter(([, name]) => name === "calendar-h6").map(([point]) => point) }),
+    contentType: "application/json",
+  })
 })
 
 test("every current functional public customization has an explicit consumer proof", () => {

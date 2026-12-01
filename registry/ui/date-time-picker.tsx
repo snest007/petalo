@@ -15,7 +15,7 @@ import { dateTime } from "@/lib/fiori-icons"
 import { Button } from "@/components/ui/button"
 import {
   Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement,
-  type CalendarLabels, type SpecialDate,
+  calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type SpecialDate,
 } from "@/components/ui/calendar"
 import {
   formatPickerDate, parsePickerDate, useDatePickerAnnouncementTarget, useDatePickerFieldName, usePickerState,
@@ -57,6 +57,11 @@ type DateTimePickerProps = Omit<React.ComponentProps<"input">, "value" | "defaul
   submitLabel?: string
   cancelLabel?: string
   calendarLabels?: Partial<CalendarLabels>
+  /** @experimental Configure the calendar content, layout, texts and paging.
+   * The date field owns value, focus, locale, bounds and opening/closing.
+   * The optional selection observer runs after the field action.
+   */
+  calendarProps?: CalendarFieldProps
   clockLabels?: Partial<TimeSelectionLabels>
   openIconLabel?: string
   closeIconLabel?: string
@@ -91,6 +96,7 @@ function DateTimePicker({
   submitLabel: submitLabelProp,
   cancelLabel: cancelLabelProp,
   calendarLabels,
+  calendarProps,
   clockLabels,
   openIconLabel,
   closeIconLabel,
@@ -294,6 +300,7 @@ function DateTimePicker({
           firstDayOfWeek={firstDayOfWeek}
           specialDates={specialDates}
           calendarLabels={calendarLabels}
+          calendarProps={calendarProps}
           clockLabels={clockLabels}
           autoFocus={!phone}
           autoFocusTime={focusTimeOnSelect}
@@ -325,6 +332,7 @@ type DateTimeSelectionProps = {
   firstDayOfWeek?: number
   specialDates?: SpecialDate[]
   calendarLabels?: Partial<CalendarLabels>
+  calendarProps?: CalendarFieldProps
   clockLabels?: Partial<TimeSelectionLabels>
   /** Enter in the clocks. */
   onSubmit?: () => void
@@ -354,6 +362,7 @@ function DateTimeSelection({
   firstDayOfWeek,
   specialDates,
   calendarLabels,
+  calendarProps,
   clockLabels,
   onSubmit,
   autoFocus,
@@ -367,6 +376,7 @@ function DateTimeSelection({
   const timeLabel = timeLabelProp ?? t("DATETIME_PICKER_TIME_BUTTON", "Time") // UI5 DATETIME_PICKER_TIME_BUTTON
 
   const calendar = <Calendar
+        {...calendarFieldExtensions(calendarProps)}
         autoFocus={autoFocus}
         className="fiori-dt-cal"
         locale={locale}
@@ -378,7 +388,10 @@ function DateTimeSelection({
         labels={calendarLabels}
         selectedDates={day ? [day] : []}
         defaultFocusedDate={day ?? undefined}
-        onSelectedDatesChange={(ds) => ds.length && onDayChange(ds[ds.length - 1])}
+        onSelectedDatesChange={(ds) => {
+          if (ds.length) onDayChange(ds[ds.length - 1])
+          calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)))
+        }}
       />
   return (
     <>{phone && <div data-slot="date-time-toggle" className="fiori-dt-picker-header"><SegmentedButton className="fiori-dt-picker-toggle-button" value={phoneView} onValueChange={onPhoneViewChange} aria-label={`${dateLabel} / ${timeLabel}`}><SegmentedButtonItem value="date">{dateLabel}</SegmentedButtonItem><SegmentedButtonItem data-phone-view="time" value="time">{timeLabel}</SegmentedButtonItem></SegmentedButton></div>}
