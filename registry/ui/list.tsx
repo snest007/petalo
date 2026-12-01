@@ -32,6 +32,35 @@ type ListGrowing = "none" | "button" | "scroll"
 type ListAdditionalTextState = "none" | "negative" | "critical" | "positive" | "information"
 type ListAccessibleRole = "list" | "listbox" | "menu" | "tree"
 
+const listSlots = ["root", "container", "scroll", "list", "header", "footer", "empty", "emptyText",
+  "busy", "growing", "growingButton", "growingText", "growingBusy"] as const
+const itemSlots = ["root", "selection", "deleteButton", "highlight", "content", "detail", "detailButton",
+  "navigation", "navigated"] as const
+const standardItemSlots = [...itemSlots, "image", "icon", "text", "title", "descriptionRow", "description", "additionalText"] as const
+const groupSlots = ["root", "list", "header", "headerContent", "headerTitle", "content"] as const
+const groupHeaderSlots = ["root", "content", "title"] as const
+
+type ListSlot = typeof listSlots[number]
+type ListCustomItemSlot = typeof itemSlots[number]
+type ListStandardItemSlot = typeof standardItemSlots[number]
+type ListGroupSlot = typeof groupSlots[number]
+type ListGroupHeaderSlot = typeof groupHeaderSlots[number]
+type ListClasses<Slot extends string> = Partial<Record<Slot, string>>
+
+declare const process: { env: { NODE_ENV?: string } }
+
+function resolveListClasses<Slot extends string>(part: string, slots: readonly Slot[], classes?: ListClasses<Slot>) {
+  const result: ListClasses<Slot> = {}
+  if (classes) {
+    for (const key of Object.keys(classes) as Slot[]) {
+      const value = classes[key]
+      if (slots.includes(key) && (typeof value === "string" || value === undefined)) result[key] = value
+      else if (process.env.NODE_ENV !== "production") console.warn(`${part}: ignored unsupported classNames.${key}`)
+    }
+  }
+  return result
+}
+
 type ListTexts = {
   selected: string; notSelected: string; active: string; customItem: string
   required: string; disabled: string; readonly: string; empty: string
@@ -354,6 +383,8 @@ function handleNavigationKey(e: React.KeyboardEvent, core: ListCore, opts?: { gr
  * @accessibility Items form one Tab stop. Up/Down, Home/End and PageUp/Down move items. Enter/Space activates or selects; Delete requests deletion. Tab enters custom controls. F7 remembers the internal focus position on return to the row. Movable items request order changes with Ctrl/Cmd+arrows or Home/End.
  */
 type ListProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & FioriMoveHandlers & {
+  /** Experimental style classes for List-owned parts. `className` still applies to the root. */
+  classNames?: ListClasses<ListSlot>
   texts?: Partial<ListTexts>
   /** Locale used by the default group-count descriptions. */
   locale?: string
@@ -431,6 +462,8 @@ function List({
   texts: textsProp,
   locale: localeProp,
   className,
+  classNames,
+  ref,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -444,6 +477,7 @@ function List({
   onDrop,
   ...props
 }: ListProps) {
+  const classes = resolveListClasses("List", listSlots, classNames)
   const { locale } = useFioriLocale(localeProp)
   const defaults = React.useMemo(() => {
     const number = new Intl.NumberFormat(locale)
@@ -480,6 +514,7 @@ function List({
     announceSelection,
     growingButtonRef: growing === "button" ? growingRef : undefined,
   })
+  React.useImperativeHandle(ref, () => core.rootRef.current!, [core.rootRef])
   core.texts = t
   React.useEffect(() => setAnnouncementTarget(core.rootRef.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? document.body), [])
   React.useEffect(() => {
@@ -567,14 +602,14 @@ function List({
   const loadMore = () => onLoadMoreRef.current?.()
 
   const body = (
-    <div className="fiori-list__container">
+    <div data-slot="list-container" className={cn("fiori-list__container", classes.container)}>
       {header}
       {!header && headerText && (
-        <header id={headerId} className="fiori-list__header">
+        <header id={headerId} data-slot="list-header" className={cn("fiori-list__header", classes.header)}>
           {headerText}
         </header>
       )}
-      <div className="fiori-list__scroll">
+      <div data-slot="list-scroll" className={cn("fiori-list__scroll", classes.scroll)}>
         <span ref={startRef} aria-hidden className="fiori-list__marker" />
         {hasData && focusArea("before")}
         {modeText && (
@@ -588,7 +623,8 @@ function List({
           aria-labelledby={labelledBy}
           aria-description={description}
           aria-multiselectable={accessibleRole === "listbox" && selectionMode === "multiple" ? true : undefined}
-          className="fiori-list__ul"
+          data-slot="list-body"
+          className={cn("fiori-list__ul", classes.list)}
           onKeyDown={(e) => {
             if (e.defaultPrevented || dragAndDrop.handleKeyDown(e)) return
             // List.js:_handleF7 remembers the last internal focus index across rows.
@@ -612,13 +648,13 @@ function List({
         >
           {children}
           {!hasData && noDataText && (
-            <li tabIndex={0} role={core.itemRole} className="fiori-list__nodata">
-              <div className="fiori-list__nodata-text">{noDataText}</div>
+            <li tabIndex={0} role={core.itemRole} data-slot="list-empty" className={cn("fiori-list__nodata", classes.empty)}>
+              <div data-slot="list-empty-text" className={cn("fiori-list__nodata-text", classes.emptyText)}>{noDataText}</div>
             </li>
           )}
         </ul>
         {growing === "button" && (
-          <div className="fiori-list__growing">
+          <div data-slot="list-growing" className={cn("fiori-list__growing", classes.growing)}>
             <div
               ref={growingRef}
               id={`${id}-growing`}
@@ -628,7 +664,8 @@ function List({
               aria-labelledby={growingButtonName ? undefined : `${id}-growing-text`}
               aria-describedby={growingButtonDescription ? `${id}-growing-description` : undefined}
               data-active={moreActive ? "" : undefined}
-              className="fiori-list__growing-inner"
+              data-slot="list-growing-button"
+              className={cn("fiori-list__growing-inner", classes.growingButton)}
               onClick={loadMore}
               onPointerDown={() => setMoreActive(true)}
               onPointerUp={() => setMoreActive(false)}
@@ -654,15 +691,15 @@ function List({
                 setMoreActive(false)
               }}
             >
-              {loading && <BusyIndicator active delay={loadingDelay} size="M" className="fiori-list__growing-busy" />}
-              <span id={`${id}-growing-text`} className="fiori-list__growing-text">
+              {loading && <BusyIndicator active delay={loadingDelay} size="M" data-list-part="growingBusy" className={cn("fiori-list__growing-busy", classes.growingBusy)} />}
+              <span id={`${id}-growing-text`} data-slot="list-growing-text" className={cn("fiori-list__growing-text", classes.growingText)}>
                 {t.loadMore}
               </span>
             </div>
             {growingButtonDescription && <span id={`${id}-growing-description`} className="sr-only">{growingButtonDescription}</span>}
           </div>
         )}
-        {footerText && <footer className="fiori-list__footer">{footerText}</footer>}
+        {footerText && <footer data-slot="list-footer" className={cn("fiori-list__footer", classes.footer)}>{footerText}</footer>}
         {hasData && growing !== "button" && focusArea("after")}
         <span ref={endRef} aria-hidden className="fiori-list__marker" />
       </div>
@@ -679,12 +716,13 @@ function List({
         data-indent={indent ? "" : undefined}
         data-sticky-header={stickyHeader ? "" : undefined}
         data-growing={growing}
-        className={cn("fiori-list", className)}
+        data-loading={loading ? "" : undefined}
+        className={cn("fiori-list", classes.root, className)}
         {...dragAndDrop.handlers}
         {...props}
       >
         {loading && growing !== "button" ? (
-          <BusyIndicator active delay={loadingDelay} className="fiori-list__busy">
+          <BusyIndicator active delay={loadingDelay} data-list-part="busy" className={cn("fiori-list__busy", classes.busy)}>
             {body}
           </BusyIndicator>
         ) : (
@@ -811,6 +849,7 @@ function SelectionElement({
   disabled,
   option = core.itemRole === "option",
   indicatorTexts,
+  listClasses,
 }: {
   core: ListCore
   value: string
@@ -819,6 +858,7 @@ function SelectionElement({
   disabled?: boolean
   option?: boolean
   indicatorTexts?: Pick<ListTexts, "checkboxLabel" | "radioLabel">
+  listClasses?: ListClasses<"selection" | "deleteButton">
 }) {
   const mode = core.mode
   const off = inactive || disabled
@@ -836,9 +876,10 @@ function SelectionElement({
         aria-disabled={option ? undefined : off || undefined}
         tabIndex={option ? undefined : -1}
         data-li-selection=""
+        data-slot={listClasses ? "list-item-selection" : undefined}
         data-state={selected ? "checked" : "unchecked"}
         data-disabled={off ? "" : undefined}
-        className="fiori-radio fiori-li__selection"
+        className={cn("fiori-radio fiori-li__selection", listClasses?.selection)}
         onKeyDown={option ? undefined : (event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, true) }}
         onKeyUp={option ? undefined : (event) => { if (!off && event.key === " ") core.select(value, true) }}
         onClick={(e) => {
@@ -871,9 +912,10 @@ function SelectionElement({
         aria-required={option ? undefined : false}
         tabIndex={option ? undefined : -1}
         data-li-selection=""
+        data-slot={listClasses ? "list-item-selection" : undefined}
         data-state={selected ? "checked" : "unchecked"}
         data-disabled={off ? "" : undefined}
-        className="fiori-checkbox fiori-li__selection"
+        className={cn("fiori-checkbox fiori-li__selection", listClasses?.selection)}
         // CheckBox.js:_onkeydown toggles Enter, _onkeyup toggles Space.
         onKeyDown={option ? undefined : (event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, !selected) }}
         onKeyUp={option ? undefined : (event) => { if (!off && event.key === " ") core.select(value, !selected) }}
@@ -893,12 +935,14 @@ function SelectionElement({
   }
   if (mode === "delete") {
     return (
-      <div className="fiori-li__deletebtn">
+      <div data-slot={listClasses ? "list-item-selection" : undefined} className={cn("fiori-li__deletebtn", listClasses?.selection)}>
         <Button
           variant="transparent"
           size="icon"
           // The icon-only UI5 action uses the tooltip as its accessible name.
           title={core.deleteText}
+          data-list-part={listClasses ? "deleteButton" : undefined}
+          className={listClasses?.deleteButton}
           disabled={disabled}
           onClick={(e) => {
             e.stopPropagation()
@@ -934,6 +978,7 @@ type ListItemBaseProps = Omit<React.ComponentProps<"li">, "value" | "type" | "co
 }
 
 type ItemRenderOptions = ListItemBaseProps & {
+  partClasses: ListClasses<ListCustomItemSlot>
   /** Explicit native-state fixture paint; roles, selection and tabindex remain owned. */
   "data-active"?: string
   /** data-* layout flags for the root (UI5 host attributes). */
@@ -961,6 +1006,7 @@ function ListItemRoot({
   afterContent,
   padSelection,
   className,
+  partClasses: classes,
   onKeyDown,
   onKeyUp,
   onClick,
@@ -1000,7 +1046,7 @@ function ListItemRoot({
   const effectiveRole = props.role ?? core.itemRole
   const before = mode === "multiple" || mode === "singleStart"
   const after = mode === "singleEnd" || mode === "delete"
-  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} option={effectiveRole === "option"} />
+  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} option={effectiveRole === "option"} listClasses={classes} />
   return (
     <li
       {...props}
@@ -1019,6 +1065,7 @@ function ListItemRoot({
       data-has-border={core.hasBorder(value) ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       data-highlight={highlight !== "none" ? highlight : undefined}
+      data-navigated={navigated ? "" : undefined}
       data-mode={mode}
       data-pad-selection={padSelection ? "" : undefined}
       {...flags}
@@ -1030,7 +1077,7 @@ function ListItemRoot({
       aria-disabled={disabled || undefined}
       aria-labelledby={cn(customText && customId, externalNameRef, !custom && !accessibleName && !externalNameRef && contentId, nameId)}
       aria-describedby={cn(externalDescriptionRef, descId)}
-      className={cn("fiori-li", className)}
+      className={cn("fiori-li", classes.root, className)}
       {...handlers}
       onFocus={(event) => {
         handlers.onFocus?.(event)
@@ -1047,17 +1094,19 @@ function ListItemRoot({
       onBlur={(event) => { onBlur?.(event); if (custom && !accessibleName && !event.currentTarget.hasAttribute("data-moving")) setCustomText("") }}
     >
       {before && sel}
-      {highlight !== "none" && <div className="fiori-li__highlight" />}
-      <div id={contentId} className="fiori-li__content">
+      {highlight !== "none" && <div data-slot="list-item-highlight" className={cn("fiori-li__highlight", classes.highlight)} />}
+      <div id={contentId} data-slot="list-item-content" className={cn("fiori-li__content", classes.content)}>
         {content}
       </div>
       {afterContent}
       {type === "detail" && (
-        <div className="fiori-li__detailbtn">
+        <div data-slot="list-item-detail" className={cn("fiori-li__detailbtn", classes.detail)}>
           <Button
             variant="transparent"
             size="icon"
             aria-label={detailText}
+            data-list-part="detailButton"
+            className={classes.detailButton}
             disabled={disabled}
             onClick={(e) => {
               e.stopPropagation()
@@ -1068,8 +1117,8 @@ function ListItemRoot({
           </Button>
         </div>
       )}
-      {type === "navigation" && <Icon icon={slimArrowRight} className="fiori-li__nav-icon" />}
-      {navigated && <div className="fiori-li__navigated" />}
+      {type === "navigation" && <Icon icon={slimArrowRight} data-list-part="navigation" className={cn("fiori-li__nav-icon", classes.navigation)} />}
+      {navigated && <div data-slot="list-item-navigated" className={cn("fiori-li__navigated", classes.navigated)} />}
       {after && sel}
       <span id={nameId} className="sr-only">{nameText}</span>
       {customText && <span id={customId} hidden>{customText}</span>}
@@ -1079,6 +1128,8 @@ function ListItemRoot({
 }
 
 type ListItemStandardProps = Omit<ListItemBaseProps, "children"> & {
+  /** Experimental style classes for standard item parts. */
+  classNames?: ListClasses<ListStandardItemSlot>
   /** Title. `children` is used when omitted. */
   text?: React.ReactNode
   children?: React.ReactNode
@@ -1092,12 +1143,16 @@ type ListItemStandardProps = Omit<ListItemBaseProps, "children"> & {
   image?: React.ReactNode
 }
 
-function AdditionalText({ text, state }: { text: React.ReactNode; state: ListAdditionalTextState }) {
+function renderAdditionalText(text: React.ReactNode, state: ListAdditionalTextState, className?: string, slot?: string) {
   return (
-    <span className="fiori-li__additional-text" data-state={state !== "none" ? state : undefined}>
+    <span className={cn("fiori-li__additional-text", className)} data-slot={slot} data-state={state !== "none" ? state : undefined}>
       {text}
     </span>
   )
+}
+
+function AdditionalText({ text, state }: { text: React.ReactNode; state: ListAdditionalTextState }) {
+  return renderAdditionalText(text, state)
 }
 
 /** ui5-li */
@@ -1110,15 +1165,20 @@ function ListItemStandard({
   additionalText,
   additionalTextState = "none",
   image,
+  classNames,
   ...props
 }: ListItemStandardProps) {
+  const classes = resolveListClasses("ListItemStandard", standardItemSlots, classNames)
   const texts = useListCore().texts ?? defaultListTexts
   const title = text ?? children
   const hasTitle = title != null && title !== ""
-  const additional = additionalText ? <AdditionalText text={additionalText} state={additionalTextState} /> : null
+  const additional = additionalText
+    ? renderAdditionalText(additionalText, additionalTextState, classes.additionalText, "list-item-additional-text")
+    : null
   return (
     <ListItemRoot
       {...props}
+      partClasses={classes}
       padSelection
       flags={{
         "data-description": description ? "" : undefined,
@@ -1128,13 +1188,13 @@ function ListItemStandard({
       }}
       content={
         <>
-          {image && <div className="fiori-li__image">{image}</div>}
-          {icon && !iconEnd && <Icon icon={icon} className="fiori-li__icon" />}
-          <div className="fiori-li__text-wrapper">
-            <span className="fiori-li__title">{title}</span>
+          {image && <div data-slot="list-item-image" className={cn("fiori-li__image", classes.image)}>{image}</div>}
+          {icon && !iconEnd && <Icon icon={icon} data-list-part="icon" className={cn("fiori-li__icon", classes.icon)} />}
+          <div data-slot="list-item-text" className={cn("fiori-li__text-wrapper", classes.text)}>
+            <span data-slot="list-item-title" className={cn("fiori-li__title", classes.title)}>{title}</span>
             {description && (
-              <div className="fiori-li__description-wrapper">
-                <span className="fiori-li__desc">{description}</span>
+              <div data-slot="list-item-description-row" className={cn("fiori-li__description-wrapper", classes.descriptionRow)}>
+                <span data-slot="list-item-description" className={cn("fiori-li__desc", classes.description)}>{description}</span>
                 {additional}
               </div>
             )}
@@ -1146,19 +1206,25 @@ function ListItemStandard({
           {!description && additional}
         </>
       }
-      afterContent={icon && iconEnd ? <Icon icon={icon} className="fiori-li__icon" /> : undefined}
+      afterContent={icon && iconEnd ? <Icon icon={icon} data-list-part="icon" className={cn("fiori-li__icon", classes.icon)} /> : undefined}
     />
   )
 }
 
-type ListItemCustomProps = ListItemBaseProps
+type ListItemCustomProps = ListItemBaseProps & {
+  /** Experimental style classes for custom item parts. */
+  classNames?: ListClasses<ListCustomItemSlot>
+}
 
 /** ui5-li-custom: any content. Tab moves into the content; F2 toggles between item and content. */
-function ListItemCustom({ children, ...props }: ListItemCustomProps) {
-  return <ListItemRoot {...props} padSelection flags={{ "data-custom": "" }} content={children} />
+function ListItemCustom({ children, classNames, ...props }: ListItemCustomProps) {
+  const classes = resolveListClasses("ListItemCustom", itemSlots, classNames)
+  return <ListItemRoot {...props} partClasses={classes} padSelection flags={{ "data-custom": "" }} content={children} />
 }
 
 type ListItemGroupHeaderProps = Omit<React.ComponentProps<"li">, "value"> & {
+  /** Experimental style classes for the group header parts. */
+  classNames?: ListClasses<ListGroupHeaderSlot>
   /** Identifies the header for keyboard navigation. */
   value?: string
   /** UI5 accessibleName is appended to the visible title on the header li. Native aria-label overrides it. */
@@ -1167,7 +1233,8 @@ type ListItemGroupHeaderProps = Omit<React.ComponentProps<"li">, "value"> & {
 }
 
 /** ui5-li-group-header: focusable in the arrow-key order, never selectable. */
-function ListItemGroupHeader({ value: valueProp, className, children, onFocus, accessibleName, ownedGroup, texts, ...props }: ListItemGroupHeaderProps & { ownedGroup?: { id: string; label: string } }) {
+function ListItemGroupHeader({ value: valueProp, className, classNames, children, onFocus, accessibleName, ownedGroup, texts, ...props }: ListItemGroupHeaderProps & { ownedGroup?: { id: string; label: string } }) {
+  const classes = resolveListClasses("ListItemGroupHeader", groupHeaderSlots, classNames)
   const { t } = useFioriLocale()
   const core = useListCore()
   const autoId = React.useId()
@@ -1185,7 +1252,7 @@ function ListItemGroupHeader({ value: valueProp, className, children, onFocus, a
       aria-label={[titleText, accessibleName].filter(Boolean).join(" ") || undefined}
       aria-roledescription={texts?.groupHeader ?? core.texts?.groupHeader ?? t("GROUP_HEADER_TEXT", "Group Header")}
       tabIndex={core.currentKey === key ? 0 : -1}
-      className={cn("fiori-li-group-header", className)}
+      className={cn("fiori-li-group-header", classes.root, className)}
       onFocus={(e) => {
         onFocus?.(e)
         core.setCurrentKey(key)
@@ -1198,8 +1265,8 @@ function ListItemGroupHeader({ value: valueProp, className, children, onFocus, a
       }}
       {...props}
     >
-      <div className="fiori-li-group-header__content">
-        <span ref={titleRef} className="fiori-li-group-header__title">{children}</span>
+      <div data-slot="list-group-header-content" className={cn("fiori-li-group-header__content", classes.content)}>
+        <span ref={titleRef} data-slot="list-group-header-title" className={cn("fiori-li-group-header__title", classes.title)}>{children}</span>
       </div>
       {/* ListItemGroupTemplate.js: the header owns a named sub-list of sibling items. */}
       {ownedGroup && <div role="list" aria-label={ownedGroup.label} aria-owns={ownedGroup.id} />}
@@ -1208,13 +1275,16 @@ function ListItemGroupHeader({ value: valueProp, className, children, onFocus, a
 }
 
 type ListItemGroupProps = Omit<React.ComponentProps<"li">, "value"> & {
+  /** Experimental style classes for a generated group and its header. */
+  classNames?: ListClasses<ListGroupSlot>
   headerText?: string
   /** Custom header content; replaces `headerText`. */
   header?: React.ReactNode
 }
 
 /** ui5-li-group: a header followed by its items. */
-function ListItemGroup({ headerText, header, className, children, ...props }: ListItemGroupProps) {
+function ListItemGroup({ headerText, header, className, classNames, children, ...props }: ListItemGroupProps) {
+  const classes = resolveListClasses("ListItemGroup", groupSlots, classNames)
   const core = useListCore()
   const headerId = React.useId()
   const contentId = React.useId()
@@ -1225,12 +1295,16 @@ function ListItemGroup({ headerText, header, className, children, ...props }: Li
       data-slot="list-item-group"
       role={listbox ? "group" : "none"}
       aria-labelledby={listbox && hasHeader ? headerId : undefined}
-      className={cn("fiori-li-group", className)}
+      className={cn("fiori-li-group", classes.root, className)}
       {...props}
     >
-      <ul role="none" className="fiori-li-group__ul">
-        {hasHeader && <ListItemGroupHeader id={headerId} ownedGroup={listbox ? undefined : { id: contentId, label: headerText ?? "" }}>{header ?? headerText}</ListItemGroupHeader>}
-        <div id={contentId}>{children}</div>
+      <ul role="none" data-slot="list-group-list" className={cn("fiori-li-group__ul", classes.list)}>
+        {hasHeader && <ListItemGroupHeader
+          id={headerId}
+          classNames={{ root: classes.header, content: classes.headerContent, title: classes.headerTitle }}
+          ownedGroup={listbox ? undefined : { id: contentId, label: headerText ?? "" }}
+        >{header ?? headerText}</ListItemGroupHeader>}
+        <div id={contentId} data-slot="list-group-content" className={classes.content}>{children}</div>
       </ul>
     </li>
   )
@@ -1253,6 +1327,11 @@ export {
   isSingle,
   navItems,
   type ListProps,
+  type ListSlot,
+  type ListCustomItemSlot,
+  type ListStandardItemSlot,
+  type ListGroupSlot,
+  type ListGroupHeaderSlot,
   type ListTexts,
   type ListItemStandardProps,
   type ListItemCustomProps,

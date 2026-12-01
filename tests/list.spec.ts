@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { allowedDifferences, compareCase } from "./a11y-tree-normalize"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/all`)
@@ -7,6 +8,72 @@ test.beforeEach(async ({ page }) => {
 
 const demo = (page: Page) => page.locator("#list-demo-selection")
 const item = (page: Page, name: string) => demo(page).getByRole("listitem").filter({ hasText: name })
+
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`list: styled order review preserves focus and selection in ${dir}`, async ({ page }) => {
+    await page.goto(`/?dir=${dir}#/list`)
+    const example = page.locator("#list-demo").getByRole("region", { name: "Purchase order review" })
+    const root = example.locator('[data-slot="list"]')
+    const list = example.getByRole("list", { name: "Orders", exact: true })
+    const first = list.locator('[data-nav-key="po-107"]')
+    const second = list.locator('[data-nav-key="po-208"]')
+    const button = second.getByRole("button", { name: "Review documents" })
+
+    await expect(root).toHaveAttribute("data-ref-ready", "true")
+    await expect(root).toHaveClass(/\bw-full\b/)
+    await expect(root).toHaveClass(/\bmax-w-xl\b/)
+    await expect(list).toHaveClass(/\border-review-items\b/)
+    await expect(list).toHaveAccessibleDescription(/Select orders ready for review/)
+    await expect(first.locator('[data-slot="list-item-title"]')).toHaveClass(/\bfont-bold\b/)
+    await expect(first).toHaveAccessibleDescription("Marked for review")
+    await expect(second).toHaveAccessibleDescription("Outside review")
+    await expect(list.locator('[data-slot="list-item"][tabindex="0"]')).toHaveCount(1)
+
+    await first.focus()
+    await expect(first).toBeFocused()
+    await first.press("ArrowDown")
+    await expect(second).toBeFocused()
+    await second.press("Space")
+    await expect(second).toHaveAccessibleDescription("Marked for review")
+    await expect(root.locator("footer")).toHaveText("Selected for review: 2")
+    await expect(page.locator('[data-slot="list-announcement"][data-owner="order-review-list"]')).toHaveText("Marked for review")
+    await second.press("F7")
+    await expect(button).toBeFocused()
+    await button.press("Enter")
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+    await button.press("F7")
+    await expect(second).toBeFocused()
+    await expect(second).toHaveAccessibleName(/PO-208/)
+    await expect(second).toHaveAttribute("tabindex", "0")
+  })
+
+  test(`list: neutral style classes preserve SAP tree and default pixels in ${dir}`, async ({ page, context }) => {
+    const plain = await context.newPage()
+    const native = await context.newPage()
+    const allowed = allowedDifferences("docs/src/fixtures")
+    try {
+      for (const id of ["list-header-footer", "list-groups", "list-custom-multiple", "list-a11y-growing"]) {
+        const query = `only=${id}&dir=${dir}`
+        await Promise.all([
+          page.goto(`/?fixtures&${query}&list-neutral-style`),
+          plain.goto(`/?fixtures&${query}`),
+          native.goto(`/ui5.html?${query}`),
+        ])
+        await Promise.all([page, plain, native].map(current => current.waitForSelector("html[data-ready=true]")))
+        const styled = page.locator(`[data-fixture="${id}"]`)
+        const defaults = plain.locator(`[data-fixture="${id}"]`)
+        await expect(styled.locator('[data-slot="list-body"]')).toHaveClass(/\blist-fixture-list\b/)
+        expect(await compareCase(page, native, id, `x12/${dir}/${id}`, allowed[id])).toEqual([])
+        expect(await styled.ariaSnapshot()).toBe(await defaults.ariaSnapshot())
+        expect((await styled.screenshot({ animations: "disabled" })).equals(
+          await defaults.screenshot({ animations: "disabled" }),
+        )).toBe(true)
+      }
+    } finally {
+      await Promise.all([plain.close(), native.close()])
+    }
+  })
+}
 
 test("list: roles, header label and selection announced on list items", async ({ page }) => {
   const list = demo(page).getByRole("list")

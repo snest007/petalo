@@ -1,7 +1,7 @@
 # X12 — List extension contract
 
-Implement full T1 for `list` after [P3b](../returns/done/P3b.md), under the
-[approved extension contract](../../extension-contract.md). Review and
+Implement full T1 for `list` after [P3b](../../returns/done/P3b.md), under the
+[approved extension contract](../../../extension-contract.md). Review and
 integrate before X13 starts. P1 can run in parallel within its own scope.
 
 ## Scope

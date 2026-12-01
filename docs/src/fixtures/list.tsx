@@ -177,10 +177,11 @@ const cases: FixtureCase<Props>[] = [
   { id: "list-custom-single-start", props: sel("singleStart", [{ text: "Custom item", custom: true }, { text: "Another one", custom: true }]) },
 ]
 
-function renderItem(it: ItemSpec, i: number) {
+function renderItem(it: ItemSpec, i: number, neutralStyle: boolean) {
+  const commonClasses = neutralStyle ? { root: "list-fixture-item", content: "list-fixture-content" } : undefined
   if (it.custom) {
     return (
-      <ListItemCustom aria-label={it.accessibleName} role={it.itemRole} aria-posinset={it.position} aria-setsize={it.setSize} key={i} value={String(i)} highlight={it.highlight} type={it.type} disabled={it.disabled} movable={it.movable} data-moving={it.moving ? "" : undefined} {...(it.active === undefined ? {} : { "data-active": it.active ? "" : undefined })}>
+      <ListItemCustom aria-label={it.accessibleName} role={it.itemRole} aria-posinset={it.position} aria-setsize={it.setSize} key={i} value={String(i)} classNames={commonClasses} highlight={it.highlight} type={it.type} disabled={it.disabled} movable={it.movable} data-moving={it.moving ? "" : undefined} {...(it.active === undefined ? {} : { "data-active": it.active ? "" : undefined })}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
           <span>{it.text}</span>
           {!it.noControl && <Button>Edit</Button>}
@@ -192,6 +193,7 @@ function renderItem(it: ItemSpec, i: number) {
     <ListItemStandard
       key={i}
       value={String(i)}
+      classNames={neutralStyle ? { ...commonClasses, title: "list-fixture-title", additionalText: "list-fixture-additional" } : undefined}
       aria-label={it.accessibleName}
       role={it.itemRole}
       aria-posinset={it.position}
@@ -1312,7 +1314,11 @@ export default defineFixtures<Props>({
   cases,
   react: ({ items, mode, headerText, footerText, noDataText, separators, growing, dropPlacement, focusFirst, channel, growingA11y, listbox, role, groupHeaderA11y, rtl }) => {
     const { locale } = readPageOptions()
-    const listboxGroups = new URLSearchParams(location.search).has("listbox-group-description")
+    const query = new URLSearchParams(location.search)
+    const listboxGroups = query.has("listbox-group-description")
+    // The paired UI5 fixtures use their default styling. These inert classes
+    // let the same cases exercise classNames and preserve the exact AX paths.
+    const neutralStyle = query.has("list-neutral-style")
     let n = 0
     const targetId = `list-a11y-${channel}-target`
     const attributes = {
@@ -1326,6 +1332,7 @@ export default defineFixtures<Props>({
       <StaticListDrop placement={dropPlacement}>
         <List
           {...attributes}
+          classNames={neutralStyle ? { root: "list-fixture-root", list: "list-fixture-list", growingButton: "list-fixture-more" } : undefined}
           accessibleRole={role ?? (listbox || listboxGroups ? "listbox" : undefined)}
           growingButtonName={growingA11y ? "Load produce" : undefined}
           growingButtonDescription={growingA11y ? "Fetch additional fruit" : undefined}
@@ -1337,14 +1344,14 @@ export default defineFixtures<Props>({
           separators={separators}
           growing={growing}
         >
-          {groupHeaderA11y && <ListItemGroupHeader accessibleName="Produce categories">Fruit group</ListItemGroupHeader>}
+          {groupHeaderA11y && <ListItemGroupHeader accessibleName="Produce categories" classNames={neutralStyle ? { title: "list-fixture-group-title" } : undefined}>Fruit group</ListItemGroupHeader>}
           {items.map((x, gi) =>
             "group" in x ? (
-              <ListItemGroup key={`g${gi}`} headerText={x.group}>
-                {x.items.map((it) => renderItem(listboxGroups ? { ...it, itemRole: "option" } : it, n++))}
+              <ListItemGroup key={`g${gi}`} headerText={x.group} classNames={neutralStyle ? { headerTitle: "list-fixture-group-title", content: "list-fixture-group-content" } : undefined}>
+                {x.items.map((it) => renderItem(listboxGroups ? { ...it, itemRole: "option" } : it, n++, neutralStyle))}
               </ListItemGroup>
             ) : (
-              renderItem(x, n++)
+              renderItem(x, n++, neutralStyle)
             )
           )}
         </List>

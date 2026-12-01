@@ -9,6 +9,47 @@ import { defineDemo } from "./types"
 
 const fruits = ["Apples", "Bananas", "Cherries", "Dates", "Elderberries", "Figs", "Grapes", "Honeydew", "Kiwis", "Lemons", "Mangoes", "Nectarines", "Oranges"]
 
+export function ListOrderReviewExample() {
+  const [value, setValue] = React.useState(["po-107"])
+  const [details, setDetails] = React.useState(false)
+  const [rootAttached, setRootAttached] = React.useState(false)
+  const rootRef = React.useCallback((root: HTMLDivElement | null) => {
+    setRootAttached(root?.id === "order-review-list")
+  }, [])
+  return (
+    <section aria-label="Purchase order review" className="grid gap-2">
+      <span id="order-review-instructions">Select orders ready for review.</span>
+      <List
+        id="order-review-list"
+        ref={rootRef}
+        aria-label="Orders"
+        aria-describedby="order-review-instructions"
+        data-ref-ready={rootAttached || undefined}
+        className="max-w-xl"
+        classNames={{ root: "w-full", header: "order-review-heading", list: "order-review-items", footer: "order-review-summary" }}
+        headerText="Purchase orders"
+        selectionMode="multiple"
+        value={value}
+        onValueChange={setValue}
+        texts={{ selected: "Marked for review", notSelected: "Outside review" }}
+        footerText={`Selected for review: ${value.length}`}
+      >
+        <ListItemGroup headerText="Ready" classNames={{ headerTitle: "order-review-group" }}>
+          <ListItemStandard value="po-107" text="PO-107" description="Northwind Supplies" additionalText="Ready"
+            additionalTextState="positive" classNames={{ title: "font-bold", description: "order-review-supplier" }} />
+          <ListItemCustom value="po-208" aria-label="PO-208" classNames={{ content: "order-review-content" }}>
+            <div className="flex w-full items-center justify-between gap-2">
+              <span>PO-208</span>
+              <Button aria-pressed={details} onClick={() => setDetails((open) => !open)}>Review documents</Button>
+            </div>
+          </ListItemCustom>
+        </ListItemGroup>
+      </List>
+      {details && <p>Two documents awaiting approval.</p>}
+    </section>
+  )
+}
+
 function MovableList() {
   const [items, setItems] = React.useState(["Apples", "Bananas", "Cherries", "Dates"])
   const [allow, setAllow] = React.useState(true)
@@ -127,6 +168,11 @@ function ListDemo() {
       <List id="list-text-overrides" headerText="Produce" selectionMode="multiple" texts={{ multiSelectable: "Produce choices", active: "Available", selected: "Produce selected", notSelected: "Produce deselected", checkboxLabel: "Select produce", listDescription: "Grouped produce. Edit from a row.", groupDescription: (groups, items) => `${groups} categories, ${items} produce rows` }}>
         <ListItemGroup headerText="Fruit"><ListItemStandard value="apple">Apples</ListItemStandard><ListItemCustom value="pear" aria-label="Pears"><Button>Edit</Button></ListItemCustom></ListItemGroup>
       </List>
+      <div id="list-customise">
+        <h3>Customise</h3>
+        <p>Experimental T1 styles. Keep root classes on <code>className</code> and move internal selectors to <code>classNames</code>.</p>
+        <ListOrderReviewExample />
+      </div>
     </div>
   )
 }
