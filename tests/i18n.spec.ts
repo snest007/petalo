@@ -52,9 +52,10 @@ test.describe("i18n source audit", () => {
   let audit: AuditGroup[]
   test.beforeAll(() => { audit = readSourceAudit() })
 
-  test("i18n audit assigns the Calendar pilot to P2a and leaves time controls in P2", () => {
-    for (const group of audit.filter((group) => group.reference !== "wcr")) expect(group.owner, group.component).toMatch(/^P(?:2a|[1-6])$/)
-    expect(audit.filter(group => group.owner === "P2a").map(group => group.component).sort()).toEqual(["calendar", "date-picker", "date-range-picker", "date-time-picker"])
+  test("i18n audit assigns the Calendar pilot and its follow-up to their owning cards", () => {
+    for (const group of audit.filter((group) => group.reference !== "wcr")) expect(group.owner, group.component).toMatch(/^P(?:2a2?|[1-6])$/)
+    expect(audit.filter(group => group.owner === "P2a").map(group => group.component).sort()).toEqual(["calendar", "date-picker"])
+    expect(audit.filter(group => group.owner === "P2a2").map(group => group.component).sort()).toEqual(["date-range-picker", "date-time-picker"])
     for (const name of ["time-picker", "picker-field"]) expect(audit.find(group => group.component === name)?.owner, name).toBe("P2")
   })
 
@@ -62,7 +63,7 @@ test.describe("i18n source audit", () => {
     const baseline = JSON.parse(readFileSync("tests/i18n-audit-baseline.json", "utf8")) as AuditBaseline
     expect(auditRatchetProblems(audit, baseline)).toEqual([])
     for (const group of audit) {
-      expect(group.owner, group.component).toMatch(group.reference === "wcr" ? /^H(?:0|[1-9][0-9]*)$/ : /^P(?:2a|[1-6])$/)
+      expect(group.owner, group.component).toMatch(group.reference === "wcr" ? /^H(?:0|[1-9][0-9]*)$/ : /^P(?:2a2?|[1-6])$/)
       expect(group.rows.filter(row => row.status === "gap").every(row => row.triage), `${group.component}: preserve gap triage`).toBe(true)
     }
     expect(audit.find(group => group.component === "analytical-card-header")?.owner).toBe("H11")

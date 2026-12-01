@@ -3,7 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
-import { createPortal } from "react-dom"
+import { createPortal, flushSync } from "react-dom"
 import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 
 // UI5 2.28 Calendar fastNavigation metadata; UI5Element.onEnterDOM marks this root unless overridden.
@@ -81,37 +81,31 @@ const defaultLabels: Required<CalendarLabels> = {
   nextShortcut: "Pageup", // UI5 CALENDAR_HEADER_MONTH_NEXT_BUTTON_SHORTCUT
   previousShortcut: "Pagedown", // UI5 CALENDAR_HEADER_MONTH_PREVIOUS_BUTTON_SHORTCUT
 
-  previousMonth: "Previous Month",
-  nextMonth: "Next Month",
-  previousYear: "Previous Year",
-  nextYear: "Next Year",
-  previousYearRange: "Previous Year Range",
-  nextYearRange: "Next Year Range",
-  monthButton: (m) => `Month ${m}`,
-  yearButton: (y) => `Year ${y}`,
-  yearRangeButton: (from, to) => `Year range from ${from} to ${to}`,
-  weekNumber: "Week Number",
-  calendarWeek: (w) => `Calendar Week ${w}`,
-  today: "Today",
-  nonWorkingDay: "Non-Working Day",
-  rangeStart: (d) => `${d} First date of range`,
-  rangeEnd: (d) => `${d} Last date of range`,
-  rangeBetween: (d) => `${d} in a selected range`,
-  monthPicker: "Month Picker",
-  yearPicker: "Year Picker",
-  yearRangePicker: "Year Range Picker",
+  previousMonth: "Previous Month", // UI5 CALENDAR_HEADER_MONTH_PREVIOUS_BUTTON_TITLE
+  nextMonth: "Next Month", // UI5 CALENDAR_HEADER_MONTH_NEXT_BUTTON_TITLE
+  previousYear: "Previous Year", // UI5 CALENDAR_HEADER_YEAR_PREVIOUS_BUTTON_TITLE
+  nextYear: "Next Year", // UI5 CALENDAR_HEADER_YEAR_NEXT_BUTTON_TITLE
+  previousYearRange: "Previous Year Range", // UI5 CALENDAR_HEADER_YEAR_RANGE_PREVIOUS_BUTTON_TITLE
+  nextYearRange: "Next Year Range", // UI5 CALENDAR_HEADER_YEAR_RANGE_NEXT_BUTTON_TITLE
+  monthButton: (m) => `Month ${m}`, // UI5 CALENDAR_HEADER_MONTH_BUTTON
+  yearButton: (y) => `Year ${y}`, // UI5 CALENDAR_HEADER_YEAR_BUTTON
+  yearRangeButton: (from, to) => `Year range from ${from} to ${to}`, // UI5 CALENDAR_HEADER_YEAR_RANGE_BUTTON
+  weekNumber: "Week Number", // UI5 DAY_PICKER_WEEK_NUMBER_TEXT
+  calendarWeek: (w) => `Calendar Week ${w}`, // UI5 DAY_PICKER_CALENDAR_WEEK
+  today: "Today", // UI5 DAY_PICKER_TODAY
+  nonWorkingDay: "Non-Working Day", // UI5 DAY_PICKER_NON_WORKING_DAY
+  rangeStart: (d) => `${d} First date of range`, // UI5 DAY_PICKER_SELECTED_RANGE_START
+  rangeEnd: (d) => `${d} Last date of range`, // UI5 DAY_PICKER_SELECTED_RANGE_END
+  rangeBetween: (d) => `${d} in a selected range`, // UI5 DAY_PICKER_SELECTED_RANGE_BETWEEN
+  monthPicker: "Month Picker", // UI5 MONTH_PICKER_DESCRIPTION
+  yearPicker: "Year Picker", // UI5 YEAR_PICKER_DESCRIPTION
+  yearRangePicker: "Year Range Picker", // UI5 YEAR_RANGE_PICKER_DESCRIPTION
 }
 
 type CalendarTexts = {
   selected: string
   previousButtonShortcut: string
   nextButtonShortcut: string
-}
-
-const defaultTexts: CalendarTexts = {
-  selected: "Selected", // UI5 LIST_ITEM_SELECTED
-  previousButtonShortcut: "Pagedown", // UI5 CALENDAR_HEADER_MONTH_PREVIOUS_BUTTON_SHORTCUT (pinned English bundle)
-  nextButtonShortcut: "Pageup", // UI5 CALENDAR_HEADER_MONTH_NEXT_BUTTON_SHORTCUT (pinned English bundle)
 }
 
 /**
@@ -152,7 +146,7 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   autoFocus?: boolean
   /** Override header-button, picker, week-number and selected-range names on their owning buttons/grids/cells. */
   labels?: Partial<CalendarLabels>
-  /** Override the localized shortcuts on the owning previous/next buttons and their tooltips. */
+  /** Override the selection announcement and the localized shortcuts on the previous/next buttons. */
   texts?: Partial<CalendarTexts & CalendarLabels>
 }
 
@@ -172,6 +166,34 @@ const LegendContext = React.createContext<{ setType: (type: string | null) => vo
 /** Moves the year to `year`, keeping month and day (clamped to the month's length). */
 function withYear(d: Date, year: number) {
   return modifyDateBy(d, year - d.getFullYear(), "year")
+}
+
+/** @internal The DatePicker routes selection announcements across its popup lifecycle. */
+const CalendarSelectionAnnouncementContext = React.createContext<{
+  announceOutsideCalendar?: (message: string) => void
+  commitBeforeClose?: boolean
+} | null>(null)
+
+/** @internal Shares the native announcement lifetime between Calendar and DatePicker. */
+function useCalendarSelectionAnnouncement(owner?: string) {
+  const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
+  const timers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
+  React.useEffect(() => () => {
+    for (const timer of timers.current) clearTimeout(timer)
+    timers.current.clear()
+  }, [])
+  const announce = React.useCallback((message: string) => {
+    setAnnouncement((old) => ({ text: message, sequence: old.sequence + 1 }))
+    // InvisibleMessage.js:announce keeps an independent 3000 ms timer
+    // for each call and clears only if the current text still matches.
+    const timer = setTimeout(() => {
+      timers.current.delete(timer)
+      setAnnouncement((old) => old.text === message ? { ...old, text: "" } : old)
+    }, 3000)
+    timers.current.add(timer)
+  }, [])
+  const region = <span data-slot="calendar-announcement" data-owner={owner} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>
+  return { announce, region }
 }
 
 function Calendar({
@@ -199,12 +221,11 @@ function Calendar({
   onKeyDown,
   ...props
 }: CalendarProps) {
-  const { locale: resolvedLocale, localized } = useFioriLocale(localeProp)
+  const { locale: resolvedLocale, localized, t } = useFioriLocale(localeProp)
   const locale = localized ? resolvedLocale : "en-US"
   const dateLocale = new Intl.Locale(locale, { calendar: "gregory", numberingSystem: "latn" }).toString()
 
   const labels = useFioriTexts(defaultLabels, defaultLabelsKeys, { ...textsProp, ...labelsProp }, localeProp)
-  const texts = { ...defaultTexts, ...textsProp }
   const [selectedInner, setSelectedInner] = React.useState<Date[]>(defaultSelectedDates ?? [])
   const selected = selectedProp ?? selectedInner
   const today = startOfDay(new Date())
@@ -215,26 +236,18 @@ function Calendar({
   const [secondDate, setSecondDate] = React.useState<Date | null>(null)
   const [legendType, setLegendType] = React.useState<string | null>(null)
   const rootRef = React.useRef<HTMLDivElement>(null)
-  const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
+  const parentAnnouncement = React.useContext(CalendarSelectionAnnouncementContext)
+  const { announce, region } = useCalendarSelectionAnnouncement(props.id)
   const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
   React.useEffect(() => setAnnouncementTarget(rootRef.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? document.body), [])
-  const announcementTimers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
-  React.useEffect(() => () => {
-    for (const timer of announcementTimers.current) clearTimeout(timer)
-    announcementTimers.current.clear()
-  }, [])
   const announceSelected = () => {
-    const message = texts.selected
-    setAnnouncement((old) => ({ text: message, sequence: old.sequence + 1 }))
-    // DayPicker.js:_updateSelectedDates/_toggleTimestampInSelection call
-    // InvisibleMessage.js:announce: each call keeps its own 3000 ms timer and
-    // clears only if the current text still equals that call's message. Repeating
-    // Selected must not cancel the first clear; a different message survives it.
-    const timer = setTimeout(() => {
-      announcementTimers.current.delete(timer)
-      setAnnouncement((old) => old.text === message ? { ...old, text: "" } : old)
-    }, 3000)
-    announcementTimers.current.add(timer)
+    // DayPicker.js:_updateSelectedDates and _toggleTimestampInSelection translate LIST_ITEM_SELECTED.
+    const message = textsProp?.selected ?? t("LIST_ITEM_SELECTED", "Selected")
+    const notify = parentAnnouncement?.announceOutsideCalendar ?? announce
+    // DayPicker.js:_updateSelectedDates writes to the phone dialog's live
+    // region before DatePicker.js:onSelectedDatesChange closes the dialog.
+    if (parentAnnouncement?.commitBeforeClose) flushSync(() => notify(message))
+    else notify(message)
   }
   const [legendTexts, setLegendTexts] = React.useState<Record<string, string>>({})
   React.useLayoutEffect(() => {
@@ -414,6 +427,8 @@ function Calendar({
         // expose the same label as description and the i18n shortcut for every picker.
         aria-description={label}
         aria-keyshortcuts={shortcut}
+        // CalendarHeaderTemplate.js previous/next buttons drop out of Tab at the boundary.
+        // Report that disabled state to assistive technology as well.
         aria-disabled={disabled || undefined}
         title={`${label} (${shortcut})`}
         className={cn("fiori-calheader-arrowbtn", disabled && "fiori-calheader-arrowbtn-disabled")}
@@ -607,7 +622,7 @@ function Calendar({
         </div>
         {legend}
       </div>
-      {announcementTarget && createPortal(<span data-slot="calendar-announcement" data-owner={props.id} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>, announcementTarget)}
+      {!parentAnnouncement?.announceOutsideCalendar && announcementTarget && createPortal(region, announcementTarget)}
     </LegendContext.Provider>
   )
 }
@@ -1033,6 +1048,8 @@ function CalendarLegendItem({ type, text, className, ...props }: CalendarLegendI
 
 export {
   Calendar,
+  CalendarSelectionAnnouncementContext,
+  useCalendarSelectionAnnouncement,
   CalendarLegend,
   CalendarLegendItem,
   type CalendarDayType,

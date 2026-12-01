@@ -29,6 +29,7 @@ const sourceOwner = (name) => aliases[name] ?? exported.get(name)
 const packages = ["@ui5/webcomponents", "@ui5/webcomponents-fiori"]
 const verified = Object.fromEntries([
   ["Input", "inner native input", "tests/input.spec.ts: Input <channel> reaches the same native textbox as UI5", "ok"],
+  ["DatePicker", "inner native input", "tests/date-picker.spec.ts: DatePicker [ltr/rtl] input owns the native name and description channels", "ok"],
   ["SegmentedButton", "root listbox", "tests/segmented-button.spec.ts: root <channel> reaches the UI5 owning element", "ok"],
   ["SegmentedButtonItem", "option host (including asChild); description refs include the owned hint target", "tests/segmented-button.spec.ts: item <channel> reaches the UI5 owning element", "fixed in E4"],
 ].flatMap(([component, element, proof, status]) => [
@@ -137,6 +138,74 @@ for (const [key, equivalent] of [
   ["CALENDAR_HEADER_MONTH_NEXT_BUTTON_SHORTCUT", "nextButtonShortcut"],
 ]) verifiedTexts[`calendar.${key}`] = { equivalent: `Calendar.texts.${equivalent}`, proof: "tests/calendar.spec.ts: Calendar header arrows preserve UI5 descriptions and localized shortcuts in every picker and direction", status: "fixed in E4" }
 verifiedTexts["calendar.LIST_ITEM_SELECTED"] = { equivalent: "Calendar.texts.selected", proof: "tests/calendar.spec.ts: Calendar [ltr/rtl] [single/range/multiple] selection announces with native conditions and assertive politeness; Calendar selection text override reaches the assertive announcement", status: "fixed in E4" }
+for (const [key, equivalent, proof] of [
+  ["DATEPICKER_DATE_DESCRIPTION", "DatePicker.texts.roleDescription", "tests/date-picker.spec.ts: DatePicker [ltr/rtl] input owns the native name and description channels"],
+  ["DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", "DatePicker.texts.placeholderPrefix on the empty input", "tests/date-picker.spec.ts: DatePicker exposes the native example only while the input is empty"],
+  ["DATEPICKER_OPEN_ICON_TITLE", "DatePicker.openIconLabel / locale pack", "tests/date-picker.spec.ts: DatePicker phone cancel uses the native picker's Danish text"],
+  ["DATEPICKER_OPEN_ICON_TITLE_OPENED", "DatePicker.closeIconLabel / locale pack", "tests/date-picker.spec.ts: DatePicker phone cancel uses the native picker's Danish text"],
+  ["DATEPICKER_MOBILE_HEADER_TITLE", "DatePicker.phoneHeaderText or the field name, then DatePicker.texts.phoneHeaderText for an unnamed field", "tests/phone-popups.spec.ts: date-picker uses its native default phone title without a field label; tests/date-picker.spec.ts: DatePicker phone dialog follows its live field name"],
+  ["DATEPICKER_POPOVER_ACCESSIBLE_NAME", "DatePicker resolves the field name into texts.pickerLabel or the locale default. Explicit pickerLabel takes precedence.", "tests/date-picker.spec.ts: DatePicker dialog follows its live field name and applies dialog text precedence; tests/a11y-tree-phone.spec.ts: DatePicker phone dialog captures name the actual modal"],
+  ["TIMEPICKER_CANCEL_BUTTON", "DatePicker.cancelLabel / locale pack", "tests/date-picker.spec.ts: DatePicker phone cancel uses the native picker's Danish text"],
+  ["VALUE_STATE_SUCCESS", "Default success message is not rendered. DatePicker.js:hasValueStateText and Input.js:hasValueStateMessage exclude Positive.", "tests/date-picker.spec.ts: DatePicker desktop and phone RTL describe success without a visible message"],
+]) verifiedTexts[`date-picker.${key}`] = { equivalent, proof, status: "ok" }
+for (const [key, state] of [
+  ["VALUE_STATE_ERROR", "negative"],
+  ["VALUE_STATE_WARNING", "critical"],
+  ["VALUE_STATE_INFORMATION", "information"],
+]) verifiedTexts[`date-picker.${key}`] = {
+  equivalent: `PickerField localized ${state} message and DatePicker.valueStateMessage override in the field description and popup`,
+  proof: `tests/date-picker.spec.ts: DatePicker ${state} shows the native default and custom value-state message`,
+  status: "ok",
+}
+for (const [key, field] of [
+  ["DATEPICKER_VALUE_MISSING", "valueMissing"],
+  ["DATEPICKER_PATTERN_MISSMATCH", "invalidFormat"],
+  ["DATEPICKER_RANGE_UNDERFLOW", "rangeUnderflow"],
+  ["DATEPICKER_RANGE_OVERFLOW", "rangeOverflow"],
+]) verifiedTexts[`date-picker.${key}`] = {
+  equivalent: `DatePicker.texts.${field} on the input's validity channel`,
+  proof: "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text",
+  status: "ok",
+}
+for (const [labels, proof] of [
+  [{
+    CALENDAR_HEADER_MONTH_BUTTON: "Calendar.labels.monthButton",
+    CALENDAR_HEADER_YEAR_BUTTON: "Calendar.labels.yearButton",
+    CALENDAR_HEADER_YEAR_RANGE_BUTTON: "Calendar.labels.yearRangeButton",
+    CALENDAR_HEADER_MONTH_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousMonth",
+    CALENDAR_HEADER_MONTH_NEXT_BUTTON_TITLE: "Calendar.labels.nextMonth",
+    CALENDAR_HEADER_YEAR_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousYear",
+    CALENDAR_HEADER_YEAR_NEXT_BUTTON_TITLE: "Calendar.labels.nextYear",
+    CALENDAR_HEADER_YEAR_RANGE_PREVIOUS_BUTTON_TITLE: "Calendar.labels.previousYearRange",
+    CALENDAR_HEADER_YEAR_RANGE_NEXT_BUTTON_TITLE: "Calendar.labels.nextYearRange",
+    CALENDAR_HEADER_MONTH_BUTTON_SHORTCUT: "Calendar.labels.monthShortcut",
+    CALENDAR_HEADER_YEAR_BUTTON_SHORTCUT: "Calendar.labels.yearShortcut",
+    CALENDAR_HEADER_YEAR_RANGE_BUTTON_SHORTCUT: "Calendar.labels.yearRangeShortcut",
+    MONTH_PICKER_DESCRIPTION: "Calendar.labels.monthPicker",
+    YEAR_PICKER_DESCRIPTION: "Calendar.labels.yearPicker",
+    YEAR_RANGE_PICKER_DESCRIPTION: "Calendar.labels.yearRangePicker",
+  }, "Calendar header arrows preserve UI5 descriptions and localized shortcuts in every picker and direction"],
+  [{
+    CAL_LEGEND_ROLE_DESCRIPTION: "CalendarLegend aria-roledescription / locale pack",
+    CAL_LEGEND_TODAY_TEXT: "CalendarLegend.todayText",
+    CAL_LEGEND_SELECTED_TEXT: "CalendarLegend.selectedDayText",
+    CAL_LEGEND_WORKING_DAY_TEXT: "CalendarLegend.workingDayText",
+    CAL_LEGEND_NON_WORKING_DAY_TEXT: "CalendarLegend.nonWorkingDayText",
+  }, "calendar: calendar-special preserves native grid selection channels and legend day names"],
+  [{
+    DAY_PICKER_NON_WORKING_DAY: "Calendar.labels.nonWorkingDay",
+    DAY_PICKER_TODAY: "Calendar.labels.today",
+    DAY_PICKER_WEEK_NUMBER_TEXT: "Calendar.labels.weekNumber",
+    DAY_PICKER_CALENDAR_WEEK: "Calendar.labels.calendarWeek",
+  }, "calendar: calendar-today preserves native grid selection channels and legend day names"],
+  [{
+    DAY_PICKER_SELECTED_RANGE_START: "Calendar.labels.rangeStart",
+    DAY_PICKER_SELECTED_RANGE_BETWEEN: "Calendar.labels.rangeBetween",
+    DAY_PICKER_SELECTED_RANGE_END: "Calendar.labels.rangeEnd",
+  }, "calendar: calendar-range preserves native grid selection channels and legend day names"],
+]) for (const [key, equivalent] of Object.entries(labels)) {
+  verifiedTexts[`calendar.${key}`] = { equivalent, proof: `tests/calendar.spec.ts: ${proof}`, status: "ok" }
+}
 for (const [key, equivalent] of [["LIST_ITEM_POSITION", "itemPosition"], ["LIST_ITEM_GROUP_HEADER", "groupHeader"]]) verifiedTexts[`combobox.${key}`] = { equivalent: `ComboBox.texts.${equivalent}`, proof: "tests/combobox.spec.ts: ComboBox [ltr/rtl] keyboard announcements use displayed rows, group headers and additional text; ComboBox lets callers override group and displayed-position announcement texts", status: "fixed in E4" }
 for (const [owner, key, equivalent] of [
   ["button", "BUTTON_BADGE_ONE_ITEM", "ButtonBadge.texts.oneItem via Button.badge"],
@@ -280,10 +349,46 @@ for (const [file, owner] of sourceFiles) {
       : directLine) + 1
     textRows.push({ owner, key, source: `${file}:${line}`, status: "gap", equivalent: "Exact overridable text and behavior assertion require verification", ...verifiedTexts[`${owner}.${key}`] })
   }
+  if (file.endsWith("/DatePicker.js")) {
+    const inputFile = "node_modules/@ui5/webcomponents/dist/Input.js"
+    const inputLines = read(inputFile).split("\n")
+    for (const [key, field] of [
+      ["VALUE_STATE_TYPE_ERROR", "negativeType"], ["VALUE_STATE_TYPE_WARNING", "criticalType"],
+      ["VALUE_STATE_TYPE_SUCCESS", "positiveType"], ["VALUE_STATE_TYPE_INFORMATION", "informationType"],
+    ]) {
+      const line = inputLines.findIndex(value => value.includes(`getText(${key})`)) + 1
+      if (!line) throw new Error(`DatePicker's inherited description key ${key} is missing from Input.js`)
+      textRows.push({ owner, key, source: `${inputFile}:${line}`, status: "ok",
+        equivalent: `DatePicker.texts.${field} and the closed field message on the input description`,
+        proof: field === "positiveType" ? "tests/date-picker.spec.ts: DatePicker localizes the success description and retains consumer references"
+          : "tests/date-picker.spec.ts: DatePicker localizes the state-type descriptions in de-DE, zh-CN and ar-EG" })
+    }
+    const dialogFile = "node_modules/@ui5/webcomponents/dist/Dialog.js"
+    const dialogLines = read(dialogFile).split("\n")
+    for (const [key, field] of [
+      ["DIALOG_HEADER_ARIA_LABEL", "phoneHeaderRegion"],
+      ["DIALOG_CONTENT_ARIA_LABEL", "phoneContentRegion"],
+      ["DIALOG_FOOTER_ARIA_LABEL", "phoneFooterRegion"],
+    ]) {
+      const line = dialogLines.findIndex(value => value.includes(`getText(${key})`)) + 1
+      if (!line) throw new Error(`DatePicker's phone region key ${key} is missing from Dialog.js`)
+      textRows.push({ owner, key, source: `${dialogFile}:${line}`, status: "ok",
+        equivalent: `DatePicker.texts.${field} names an owned phone dialog region`,
+        proof: "tests/date-picker.spec.ts: DatePicker phone names its actual dialog regions and uses the supplied region labels" })
+    }
+  }
   for (let index = 0; index < lines.length; index++) if (/\bannounce\(|\bapplyCustomAnnouncement\(|\bgetCustomAnnouncement\(/.test(lines[index])) {
     announcements.push({ owner, source: `${file}:${index + 1}`, native: lines[index].trim(), status: owner === "segmented-button" ? "fixed in E4" : "gap", ...(owner === "segmented-button" ? { equivalent: "assertive alert span in the nearest modal ancestor or document.body", proof: "tests/segmented-button.spec.ts: selection announces assertively and deselection does not announce" } : {}) })
     const row = announcements.at(-1)
-    if (file.endsWith("/DayPicker.js") && lines[index].includes("announce(DayPicker")) Object.assign(row, { status: "fixed in E4", equivalent: "Calendar owned assertive alert: Single/Range activations and toggled-on Multiple days; silent range extensions/week/deselection", proof: "tests/calendar.spec.ts: Calendar [ltr/rtl] [single/range/multiple] selection announces with native conditions and assertive politeness" })
+    if (file.endsWith("/DayPicker.js") && lines[index].includes("announce(DayPicker")) {
+      Object.assign(row, {
+        status: "fixed in E4",
+        equivalent: "Calendar owned assertive alert: Single/Range activations and toggled-on Multiple days; silent range extensions/week/deselection"
+          + ". DatePicker retains the desktop alert after close and publishes to the phone alert before close.",
+        proof: "tests/calendar.spec.ts: Calendar [ltr/rtl] [single/range/multiple] selection announces with native conditions and assertive politeness"
+          + "; tests/date-picker.spec.ts: desktop announces selection after closing and phone publishes before removing the modal live region",
+      })
+    }
     if (file.endsWith("/ComboBox.js") && (lines[index].includes("announce(`${groupHeaderText}") || lines[index].includes("announce(`${currentItemAdditionalText}"))) Object.assign(row, { status: "fixed in E4", equivalent: "ComboBox owned polite alert: group header or additionalText plus displayed non-group position while open; additionalText alone while closed", proof: "tests/combobox.spec.ts: ComboBox [ltr/rtl] keyboard announcements use displayed rows, group headers and additional text" })
     if (file.endsWith("/List.js") && lines[index].includes("announce(selectedText")) Object.assign(row, { status: "fixed in E4", equivalent: "List/Tree owned polite alerts in the nearest modal ancestor or document.body (Tree inherits this native List selection channel)", proof: "tests/list.spec.ts: List selection changes announce politely with the same selected/not-selected text; tests/tree.spec.ts: Tree [RTL] custom content cannot replace owned role, states, ids or tab stops; Tree text overrides keep selection descriptions and polite announcements connected" })
     if (file.endsWith("/Select.js") && lines[index].includes("announce(text")) Object.assign(row, { status: "fixed in E4", equivalent: "Select's owned polite alert announces selected text; open state adds the same position text", proof: "tests/select.spec.ts: Select group summary and selection announcements preserve UI5 text and politeness" })

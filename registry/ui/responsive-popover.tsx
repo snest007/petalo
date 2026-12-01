@@ -52,6 +52,8 @@ type ResponsivePopoverContentProps = PopoverContentProps & {
   /** Replaces the phone title/close bar, like ResponsivePopover's header slot. */
   phoneHeader?: React.ReactNode
   phoneFooter?: React.ReactNode
+  /** Localized names for the optional phone dialog regions. */
+  phoneRegionLabels?: { header: string; content: string; footer: string }
   /** Field pickers have unpadded content/header parts in UI5. */
   phoneField?: boolean
   phoneClassName?: string
@@ -60,7 +62,7 @@ type ResponsivePopoverContentProps = PopoverContentProps & {
   /** Keep a portalled phone surface in its field/trigger direction scope. */
   phoneOwnerRef?: React.RefObject<HTMLElement | null>
 }
-function ResponsivePopoverContent({ headerText = "", closeLabel: closeLabelProp, phoneHeader, phoneFooter,
+function ResponsivePopoverContent({ headerText = "", closeLabel: closeLabelProp, phoneHeader, phoneFooter, phoneRegionLabels,
   phoneField, phoneClassName, preventFocusRestore, phoneOwnerRef, children, asChild, className, portal = true,
   onCloseAutoFocus, onOpenAutoFocus, onEscapeKeyDown, onInteractOutside, onPointerDownOutside,
   onFocusOutside, ref, style, ...props }: ResponsivePopoverContentProps) {
@@ -101,6 +103,11 @@ function ResponsivePopoverContent({ headerText = "", closeLabel: closeLabelProp,
     avoidCollisions: _avoid, collisionPadding: _padding, collisionBoundary: _boundary,
     sticky: _sticky, hideWhenDetached: _hide, hideArrow: _arrow, draggable: _draggable, ...dialogProps } = props
   const custom = asChild ? React.Children.only(children) as React.ReactElement<{ children?: React.ReactNode }> : undefined
+  // DialogTemplate.js and PopupTemplate.js put these names on the existing
+  // header, scrollable content, and rendered footer. Preserve their child roles.
+  const region = (name: keyof NonNullable<typeof phoneRegionLabels>) => phoneRegionLabels
+    ? { role: "region", "aria-label": phoneRegionLabels[name] }
+    : undefined
   // ResponsivePopoverTemplate.js places header/content/footer inside its owning
   // phone Dialog. Keep the consumer host around that body before forwarding Slot.
   const body = <>
@@ -109,10 +116,10 @@ function ResponsivePopoverContent({ headerText = "", closeLabel: closeLabelProp,
         SelectPopoverTemplate.js supplies one Title. An explicitly named dialog
         must not expose an additional internal heading. Keep the title when it
         is still the only fallback naming channel. */}
-    {phoneHeader !== undefined ? <><DialogTitle id={titleId} className="sr-only" aria-hidden={hasExplicitName || undefined}>{headerText}</DialogTitle><DialogHeader className="fiori-responsive-popover__field-header">{phoneHeader}</DialogHeader></> :
-      <DialogHeader className="fiori-responsive-popover__default-header"><DialogTitle id={titleId}>{headerText}</DialogTitle><Button variant="transparent" aria-label={closeLabel} onClick={close}><Icon icon={decline} /></Button></DialogHeader>}
-    <div data-slot="responsive-popover-body" className="fiori-popup__content">{custom ? custom.props.children : children}</div>
-    {phoneFooter != null && <div data-slot="responsive-popover-footer" className="fiori-popup__footer fiori-responsive-popover__footer">{phoneFooter}</div>}
+    {phoneHeader !== undefined ? <><DialogTitle id={titleId} className="sr-only" aria-hidden={hasExplicitName || undefined}>{headerText}</DialogTitle><DialogHeader {...region("header")} className="fiori-responsive-popover__field-header">{phoneHeader}</DialogHeader></> :
+      <DialogHeader {...region("header")} className="fiori-responsive-popover__default-header"><DialogTitle id={titleId}>{headerText}</DialogTitle><Button variant="transparent" aria-label={closeLabel} onClick={close}><Icon icon={decline} /></Button></DialogHeader>}
+    <div {...region("content")} data-slot="responsive-popover-body" className="fiori-popup__content">{custom ? custom.props.children : children}</div>
+    {phoneFooter != null && <div {...region("footer")} data-slot="responsive-popover-footer" className="fiori-popup__footer fiori-responsive-popover__footer">{phoneFooter}</div>}
   </>
   return <DialogContent {...dialogProps} asChild={asChild} dir={props.dir ?? dir ?? ownerDirection} ref={ref} portal={portal} aria-describedby={props["aria-describedby"]}
     // Dialog.js:_ariaLabelledBy binds the header title when no explicit name

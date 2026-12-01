@@ -90,7 +90,7 @@ commands and port selection, and [INTEGRATION.md](docs/plan/INTEGRATION.md) for 
       or format, or narrowing locale support requires card authorization.
 11. **Follow the [extension contract](docs/extension-contract.md).** Ship default UI5 parity and extension points.
     Consumer features such as fiscal pickers or booking calendars belong in consumer code.
-    - New and changed components owe full T1. E4/E5, P1–P6 including P2a, and S story cards defer T1 to the planned
+    - New and changed components owe full T1. E4/E5, P1–P6 including P2a and P2a2, and S story cards defer T1 to the planned
       X rollout (X1–X13 after the owning P card). They preserve existing extension points, `className`, `data-slot`
       and controlled props, and apply ownership rules to added points. T2/T3 need a realistic consumer example that
       would otherwise fork the file, plus invariant tests. Inventory tiers are ceilings. T4 needs an approved card.

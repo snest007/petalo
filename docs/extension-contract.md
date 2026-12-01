@@ -12,7 +12,8 @@ contract generalises H1's instance/state/content/props contract. Calendar eviden
    (section 4), in a story or spike, and its invariant tests. Candidate `components` keys that no example needs stay
    unbuilt; the card's final message lists them as "not needed yet". "Apply the inventory tiers" in a rollout card
    means exactly this.
-2. **Calendar ownership.** P2a owns Calendar and the three date pickers and must merge before H6.
+2. **Calendar ownership.** P2a owns Calendar and DatePicker, and P2a2 owns DateRangePicker and DateTimePicker.
+   Both parity cards must merge before H6.
    See the [Backlog](plan/README.md) for current scheduling and the remaining dependencies.
 3. **"Release" for experimental status (section 3)** means one published registry version: a deploy of `public/r`
    (card E3's publishing pipeline) with a changelog entry naming the experimental surface. An extension point leaves
@@ -274,7 +275,7 @@ integration alongside their owning P6/components. H1's new AnalyticalTable is no
 T3 in H1–H5. No inventory row authorises feature additions or promises all candidate keys.
 
 Rollout order: approve X0 → complete the component group's P card → the group's X cards; shared-slot/getter patterns
-start with H6/H6b after P2a (amendment 2), then X12 (list) and X13 (tree), then selects/comboboxes/tables. H6c follows H6b and fixes
+start with H6/H6b after P2a and P2a2 (amendment 2), then X12 (list) and X13 (tree), then selects/comboboxes/tables. H6c follows H6b and fixes
 week numbers without changing the new week hook. H0 → H1–H5 stay serial and use this contract. Different P groups may
 progress independently; never overlap a group's X/H card with its P card, or two cards editing a shared component.
 X40 adds validated extension usage metadata after H6 and X12 establish real APIs; it does not block content rollout.

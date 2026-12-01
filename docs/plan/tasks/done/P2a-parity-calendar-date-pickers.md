@@ -1,4 +1,4 @@
-# P2a — Accessibility and localization parity: Calendar and date pickers
+# P2a — Accessibility and localization parity: Calendar and DatePicker
 
 > **Split from P2 on 2026-11-17 (owner's decision, X0 approval amendment 2).** Calendar and the date pickers go first so
 > the Calendar extension pilot (H6 → H6b → H6c) isn't blocked behind P2's other 11 components. Runs right after E4 and
@@ -6,12 +6,8 @@
 > Known items for this group: the Calendar selection announcement (`returns/done/E4.md`, if E4 doesn't land it) and the
 > day/month pickers' non-mirrored horizontal arrow keys in RTL (X0 spike README). Week-number defects stay in **H6c**.
 >
-> **Baseline owners.** E4 and E5 were scoped before the split, so their baselines may label these four components'
-> entries `owner: "P2"`. As this card's first commit, re-label exactly those entries (`caseId` / component prefix
-> `calendar`, `date-picker`, `date-range-picker`, `date-time-picker`) to `"P2a"` in `tests/a11y-tree-baseline.json`,
-> `tests/a11y-audit-baseline.json`, `tests/i18n-audit-baseline.json` and the audit docs' owner columns. Change
-> nothing else; if the ratchet scripts hard-code `P1`–`P6`, add `P2a` to their owner list in the same commit and name
-> it as a shared edit.
+> **Owner split on 2026-12-01.** [P2a2](../P2a2-parity-range-datetime-pickers.md) now owns DateRangePicker and
+> DateTimePicker. Only Calendar and DatePicker remain in this card. See the [split decision](../../decisions.md#2026-12-01--split-range-and-date-time-picker-parity-into-p2a2).
 
 **Goal:** shrink this group's share of the two ratchet baselines to zero: every `tests/a11y-tree-baseline.json`
 entry with `owner: "P2a"`, every `tests/a11y-audit-baseline.json` gap/unverified count for these components, and
@@ -21,7 +17,7 @@ run the full tree matrix).
 
 ## Components
 
-`calendar`, `date-picker`, `date-range-picker`, `date-time-picker`.
+`calendar`, `date-picker`.
 
 ## How
 
@@ -48,6 +44,18 @@ run the full tree matrix).
 - No new features, no API removals (rule 7); additive props only where UI5 has an equivalent property.
 - Don't touch other groups' components, the baseline entries of other owners, or the comparison harness (changes to
   `tests/a11y-tree*.ts` or the normaliser need a concrete harness bug, called out in the commit message).
+- The [2026-11-30 owner decision](../../decisions.md#2026-11-30--update-six-retained-datepicker-phone-fingerprints)
+  covers six existing DatePicker phone fingerprints for the SAP dialog name.
+- The [closed DatePicker state decision](../../decisions.md#2026-11-30--replace-closed-datepicker-state-comparison-records)
+  covers the 16 replacement desktop opener records in the four closed value states in LTR and RTL.
+- The [disabled DatePicker decision](../../decisions.md#2026-12-01--keep-disabled-datepicker-closed-on-f4)
+  allows the exact native icon subtree exception in LTR and RTL and retains the paired interaction checks.
+- The [DatePicker phone regions decision](../../decisions.md#2026-12-01--update-retained-datepicker-phone-region-fingerprints)
+  covers the 15 retained fingerprints and 12 stale records in the three Phone LTR cases.
+- The [DatePicker phone focus decision](../../decisions.md#2026-12-01--update-retained-datepicker-phone-focus-fingerprints)
+  covers three existing Phone LTR fingerprints for the initial focus move.
+- The [DatePicker desktop validation header decision](../../decisions.md#2026-12-01--group-the-datepicker-desktop-validation-header)
+  covers the group role, two retained fingerprints and two stale records for the negative popover in LTR and RTL.
 - Pixel parity still holds (rule 4): run `tests/visual.spec.ts` for every component you change.
 
 ## Files
@@ -55,11 +63,11 @@ run the full tree matrix).
 The listed components' own files (rule 3); `tests/a11y-tree-baseline.json`, `tests/a11y-audit-baseline.json`,
 `tests/i18n-audit-baseline.json` (only this card's entries); `docs/plan/a11y-audit.md`, `docs/plan/i18n-audit.md`
 (only these components' rows); `tests-storybook/known-issues.ts` (remove markers only); and, for new text keys, the
-generated language packs (`registry/i18n/**`, regenerate — don't hand-edit).
+generated language packs (`registry/i18n/**`, regenerate). Update the owning mappings in `scripts/a11y-audit.mjs`
+and `scripts/i18n-audit.mjs` for verified text and source-backed reachability within this card.
 
 ## Acceptance
 
 AGENTS.md definition of done; `owner: "P2a"` entries in the tree baseline: **0**; audit/i18n gap counts for these
 components: 0 except rows recorded as `absent-feature` (listed in the final message with their UI5 property) and
-justified `a11yDiff`s; Storybook suite green twice. If the card turns out bigger than L, finish whole components,
-stop, and report which components remain — the owner splits the rest into `P2a2`.
+justified `a11yDiff`s. Storybook suite green twice.

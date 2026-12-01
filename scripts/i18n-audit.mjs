@@ -241,6 +241,8 @@ function resolveKey(name, key, seen = new Set()) {
   if (!owner) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
+  // Other pickers import DatePicker's state and date utilities without rendering its field.
+  if (name === 'date-picker' && seen.size > 1 && /^(?:VALUE_STATE_TYPE_|DIALOG_(?:HEADER|CONTENT|FOOTER)_ARIA_LABEL$)/.test(key)) return undefined
   if (owner.rows[key]) return owner.rows[key]
   // DateTimePicker renders both Calendar and TimePicker. Their native DayPicker
   // and SegmentedButton each consume LIST_ITEM_SELECTED; implementing one must
@@ -268,7 +270,7 @@ if (existsSync('docs/plan/i18n-audit.md')) {
 }
 // Wave P's Calendar pilot is P2a. Its owner-table cell ends in an explanatory
 // parenthesis; keep that note out of the final component's public name.
-const ownerByComponent = Object.fromEntries([...readFileSync('docs/plan/README.md', 'utf8').matchAll(/^\| (P(?:2a|[1-6])) \| ([^|]+) \|$/gm)].flatMap(match => match[2].replace(/\s+\([^)]*\)\s*$/, '').split(',').map(component => [component.trim(), match[1]])))
+const ownerByComponent = Object.fromEntries([...readFileSync('docs/plan/README.md', 'utf8').matchAll(/^\| (P(?:2a2?|[1-6])) \| ([^|]+) \|$/gm)].flatMap(match => match[2].replace(/\s+\([^)]*\)\s*$/, '').split(',').map(component => [component.trim(), match[1]])))
 // Icon has no i18n rows and is omitted from the wave-P table; keep the shared
 // display primitive's zero-count inventory under P5 rather than inventing gaps.
 ownerByComponent.icon = 'P5'
@@ -380,7 +382,33 @@ for (const [component, reason] of [
   ['button-badge', 'ButtonBadgeTemplate hides the Tag state icon.'],
   ['split-button', 'SplitButtonTemplate only renders decorative Button icons.'],
   ['numeric-input', 'NumericInputTemplate hides private step icons; InputPopoverTemplate uses a decorative state icon.'],
+  ['calendar', 'CalendarHeaderTemplate.js renders both arrows in Icon.js default Decorative mode. Icon.js:_getAriaTypeDescription reaches these keys only in Image or Interactive mode.'],
 ]) unrendered(component, ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], reason)
+unrendered('date-picker', ['ICON_ARIA_TYPE_IMAGE'],
+  'DatePicker.js:_iconMode uses Decorative on desktop and Interactive on touch. DatePickerPopoverTemplate.js renders a decorative value-state icon.')
+unrendered('date-picker', ['ICON_ARIA_TYPE_INTERACTIVE'],
+  'Icon.js:_getAriaTypeDescription supplies accessibilityInfo.type. DatePickerInputTemplate.js renders the touch Icon directly, and IconTemplate.js exposes button role and open/close name without that metadata.')
+unrendered('date-picker', ['BUSY_INDICATOR_TITLE', 'BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'],
+  'DatePickerPopoverTemplate.js:defaultFooter creates a plain Transparent Cancel button. ButtonTemplate.js only renders BusyIndicator when loading and a badge when shouldRenderBadge.')
+unrendered('date-picker', ['BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION'],
+  'Button.js:effectiveAccRoleTranslation supplies accessibilityInfo.type. DatePickerPopoverTemplate.js renders its Cancel button directly, and ButtonTemplate.js renders its native role without that metadata.')
+unrendered('date-picker', ['DIALOG_FULLSCREEN_MAXIMIZE', 'DIALOG_FULLSCREEN_RESTORE'],
+  'ResponsivePopoverTemplate.js stretches the phone Dialog without enabling showFullscreenButton. Dialog.js:onBeforeRendering guards the fullscreen control with that property and !onPhone.')
+unrendered('date-picker', ['LABEL_COLON'],
+  'DatePickerInputTemplate.js renders DateTimeInput. DatePicker.js reads text from associated consumer labels, and Label.js owns the optional colon.')
+unrendered('date-picker', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'DatePickerPopoverTemplate.js leaves the ResponsivePopover resizable property disabled. Popover.js:_showResizeHandle gates the resize controls.')
+unrendered('date-picker', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'DatePickerInputTemplate.js forwards a slot element to DateTimeInput. DateTimeInput.js:ariaValueStateHiddenText flattens its assigned text, but Input.js:linksInAriaValueStateHiddenText queries only that slot element’s DOM children. The native link probe found zero link shortcuts.')
+unrendered('date-picker', ['VALUE_STATE_SUCCESS'],
+  'DatePicker.hasValueStateText and Input.hasValueStateMessage exclude the default Positive message. DateTimeInput.ariaValueStateHiddenText retains VALUE_STATE_TYPE_SUCCESS.')
+unrendered('date-picker', ['INPUT_AVALIABLE_VALUES', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_COLLAPSED',
+  'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT', 'INPUT_SUGGESTIONS_OK_BUTTON',
+  'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'DatePickerInputTemplate.js never enables Input suggestions on DateTimeInput. Input.js:showSuggestions defaults to false.')
+unrendered('date-range-picker', ['TIMEPICKER_CANCEL_BUTTON'],
+  'DateRangePickerTemplate.js supplies its phone footer with DateRangePicker.js:_cancelButtonText. DatePicker.js:showFooter suppresses the footer on desktop.')
 unrendered('navigation-menu', ['NAVIGATION_MENU_SELECTABLE_ITEM_HIDDEN_TEXT'],
   'NavigationMenuItem.js only assigns this text when an associated SideNavigation item is selectable. The standalone menu has no associated item or duplicated selectable parent.')
 unrendered('navigation-menu', ['MENU_POPOVER_ACCESSIBLE_NAME', 'MENU_ITEM_END_CONTENT_ACCESSIBLE_NAME'],
@@ -454,7 +482,7 @@ for (const [component, [native, owner]] of Object.entries(wcrComponents)) {
 audit.sort((a, b) => a.component.localeCompare(b.component))
 const escape = s => String(s).replaceAll('|', '\\|').replaceAll('\n', '<br>')
 const all = audit.flatMap(group => group.rows), keys = [...new Set(all.map(row => row.key))].sort()
-const markdown = '# UI5 localization audit\n\nGenerated by `node scripts/i18n-audit.mjs` from installed UI5 Web Components 2.28.1, UI5 Web Components for React 2.28.2 and OpenUI5 1.154.0. Every native imported key is retained, including rendered subcomponents, function-only announcement helpers and the OpenUI5 library key families required by E5. `gap` means no actual translated render/announcement owner exists; it is never counted as fixed by an unused prop.\n\nThe 2026-11-17 E5 scope creates the ratchet in `tests/i18n-audit-baseline.json`; remaining gaps belong to P1, P2, P2a and P3–P6. P2a owns Calendar and the three date pickers; TimePicker and PickerField remain P2. Native source references identify key expressions, not automatic proof of render reachability. Library-definition-only rows still need owning-channel review. `accessibilityInfo.type` is metadata at its direct owner but CustomAnnouncement consumes it in custom List/Table content, so there is no global metadata exclusion. Retained triage categories and notes are carried forward below; they never waive a gap. Full source references, owning English definitions and hashes are preserved in `' + auditEvidencePath + '`. English defaults resolve from the native consuming counterpart, including identically named WC and OpenUI5 keys. WCR keys are namespaced as `wcr:<KEY>`. H cards own the WCR inventory, where `reference only` means the translation is available in the pack and the component port is pending.\n\nPinned-source drift: StepInput delegates to NumericInput in 2.28.1 and uses `NUMBERINPUT_*`, rather than the card example’s earlier `STEPINPUT_*`. Icon has no i18n rows; its zero-count shared display inventory is assigned to P5.\n\n' + audit.map(group => `## ${group.component}\n\nOwner: ${group.owner}\n\n| SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n` + group.rows.map(row => `| ${escape(row.key)} | ${escape(row.english)} | ${escape(row.property)} | ${row.status} | ${row.triage ?? ''} | ${escape(row.triageNote ?? '')} | ${escape(row.nativeReferences.slice(0, 3).join('; '))}${row.nativeReferences.length > 3 ? `; +${row.nativeReferences.length - 3} more in audit.json` : ''} | ${row.source} |`).join('\n') + '\n').join('\n')
+const markdown = '# UI5 localization audit\n\nGenerated by `node scripts/i18n-audit.mjs` from installed UI5 Web Components 2.28.1, UI5 Web Components for React 2.28.2 and OpenUI5 1.154.0. Every native imported key is retained, including rendered subcomponents, function-only announcement helpers and the OpenUI5 library key families required by E5. `gap` means no actual translated render/announcement owner exists; it is never counted as fixed by an unused prop.\n\nThe 2026-11-17 E5 scope creates the ratchet in `tests/i18n-audit-baseline.json`; remaining gaps belong to P1, P2, P2a, P2a2 and P3–P6. P2a owns Calendar and DatePicker. P2a2 owns DateRangePicker and DateTimePicker. TimePicker and PickerField remain P2. Native source references identify key expressions, not automatic proof of render reachability. Library-definition-only rows still need owning-channel review. `accessibilityInfo.type` is metadata at its direct owner but CustomAnnouncement consumes it in custom List/Table content, so there is no global metadata exclusion. Retained triage categories and notes are carried forward below; they never waive a gap. Full source references, owning English definitions and hashes are preserved in `' + auditEvidencePath + '`. English defaults resolve from the native consuming counterpart, including identically named WC and OpenUI5 keys. WCR keys are namespaced as `wcr:<KEY>`. H cards own the WCR inventory, where `reference only` means the translation is available in the pack and the component port is pending.\n\nPinned-source drift: StepInput delegates to NumericInput in 2.28.1 and uses `NUMBERINPUT_*`, rather than the card example’s earlier `STEPINPUT_*`. Icon has no i18n rows; its zero-count shared display inventory is assigned to P5.\n\n' + audit.map(group => `## ${group.component}\n\nOwner: ${group.owner}\n\n| SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n` + group.rows.map(row => `| ${escape(row.key)} | ${escape(row.english)} | ${escape(row.property)} | ${row.status} | ${row.triage ?? ''} | ${escape(row.triageNote ?? '')} | ${escape(row.nativeReferences.slice(0, 3).join('; '))}${row.nativeReferences.length > 3 ? `; +${row.nativeReferences.length - 3} more in audit.json` : ''} | ${row.source} |`).join('\n') + '\n').join('\n')
 writeFileSync('docs/plan/i18n-audit.md', markdown)
 mkdirSync(dirname(auditEvidencePath), { recursive: true })
 writeFileSync(auditEvidencePath, JSON.stringify({ audit, keys, sourceHashes }, null, 2) + '\n')

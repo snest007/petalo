@@ -62,12 +62,44 @@ function PickerPhone({ kind, valueState, timeView, noLabel }: D1bCase) {
     {kind === "time-picker" && <TimePicker {...common} formatPattern={timePattern} />}
   </div>{query.has("external-reset") && <button id={`${kind}-phone-external-reset`} onClick={() => setValue(PHONE_EXTERNAL_DATETIME)}>Replace external value</button>}<output data-slot="phone-query" hidden>{query.toString()}</output><output data-slot="phone-events" hidden>{JSON.stringify(events)}</output></div>
 }
-export default defineFixtures<D1bCase>({ name: "d1b-popups", cases: [
-  ...(["date-picker", "date-range-picker", "time-picker", "date-time-picker"] as const).flatMap((kind) => [
-    { id: `${kind}-phone`, props: { kind } },
-    { id: `${kind}-phone-negative`, props: { kind, valueState: "negative" as const } },
-  ]),
-  { id: "date-time-picker-phone-time", props: { kind: "date-time-picker", timeView: true } },
-  { id: "date-picker-phone-default-title", props: { kind: "date-picker", noLabel: true } },
-  { id: "time-picker-phone-default-title", props: { kind: "time-picker", noLabel: true } },
-], react: (props) => <PickerPhone {...props} /> })
+export default defineFixtures<D1bCase>({
+  name: "d1b-popups",
+  a11yDiffGroups: [
+    {
+      "cases": ["date-picker-phone", "date-picker-phone-default-title"],
+      "diff": {
+        "reason": "PopupTemplate.js adds two empty focus guards. Radix uses its dialog root as a focus fallback. DatePickerPopoverTemplate.js creates the Cancel Button whose form and text wrappers are redundant. Popup.js registers an idle polite outlet while DayPicker.js uses the assertive outlet. CalendarHeaderTemplate renders the invalid Shift + F4 shortcut.",
+        "ignore": ["/ax/0/properties/focusable", "/ui5/ax/0/children/3/children/0/children/0/children/0"],
+        "ui5FormHosts": ["/ui5/ax/0/children/3/children/0"],
+        "ui5FocusScaffolding": ["/ui5/ax/0/children/0", "/ui5/ax/0/children/4"],
+        "datePickerPhonePoliteAlert": true,
+        "calendarHeaderBug": { "shortcutAX": "/ax/0/children/1/children/0/children/2" }
+      }
+    },
+    {
+      "cases": ["date-picker-phone-negative"],
+      "diff": {
+        "reason": "PopupTemplate.js adds two empty focus guards. Radix uses its dialog root as a focus fallback. DatePickerPopoverTemplate.js adds an unnamed value-state icon wrapper and the Cancel Button form and text wrappers. Keep the validation message. Popup.js registers an idle polite outlet while DayPicker.js uses the assertive outlet. CalendarHeaderTemplate renders the invalid Shift + F4 shortcut.",
+        "ignore": [
+          "/ax/0/properties/focusable",
+          "/ui5/ax/0/children/2/children/0/children/0",
+          "/ui5/ax/0/children/3/children/0/children/0/children/0"
+        ],
+        "ui5FormHosts": ["/ui5/ax/0/children/3/children/0"],
+        "ui5FocusScaffolding": ["/ui5/ax/0/children/0", "/ui5/ax/0/children/4"],
+        "datePickerPhonePoliteAlert": true,
+        "calendarHeaderBug": { "shortcutAX": "/ax/0/children/1/children/1/children/2" }
+      }
+    }
+  ],
+  cases: [
+    ...(["date-picker", "date-range-picker", "time-picker", "date-time-picker"] as const).flatMap((kind) => [
+      { id: `${kind}-phone`, props: { kind } },
+      { id: `${kind}-phone-negative`, props: { kind, valueState: "negative" as const } },
+    ]),
+    { id: "date-time-picker-phone-time", props: { kind: "date-time-picker", timeView: true } },
+    { id: "date-picker-phone-default-title", props: { kind: "date-picker", noLabel: true } },
+    { id: "time-picker-phone-default-title", props: { kind: "time-picker", noLabel: true } },
+  ],
+  react: (props) => <PickerPhone {...props} />,
+})
