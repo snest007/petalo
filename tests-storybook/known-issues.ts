@@ -446,7 +446,7 @@ export async function attachKnown(testInfo: TestInfo, name: string, record: unkn
 
 // S2
 // component defect, fixed by E4 — see docs/plan/handoff/S2-a11y-candidates
-// P2/P2a own the initial-open draft repair. This is a value assertion marker,
+// P2 owns the remaining TimePicker initial-open draft repair. This is a value assertion marker,
 // separate from axe: no accessibility rule or other story is exempted.
 export const s2PickerDraftDefect = "component defect, fixed by E4 — see docs/plan/handoff/S2-a11y-candidates/INITIAL-OPEN-DRAFT.md"
 export async function classifyS2InitialPickerDraft(target: Locator, context: AuditContext & { rule: string }) {
@@ -455,8 +455,6 @@ export async function classifyS2InitialPickerDraft(target: Locator, context: Aud
       "dates-time-picker--open": { slot: "time-picker", value: "3:25:40 PM", name: "Start time", state: "none" },
       "dates-time-picker--open-negative": { slot: "time-picker", value: "3:25:40 PM", name: "Start time", state: "negative" },
       "dates-time-picker--open-critical": { slot: "time-picker", value: "3:25:40 PM", name: "Start time", state: "critical" },
-      "dates-date-time-picker--open": { slot: "date-time-picker", value: "Mar 12, 2024, 3:25:40 PM", name: "Meeting", state: "none" },
-      "dates-date-time-picker--open-negative": { slot: "date-time-picker", value: "Mar 12, 2024, 3:25:40 PM", name: "Meeting", state: "negative" },
     }
     const expected = stories[context.story]
     if (!expected || context.rule !== "initial-open-draft" || context.primary
@@ -491,11 +489,6 @@ export async function classifyS2InitialPickerDraft(target: Locator, context: Aud
     }
     const period = unique('.fiori-time-picker-tsc-ampm [role="option"][aria-selected="true"]', clocks)
     if (period?.textContent !== (now.getHours() >= 12 ? "PM" : "AM")) return false
-    if (expected.slot === "date-time-picker") {
-      const calendar = unique('[data-slot="calendar"]', dialog)
-      const submit = unique('button.fiori-dt-picker-ok[disabled]', dialog)
-      if (!calendar || !submit || calendar.querySelector('[role="gridcell"][aria-selected="true"]')) return false
-    }
     return true
   }, context)
 }

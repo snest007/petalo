@@ -48,6 +48,8 @@ type FixtureA11yDiff = {
   /** Exact empty UI5 popup/List focus sentinels and the anonymous UI5 popup host. */
   ui5FocusScaffolding?: string[]
   disabledDatePickerIcon?: true
+  /** Exact picker listboxes named in React where SAP leaves them unnamed. */
+  dateTimePickerLists?: { ax: string; snapshot: string; name: string }[]
   /** Popup.js resolves custom header name references in the host before emitting aria-label. */
   messageBoxNameRef?: true
   /** InputSuggestionsTemplate's phone Dialog allocates empty Popup announcement outlets. */

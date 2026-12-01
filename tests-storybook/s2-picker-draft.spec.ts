@@ -3,7 +3,7 @@ import { waitForStoryFinished } from "./accessibility"
 import { classifyS2InitialPickerDraft, s2PickerDraftDefect } from "./known-issues"
 
 test.use({ timezoneId: "UTC" })
-const stories = ["dates-time-picker--open", "dates-time-picker--open-negative", "dates-time-picker--open-critical", "dates-date-time-picker--open", "dates-date-time-picker--open-negative"]
+const stories = ["dates-time-picker--open", "dates-time-picker--open-negative", "dates-time-picker--open-critical"]
 for (const story of stories) for (const theme of ["sap_horizon", "sap_horizon_hcb"]) {
   test(`S2 ${story} initial-open draft marker rejects changed and foreign clock nodes (${theme})`, async ({ page }, testInfo) => {
     await page.clock.setFixedTime(new Date("2026-11-19T08:10:20Z"))
@@ -31,5 +31,22 @@ for (const story of stories) for (const theme of ["sap_horizon", "sap_horizon_hc
     expect(await classifyS2InitialPickerDraft(hour, context)).toBe(true)
     await hour.evaluate(node => node.setAttribute("aria-valuenow", "3"))
     expect(await classifyS2InitialPickerDraft(hour, context)).toBe(false)
+  })
+}
+
+for (const story of ["dates-date-time-picker--open", "dates-date-time-picker--open-negative"]) for (const theme of ["sap_horizon", "sap_horizon_hcb"]) {
+  test(`DateTimePicker ${story} initializes its open draft from the field value (${theme})`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-19T08:10:20Z"))
+    await page.goto(`/iframe.html?id=${story}&viewMode=story&globals=theme:${theme}`)
+    const dialog = page.getByRole("dialog", { name: "Choose Date and Time for Meeting", exact: true })
+    const hour = dialog.getByRole("spinbutton", { name: "Hours", exact: true })
+    await expect(hour).toBeVisible()
+    await waitForStoryFinished(page)
+    await expect(hour).toHaveAttribute("aria-valuenow", "3")
+    await expect(dialog.getByRole("spinbutton", { name: "Minutes", exact: true })).toHaveAttribute("aria-valuenow", "25")
+    await expect(dialog.getByRole("spinbutton", { name: "Seconds", exact: true })).toHaveAttribute("aria-valuenow", "40")
+    await expect(dialog.getByRole("option", { name: "PM", exact: true })).toHaveAttribute("aria-selected", "true")
+    await expect(dialog.getByRole("gridcell", { selected: true })).toHaveAccessibleName("March 12, 2024")
+    await expect(dialog.getByRole("button", { name: "OK", exact: true })).toBeEnabled()
   })
 }

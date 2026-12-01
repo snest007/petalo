@@ -192,35 +192,25 @@ function reconcileDateTimeRange(ours: Capture, native: Capture) {
   expect(actual).toHaveLength(7)
   expect(reference).toHaveLength(7)
   const [a, b] = [ours.snapshot[0].children, native.snapshot[0].children]
-  expect(a).toHaveLength(9)
+  expect(a).toHaveLength(7)
   expect(b).toHaveLength(7)
-  const icon = { ...ax("button", "Open Picker"), description: "Open Picker" }
 
   // DateTimeRangeTemplate supplies no label references. DatePickerInputTemplate
-  // composes a focusable icon host. React exposes the same action as a button.
+  // retains two decorative focus shells and DateTimeInput suppresses the
+  // placeholder once filled. Keep the actual textbox values and linked labels.
   for (const [index, name] of ["From", "To"].entries()) {
     const slot = 2 + 2 * index
-    const [reactBox, reactIcon] = childrenOf(actual[slot], 2)
+    const [reactBox] = childrenOf(actual[slot], 1)
     const [host] = childrenOf(reference[slot], 1)
     const [root] = childrenOf(host, 1, valid)
     const [spacer, input, nativeIcon] = childrenOf(root, 3)
     expect(spacer).toEqual(generic())
     expect(nativeIcon).toEqual(generic([generic([], focusable)], focusable))
-    expect(reactIcon).toEqual(icon)
     verifyName(reactBox, input, "textbox", name)
-    reference[slot].children = [input, icon]
-    const react = a[2 + 3 * index], ui5 = b[slot]
-    expect(ui5).toEqual(snapshot("textbox", { text: String(input.value) }))
-    // The DateTimeInput shadow wrapper represents the value as snapshot text
-    // and omits the input placeholder from that projection. Keep both checks.
-    expect(react).toEqual(snapshot("textbox", { name, children: [
-      snapshot("/placeholder", { text: "e.g. Dec 31, 2026, 11:59:59 PM" }),
-      snapshot("text", { text: ui5.text }),
-    ] }))
-    expect(a[3 + 3 * index]).toEqual(snapshot("button", { name: "Open Picker" }))
-  }
-  for (const [nativeIndex, reactIndex] of [[4, 5], [2, 2]]) {
-    b.splice(nativeIndex, 1, a[reactIndex], snapshot("button", { name: "Open Picker" }))
+    reference[slot].children = [input]
+    expect(a[slot]).toEqual(snapshot("textbox", { name, text: String(input.value) }))
+    expect(b[slot]).toEqual(snapshot("textbox", { text: String(input.value) }))
+    b[slot].name = name
   }
 }
 

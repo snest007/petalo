@@ -80,17 +80,21 @@ async function verifyDateFieldPhonePage(ours: Page, reference: Page, id: string,
   const [reactBody, nativeBody] = await Promise.all([captureAX(ours, "body"), captureAX(reference, "body")])
   writeFileSync(outputPath, JSON.stringify({ ours: reactBody, ui5: nativeBody }, null, 2) + "\n")
   const range = id.startsWith("date-range-picker-")
-  const component = range ? "date-range-picker" : "date-picker"
-  const value = range ? "Nov 13, 2026 - Nov 17, 2026" : "Nov 13, 2026"
-  const description = range ? "Date Range Input" : "Date Input"
+  const dateTime = id.startsWith("date-time-picker-")
+  const component = dateTime ? "date-time-picker" : range ? "date-range-picker" : "date-picker"
+  const value = dateTime ? "Nov 13, 2026, 10:15:30 AM" : range ? "Nov 13, 2026 - Nov 17, 2026" : "Nov 13, 2026"
+  const description = dateTime ? "Date Time Input" : range ? "Date Range Input" : "Date Input"
   const name = id === "date-picker-phone-default-title" ? "" : "Appointment"
-  const dialogPrefix = range ? "Choose Date Range for" : "Enter date for"
+  const dialogPrefix = dateTime ? "Choose Date and Time for" : range ? "Choose Date Range for" : "Enter date for"
   const dialogName = name ? `${dialogPrefix} ${name}` : dialogPrefix
   const negative = id.endsWith("-negative")
   for (const [index, page] of [ours, reference].entries()) {
     const dialog = page.getByRole("dialog", { name: dialogName, exact: true })
     await expect(dialog).toHaveAttribute("aria-modal", "true")
-    await expect(page.getByRole("button", { name: "Previous Month", exact: true })).toBeFocused()
+    const focusedControl = dateTime
+      ? (index ? page.locator("#date-time-picker-phone-demo") : dialog).getByRole("option", { name: id.endsWith("-time") ? "Time" : "Date", exact: true })
+      : page.getByRole("button", { name: "Previous Month", exact: true })
+    await expect(focusedControl).toBeFocused()
     if (index) await expect(dialog).not.toHaveAttribute("tabindex")
     else await expect(dialog).toHaveAttribute("tabindex", "-1")
   }
@@ -221,7 +225,7 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
       }
     }
     stage = "tree comparison"
-    const dateField = /^(?:date-picker-phone(?:-default-title|-negative)?|date-range-picker-phone(?:-negative)?)$/.test(id)
+    const dateField = /^(?:date-picker-phone(?:-default-title|-negative)?|date-range-picker-phone(?:-negative)?|date-time-picker-phone(?:-negative|-time)?)$/.test(id)
     if (dateField) {
       await verifyDateFieldPhonePage(ours, reference, id, testInfo.outputPath("date-picker-body-tree.json"))
     }

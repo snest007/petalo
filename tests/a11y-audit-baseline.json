@@ -106,12 +106,12 @@
       "unverified": 0
     },
     "date-time-picker": {
-      "accessibleMembers": 4,
-      "texts": 10,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 14,
-      "unverified": 14
+      "gap": 0,
+      "unverified": 0
     },
     "dialog": {
       "accessibleMembers": 5,

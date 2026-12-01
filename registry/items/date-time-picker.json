@@ -1,6 +1,7 @@
 {
   "title": "DateTimePicker",
   "description": "Fiori date-time picker: calendar and clocks side by side with OK / Cancel.",
+  "dependencies": ["react-dom"],
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/input",
