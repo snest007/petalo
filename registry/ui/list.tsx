@@ -1143,12 +1143,16 @@ type ListItemStandardProps = Omit<ListItemBaseProps, "children"> & {
   image?: React.ReactNode
 }
 
-function AdditionalText({ text, state, className, slot }: { text: React.ReactNode; state: ListAdditionalTextState; className?: string; slot?: string }) {
+function renderAdditionalText(text: React.ReactNode, state: ListAdditionalTextState, className?: string, slot?: string) {
   return (
     <span className={cn("fiori-li__additional-text", className)} data-slot={slot} data-state={state !== "none" ? state : undefined}>
       {text}
     </span>
   )
+}
+
+function AdditionalText({ text, state }: { text: React.ReactNode; state: ListAdditionalTextState }) {
+  return renderAdditionalText(text, state)
 }
 
 /** ui5-li */
@@ -1168,7 +1172,9 @@ function ListItemStandard({
   const texts = useListCore().texts ?? defaultListTexts
   const title = text ?? children
   const hasTitle = title != null && title !== ""
-  const additional = additionalText ? <AdditionalText text={additionalText} state={additionalTextState} slot="list-item-additional-text" className={classes.additionalText} /> : null
+  const additional = additionalText
+    ? renderAdditionalText(additionalText, additionalTextState, classes.additionalText, "list-item-additional-text")
+    : null
   return (
     <ListItemRoot
       {...props}
