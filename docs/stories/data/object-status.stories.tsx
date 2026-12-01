@@ -39,99 +39,25 @@ export const WithIcon: Story = { args: { icon: sysEnter2, state: "positive" } }
 export const IconOnly: Story = { args: { title: undefined, text: undefined, icon: sysEnter2, iconLabel: "Delivered", state: "positive" } }
 export const InvertedWithIcon: Story = { args: { inverted: true, icon: error, state: "negative", text: "Blocked" } }
 export const LongText: Story = { args: { text: "Shipment is delayed while awaiting customs clearance" } }
-export const CustomTexts: Story = { args: { state: "critical", text: "Review needed", stateAnnouncementText: "Delivery requires review" } }
+export const CustomTexts: Story = { args: { state: "critical", text: "Review needed", active: true, stateAnnouncementText: "Delivery requires review", texts: { activeStatus: "Delivery status action" } } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 
 
-// No UI5 Web Component exists for this display. Installed OpenUI5 1.154 is the reference.
-// ObjectStatus._getStateText delegates to sap.ui.core.ValueStateSupport / IndicationColorSupport.
-// The current port retains its shorter inherited announcement defaults, shown separately below.
+// ObjectStatusRenderer.render and ObjectStatus._getStateText own these OpenUI5 texts.
 function S2DocsPage() {
   const textKeys = [
-  {
-    "state": "negative",
-    "text": "Error",
-    "key": "VALUE_STATE_ERROR",
-    "nativeText": "Invalid entry"
-  },
-  {
-    "state": "critical",
-    "text": "Warning",
-    "key": "VALUE_STATE_WARNING",
-    "nativeText": "Warning issued"
-  },
-  {
-    "state": "positive",
-    "text": "Success",
-    "key": "VALUE_STATE_SUCCESS",
-    "nativeText": "Entry successfully validated"
-  },
-  {
-    "state": "information",
-    "text": "Information",
-    "key": "VALUE_STATE_INFORMATION",
-    "nativeText": "Informative entry"
-  },
-  {
-    "state": "indication1",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION01",
-    "nativeText": "Indication Color 1"
-  },
-  {
-    "state": "indication2",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION02",
-    "nativeText": "Indication Color 2"
-  },
-  {
-    "state": "indication3",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION03",
-    "nativeText": "Indication Color 3"
-  },
-  {
-    "state": "indication4",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION04",
-    "nativeText": "Indication Color 4"
-  },
-  {
-    "state": "indication5",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION05",
-    "nativeText": "Indication Color 5"
-  },
-  {
-    "state": "indication6",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION06",
-    "nativeText": "Indication Color 6"
-  },
-  {
-    "state": "indication7",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION07",
-    "nativeText": "Indication Color 7"
-  },
-  {
-    "state": "indication8",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION08",
-    "nativeText": "Indication Color 8"
-  },
-  {
-    "state": "indication9",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION09",
-    "nativeText": "Indication Color 9"
-  },
-  {
-    "state": "indication10",
-    "text": "No default announcement",
-    "key": "INDICATION_STATE_INDICATION10",
-    "nativeText": "Indication Color 10"
-  }
-]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>stateAnnouncementText is a single string overriding the hidden announcement for the current state; pass null to omit it. The inherited defaults in this port differ from the owning OpenUI5 defaults shown below. Indication states currently have no built-in announcement; supply stateAnnouncementText for them.</p><table><thead><tr><th>State for stateAnnouncementText</th><th>Current English default</th><th>OpenUI5 reference key</th><th>OpenUI5 English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.state}><td><code>{text.state}</code></td><td>{text.text}</td><td>{text.key}</td><td>{text.nativeText}</td></tr>)}</tbody></table></section></>
+    ["negative", "VALUE_STATE_ERROR", "Invalid entry"],
+    ["critical", "VALUE_STATE_WARNING", "Warning issued"],
+    ["positive", "VALUE_STATE_SUCCESS", "Entry successfully validated"],
+    ["information", "VALUE_STATE_INFORMATION", "Informative entry"],
+    ["status", "OBJECT_STATUS", "Object Status"],
+    ["activeStatus", "OBJECT_STATUS_ACTIVE", "Object Status Button"],
+    ["icon", "OBJECT_STATUS_ICON", "Status Icon"],
+    ["colon", "LABEL_COLON", ":"],
+    ...Array.from({ length: 10 }, (_, index) => {
+      const color = index + 1
+      return [`indication${color}`, `INDICATION_STATE_INDICATION${String(color).padStart(2, "0")}`, `Indication Color ${color}`]
+    }),
+  ]
+  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Set texts to override the SAP defaults. stateAnnouncementText overrides the state for this status and accepts null to omit the state. iconLabel overrides the icon-only name. The generated pack uses OpenUI5 translations for the colon and four shared value states, with legacy providers supported through the original SAP keys.</p><table><thead><tr><th>Prop</th><th>OpenUI5 key</th><th>English default</th></tr></thead><tbody>{textKeys.map(([prop, key, fallback]) => <tr key={key}><td><code>texts.{prop}</code></td><td>{key}</td><td>{fallback}</td></tr>)}</tbody></table></section></>
 }

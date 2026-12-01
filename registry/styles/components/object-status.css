@@ -11,7 +11,7 @@
 }
 .fiori-object-status__title {
   display: inline-block;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
   vertical-align: top;
   color: var(--sapContent_LabelColor);
 }
@@ -27,7 +27,7 @@
   justify-content: center;
   width: 1rem;
   height: 1rem;
-  padding-right: 0.25rem;
+  padding-inline-end: 0.25rem;
   color: var(--fiori-x-os-icon-color);
   text-shadow: var(--sapContent_TextShadow);
 }
@@ -36,7 +36,16 @@
   height: 1rem;
 }
 .fiori-object-status__icon--only {
-  padding-right: 0;
+  padding-inline-end: 0;
+}
+/* OpenUI5 ObjectStatus.less keeps the 0.25rem icon padding outside the 1rem glyph box,
+   including icon-only states. Icon.less aligns the font glyph's baseline above the SVG's bottom edge. */
+.fiori-object-status:not([data-inverted]):not([data-large]) .fiori-object-status__icon {
+  box-sizing: content-box;
+  padding-inline-end: 0.25rem;
+}
+.fiori-object-status:not([data-inverted]):not([data-large]) .fiori-object-status__wrapper:has(> .fiori-object-status__icon) {
+  vertical-align: -0.0625rem;
 }
 .fiori-object-status__text {
   display: inline-block;
@@ -100,7 +109,8 @@
 }
 .fiori-object-status[data-inverted] .fiori-object-status__icon {
   height: 0.875rem;
-  padding: 0 0 0 0.25rem;
+  padding: 0;
+  padding-inline-start: 0.25rem;
   align-self: center;
 }
 .fiori-object-status[data-inverted] .fiori-object-status__icon--only {
@@ -132,6 +142,9 @@
 .fiori-object-status[data-inverted][data-state="indication10"] { --fiori-x-os-inv-bg: var(--sapIndicationColor_10_Background); --fiori-x-os-inv-border: var(--sapIndicationColor_10_BorderColor); --fiori-x-os-inv-color: var(--sapIndicationColor_10_TextColor); }
 
 /* Active (link-like button) */
+.fiori-object-status[data-active] {
+  outline: none;
+}
 .fiori-object-status__link {
   position: relative;
   display: inline-block;
@@ -147,14 +160,45 @@
 .fiori-object-status[data-active]:not([data-inverted]) .fiori-object-status__link:hover .fiori-object-status__text {
   text-decoration: none;
 }
-.fiori-object-status[data-active]:not([data-inverted]) .fiori-object-status__link:focus-visible {
+.fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__link {
   background: var(--sapContent_FocusColor);
 }
-.fiori-object-status[data-active]:not([data-inverted]) .fiori-object-status__link:focus-visible :is(.fiori-object-status__text, .fiori-object-status__icon) {
+.fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__link::after {
+  content: "";
+  position: absolute;
+  inset-block: -1px;
+  inset-inline: 0;
+  border: var(--sapContent_FocusWidth) solid var(--sapContent_FocusColor);
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+}
+.fiori-object-status[data-active][data-large]:not([data-inverted]):focus-visible .fiori-object-status__link::after {
+  inset-block: 0;
+}
+.fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__link :is(.fiori-object-status__text, .fiori-object-status__icon) {
   color: var(--sapContent_ContrastTextColor);
   text-shadow: none;
 }
-.fiori-object-status[data-active][data-inverted] .fiori-object-status__link:focus-visible::after {
+/* Horizon high contrast ObjectStatus.less keeps the original text and an outline on the link. */
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__link {
+  background: transparent;
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__link::after {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
+  z-index: auto;
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__text {
+  color: var(--fiori-x-os-text-color);
+  text-decoration: none;
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-object-status[data-active]:not([data-inverted]):focus-visible .fiori-object-status__icon {
+  color: var(--fiori-x-os-icon-color);
+}
+.fiori-object-status[data-active][data-inverted]:focus-visible .fiori-object-status__link::after {
   content: "";
   position: absolute;
   inset: -1px;

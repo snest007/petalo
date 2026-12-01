@@ -18,7 +18,7 @@ const locales = ["de-DE", "zh-CN", "ar-EG"]
 const components = ["calendar", "dynamic-date-range", "date-picker", "date-time-picker", "time-picker", "step-input", "slider"]
 const e5Evidence = process.env.E5_EVIDENCE ?? "test-results/i18n"
 
-interface AuditGroup { component: string; owner: string; reference?: "wcr"; rows: { key: string; source: string; status: string; english: string; englishSource: string; triage?: string }[] }
+interface AuditGroup { component: string; owner: string; reference?: "wcr"; rows: { key: string; source: string; status: string; english: string; englishSource: string; triage?: string; packAlias?: string }[] }
 type AuditBaseline = Record<string, { owner: string; gapCount: number; okKeys: string[] }>
 function readSourceAudit(): AuditGroup[] {
   // The complete source/reference inventory exceeds execFileSync's default 1 MiB.
@@ -102,7 +102,13 @@ test.describe("i18n source audit", () => {
     const before = files()
     execFileSync(process.execPath, ["scripts/build-i18n-packs.mjs"])
     expect(files()).toEqual(before)
-    const rendered = new Set(audit.flatMap(group => group.rows.filter(row => row.source === "wcr" || row.status !== "gap").map(row => row.key)))
+    const rendered = new Set(audit.flatMap(group => group.rows.filter(row => row.source === "wcr" || row.status !== "gap")
+      .flatMap(row => row.packAlias ? [row.key, row.packAlias] : [row.key])))
+    const objectStatus = audit.find(group => group.component === "object-status")!
+    const objectStatusAliases = objectStatus.rows.flatMap(row => row.packAlias ? [row.packAlias] : [])
+    expect(objectStatusAliases).toEqual([
+      "openui5:LABEL_COLON", "openui5:VALUE_STATE_ERROR", "openui5:VALUE_STATE_INFORMATION", "openui5:VALUE_STATE_SUCCESS", "openui5:VALUE_STATE_WARNING",
+    ])
     const analyticalTable = audit.find(group => group.component === "analytical-table")!
     const wcrKeys = analyticalTable.rows.map(row => row.key)
     expect(wcrKeys).toHaveLength(43)
@@ -113,9 +119,11 @@ test.describe("i18n source audit", () => {
     for (const name of packs) {
       const pack = JSON.parse(readFileSync(`registry/i18n/${name}`, "utf8"))
       for (const key of Object.keys(pack)) expect(rendered.has(key), `${name}/${key}`).toBe(true)
-      for (const key of wcrKeys) expect(typeof pack[key], `${name}/${key}`).toBe("string")
+      for (const key of [...wcrKeys, ...objectStatusAliases]) expect(typeof pack[key], `${name}/${key}`).toBe("string")
     }
     expect(de["wcr:LIST_NO_DATA"]).toBe("Keine Daten")
+    expect(de.VALUE_STATE_WARNING).toBe("Warnung ausgegeben")
+    expect(de["openui5:VALUE_STATE_WARNING"]).toBe("Warnung liegt vor")
   })
 })
 
