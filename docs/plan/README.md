@@ -109,7 +109,7 @@ Register Wave H components under the P group for their demo category. Apply
 
 - [ ] [P1 Actions and text/choice fields](tasks/P1-parity-actions-fields.md) — L (after E4, E5)
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
-- [ ] [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
+- [x] [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [ ] [P3 Data (incl. custom-content announcements)](tasks/P3-parity-data.md) — L (after E4, E5)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
