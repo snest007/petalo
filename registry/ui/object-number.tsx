@@ -13,10 +13,11 @@ import { cn } from "@/lib/utils"
 // A number (bold when emphasized, the default) followed by its unit in the light font; colored by state.
 // `inverted` draws a filled badge, `large` the 1.5rem header/KPI size. `active` makes it a button.
 type ObjectNumberState = "none" | "negative" | "critical" | "positive" | "information"
+type ObjectNumberTexts = Record<Exclude<ObjectNumberState, "none"> | "emphasized", string> & { none?: string }
 
 /**
- * @accessibility number and unit name an active root button; native aria-label / aria-labelledby are passed to that root span. stateAnnouncementText supplies the hidden semantic announcement.
- * @accessibility active makes the root reachable with Tab; Enter/Space invokes onClick. Numeric formatting belongs to the caller; provide Intl-formatted content for the current locale.
+ * @accessibility Number, unit, emphasis and state name the active root button. Native aria-label names the root. External aria-labelledby references extend the active name or the inactive description.
+ * @accessibility Active buttons support Tab, Enter and Space. Numeric inputs use the resolved locale. String and custom React content are rendered as provided.
  */
 type ObjectNumberProps = React.ComponentProps<"span"> & {
   number: React.ReactNode
@@ -31,15 +32,16 @@ type ObjectNumberProps = React.ComponentProps<"span"> & {
   textAlign?: "start" | "end" | "center"
   /** Hidden text announcing the state; `null` turns it off. */
   stateAnnouncementText?: string | null
-  /** SAP-keyed state announcements; stateAnnouncementText keeps precedence. */
-  texts?: Partial<typeof defaultStateText>
+  /** SAP-keyed emphasis and state announcements. stateAnnouncementText takes precedence for the state. */
+  texts?: Partial<ObjectNumberTexts>
 }
 
-const defaultStateText: Partial<Record<ObjectNumberState, string>> = {
-  negative: "Error",
-  critical: "Warning",
-  positive: "Success",
-  information: "Information",
+const defaultTexts: ObjectNumberTexts = {
+  negative: "Value State Error", // OpenUI5 OBJECTNUMBER_ARIA_VALUE_STATE_ERROR
+  critical: "Value State Warning", // OpenUI5 OBJECTNUMBER_ARIA_VALUE_STATE_WARNING
+  positive: "Value State Success", // OpenUI5 OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS
+  information: "Value State Information", // OpenUI5 OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION
+  emphasized: "Emphasized", // OpenUI5 OBJECTNUMBER_EMPHASIZED
 }
 
 function ObjectNumber({
@@ -58,13 +60,24 @@ function ObjectNumber({
   style,
   onKeyDown,
   onKeyUp,
+  "aria-labelledby": labelledBy,
+  "aria-describedby": describedBy,
   ...props
 }: ObjectNumberProps) {
-  const defaultStateTextLocalized = useFioriTexts(defaultStateText, defaultStateTextKeys, texts)
-
+  const resolvedTexts = useFioriTexts(defaultTexts, textKeys, texts, localeProp)
+  const id = React.useId()
   const { locale, localized } = useFioriLocale(localeProp)
   const shownNumber = typeof number === "number" && localized ? formatNumber(number, locale) : number
-  const announcement = stateAnnouncementText === undefined ? defaultStateTextLocalized[state] : stateAnnouncementText
+  const hasNumber = number != null && number !== ""
+  const hasUnit = unit != null && unit !== ""
+  const isActive = !!active && [number, unit].some(value => typeof value === "string" ? !!value.trim() : value != null && value !== false)
+  const announcement = stateAnnouncementText === undefined ? state === "none" ? undefined : resolvedTexts[state] : stateAnnouncementText
+  // ObjectNumberRenderer.render uses external labels and the element's own text
+  // as the button name. For an inactive display those same IDs describe it.
+  const externalAndSelf = labelledBy && [
+    labelledBy, hasNumber && `${id}-number`, hasUnit && `${id}-unit`,
+    hasNumber && emphasized && `${id}-emphasized`, hasNumber && announcement && `${id}-state`,
+  ].filter(Boolean).join(" ")
   return (
     <span
       data-slot="object-number"
@@ -72,14 +85,16 @@ function ObjectNumber({
       data-emphasized={emphasized ? "" : undefined}
       data-inverted={inverted ? "" : undefined}
       data-large={large ? "" : undefined}
-      data-active={active ? "" : undefined}
-      role={active ? "button" : undefined}
-      tabIndex={active ? 0 : undefined}
+      data-active={isActive ? "" : undefined}
+      role={isActive ? "button" : undefined}
+      tabIndex={isActive ? 0 : undefined}
+      aria-labelledby={isActive ? externalAndSelf : undefined}
+      aria-describedby={[describedBy, !isActive && externalAndSelf].filter(Boolean).join(" ") || undefined}
       className={cn("fiori-object-number", className)}
       style={textAlign ? { textAlign, ...style } : style}
       onKeyDown={(e) => {
         onKeyDown?.(e)
-        if (!active) return
+        if (!isActive || e.defaultPrevented) return
         if (e.key === "Enter") {
           e.preventDefault()
           e.currentTarget.click()
@@ -87,24 +102,26 @@ function ObjectNumber({
       }}
       onKeyUp={(e) => {
         onKeyUp?.(e)
-        if (active && e.key === " ") e.currentTarget.click()
+        if (isActive && !e.defaultPrevented && e.key === " ") e.currentTarget.click()
       }}
       {...props}
     >
       <span className="fiori-object-number__inner">
-        <span className="fiori-object-number__text">{shownNumber}</span>
-        {unit != null && unit !== "" && <span className="fiori-object-number__unit">{unit}</span>}
+        <span id={`${id}-number`} className="fiori-object-number__text">{shownNumber}</span>
+        {hasUnit && <span id={`${id}-unit`} className="fiori-object-number__unit">{unit}</span>}
       </span>
-      {announcement && <span className="sr-only">{announcement}</span>}
+      {hasNumber && emphasized && <span id={`${id}-emphasized`} className="sr-only">{resolvedTexts.emphasized}</span>}
+      {announcement && <span id={`${id}-state`} className="sr-only">{announcement}</span>}
     </span>
   )
 }
 
-export { ObjectNumber, type ObjectNumberProps, type ObjectNumberState }
+export { ObjectNumber, type ObjectNumberProps, type ObjectNumberState, type ObjectNumberTexts }
 
-const defaultStateTextKeys = {
-  "negative": "OBJECTNUMBER_ARIA_VALUE_STATE_ERROR",
-  "critical": "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING",
-  "positive": "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS",
-  "information": "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION"
+const textKeys = {
+  negative: "OBJECTNUMBER_ARIA_VALUE_STATE_ERROR",
+  critical: "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING",
+  positive: "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS",
+  information: "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION",
+  emphasized: "OBJECTNUMBER_EMPHASIZED",
 } as const

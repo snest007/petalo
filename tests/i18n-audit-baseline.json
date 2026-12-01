@@ -1211,12 +1211,13 @@
   },
   "object-number": {
     "owner": "P3",
-    "gapCount": 3,
+    "gapCount": 2,
     "okKeys": [
       "OBJECTNUMBER_ARIA_VALUE_STATE_ERROR",
       "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION",
       "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS",
-      "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING"
+      "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING",
+      "OBJECTNUMBER_EMPHASIZED"
     ]
   },
   "object-page": {

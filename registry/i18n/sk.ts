@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Status hodnoty Informácia",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Status hodnoty Úspešné",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Status hodnoty Upozornenie",
+  "OBJECTNUMBER_EMPHASIZED": "Zvýraznené",
   "OI_ARIA_ROLE": "Identifikátor objektu",
   "PANEL_ICON": "Rozbaliť/zbaliť",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

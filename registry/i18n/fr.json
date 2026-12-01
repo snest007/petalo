@@ -344,6 +344,7 @@
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Statut de valeur Information",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Statut de valeur Succès",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Statut de valeur Avertissement",
+  "OBJECTNUMBER_EMPHASIZED": "Mis en surbrillance",
   "OI_ARIA_ROLE": "Identifiant d'objet",
   "PANEL_ICON": "Développer/Réduire",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Gwybodaeth Cyflwr Gwerth",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Llwyddiant Cyflwr Gwerth",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Rhybudd Cyflwr Gwerth",
+  "OBJECTNUMBER_EMPHASIZED": "Wedi’i Bwysleisio",
   "OI_ARIA_ROLE": "Dynodwr Gwrthrych",
   "PANEL_ICON": "Ehangu/Cwympo",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

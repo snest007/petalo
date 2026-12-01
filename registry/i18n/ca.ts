@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Estat de valor: Informació",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Estat de valor: Èxit",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Estat de valor: Advertència",
+  "OBJECTNUMBER_EMPHASIZED": "Destacat",
   "OI_ARIA_ROLE": "ID d'objecte",
   "PANEL_ICON": "Ampliar/Comprimir",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

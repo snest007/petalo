@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Мән күйі туралы ақпарат",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Мән күйі: Сәтті",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Мән күйі: Ескерту",
+  "OBJECTNUMBER_EMPHASIZED": "Ерекшеленген",
   "OI_ARIA_ROLE": "Нысан идентификаторы",
   "PANEL_ICON": "Жаю/жию",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

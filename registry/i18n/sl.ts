@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Status vrednosti Informacije",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Stanja vrednosti uspeh",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Stanja vrednosti opozorilo",
+  "OBJECTNUMBER_EMPHASIZED": "Poudarjeno",
   "OI_ARIA_ROLE": "ID objekta",
   "PANEL_ICON": "Razširi/skrči",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

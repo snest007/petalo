@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Статус на вредноста информации",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Статус на вредноста успех",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Статус на вредноста предупредување",
+  "OBJECTNUMBER_EMPHASIZED": "Нагласено",
   "OI_ARIA_ROLE": "Идентификатор на објект",
   "PANEL_ICON": "Прошири/Собери",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

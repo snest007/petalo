@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Πληροφορίες Κατάστασης Τιμής",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Επιτυχ.Κατάστ.Τιμής",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Προειδ.Κατάστ.Τιμής",
+  "OBJECTNUMBER_EMPHASIZED": "Τονισμένο",
   "OI_ARIA_ROLE": "Αναγνωριστικό Αντικειμένου",
   "PANEL_ICON": "Επέκταση/Σύμπτυξη",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "मान स्थिति जानकारी",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "मान स्थिति सफल रहा",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "मान कथन चेतावनी",
+  "OBJECTNUMBER_EMPHASIZED": "महत्व दिया गया",
   "OI_ARIA_ROLE": "ऑब्जेक्ट पहचानकर्ता",
   "PANEL_ICON": "विस्तृत/संकुचित",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

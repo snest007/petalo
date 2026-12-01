@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Status wartości — informacja",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Status wartości – powodzenie",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Status wartości — ostrzeżenie",
+  "OBJECTNUMBER_EMPHASIZED": "Podświetlone",
   "OI_ARIA_ROLE": "ID obiektu",
   "PANEL_ICON": "Rozwiń/zwiń",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

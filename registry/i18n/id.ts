@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Informasi Kondisi Nilai",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Keberhasilan Kondisi Nilai",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Peringatan Kondisi Nilai",
+  "OBJECTNUMBER_EMPHASIZED": "Ditekankan",
   "OI_ARIA_ROLE": "Pengidentifikasi Objek",
   "PANEL_ICON": "Perluas/Ciutkan",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

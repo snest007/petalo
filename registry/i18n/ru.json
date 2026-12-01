@@ -344,6 +344,7 @@
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Статус значения \"Информация\"",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Статус значения \"Успешно\"",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Статус значения \"Предупреждение\"",
+  "OBJECTNUMBER_EMPHASIZED": "Выделенная",
   "OI_ARIA_ROLE": "Ид. объекта",
   "PANEL_ICON": "Развернуть/свернуть",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

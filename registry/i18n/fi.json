@@ -344,6 +344,7 @@
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Arvon tila Informaatio",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Arvon tila Onnistuminen",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Arvon tila Varoitus",
+  "OBJECTNUMBER_EMPHASIZED": "Korostettu",
   "OI_ARIA_ROLE": "Objektitunnus",
   "PANEL_ICON": "Laajenna/tiivistä",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

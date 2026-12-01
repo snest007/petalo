@@ -347,6 +347,7 @@ const texts = {
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "Bilgi değer durumu",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "Başarı değer durumu",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "Uyarı değer durumu",
+  "OBJECTNUMBER_EMPHASIZED": "Vurgulu",
   "OI_ARIA_ROLE": "Nesne tanıtıcısı",
   "PANEL_ICON": "Genişlet/daralt",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

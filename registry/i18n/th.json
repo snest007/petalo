@@ -344,6 +344,7 @@
   "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION": "สถานะของค่า 'ข้อมูล'",
   "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS": "สถานะของค่า 'สำเร็จ'",
   "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING": "สถานะของค่า 'คำเตือน'",
+  "OBJECTNUMBER_EMPHASIZED": "เน้น",
   "OI_ARIA_ROLE": "ตัวระบุออบเจค",
   "PANEL_ICON": "ขยาย/ย่อรวม",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",

@@ -27,40 +27,19 @@ export const Inverted: Story = { args: { inverted: true, state: "positive" } }
 export const Large: Story = { args: { large: true } }
 export const Active: Story = { args: { active: true } }
 export const AlignedEnd: Story = { args: { textAlign: "end" }, parameters: { layout: "padded" } }
-export const CustomTexts: Story = { args: { state: "critical", stateAnnouncementText: "Budget requires review" } }
+export const CustomTexts: Story = { args: { state: "critical", stateAnnouncementText: "Budget requires review", texts: { emphasized: "Priority amount" } } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const FormattedAmount: Story = { render: () => <ObjectNumber number={new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(12897)} unit="EUR" emphasized={false} /> }
 
 
-// No UI5 Web Component exists for this display. Installed OpenUI5 1.154 is the reference.
-// ObjectNumber._getStateText uses the sap.m OBJECTNUMBER_ARIA_VALUE_STATE_* keys.
-// The current port retains its shorter inherited announcement defaults, shown separately below.
+// ObjectNumberRenderer.renderEmphasizedInfoElement and ObjectNumber._getStateText own these OpenUI5 texts.
 function S2DocsPage() {
   const textKeys = [
-  {
-    "state": "negative",
-    "text": "Error",
-    "key": "OBJECTNUMBER_ARIA_VALUE_STATE_ERROR",
-    "nativeText": "Value State Error"
-  },
-  {
-    "state": "critical",
-    "text": "Warning",
-    "key": "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING",
-    "nativeText": "Value State Warning"
-  },
-  {
-    "state": "positive",
-    "text": "Success",
-    "key": "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS",
-    "nativeText": "Value State Success"
-  },
-  {
-    "state": "information",
-    "text": "Information",
-    "key": "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION",
-    "nativeText": "Value State Information"
-  }
-]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>stateAnnouncementText is a single string overriding the hidden announcement for the current state; pass null to omit it. The inherited defaults in this port differ from the owning OpenUI5 defaults shown below.</p><table><thead><tr><th>State for stateAnnouncementText</th><th>Current English default</th><th>OpenUI5 reference key</th><th>OpenUI5 English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.state}><td><code>{text.state}</code></td><td>{text.text}</td><td>{text.key}</td><td>{text.nativeText}</td></tr>)}</tbody></table></section></>
+    ["negative", "OBJECTNUMBER_ARIA_VALUE_STATE_ERROR", "Value State Error"],
+    ["critical", "OBJECTNUMBER_ARIA_VALUE_STATE_WARNING", "Value State Warning"],
+    ["positive", "OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS", "Value State Success"],
+    ["information", "OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION", "Value State Information"],
+    ["emphasized", "OBJECTNUMBER_EMPHASIZED", "Emphasized"],
+  ]
+  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Set texts to override the SAP text shown below. stateAnnouncementText overrides the state for this number and accepts null to omit the state.</p><table><thead><tr><th>Prop</th><th>OpenUI5 key</th><th>English default</th></tr></thead><tbody>{textKeys.map(([prop, key, fallback]) => <tr key={key}><td><code>texts.{prop}</code></td><td>{key}</td><td>{fallback}</td></tr>)}</tbody></table></section></>
 }
