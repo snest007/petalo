@@ -9,6 +9,7 @@ import { calendar, email, product, settings } from "@/lib/fiori-icons"
 import { DocsPage } from "../_lib/DocsPage"
 import { fioriMeta } from "../_lib/meta"
 import { FioriDropIndicator } from "@/lib/fiori-drag-and-drop"
+import { ListOrderReviewExample } from "../../src/demos/list"
 
 type Item = ListItemStandardProps & { value: string; text: string; "data-moving"?: string; "data-active"?: string }
 const fruits: Item[] = [{ value: "apples", text: "Apples" }, { value: "bananas", text: "Bananas" }, { value: "cherries", text: "Cherries" }]
@@ -112,6 +113,7 @@ export const LongText: Story = { args: { items: [{ value: "long", text: "Fresh p
 export const Listbox: Story = { args: { accessibleRole: "listbox", selectionMode: "multiple", value: ["bananas"] } }
 export const CustomTexts: Story = { args: { selectionMode: "multiple", growing: "button", growingButtonText: "More products", selectedText: "Included in shipment", notSelectedText: "Excluded from shipment", deleteText: "Remove product" } }
 export const RTL: Story = { globals: { dir: "rtl" }, args: { selectionMode: "multiple" } }
+export const StyledControlled: Story = { render: () => <ListOrderReviewExample /> }
 
 // Current defaults are read from registry/ui/list.tsx and its shared calendar/input/clock primitives.
 // UI5 keys come from the installed 2.28 English i18n defaults; non-identical wording is identified explicitly.
@@ -143,7 +145,31 @@ function S2DocsPage() {
     "key": "API extension; UI5 ListItemTemplate detail button has no text key"
   }
 ]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
+  return <><DocsPage />
+    <section aria-labelledby="list-customise-heading">
+      <h2 id="list-customise-heading">Customise</h2>
+      <p>The typed <code>classNames</code> maps and new part selectors are experimental for one registry release.
+        Keep <code>className</code> on the native root. Upgrade an internal CSS selector by passing, for example,
+        <code>{' classNames={{ title: "font-bold" }}'}</code> to <code>ListItemStandard</code>.
+        Use <code>ListItemCustom</code> children for owned-row content and the Styled Controlled story for grouped review.</p>
+      <table><thead><tr><th>Part or state</th><th>Targets</th></tr></thead><tbody>
+        <tr><th>ListSlot</th><td>root, container, scroll, list, header, footer, empty, emptyText, busy, growing, growingButton, growingText, growingBusy</td></tr>
+        <tr><th>ListCustomItemSlot</th><td>root, selection, deleteButton, highlight, content, detail, detailButton, navigation, navigated</td></tr>
+        <tr><th>ListStandardItemSlot</th><td>Custom item keys plus image, icon, text, title, descriptionRow, description, additionalText</td></tr>
+        <tr><th>ListGroupSlot</th><td>root, list, header, headerContent, headerTitle, content</td></tr>
+        <tr><th>ListGroupHeaderSlot</th><td>root, content, title</td></tr>
+        <tr><th>State</th><td>List exposes data-selection-mode, data-separators, data-growing, data-indent, data-sticky-header and data-loading. Items expose data-item-type, data-mode, data-selected, data-disabled, data-highlight, data-movable and data-navigated where applicable. Selector and additional-text states use data-state.</td></tr>
+      </tbody></table>
+      <p>Native parts use List-prefixed <code>data-slot</code> selectors. Buttons, icons and busy indicators keep
+        their component slots and expose <code>data-list-part</code> for the owning List part. A custom header owns its styling.
+        List names and descriptions land on the inner list. <code>ref</code>, <code>id</code> and root classes land on the outer div.
+        The class maps only accept classes. List owns the IDs used by generated labels, selection and keyboard navigation.</p>
+      <p>Use <code>value</code> and <code>onValueChange</code> to own selection, or <code>defaultValue</code> for an initial selection.
+        <code>texts</code> and the existing label props override provider text. List resolves locale from its prop, the provider and browser.
+        Set direction on the surrounding application.</p>
+    </section>
+    <section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section>
+  </>
 }
 
 export const CustomFocusDescription: Story = { render: () => <List aria-label="Custom produce" texts={{ customItem: "Produce row", singleControl: "Contains one action", selected: "Produce selected", notSelected: "Produce deselected" }} selectionMode="multiple"><ListItemCustom value="apple"><span>Apples</span><Button>Edit</Button></ListItemCustom></List> }
