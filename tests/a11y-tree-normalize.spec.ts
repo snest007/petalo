@@ -273,7 +273,7 @@ test("an explicit option valid-default allowance retains invalid ancestry and se
 test("ratchet identities preserve semantic channels and reject capture errors", async () => {
   const { differenceEntry, reportEntries, ratchetCase } = await import("./a11y-tree-baseline")
   const role = differenceEntry("webcomponents/ltr/button-default", '/ax/0/role: ours "button"; UI5 "link"')
-  expect(role).toMatchObject({ matrix: "webcomponents/ltr", caseId: "button-default", path: "/ax/0/role", kind: "role", owner: "P1" })
+  expect(role).toMatchObject({ matrix: "webcomponents/ltr", caseId: "button-default", path: "/ax/0/role", kind: "role", owner: "P1c" })
   const selected = differenceEntry("phone/ltr/combobox-phone", '/ax/0/properties/selected: ours true; UI5 false')
   expect(selected.kind).toBe("state:selected")
   expect(selected.owner).toBe("P2")
@@ -302,7 +302,7 @@ test("ratchet retains removed cases and assigns every real component group", asy
   expect(caseOwner("tag-interactive")).toBe("P5")
   expect(caseOwner("icon-decorative")).toBe("P5")
   expect(() => caseOwner("unknown-widget")).toThrow(/No P-card owner/)
-  expect(staleCaseCoverage("phone/ltr", [], { version: 1, entries: [{ matrix: "phone/ltr", caseId: "select-phone", path: "/ax/0/name", kind: "name", owner: "P1" }] })).toHaveLength(1)
+  expect(staleCaseCoverage("phone/ltr", [], { version: 1, entries: [{ matrix: "phone/ltr", caseId: "select-phone", path: "/ax/0/name", kind: "name", owner: "P1h" }] })).toHaveLength(1)
 })
 
 test("ratchet baseline schema rejects duplicate identities missing fingerprints and wrong owners", async () => {
@@ -339,13 +339,13 @@ test("baseline CLI refuses overwrite incomplete capture and pruning uncaptured o
     const baseline = readFileSync(join(directory, "tests/a11y-tree-baseline.json"), "utf8")
     const filtered = { ...report }; delete filtered["webcomponents/ltr/button-default"]; delete filtered["webcomponents/ltr/button-default-second"]
     writeFileSync(output, JSON.stringify(filtered))
-    expect(() => run("--prune", "P1")).toThrow(/Incomplete report/)
+    expect(() => run("--prune", "P1c")).toThrow(/Incomplete report/)
     filtered["webcomponents/ltr/button-other"] = { captured: true, differences: [] }
     writeFileSync(output, JSON.stringify(filtered))
-    expect(() => run("--prune", "P1")).toThrow(/Cannot prune uncaptured case/)
+    expect(() => run("--prune", "P1c")).toThrow(/Cannot prune uncaptured case/)
     expect(readFileSync(join(directory, "tests/a11y-tree-baseline.json"), "utf8")).toBe(baseline)
-    writeFileSync(output, JSON.stringify({ ...report, "phone/ltr/select-phone": { captured: false, differences: ["timeout"] } }))
-    expect(() => run("--prune", "P1")).toThrow(/cannot be baselined/)
+    writeFileSync(output, JSON.stringify({ ...report, "webcomponents/ltr/button-default": { captured: false, differences: ["timeout"] } }))
+    expect(() => run("--prune", "P1c")).toThrow(/cannot be baselined/)
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 
@@ -361,7 +361,7 @@ test("record adds a verified wrapper difference to an owning P card and ratchets
   const { recordStructuralDifferences, parseTreeBaseline, ratchetCase } = await import("./a11y-tree-baseline")
   const report = captured([{ ...wrapper, ...namedButton }, wrapper], [{ ...wrapper, ...namedButton }], [wrapperLine])
   const entries = recordStructuralDifferences("button", report, emptyBaseline, true)
-  expect(entries).toEqual([expect.objectContaining({ owner: "P1", matrix: "wcr/ltr", kind: "extra-node", path: "/ax/1" })])
+  expect(entries).toEqual([expect.objectContaining({ owner: "P1c", matrix: "wcr/ltr", kind: "extra-node", path: "/ax/1" })])
   const baseline = parseTreeBaseline({ version: 1, entries })
   expect(ratchetCase(structuralCase, [wrapperLine], baseline)).toEqual([])
   expect(ratchetCase(structuralCase, [], baseline)).toHaveLength(1)
@@ -394,7 +394,7 @@ test("E11 review records an inert wrapper around the same named control", async 
   const entries = recordStructuralDifferences("button", {
     [key]: { ours, ui5, differences },
   }, { version: 1, entries: [] }, true)
-  expect(entries).toEqual([expect.objectContaining({ owner: "P1", matrix: "wcr/ltr", path: "/wrappers/ax/0", kind: "extra-node" })])
+  expect(entries).toEqual([expect.objectContaining({ owner: "P1c", matrix: "wcr/ltr", path: "/wrappers/ax/0", kind: "extra-node" })])
   const baseline = { version: 1 as const, entries }
   expect(ratchetCase(key, differences, baseline)).toEqual([])
   expect(ratchetCase(key, diffCapturedTrees(ui5, ui5), baseline)).toEqual([expect.stringContaining("stale")])

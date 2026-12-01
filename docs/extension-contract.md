@@ -185,20 +185,20 @@ assertion that every current part fails accessibility. P cards settle the existi
 
 | Rollout / predecessor | Component | Target tier | Candidate structural keys | Present and missing today |
 |---|---|---|---|---|
-| X1 (P1) | `button` | T1 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract. |
-| X1 (P1) | `toggle-button` | T1 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract. |
+| X1 (P1c) | `button` | T1 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract. |
+| X1 (P1c) | `toggle-button` | T1 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract. |
 | X1 (P1) | `segmented-button` | T3 | Group,Item | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
-| X2 (P1) | `input` | T2 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract. |
-| X2 (P1) | `textarea` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
+| X2 (P1d) | `input` | T2 | — | root/part className; existing data-slot; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract. |
+| X2 (P1d) | `textarea` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
 | X2 (P1) | `label` | T1 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract. |
-| X3 (P1) | `checkbox` | T1 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract. |
-| X3 (P1) | `radio-group` | T3 | Group,Item | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
-| X3 (P1) | `switch` | T1 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract. |
-| X4 (P1) | `slider` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract. |
-| X4 (P1) | `step-input` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
-| X4 (P1) | `rating-indicator` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
-| X5 (P1) | `select` | T3 | Trigger,Content,Item,Group | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
-| X6 (P1) | `form` | T2 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract. |
+| X3 (P1e) | `checkbox` | T1 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract. |
+| X3 (P1e) | `radio-group` | T3 | Group,Item | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
+| X3 (P1e) | `switch` | T1 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract. |
+| X4 (P1f) | `slider` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract. |
+| X4 (P1g) | `step-input` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
+| X4 (P1f) | `rating-indicator` | T1 | — | root/part className; existing data-slot; existing controlled/uncontrolled states; missing typed classNames/complete slot-state contract. |
+| X5 (P1h) | `select` | T3 | Trigger,Content,Item,Group | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
+| X6 (P1i) | `form` | T2 | — | root/part className; existing data-slot; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract. |
 | X7 (P2) | `combobox` | T3 | Input,Popup,Item | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
 | X7 (P2) | `multi-combobox` | T3 | Input,Popup,Item,Tokenizer | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |
 | X8 (P2) | `multi-input` | T3 | Input,Tokenizer,ValueHelp | root/part className; existing data-slot; existing controlled/uncontrolled states; children/compound content; missing typed classNames/complete slot-state contract; uniform content info and protected extra-props contract; replacement map/public context + semantic getters. |

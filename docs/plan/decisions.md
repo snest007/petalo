@@ -3,6 +3,16 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-02 — Split the P1 parity work by component group
+
+The owner approved closing P1 with SegmentedButton, Label, SplitButton and
+ButtonBadge. P1b owns the focused NumericInput value-state popup. P1c–P1i
+carry the remaining groups in the [Backlog ownership map](README.md#wave-p--accessibility-and-localization-parity-backlog-ratchet).
+The move changes only ownership. Keep existing difference identities and
+fingerprints and the localization gaps and implemented keys. The Button
+probe transfers to P1c with its per-owner review and combined-candidate List
+check. X1–X6 follow the new owners listed in the extension contract.
+
 ## 2026-12-02 — Start the List and Tree extension rollout
 
 The owner scheduled [X12 List](tasks/done/X12-list-extension.md) followed by
