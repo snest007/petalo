@@ -10,7 +10,6 @@ import { navigationDownArrow, navigationRightArrow, type FioriIconData } from "@
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
 import {
-  AdditionalText,
   ListCoreContext,
   SelectionElement,
   handleNavigationKey,
@@ -29,6 +28,31 @@ import {
 // Children of a collapsed node are not rendered (as in UI5). Styles: registry/styles/components/tree.css.
 
 type TreeItemType = "active" | "inactive" | "inactiveSelectable"
+
+const treeSlots = ["root", "container", "scroll", "tree", "header", "footer", "empty", "emptyText"] as const
+const nodeSlots = ["root", "wrapper", "row", "group", "toggleBox", "toggle", "toggleIcon", "selection",
+  "deleteButton", "highlight", "content", "icon"] as const
+const itemSlots = [...nodeSlots, "text", "title", "additionalText"] as const
+const customItemSlots = [...nodeSlots, "customContent"] as const
+
+type TreeSlot = typeof treeSlots[number]
+type TreeItemSlot = typeof itemSlots[number]
+type TreeItemCustomSlot = typeof customItemSlots[number]
+type TreeClasses<Slot extends string> = Partial<Record<Slot, string>>
+
+declare const process: { env: { NODE_ENV?: string } }
+
+function resolveTreeClasses<Slot extends string>(part: string, slots: readonly Slot[], classes?: TreeClasses<Slot>) {
+  const result: TreeClasses<Slot> = {}
+  if (classes) {
+    for (const key of Object.keys(classes) as Slot[]) {
+      const value = classes[key]
+      if (slots.includes(key) && (typeof value === "string" || value === undefined)) result[key] = value
+      else if (process.env.NODE_ENV !== "production") console.warn(`${part}: ignored unsupported classNames.${key}`)
+    }
+  }
+  return result
+}
 
 type TreeTexts = {
   expandText: string; collapseText: string; treeItem: string; active: string
@@ -78,6 +102,8 @@ function withPositions(children: React.ReactNode, level: number) {
  * @accessibility aria-description / aria-describedby describe the internal tree; reference target text takes precedence.
  */
 type TreeProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
+  /** Experimental style classes for Tree-owned parts. `className` stays on the outer root. */
+  classNames?: TreeClasses<TreeSlot>
   /** Screen-reader and toggle texts; legacy individual text props take precedence. */
   texts?: Partial<TreeTexts>
   selectionMode?: ListSelectionMode
@@ -118,6 +144,8 @@ function Tree({
   deleteText: deleteTextProp,
   texts: textOverrides,
   className,
+  classNames,
+  ref,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -125,6 +153,7 @@ function Tree({
   "aria-describedby": ariaDescriptionRef,
   ...props
 }: TreeProps) {
+  const classes = resolveTreeClasses("Tree", treeSlots, classNames)
   const id = React.useId()
   const texts = useFioriTexts(defaultTreeTexts, treeTextKeys, {
     ...textOverrides,
@@ -149,6 +178,7 @@ function Tree({
     // TreeTemplate.js delegates to TreeList, which inherits List.js:onSelectionRequested.
     announceSelection: (selected) => setAnnouncement((old) => ({ text: selected ? texts.selected : texts.notSelected, sequence: old.sequence + 1 })),
   })
+  React.useImperativeHandle(ref, () => core.rootRef.current!, [core.rootRef])
   React.useEffect(() => setAnnouncementTarget(core.rootRef.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? document.body), [])
   React.useEffect(() => {
     if (!announcement.text) return
@@ -181,17 +211,17 @@ function Tree({
           data-slot="tree"
           data-selection-mode={selectionMode}
           data-separators={separators}
-          className={cn("fiori-list fiori-tree", className)}
+          className={cn("fiori-list fiori-tree", classes.root, className)}
         >
           {/* UI5 TreeTemplate renders TreeList, inheriting List fastNavigation metadata. */}
-          <div className="fiori-list__container" data-sap-ui-fastnavgroup="true">
+          <div data-slot="tree-container" className={cn("fiori-list__container", classes.container)} data-sap-ui-fastnavgroup="true">
             {header}
             {!header && headerText && (
-              <header id={headerId} className="fiori-list__header">
+              <header id={headerId} data-slot="tree-header" className={cn("fiori-list__header", classes.header)}>
                 {headerText}
               </header>
             )}
-            <div className="fiori-list__scroll">
+            <div data-slot="tree-scroll" className={cn("fiori-list__scroll", classes.scroll)}>
               {hasData && focusArea("before")}
               {modeText && <span id={modeId} className="sr-only">{modeText}</span>}
               <ul
@@ -201,19 +231,20 @@ function Tree({
                 aria-labelledby={ariaLabelledBy ?? (!ariaLabel ? cn(modeText && modeId, !header && headerText && headerId) || undefined : undefined)}
                 aria-description={referencedDescription || ariaDescription}
                 aria-multiselectable={selectionMode === "multiple" || undefined}
-                className="fiori-list__ul"
+                data-slot="tree-body"
+                className={cn("fiori-list__ul", classes.tree)}
                 onKeyDown={(e) => {
                   if (!e.defaultPrevented) handleNavigationKey(e, core)
                 }}
               >
                 {withPositions(children, 1)}
                 {!hasData && noDataText && (
-                  <li tabIndex={0} role="treeitem" className="fiori-list__nodata">
-                    <div className="fiori-list__nodata-text">{noDataText}</div>
+                  <li tabIndex={0} role="treeitem" data-slot="tree-empty" className={cn("fiori-list__nodata", classes.empty)}>
+                    <div data-slot="tree-empty-text" className={cn("fiori-list__nodata-text", classes.emptyText)}>{noDataText}</div>
                   </li>
                 )}
               </ul>
-              {footerText && <footer className="fiori-list__footer">{footerText}</footer>}
+              {footerText && <footer data-slot="tree-footer" className={cn("fiori-list__footer", classes.footer)}>{footerText}</footer>}
               {hasData && focusArea("after")}
             </div>
           </div>
@@ -243,6 +274,7 @@ type TreeItemBaseProps = Omit<React.ComponentProps<"div">, "value" | "type" | "c
 }
 
 type TreeItemRootProps = TreeItemBaseProps & {
+  partClasses: TreeClasses<typeof nodeSlots[number]>
   content: React.ReactNode
   hideSelectionElement?: boolean
 }
@@ -260,6 +292,7 @@ function TreeItemRoot({
   content,
   hideSelectionElement,
   className,
+  partClasses: classes,
   children,
   onKeyDown,
   onKeyUp,
@@ -316,7 +349,8 @@ function TreeItemRoot({
   const ariaSelected = mode === "multiple" || (isSingle(mode) && mode !== "singleAuto") ? selected : undefined
   const before = !hideSelectionElement && (mode === "multiple" || mode === "singleStart")
   const after = !hideSelectionElement && (mode === "singleEnd" || mode === "delete")
-  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} indicatorTexts={{ checkboxLabel: texts.checkboxLabel, radioLabel: texts.radioLabel }} />
+  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled}
+    indicatorTexts={{ checkboxLabel: texts.checkboxLabel, radioLabel: texts.radioLabel }} listClasses={classes} />
   const hasBorder = core.hasBorder(value)
 
   // The subtree sits next to the treeitem (not inside it) and is linked with aria-owns, as in UI5, so the
@@ -330,12 +364,14 @@ function TreeItemRoot({
   const nameText = [accessibleName || (!externalNameRef && texts.treeItem), type === "active" && texts.active].filter(Boolean).join(" ")
   const showGroup = expanded && childCount > 0
   return (
-    <li role="none" className="fiori-tree-item__wrapper">
+    <li role="none" data-slot="tree-item-wrapper" className={cn("fiori-tree-item__wrapper", classes.wrapper)}>
       <div
         {...props}
         data-slot="tree-item"
         data-nav-key={value}
         data-level={pos.level}
+        data-expanded={showToggle ? String(expanded) : undefined}
+        data-item-type={type}
         data-selected={selected ? "" : undefined}
         data-has-border={hasBorder ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
@@ -353,11 +389,12 @@ function TreeItemRoot({
         // ListItemTemplate.js always renders the selection description target, even empty.
         aria-describedby={cn(externalDescriptionRef, descriptionId)}
         aria-owns={showGroup ? groupId : undefined}
-        className={cn("fiori-tree-item", className)}
+        className={cn("fiori-tree-item", classes.root, className)}
         {...handlers}
       >
         <div
           data-li-row=""
+          data-slot="tree-item-row"
           data-selected={selected ? "" : undefined}
           // UI5 tree items are never "actionable" (TreeItemBase.onBeforeRendering skips ListItem's), so
           // they get no list hover / pressed styling; hover comes from tree.css in selection modes.
@@ -365,30 +402,32 @@ function TreeItemRoot({
           data-disabled={disabled ? "" : undefined}
           data-highlight={highlight !== "none" ? highlight : undefined}
           data-mode={mode}
-          className="fiori-li"
+          className={cn("fiori-li", classes.row)}
         >
           <div
-            className="fiori-tree-item__toggle-box"
+            data-slot="tree-item-toggle-box"
+            className={cn("fiori-tree-item__toggle-box", classes.toggleBox)}
             style={{ paddingInlineStart: `calc(var(--fiori-x-tree-indent-step) * ${pos.level - 1})` }}
           >
             {showToggle && (
               <span
                 aria-hidden
                 title={expanded ? texts.collapseText : texts.expandText}
-                className="fiori-tree-item__toggle"
+                data-slot="tree-item-toggle"
+                className={cn("fiori-tree-item__toggle", classes.toggle)}
                 onClick={(e) => {
                   e.stopPropagation()
                   toggle(value)
                 }}
               >
-                <Icon icon={expanded ? navigationDownArrow : navigationRightArrow} className="fiori-tree-item__toggle-icon" />
+                <Icon icon={expanded ? navigationDownArrow : navigationRightArrow} data-tree-part="toggleIcon" className={cn("fiori-tree-item__toggle-icon", classes.toggleIcon)} />
               </span>
             )}
           </div>
           {before && sel}
-          {highlight !== "none" && <div className="fiori-li__highlight" />}
-          <div id={contentId} className="fiori-li__content">
-            {icon && <Icon icon={icon} className="fiori-li__icon" />}
+          {highlight !== "none" && <div data-slot="tree-item-highlight" className={cn("fiori-li__highlight", classes.highlight)} />}
+          <div id={contentId} data-slot="tree-item-content" className={cn("fiori-li__content", classes.content)}>
+            {icon && <Icon icon={icon} data-tree-part="icon" className={cn("fiori-li__icon", classes.icon)} />}
             {content}
           </div>
           {after && sel}
@@ -397,7 +436,7 @@ function TreeItemRoot({
         <span id={descriptionId} className="sr-only">{ariaSelected === undefined ? "" : selected ? texts.selected : texts.notSelected}</span>
       </div>
       {showGroup && (
-        <ul id={groupId} role="group" className="fiori-tree-item__subtree">
+        <ul id={groupId} role="group" data-slot="tree-item-group" className={cn("fiori-tree-item__subtree", classes.group)}>
           {withPositions(children, pos.level + 1)}
         </ul>
       )}
@@ -406,23 +445,31 @@ function TreeItemRoot({
 }
 
 type TreeItemProps = TreeItemBaseProps & {
+  /** Experimental style classes for a standard Tree node. */
+  classNames?: TreeClasses<TreeItemSlot>
   text?: React.ReactNode
   additionalText?: React.ReactNode
   additionalTextState?: ListAdditionalTextState
 }
 
 /** ui5-tree-item. Nest <TreeItem>s as children for sub-nodes. */
-function TreeItem({ text, additionalText, additionalTextState = "none", ...props }: TreeItemProps) {
+function TreeItem({ text, additionalText, additionalTextState = "none", classNames, ...props }: TreeItemProps) {
+  const classes = resolveTreeClasses("TreeItem", itemSlots, classNames)
   return (
     <TreeItemRoot
       {...props}
+      partClasses={classes}
       content={
         <>
-          <div className="fiori-li__text-wrapper">{text != null && text !== "" && <div className="fiori-li__title">{text}</div>}</div>
+          <div data-slot="tree-item-text" className={cn("fiori-li__text-wrapper", classes.text)}>
+            {text != null && text !== "" && <div data-slot="tree-item-title" className={cn("fiori-li__title", classes.title)}>{text}</div>}
+          </div>
           {/* TreeItemTemplate.js renders title and additional text in separate
               blocks. Keep a DOM word boundary too, so axe's visible-text channel
               agrees with Chromium's space-separated accessible name. */}
-          {additionalText && <> <AdditionalText text={additionalText} state={additionalTextState} /></>}
+          {additionalText && <> <span data-slot="tree-item-additional-text"
+            data-state={additionalTextState !== "none" ? additionalTextState : undefined}
+            className={cn("fiori-li__additional-text", classes.additionalText)}>{additionalText}</span></>}
         </>
       }
     />
@@ -430,6 +477,8 @@ function TreeItem({ text, additionalText, additionalTextState = "none", ...props
 }
 
 type TreeItemCustomProps = TreeItemBaseProps & {
+  /** Experimental style classes for a custom Tree node. */
+  classNames?: TreeClasses<TreeItemCustomSlot>
   /** The item's own content (UI5 `content` slot); `children` are sub-nodes. */
   content?: React.ReactNode
   /** Hides the radio button / check box in selection modes. */
@@ -437,8 +486,13 @@ type TreeItemCustomProps = TreeItemBaseProps & {
 }
 
 /** ui5-tree-item-custom */
-function TreeItemCustom({ content, ...props }: TreeItemCustomProps) {
-  return <TreeItemRoot {...props} content={<div className="fiori-tree-item__custom">{content}</div>} />
+function TreeItemCustom({ content, classNames, ...props }: TreeItemCustomProps) {
+  const classes = resolveTreeClasses("TreeItemCustom", customItemSlots, classNames)
+  return <TreeItemRoot {...props} partClasses={classes}
+    content={<div data-slot="tree-item-custom-content" className={cn("fiori-tree-item__custom", classes.customContent)}>{content}</div>} />
 }
 
-export { Tree, TreeItem, TreeItemCustom, type TreeProps, type TreeItemProps, type TreeItemCustomProps, type TreeItemType, type TreeTexts }
+export {
+  Tree, TreeItem, TreeItemCustom, type TreeProps, type TreeItemProps, type TreeItemCustomProps,
+  type TreeItemType, type TreeTexts, type TreeSlot, type TreeItemSlot, type TreeItemCustomSlot,
+}

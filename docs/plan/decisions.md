@@ -6,7 +6,7 @@ records their rationale and dates, newest first. Record findings for individual 
 ## 2026-12-02 — Start the List and Tree extension rollout
 
 The owner scheduled [X12 List](tasks/done/X12-list-extension.md) followed by
-[X13 Tree](tasks/X13-tree-extension.md) after P3b. P1 can advance against its
+[X13 Tree](tasks/done/X13-tree-extension.md) after P3b. P1 can advance against its
 own files during this rollout. List uses Button for its detail action, so a
 P1 Button change requires a List check on the latest integration candidate.
 The [approved contract](../extension-contract.md) sets the tiers and

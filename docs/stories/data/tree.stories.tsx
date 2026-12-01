@@ -1,4 +1,5 @@
 import * as React from "react"
+import { ContractWorkspaceTree } from "../../src/demos/tree"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useArgs, useState as useStoryState } from "storybook/preview-api"
 import { fn } from "storybook/test"
@@ -60,6 +61,7 @@ export const Empty: Story = { args: { empty: true, noDataText: "No files availab
 export const NoSeparators: Story = { args: { separators: "none" } }
 export const CustomTexts: Story = { args: { expandText: "Show folder contents", collapseText: "Hide folder contents", deleteText: "Remove file" } }
 export const RTL: Story = { globals: { dir: "rtl" } }
+export const StyledControlled: Story = { render: () => <ContractWorkspaceTree /> }
 export const LazyLoading: Story = { render: function LazyFiles() {
   const [files, setFiles] = React.useState<string[]>([])
   return <Tree aria-label="Lazy files"><TreeItem value="pictures" text="Pictures" icon={folder} hasChildren onExpandedChange={(expanded) => { if (expanded && !files.length) setFiles(["Beach.jpg", "City.jpg"]) }}>{files.map((name) => <TreeItem key={name} value={name} text={name} icon={documentIcon} />)}</TreeItem></Tree>
@@ -89,7 +91,32 @@ function S2DocsPage() {
     "key": "DELETE"
   }
 ]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
+  return <><DocsPage />
+    <section aria-labelledby="tree-customise-heading">
+      <h2 id="tree-customise-heading">Customise</h2>
+      <p>The <code>classNames</code> maps and new part selectors are experimental for one registry release.
+        Keep <code>className</code> on the root. Upgrade a toggle selector with
+        <code>{' classNames={{ toggle: "my-toggle" }}'}</code> on <code>TreeItem</code>.
+        Use <code>TreeItemCustom.content</code> for application content inside the owned node row.</p>
+      <table><thead><tr><th>Part or state</th><th>Targets</th></tr></thead><tbody>
+        <tr><th>TreeSlot</th><td>root, container, scroll, tree, header, footer, empty, emptyText</td></tr>
+        <tr><th>Shared item keys</th><td>root, wrapper, row, group, toggleBox, toggle, toggleIcon, selection, deleteButton, highlight, content, icon</td></tr>
+        <tr><th>TreeItemSlot</th><td>Shared item keys plus text, title, additionalText</td></tr>
+        <tr><th>TreeItemCustomSlot</th><td>Shared item keys plus customContent</td></tr>
+        <tr><th>State</th><td>The root exposes data-selection-mode and data-separators. Nodes expose data-level,
+          data-expanded, data-item-type, data-selected and data-disabled. The row exposes data-highlight, and
+          additional text and the selection indicator expose data-state.</td></tr>
+      </tbody></table>
+      <p>Names and descriptions land on the inner tree. The outer div owns the root ref and ID. Item native props
+        reach the focusable treeitem, which owns expansion, selection, position, level and its group relation.
+        Icons keep their Icon slot and expose <code>data-tree-part</code>. Selection keeps the shared List part selectors.</p>
+      <p>Use <code>value</code> and <code>onValueChange</code> to control selection, and <code>expanded</code> and
+        <code>onExpandedChange</code> to control a node. The default variants use <code>defaultValue</code> and
+        <code>defaultExpanded</code>. Supply locale text via the provider or <code>texts</code>.
+        Existing individual text props take precedence. The physical Left and Right arrow keys follow SAP in RTL.</p>
+    </section>
+    <section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section>
+  </>
 }
 
 export const AccessibleDescription: Story = { render: () => <Tree aria-label="Files" aria-description="Browse company documents"><TreeItem value="docs" text="Documents" aria-label="Documents collection" aria-haspopup="dialog" /></Tree> }

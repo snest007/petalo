@@ -9,7 +9,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
 | P (accessibility and localization parity) | P1, P2, P4–P6 | [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. Other P cards follow the Calendar chain. |
-| X (extension rollout) | X13 and remaining candidates | [X12 List](returns/done/X12.md) is complete. [X13 Tree](tasks/X13-tree-extension.md) follows. |
+| X (extension rollout) | Remaining candidates | [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
 | A–D, F–G | — | Complete. E9 was cancelled. |
@@ -128,7 +128,7 @@ scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
 - [x] [X12 List](tasks/done/X12-list-extension.md) — M (after P3b)
-- [ ] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
+- [x] [X13 Tree](tasks/done/X13-tree-extension.md) — M (after P3b and X12)
 
 <details>
 <summary>Extension rollout candidates X1–X40</summary>
