@@ -7,6 +7,7 @@ import { allowedDifferences, compareCase, pageAX, writeComparisonReport } from "
 const datePickerPopupInputs = new Map([
   ["date-picker-popover", "date-picker-value"],
   ["date-picker-popover-negative", "date-picker-negative"],
+  ["date-time-picker-popover", "date-time-picker-value"],
 ])
 
 for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessibility trees ${direction}`, async ({ browser }) => {
@@ -45,6 +46,8 @@ for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessi
           // popover shell. Open the owning DatePicker on both sides for AX.
           const reactPopup = await browser.newPage(), nativePopup = await browser.newPage()
           try {
+            const dateTime = id === "date-time-picker-popover"
+            const name = dateTime ? "Choose Date and Time for Date and time" : "Enter date for Date"
             await Promise.all([reactPopup, nativePopup].map(async (page, index) => {
               const native = index === 1
               await page.clock.setFixedTime(treeBaselineDate)
@@ -52,7 +55,7 @@ for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessi
               await page.waitForSelector("html[data-ready=true]")
               const fixture = page.locator(`[data-fixture="${popupInput}"]`)
               await fixture.getByRole("textbox").press("F4")
-              const dialog = page.getByRole("dialog", { name: "Enter date for Date", exact: true })
+              const dialog = page.getByRole("dialog", { name, exact: true })
               await expect(dialog).toBeVisible()
               await expect((native ? fixture : dialog).getByRole("gridcell", { selected: true })).toBeFocused()
               if (native) {
@@ -62,6 +65,10 @@ for (const direction of ["ltr", "rtl"] as const) test(`all Web Component accessi
               } else {
                 await expect(dialog).not.toHaveAttribute("aria-modal")
                 await expect(dialog).toHaveAttribute("tabindex", "-1")
+              }
+              if (dateTime) {
+                const footer = native ? dialog.getByRole("contentinfo") : dialog.locator('.fiori-dt-picker-footer[role="group"]')
+                await expect(footer).toMatchAriaSnapshot(`- ${native ? "contentinfo" : "group"}:\n  - button "OK"\n  - button "Cancel"`)
               }
               if (popupInput === "date-picker-negative") {
                 const header = native ? dialog.getByRole("banner") : dialog.locator('header[role="group"]')

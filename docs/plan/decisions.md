@@ -18,7 +18,7 @@ decision for the two records.
 ## 2026-12-01 — Split range and date-time picker parity into P2a2
 
 The owner approved moving DateRangePicker and DateTimePicker from P2a to
-[P2a2](tasks/P2a2-parity-range-datetime-pickers.md) after P2a exceeded size L.
+[P2a2](tasks/done/P2a2-parity-range-datetime-pickers.md) after P2a exceeded size L.
 P2a retains Calendar and DatePicker. The two components transfer with all
 1,007 existing tree records, audit counts and fingerprints. H6 still
 follows parity for every picker it changes. Both cards must merge first.

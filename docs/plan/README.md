@@ -7,8 +7,8 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (new components) | H6, H6b, H6c | The Calendar chain follows P2a2. |
-| P (accessibility and localization parity) | P1–P6, P2a2 | **Next: [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md)**, then H6 → H6b → H6c. The other P cards follow new component work. |
+| H (new components) | H6, H6b, H6c | **Next: [H6 Calendar extension points](tasks/H6-calendar-extension-points.md)**, then H6b → H6c. |
+| P (accessibility and localization parity) | P1–P6 | The remaining P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | E13 and E13b completed and merged locally. |
@@ -109,7 +109,7 @@ Register Wave H components under the P group for their demo category. Apply
 
 - [ ] [P1 Actions and text/choice fields](tasks/P1-parity-actions-fields.md) — L (after E4, E5)
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
-- [ ] [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
+- [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [ ] [P3 Data (incl. custom-content announcements)](tasks/P3-parity-data.md) — L (after E4, E5)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)

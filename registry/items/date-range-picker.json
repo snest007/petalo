@@ -1,6 +1,7 @@
 {
   "title": "DateRangePicker",
   "description": "Fiori date range picker: a start - end field with a range-selecting calendar.",
+  "dependencies": ["react-dom"],
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/input",

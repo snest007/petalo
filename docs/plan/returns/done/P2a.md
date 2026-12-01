@@ -708,5 +708,5 @@ All runs had zero failures, flakes or skips. This integration used no
 additional full-suite runs or CI pushes. Local logs are under
 `.integration/integrate-p2a/` in the reviewer worktree.
 
-The [P2a2 card](../../tasks/P2a2-parity-range-datetime-pickers.md) owns
+The [P2a2 card](../../tasks/done/P2a2-parity-range-datetime-pickers.md) owns
 DateRangePicker and DateTimePicker. Both parity cards precede H6.

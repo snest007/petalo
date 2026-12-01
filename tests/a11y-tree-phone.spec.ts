@@ -76,35 +76,44 @@ function outsideDialog(nodes: PhoneAXNode[]): PhoneAXNode[] {
   })
 }
 
-async function verifyDatePickerPhonePage(ours: Page, reference: Page, id: string, outputPath: string) {
+async function verifyDateFieldPhonePage(ours: Page, reference: Page, id: string, outputPath: string) {
   const [reactBody, nativeBody] = await Promise.all([captureAX(ours, "body"), captureAX(reference, "body")])
   writeFileSync(outputPath, JSON.stringify({ ours: reactBody, ui5: nativeBody }, null, 2) + "\n")
+  const range = id.startsWith("date-range-picker-")
+  const dateTime = id.startsWith("date-time-picker-")
+  const component = dateTime ? "date-time-picker" : range ? "date-range-picker" : "date-picker"
+  const value = dateTime ? "Nov 13, 2026, 10:15:30 AM" : range ? "Nov 13, 2026 - Nov 17, 2026" : "Nov 13, 2026"
+  const description = dateTime ? "Date Time Input" : range ? "Date Range Input" : "Date Input"
   const name = id === "date-picker-phone-default-title" ? "" : "Appointment"
-  const dialogName = name ? `Enter date for ${name}` : "Enter date for"
-  const negative = id === "date-picker-phone-negative"
+  const dialogPrefix = dateTime ? "Choose Date and Time for" : range ? "Choose Date Range for" : "Enter date for"
+  const dialogName = name ? `${dialogPrefix} ${name}` : dialogPrefix
+  const negative = id.endsWith("-negative")
   for (const [index, page] of [ours, reference].entries()) {
     const dialog = page.getByRole("dialog", { name: dialogName, exact: true })
     await expect(dialog).toHaveAttribute("aria-modal", "true")
-    await expect(page.getByRole("button", { name: "Previous Month", exact: true })).toBeFocused()
+    const focusedControl = dateTime
+      ? (index ? page.locator("#date-time-picker-phone-demo") : dialog).getByRole("option", { name: id.endsWith("-time") ? "Time" : "Date", exact: true })
+      : page.getByRole("button", { name: "Previous Month", exact: true })
+    await expect(focusedControl).toBeFocused()
     if (index) await expect(dialog).not.toHaveAttribute("tabindex")
     else await expect(dialog).toHaveAttribute("tabindex", "-1")
   }
 
-  // The modal hides the background in Petalo. UI5 leaves the DatePicker
+  // The modal hides the background in Petalo. UI5 leaves the date
   // field and opener in the body tree behind PopupTemplate's block layer.
   expect(reactBody.snapshot.map(node => node.role)).toEqual(["dialog"])
   expect(outsideDialog(reactBody.ax as PhoneAXNode[])).toEqual([])
-  const input = ours.locator('#date-picker-phone-demo input[data-slot="date-picker"]')
-  const opener = ours.locator('#date-picker-phone-demo [data-slot="picker-field-icon"]')
-  await expect(input).toHaveValue("Nov 13, 2026")
+  const input = ours.locator(`#${component}-phone-demo input[data-slot="${component}"]`)
+  const opener = ours.locator(`#${component}-phone-demo [data-slot="picker-field-icon"]`)
+  await expect(input).toHaveValue(value)
   await expect(input).toHaveAttribute("aria-haspopup", "grid")
-  await expect(input).toHaveAttribute("aria-roledescription", "Date Input")
+  await expect(input).toHaveAttribute("aria-roledescription", description)
   if (name) await expect(input).toHaveAttribute("aria-label", name)
   else await expect(input).not.toHaveAttribute("aria-label")
   if (negative) {
     await expect(input).toHaveAttribute("aria-invalid", "true")
-    await expect(input).toHaveAttribute("aria-describedby", "date-picker-phone-field-state-description")
-    await expect(ours.locator("#date-picker-phone-field-state-description")).toHaveText("Value State Error")
+    await expect(input).toHaveAttribute("aria-describedby", `${component}-phone-field-state-description`)
+    await expect(ours.locator(`#${component}-phone-field-state-description`)).toHaveText("Value State Error")
   } else {
     await expect(input).not.toHaveAttribute("aria-invalid")
     await expect(input).not.toHaveAttribute("aria-describedby")
@@ -117,7 +126,7 @@ async function verifyDatePickerPhonePage(ours: Page, reference: Page, id: string
   expect(nativeBody.snapshot.slice(0, -1)).toEqual([
     emptyAlert,
     emptyAlert,
-    { role: "textbox", ...(name ? { name } : {}), states: negative ? ["[invalid]"] : [], text: "Nov 13, 2026", children: [] },
+    { role: "textbox", ...(name ? { name } : {}), states: negative ? ["[invalid]"] : [], text: value, children: [] },
     { role: "button", name: "Close Picker", states: [], children: [] },
     ...(negative ? [{ role: "text", states: [], text: "Value State Error", children: [] }] : []),
   ])
@@ -126,10 +135,10 @@ async function verifyDatePickerPhonePage(ours: Page, reference: Page, id: string
       role: "alert", name: "", properties: { atomic: true, live, relevant: "additions text" }, children: [],
     })),
     {
-      role: "textbox", name, value: "Nov 13, 2026",
+      role: "textbox", name, value,
       properties: {
         editable: "plaintext", focusable: true, hasPopup: "grid", invalid: negative ? "true" : "false",
-        multiline: false, readonly: false, required: false, roledescription: "Date Input", settable: true,
+        multiline: false, readonly: false, required: false, roledescription: description, settable: true,
         ...(negative ? { describedby: [{ text: "Value State Error", valid: true }] } : {}),
       },
       ...(negative ? { description: "Value State Error" } : {}),
@@ -216,13 +225,13 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
       }
     }
     stage = "tree comparison"
-    const datePicker = /^date-picker-phone(?:-default-title|-negative)?$/.test(id)
-    if (datePicker) {
-      await verifyDatePickerPhonePage(ours, reference, id, testInfo.outputPath("date-picker-body-tree.json"))
+    const dateField = /^(?:date-picker-phone(?:-default-title|-negative)?|date-range-picker-phone(?:-negative)?|date-time-picker-phone(?:-negative|-time)?)$/.test(id)
+    if (dateField) {
+      await verifyDateFieldPhonePage(ours, reference, id, testInfo.outputPath("date-picker-body-tree.json"))
     }
-    // Compare the active dialog on both sides. In the DatePicker body capture,
+    // Compare the active dialog on both sides. In the date-picker body captures,
     // SAP's page alert and Petalo's dialog occupy the first semantic positions.
-    const selector = datePicker ? '[role="dialog"]:visible' : id.startsWith("input-suggestions-phone") ? '[role="dialog"]' : "body"
+    const selector = dateField ? '[role="dialog"]:visible' : id.startsWith("input-suggestions-phone") ? '[role="dialog"]' : "body"
     const differences = await compareCase(ours, reference, id, `phone/ltr/${id}`, allowed[id], selector)
     expect(differences.length, `${differences.length} difference lines; full capture: test-results/a11y-tree-report.json\n${differences.slice(0, 20).join("\n")}`).toBe(0)
   } catch (error) {

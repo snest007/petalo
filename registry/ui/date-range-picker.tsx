@@ -3,6 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { normalizeLocaleDigits } from "@/lib/fiori-numbers"
 import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 
@@ -11,8 +12,13 @@ import { appointment2 } from "@/lib/fiori-icons"
 import { useIsPhone } from "@/lib/use-is-phone"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { Calendar, type CalendarLabels, type SpecialDate } from "@/components/ui/calendar"
-import { formatPickerDate, parsePickerDate, usePickerState } from "@/components/ui/date-picker"
+import {
+  Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement,
+  type CalendarLabels, type SpecialDate,
+} from "@/components/ui/calendar"
+import {
+  formatPickerDate, parsePickerDate, useDatePickerAnnouncementTarget, useDatePickerFieldName, usePickerState,
+} from "@/components/ui/date-picker"
 import type { ValueState } from "@/components/ui/input"
 import { examplePlaceholder, PickerField } from "@/components/ui/picker-field"
 
@@ -24,7 +30,7 @@ import { examplePlaceholder, PickerField } from "@/components/ui/picker-field"
 // Gregorian calendar only.
 
 /**
- * @accessibility Native aria-label / aria-labelledby / aria-describedby land on the input. pickerLabel names the popup; calendarLabels and the icon/footer label props override names.
+ * @accessibility Native aria-label / aria-labelledby / aria-description / aria-describedby land on the input, and id connects a Label. pickerLabel names the popup; calendarLabels and the icon/footer label props override names.
  * @accessibility F4 or Alt+Down/Up opens; Escape closes and restores input focus. Calendar selection requires start and end; PageUp/Down changes the endpoint under the caret, Shift changes month, Ctrl/Cmd+Shift changes year.
  */
 type DateRangePickerProps = Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "min" | "max"> & {
@@ -100,7 +106,7 @@ function DateRangePicker({
   const locale = localized ? resolvedLocale : "en-US"
   // UI5 DateFormat formats Gregorian fields with Latin digits; translations retain the original locale.
   const dateLocale = new Intl.Locale(locale, { calendar: "gregory", numberingSystem: "latn" }).toString()
-  const fieldTexts = useFioriTexts(defaultDateRangePickerTexts, defaultDateRangePickerTextsKeys, texts, localeProp)
+  const fieldTexts = useFioriTexts<typeof defaultDateRangePickerTexts>(defaultDateRangePickerTexts, defaultDateRangePickerTextsKeys, texts, localeProp)
   const submitLabel = submitLabelProp ?? t("CALENDAR_FOOTER_OK_BUTTON", "OK") // UI5 CALENDAR_FOOTER_OK_BUTTON
   const cancelLabel = cancelLabelProp ?? t("CALENDAR_FOOTER_CANCEL_BUTTON", "Cancel") // UI5 CALENDAR_FOOTER_CANCEL_BUTTON
 
@@ -132,6 +138,10 @@ function DateRangePicker({
   const dates = validate(s.text) ?? []
   const build = (ds: Date[]) => ds.map((d) => formatPickerDate(d, pattern, dateLocale)).join(` ${delimiter} `)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const open = s.open && !props.disabled && !props.readOnly
+  const accessibleFieldName = useDatePickerFieldName(inputRef, open, props["aria-label"])
+  const { announce, region } = useCalendarSelectionAnnouncement(props.id)
+  const announcementTarget = useDatePickerAnnouncementTarget(inputRef, open && !phone)
   const validityDates = split(s.text).map(text => parsePickerDate(normalizeLocaleDigits(text, locale), pattern, dateLocale, "date"))
   const parsedForValidity = validityDates.length && validityDates.every(Boolean) ? validityDates as Date[] : null
   const formValidityMessage = !s.text ? (props.required ? fieldTexts.valueMissing(pattern) : "") : !parsedForValidity ? fieldTexts.invalidFormat(pattern) : minDate && parsedForValidity.some(date => dayKey(date) < dayKey(minDate)) ? fieldTexts.rangeUnderflow(formatPickerDate(minDate, pattern, dateLocale)) : maxDate && parsedForValidity.some(date => dayKey(date) > dayKey(maxDate)) ? fieldTexts.rangeOverflow(formatPickerDate(maxDate, pattern, dateLocale)) : ""
@@ -157,7 +167,7 @@ function DateRangePicker({
   const year = new Date().getFullYear()
   const example = build([new Date(year, 11, 24), new Date(year, 11, 31)])
 
-  return (
+  const field = (
     <PickerField
       data-slot="date-range-picker"
       inputRef={inputRef}
@@ -172,14 +182,37 @@ function DateRangePicker({
       onOpenChange={s.setOpen}
       valueState={s.valueState}
       valueStateMessage={valueStateMessage}
+      valueStateDescriptionType={s.valueState === "none" ? undefined : fieldTexts[`${s.valueState}Type`]}
       icon={appointment2}
+      // DateRangePickerTemplate.js uses DatePickerInputTemplate.js and
+      // DatePicker.js:_iconMode for the decorative desktop icon.
+      decorativeDesktopIcon
       openIconLabel={openIconLabel ?? t("DATEPICKER_OPEN_ICON_TITLE", "Open Picker")}
       closeIconLabel={closeIconLabel ?? t("DATEPICKER_OPEN_ICON_TITLE_OPENED", "Close Picker")}
       roleDescription={fieldTexts.roleDescription}
-      pickerLabel={pickerLabel ?? fieldTexts.pickerLabel(props["aria-label"] ?? "")}
-      phoneHeaderText={phoneHeaderText ?? (localized || hasProvider || texts ? props["aria-label"] ?? fieldTexts.phoneHeaderText : undefined)}
-      phoneFooter={phone ? <div className="fiori-dt-picker-footer"><Button variant="emphasized" className="fiori-dt-picker-ok" disabled={dates.length < 2} onClick={() => { if (dates.length > 1) onConfirm?.(s.value, dates[0], dates[1]); s.setOpen(false) }}>{submitLabel}</Button><Button variant="transparent" onClick={() => s.setOpen(false)}>{cancelLabel}</Button></div> : undefined}
-      placeholder={placeholder ?? examplePlaceholder(example, fieldTexts.placeholderPrefix)}
+      pickerLabel={pickerLabel ?? fieldTexts.pickerLabel(accessibleFieldName)}
+      phoneHeaderText={phoneHeaderText ?? (accessibleFieldName || fieldTexts.phoneHeaderText)}
+      phoneRegionLabels={{ header: fieldTexts.phoneHeaderRegion, content: fieldTexts.phoneContentRegion, footer: fieldTexts.phoneFooterRegion }}
+      // DatePickerPopoverTemplate.js places desktop validation in the header.
+      // Group its contents so the application banner stays unique.
+      desktopValueStateHeader
+      // DateRangePickerTemplate.js requests the Calendar focus target. The
+      // phone Dialog falls back to the first tabbable control across shadow roots.
+      phoneFocusFirst
+      phoneFooter={phone ? (
+        <div className="fiori-dt-picker-footer">
+          <Button variant="emphasized" className="fiori-dt-picker-ok" disabled={dates.length < 2}
+            texts={{ emphasized: fieldTexts.submitDescription }}
+            onClick={() => {
+              if (dates.length > 1) onConfirm?.(s.value, dates[0], dates[1])
+              s.setOpen(false)
+            }}
+          >{submitLabel}</Button>
+          <Button variant="transparent" onClick={() => s.setOpen(false)}>{cancelLabel}</Button>
+        </div>
+      ) : undefined}
+      // DateTimeInput.js:_placeholder hides even the range hint once a date is present.
+      placeholder={s.text ? undefined : placeholder ?? examplePlaceholder(example, fieldTexts.placeholderPrefix)}
       onPickerKeyDown={(e, inPopover) => {
         if (inPopover || s.open || (e.key !== "PageUp" && e.key !== "PageDown")) return
         const ctrl = e.ctrlKey || e.metaKey
@@ -205,7 +238,7 @@ function DateRangePicker({
     >
       {s.open && (
         <Calendar
-          autoFocus
+          autoFocus={!phone}
           selectionMode="range"
           locale={locale}
           minDate={minDate}
@@ -227,19 +260,33 @@ function DateRangePicker({
       )}
     </PickerField>
   )
+  return (
+    <CalendarSelectionAnnouncementContext.Provider value={phone ? null : { announceOutsideCalendar: announce }}>
+      {field}
+      {!phone && announcementTarget && createPortal(region, announcementTarget)}
+    </CalendarSelectionAnnouncementContext.Provider>
+  )
 }
 
 export { DateRangePicker, type DateRangePickerProps, type DateRangePickerTexts }
 
-type DateRangePickerTexts = { roleDescription: string; pickerLabel: (name: string) => string; phoneHeaderText: string; placeholderPrefix: string; invalidFormat: (pattern: string) => string; valueMissing: (pattern: string) => string; rangeUnderflow: (minimum: string) => string; rangeOverflow: (maximum: string) => string }
-const defaultDateRangePickerTexts: DateRangePickerTexts = {
+type DateRangePickerTexts = { roleDescription: string; pickerLabel: (name: string) => string; phoneHeaderText: string; placeholderPrefix: string; invalidFormat: (pattern: string) => string; valueMissing: (pattern: string) => string; rangeUnderflow: (minimum: string) => string; rangeOverflow: (maximum: string) => string; negativeType?: string; criticalType?: string; positiveType?: string; informationType?: string; phoneHeaderRegion?: string; phoneContentRegion?: string; phoneFooterRegion?: string; submitDescription?: string }
+const defaultDateRangePickerTexts = {
   roleDescription: "Date Range Input", // UI5 DATERANGE_DESCRIPTION
-  pickerLabel: (_name) => "Choose Date Range", // UI5 DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME; retain pre-E5 English default without a provider.
+  pickerLabel: (name) => `Choose Date Range for ${name}`.trimEnd(), // UI5 DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME
   phoneHeaderText: "Enter date", // UI5 DATEPICKER_MOBILE_HEADER_TITLE
+  phoneHeaderRegion: "Header", // UI5 DIALOG_HEADER_ARIA_LABEL
+  phoneContentRegion: "Content", // UI5 DIALOG_CONTENT_ARIA_LABEL
+  phoneFooterRegion: "Footer", // UI5 DIALOG_FOOTER_ARIA_LABEL
+  submitDescription: "Default Action", // UI5 Button.js:ariaDescriptionText, BUTTON_ARIA_TYPE_EMPHASIZED
   placeholderPrefix: "e.g.", // UI5 DATETIME_COMPONENTS_PLACEHOLDER_PREFIX
   invalidFormat: (pattern) => "This format is not supported. Enter the date in the following format: {0} - {0}.".replaceAll("{0}", pattern), // UI5 DATERANGE_PATTERN_MISMATCH
   valueMissing: (pattern) => "Enter the date range in the following format: {0} - {0}.".replaceAll("{0}", pattern), // UI5 DATERANGE_VALUE_MISSING
   rangeUnderflow: (minimum) => "Enter a value higher than the minimum value of {0}.".replaceAll("{0}", minimum), // UI5 DATERANGE_UNDERFLOW
   rangeOverflow: (maximum) => "Enter a value lower than the maximum value of {0}.".replaceAll("{0}", maximum), // UI5 DATERANGE_OVERFLOW
-}
-const defaultDateRangePickerTextsKeys = { roleDescription: "DATERANGE_DESCRIPTION", pickerLabel: "DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME", phoneHeaderText: "DATEPICKER_MOBILE_HEADER_TITLE", placeholderPrefix: "DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", invalidFormat: "DATERANGE_PATTERN_MISMATCH", valueMissing: "DATERANGE_VALUE_MISSING", rangeUnderflow: "DATERANGE_UNDERFLOW", rangeOverflow: "DATERANGE_OVERFLOW" } as const
+  negativeType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
+  criticalType: "Value State Warning", // UI5 VALUE_STATE_TYPE_WARNING
+  positiveType: "Value State Success", // UI5 VALUE_STATE_TYPE_SUCCESS
+  informationType: "Value State Information", // UI5 VALUE_STATE_TYPE_INFORMATION
+} satisfies DateRangePickerTexts
+const defaultDateRangePickerTextsKeys = { roleDescription: "DATERANGE_DESCRIPTION", pickerLabel: "DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME", phoneHeaderText: "DATEPICKER_MOBILE_HEADER_TITLE", phoneHeaderRegion: "DIALOG_HEADER_ARIA_LABEL", phoneContentRegion: "DIALOG_CONTENT_ARIA_LABEL", phoneFooterRegion: "DIALOG_FOOTER_ARIA_LABEL", submitDescription: "BUTTON_ARIA_TYPE_EMPHASIZED", placeholderPrefix: "DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", invalidFormat: "DATERANGE_PATTERN_MISMATCH", valueMissing: "DATERANGE_VALUE_MISSING", rangeUnderflow: "DATERANGE_UNDERFLOW", rangeOverflow: "DATERANGE_OVERFLOW", negativeType: "VALUE_STATE_TYPE_ERROR", criticalType: "VALUE_STATE_TYPE_WARNING", positiveType: "VALUE_STATE_TYPE_SUCCESS", informationType: "VALUE_STATE_TYPE_INFORMATION" } as const

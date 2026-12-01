@@ -15,7 +15,7 @@ const meta = {
   argTypes: {
     ...base.argTypes,
     value: { control: "text" }, defaultValue: { control: false }, formatPattern: { control: "text" }, locale: { control: "text" }, placeholder: { control: "text" },
-    valueState: { control: "select", options: ["none", "negative", "critical", "positive", "information"] }, valueStateMessage: { control: "text" },
+    valueState: { control: "select", options: ["none", "negative", "critical", "positive", "information"] }, valueStateMessage: { control: "text" }, texts: { control: false },
     disabled: { control: "boolean" }, readOnly: { control: "boolean" }, required: { control: "boolean" }, open: { control: "boolean" }, defaultOpen: { control: false },
     cancelLabel: { control: "text" }, openIconLabel: { control: "text" }, closeIconLabel: { control: "text" }, pickerLabel: { control: "text" }, phoneHeaderText: { control: "text" },
     calendarLabels: { control: false }, specialDates: { control: false }, hideWeekNumbers: { control: "boolean" }, firstDayOfWeek: { control: "select", options: [0, 1, 2, 3, 4, 5, 6] }, minDate: { control: false }, maxDate: { control: false }, clockLabels: { control: false }, submitLabel: { control: "text" }, dateLabel: { control: "text" }, timeLabel: { control: "text" },
@@ -44,7 +44,7 @@ export const Required: Story = { args: { required: true } }
 export const InvalidText: Story = { args: { value: "Invalid entry" } }
 export const Open: Story = { args: { open: true }, parameters: { docs: { story: { inline: false, height: "560px" } } } }
 export const OpenNegative: Story = { args: { open: true, valueState: "negative" }, parameters: { docs: { story: { inline: false, height: "600px" } } } }
-export const CustomTexts: Story = { args: { openIconLabel: "Choose a delivery slot", closeIconLabel: "Close delivery selection", pickerLabel: "Delivery selection", valueStateMessage: "Choose an available delivery slot.", calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" }, submitLabel: "Use this time", cancelLabel: "Keep current time", clockLabels: { hours: "Start hour", minutes: "Start minute", seconds: "Start second", clockDial: "Start time dial" } } }
+export const CustomTexts: Story = { args: { openIconLabel: "Choose a delivery slot", closeIconLabel: "Close delivery selection", pickerLabel: "Delivery selection", texts: { submitDescription: "Confirms delivery date and time" }, valueStateMessage: "Choose an available delivery slot.", calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" }, submitLabel: "Use this time", cancelLabel: "Keep current time", clockLabels: { hours: "Start hour", minutes: "Start minute", seconds: "Start second", clockDial: "Start time dial" } } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const LabelledField: Story = { render: function LabelledPicker() {
   const id = React.useId()
@@ -226,16 +226,16 @@ function S2DocsPage() {
   },
   {
     "prop": "pickerLabel",
-    "text": "Choose Date and Time",
-    "key": "Application text; no identical UI5 2.28 default"
+    "text": "Choose Date and Time for {0}",
+    "key": "DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME"
   },
   {
     "prop": "phoneHeaderText",
-    "text": "Input aria-label prop; otherwise \"Enter date\"",
+    "text": "Resolved input name, or \"Enter date\"",
     "key": "DATEPICKER_MOBILE_HEADER_TITLE (phone fallback in PickerField)"
   }
 ]
-  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API. phoneHeaderText wins over the literal input aria-label prop. The phone title does not fall back to pickerLabel or aria-labelledby.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
+  return <><DocsPage /><section aria-label="Localization text keys"><h2>Localization text keys</h2><p>Override these props to translate built-in labels and announcements. English defaults below describe the current component API. The phone title uses phoneHeaderText, then the resolved input name, then the default title.</p><table><thead><tr><th>Text prop / key</th><th>UI5 reference key</th><th>English default</th></tr></thead><tbody>{textKeys.map((text) => <tr key={text.prop}><td><code>{text.prop}</code></td><td>{text.key}</td><td>{text.text}</td></tr>)}</tbody></table></section></>
 }
 
 export const German: Story = { globals: { locale: "de" }, args: { value: "", formatPattern: "medium" } }

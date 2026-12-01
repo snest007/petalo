@@ -68,6 +68,9 @@ type SegmentedButtonProps =
 
 // Mirrors ui5-segmented-button: a listbox of options with one tab stop. Arrow keys / Home / End move
 // focus without wrapping, Space or Enter select. In single mode the selected item can't be deselected.
+/** @internal DateTimePicker shares the native Popup invisible-message outlet. */
+const SegmentedButtonAnnouncementContext = React.createContext<((text: string) => void) | null>(null)
+
 function SegmentedButton({ className, selectionMode = "single", itemsFitContent, children, style, value, defaultValue, onValueChange, dir, ref, texts, disabled, ...props }: SegmentedButtonProps) {
   const owner = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => owner.current!, [])
@@ -150,6 +153,7 @@ function SegmentedButton({ className, selectionMode = "single", itemsFitContent,
     completeActivation()
   }
 
+  const announceInPicker = React.useContext(SegmentedButtonAnnouncementContext)
   const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
   const announcementTimers = React.useRef(new Set<ReturnType<typeof setTimeout>>())
   React.useEffect(() => () => { announcementTimers.current.forEach(clearTimeout) }, [])
@@ -161,6 +165,7 @@ function SegmentedButton({ className, selectionMode = "single", itemsFitContent,
     // rejected/reverted selection and multiple deselection cannot be announced.
     if (completedActivation && selected.includes(completedActivation.value)) {
       const text = t.selected
+      if (announceInPicker) { announceInPicker(text); return }
       setAnnouncement(previous => ({ text, sequence: previous.sequence + 1 }))
       // UI5 util/InvisibleMessage.js/announce clears matching text after 3000 ms,
       // including repeated identical messages; different newer text survives.
@@ -170,7 +175,7 @@ function SegmentedButton({ className, selectionMode = "single", itemsFitContent,
       }, 3000)
       announcementTimers.current.add(timer)
     }
-  }, [completedActivation])
+  }, [completedActivation, announceInPicker])
 
   const itemValues = visibleItems.map((item) => item.value)
 
@@ -190,7 +195,7 @@ function SegmentedButton({ className, selectionMode = "single", itemsFitContent,
       {/* SegmentedButton.js:_selectItem announces LIST_ITEM_SELECTED assertively only
           when the activated item is selected. UI5's shared InvisibleMessage lives
           outside the listbox, so this region must not become a listbox child. */}
-      {portalTarget && createPortal(<span data-slot="segmented-button-announcement" data-owner={props.id ?? props["aria-label"]} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>, portalTarget)}
+      {!announceInPicker && portalTarget && createPortal(<span data-slot="segmented-button-announcement" data-owner={props.id ?? props["aria-label"]} className="sr-only" role="alert" aria-live="assertive" aria-atomic="true"><span key={announcement.sequence}>{announcement.text}</span></span>, portalTarget)}
     </SegmentedButtonContext.Provider>
   )
 }
@@ -303,4 +308,4 @@ function SegmentedButtonItem({ className, icon, children, value, asChild, texts,
   )
 }
 
-export { SegmentedButton, SegmentedButtonItem, type SegmentedButtonProps, type SegmentedButtonItemProps, type SegmentedButtonTexts }
+export { SegmentedButton, SegmentedButtonAnnouncementContext, SegmentedButtonItem, type SegmentedButtonProps, type SegmentedButtonItemProps, type SegmentedButtonTexts }

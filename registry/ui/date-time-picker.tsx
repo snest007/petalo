@@ -3,17 +3,23 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { normalizeLocaleDigits } from "@/lib/fiori-numbers"
 import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 
 import { dayKey, getWeekInfo, modifyDateBy, patternFields, resolvePattern, startOfDay } from "@/lib/fiori-dates"
 import { useIsPhone } from "@/lib/use-is-phone"
-import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
+import { SegmentedButton, SegmentedButtonAnnouncementContext, SegmentedButtonItem } from "@/components/ui/segmented-button"
 import { cn } from "@/lib/utils"
 import { dateTime } from "@/lib/fiori-icons"
 import { Button } from "@/components/ui/button"
-import { Calendar, type CalendarLabels, type SpecialDate } from "@/components/ui/calendar"
-import { formatPickerDate, parsePickerDate, usePickerState } from "@/components/ui/date-picker"
+import {
+  Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement,
+  type CalendarLabels, type SpecialDate,
+} from "@/components/ui/calendar"
+import {
+  formatPickerDate, parsePickerDate, useDatePickerAnnouncementTarget, useDatePickerFieldName, usePickerState,
+} from "@/components/ui/date-picker"
 import type { ValueState } from "@/components/ui/input"
 import { examplePlaceholder, PickerField } from "@/components/ui/picker-field"
 import { TimeSelectionClocks, type TimeSelectionLabels } from "@/components/ui/time-picker"
@@ -25,7 +31,7 @@ import { TimeSelectionClocks, type TimeSelectionLabels } from "@/components/ui/t
 // change the day / month / year and keep the time). Gregorian calendar only.
 
 /**
- * @accessibility Native aria-label / aria-labelledby / aria-describedby land on the input. pickerLabel names the popup; calendarLabels, clockLabels and submitLabel/cancelLabel name its controls.
+ * @accessibility Native aria-label / aria-labelledby / aria-description / aria-describedby land on the input. The id connects an associated label. pickerLabel names the popup; calendarLabels, clockLabels and submitLabel/cancelLabel name its controls.
  * @accessibility F4 or Alt+Down/Up opens. Date and time selections are a draft until OK; Cancel/Escape discards it. Calendar arrows select days; clocks use arrows, PageUp/Down, digits, colon/Space and Enter.
  */
 type DateTimePickerProps = Omit<React.ComponentProps<"input">, "value" | "defaultValue" | "onChange" | "size" | "min" | "max"> & {
@@ -99,7 +105,7 @@ function DateTimePicker({
   const locale = localized ? resolvedLocale : "en-US"
   // UI5 DateFormat formats Gregorian fields with Latin digits; translations retain the original locale.
   const dateLocale = new Intl.Locale(locale, { calendar: "gregory", numberingSystem: "latn" }).toString()
-  const fieldTexts = useFioriTexts(defaultDateTimePickerTexts, defaultDateTimePickerTextsKeys, texts, localeProp)
+  const fieldTexts = useFioriTexts<typeof defaultDateTimePickerTexts>(defaultDateTimePickerTexts, defaultDateTimePickerTextsKeys, texts, localeProp)
   const submitLabel = submitLabelProp ?? t("TIMEPICKER_SUBMIT_BUTTON", "OK") // UI5 TIMEPICKER_SUBMIT_BUTTON
   const cancelLabel = cancelLabelProp ?? t("TIMEPICKER_CANCEL_BUTTON", "Cancel") // UI5 TIMEPICKER_CANCEL_BUTTON
   const dateLabel = dateLabelProp ?? t("DATETIME_PICKER_DATE_BUTTON", "Date") // UI5 DATETIME_PICKER_DATE_BUTTON
@@ -107,6 +113,7 @@ function DateTimePicker({
 
   const phone = useIsPhone()
   const [phoneView, setPhoneView] = React.useState("date")
+  const [focusTimeOnSelect, setFocusTimeOnSelect] = React.useState(false)
   // UI5 falls back to the locale's medium date-time pattern when the pattern has no hours.
   const resolved = resolvePattern(formatPattern, dateLocale, "datetime")
   const pattern = patternFields(resolved).hours ? resolved : resolvePattern("medium", dateLocale, "datetime")
@@ -134,11 +141,35 @@ function DateTimePicker({
     const canonical = s.value && parsePickerDate(normalizeLocaleDigits(s.value, locale), pattern, dateLocale, "datetime")
     if (canonical) lastValid.current = canonical
   })
-  const current = validate(s.text)
+  // The mirrored field text settles in an effect. A controlled value and
+  // open change can arrive together, before the text mirror catches up.
+  const current = validate(s.editing ? s.text : s.value)
   if (current && !phone) lastValid.current = current
-  const [previewDay, setPreviewDay] = React.useState<Date | null>(null)
-  const [previewTime, setPreviewTime] = React.useState<Date>(() => new Date())
+  const [previewDay, setPreviewDay] = React.useState<Date | null>(() => current ? startOfDay(current) : null)
+  const [previewTime, setPreviewTime] = React.useState<Date>(() => current ?? new Date())
   const fieldRef = React.useRef<HTMLInputElement>(null)
+  const open = s.open && !props.disabled && !props.readOnly
+  const [wasOpen, setWasOpen] = React.useState(open)
+  // DateTimePicker.js:_calendarSelectedDates and _timeSelectionValue derive
+  // from the accepted value on open. Seed the draft before mounting focus
+  // targets, including when a consumer changes the controlled open prop.
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) {
+      const base = current ?? lastValid.current
+      setPreviewDay(base ? startOfDay(base) : null)
+      setPreviewTime(base ?? new Date())
+      setPhoneView("date")
+      setFocusTimeOnSelect(false)
+    }
+  }
+  const fieldName = useDatePickerFieldName(fieldRef, open, props["aria-label"])
+  const { announce, region } = useCalendarSelectionAnnouncement(props.id)
+  const desktopTarget = useDatePickerAnnouncementTarget(fieldRef, open && !phone)
+  const [selectionHost, setSelectionHost] = React.useState<HTMLDivElement | null>(null)
+  // Popup.js registers one assertive outlet for the modal. The view toggle,
+  // Calendar and clock period selector announce into that same outlet.
+  const announcementTarget = phone ? selectionHost?.closest<HTMLElement>('[role="dialog"]') : desktopTarget
   const parsedForValidity = parsePickerDate(normalizeLocaleDigits(s.text, locale), pattern, dateLocale, "datetime")
   const formValidityMessage = !s.text ? (props.required ? fieldTexts.valueMissing(pattern) : "") : !parsedForValidity ? fieldTexts.invalidFormat(pattern) : minDate && dayKey(parsedForValidity) < dayKey(minDate) ? fieldTexts.rangeUnderflow(formatPickerDate(minDate, pattern, dateLocale)) : maxDate && dayKey(parsedForValidity) > dayKey(maxDate) ? fieldTexts.rangeOverflow(formatPickerDate(maxDate, pattern, dateLocale)) : ""
   // UI5 DateTimePicker.js/formValidityMessage localizes constraint validation, independently of valueStateMessage.
@@ -154,15 +185,7 @@ function DateTimePicker({
     if (next !== s.value) onValueChange?.(next, d ?? null)
     cachePhoneCanonicalValue()
   }
-  const setOpen = (o: boolean) => {
-    if (o) {
-      setPhoneView("date")
-      const base = validate(s.text) ?? lastValid.current
-      setPreviewDay(base ? startOfDay(base) : null)
-      setPreviewTime(base ?? new Date())
-    }
-    s.setOpen(o)
-  }
+  const setOpen = s.setOpen
   const submit = () => {
     if (!previewDay) return
     const d = new Date(previewDay)
@@ -179,7 +202,7 @@ function DateTimePicker({
   }
   const year = new Date().getFullYear()
 
-  return (
+  const field = (
     <PickerField
       data-slot="date-time-picker"
       inputRef={fieldRef}
@@ -196,13 +219,21 @@ function DateTimePicker({
       onOpenChange={setOpen}
       valueState={s.valueState}
       valueStateMessage={valueStateMessage}
+      valueStateDescriptionType={s.valueState === "none" ? undefined : fieldTexts[`${s.valueState}Type`]}
       icon={dateTime}
+      // DateTimePickerTemplate.js shares the decorative desktop DatePicker icon.
+      decorativeDesktopIcon
       openIconLabel={openIconLabel ?? t("DATEPICKER_OPEN_ICON_TITLE", "Open Picker")}
       closeIconLabel={closeIconLabel ?? t("DATEPICKER_OPEN_ICON_TITLE_OPENED", "Close Picker")}
       roleDescription={fieldTexts.roleDescription}
-      pickerLabel={pickerLabel ?? fieldTexts.pickerLabel(props["aria-label"] ?? "")}
-      phoneHeaderText={phoneHeaderText ?? (localized || hasProvider || texts ? props["aria-label"] ?? fieldTexts.phoneHeaderText : undefined)}
-      placeholder={placeholder ?? examplePlaceholder(formatPickerDate(new Date(year, 11, 31, 23, 59, 59), pattern, dateLocale), fieldTexts.placeholderPrefix)}
+      pickerLabel={pickerLabel ?? fieldTexts.pickerLabel(fieldName)}
+      phoneHeaderText={phoneHeaderText ?? (fieldName || fieldTexts.phoneHeaderText)}
+      phoneRegionLabels={{ header: fieldTexts.phoneHeaderRegion, content: fieldTexts.phoneContentRegion, footer: fieldTexts.phoneFooterRegion }}
+      desktopValueStateHeader
+      // Popup.js:applyFocus falls back to the first enabled control on phone.
+      phoneFocusFirst
+      // DateTimeInput.js:_placeholder suppresses the example for a populated field.
+      placeholder={s.text ? undefined : placeholder ?? examplePlaceholder(formatPickerDate(new Date(year, 11, 31, 23, 59, 59), pattern, dateLocale), fieldTexts.placeholderPrefix)}
       popoverClassName="fiori-date-time-picker-popover"
       onPickerKeyDown={(e, inPopover) => {
         if (inPopover || s.open || (e.key !== "PageUp" && e.key !== "PageDown")) return
@@ -218,8 +249,10 @@ function DateTimePicker({
         commit(formatPickerDate(next, pattern, dateLocale))
       }}
       footer={
-        <div className="fiori-dt-picker-footer">
-          <Button variant="emphasized" className="fiori-dt-picker-ok" disabled={!previewDay} onClick={submit}>
+        // PopoverTemplate.js groups the footer actions. A group preserves the
+        // application's unique contentinfo landmark. Dialog owns the phone region.
+        <div role={phone ? undefined : "group"} className="fiori-dt-picker-footer">
+          <Button variant="emphasized" className="fiori-dt-picker-ok" disabled={!previewDay} texts={{ emphasized: fieldTexts.submitDescription }} onClick={submit}>
             {submitLabel}
           </Button>
           <Button variant="transparent" onClick={() => setOpen(false)}>
@@ -233,7 +266,13 @@ function DateTimePicker({
     >
       {s.open && (
         <DateTimeSelection
-          phone={phone} phoneView={phoneView} onPhoneViewChange={setPhoneView} dateLabel={dateLabel} timeLabel={timeLabel}
+          ref={setSelectionHost}
+          phone={phone} phoneView={phoneView} dateLabel={dateLabel} timeLabel={timeLabel}
+          onPhoneViewChange={(view) => {
+            // DateTimePicker.js:_dateTimeSwitchChange leaves focus on the toggle.
+            setFocusTimeOnSelect(false)
+            setPhoneView(view)
+          }}
           locale={locale}
           pattern={pattern}
           day={previewDay}
@@ -244,6 +283,7 @@ function DateTimePicker({
               // DateTimePicker.js/onSelectedDatesChange: Date-only view has no clocks;
               // fall back to the last committed valid value, or the current time.
               if (phoneView === "date") setPreviewTime(lastValid.current ?? new Date())
+              setFocusTimeOnSelect(true)
               setPhoneView("time")
             }
           }}
@@ -255,10 +295,19 @@ function DateTimePicker({
           specialDates={specialDates}
           calendarLabels={calendarLabels}
           clockLabels={clockLabels}
-          autoFocus
+          autoFocus={!phone}
+          autoFocusTime={focusTimeOnSelect}
         />
       )}
     </PickerField>
+  )
+  return (
+    <CalendarSelectionAnnouncementContext.Provider value={{ announceOutsideCalendar: announce }}>
+      <SegmentedButtonAnnouncementContext.Provider value={announce}>
+        {field}
+        {announcementTarget && createPortal(region, announcementTarget)}
+      </SegmentedButtonAnnouncementContext.Provider>
+    </CalendarSelectionAnnouncementContext.Provider>
   )
 }
 
@@ -280,6 +329,10 @@ type DateTimeSelectionProps = {
   /** Enter in the clocks. */
   onSubmit?: () => void
   autoFocus?: boolean
+  /** Focus Hours when a selected day moves the phone from Date to Time. */
+  autoFocusTime?: boolean
+  /** @internal The picker uses this host to locate the owning dialog outlet. */
+  ref?: React.Ref<HTMLDivElement>
   phone?: boolean
   phoneView?: string
   onPhoneViewChange?: (view: string) => void
@@ -304,6 +357,8 @@ function DateTimeSelection({
   clockLabels,
   onSubmit,
   autoFocus,
+  autoFocusTime,
+  ref,
   phone, phoneView = "date", onPhoneViewChange, dateLabel: dateLabelProp, timeLabel: timeLabelProp,
 }: DateTimeSelectionProps) {
   const { t, locale: resolvedLocale, localized } = useFioriLocale(localeProp)
@@ -327,25 +382,33 @@ function DateTimeSelection({
       />
   return (
     <>{phone && <div data-slot="date-time-toggle" className="fiori-dt-picker-header"><SegmentedButton className="fiori-dt-picker-toggle-button" value={phoneView} onValueChange={onPhoneViewChange} aria-label={`${dateLabel} / ${timeLabel}`}><SegmentedButtonItem value="date">{dateLabel}</SegmentedButtonItem><SegmentedButtonItem data-phone-view="time" value="time">{timeLabel}</SegmentedButtonItem></SegmentedButton></div>}
-    <div data-slot="date-time-selection" className={cn("fiori-dt-picker-content", phone && "fiori-dt-picker-content--phone")}>
+    <div ref={ref} data-slot="date-time-selection" className={cn("fiori-dt-picker-content", phone && "fiori-dt-picker-content--phone")}>
       {phone ? <div hidden={phoneView === "time"}>{calendar}</div> : calendar}
       {!phone && <span className="fiori-dt-picker-separator" />}
-      {(!phone || phoneView === "time") && <TimeSelectionClocks autoFocus={phone && phoneView === "time"} className="fiori-dt-time" value={time} onValueChange={onTimeChange} formatPattern={pattern} locale={locale} onSubmit={onSubmit} labels={clockLabels} />}
+      {(!phone || phoneView === "time") && <TimeSelectionClocks autoFocus={autoFocusTime ?? (phone && phoneView === "time")} className="fiori-dt-time" value={time} onValueChange={onTimeChange} formatPattern={pattern} locale={locale} onSubmit={onSubmit} labels={clockLabels} />}
     </div></>
   )
 }
 
 export { DateTimePicker, DateTimeSelection, type DateTimePickerProps, type DateTimeSelectionProps }
 
-type DateTimePickerTexts = { roleDescription: string; pickerLabel: (name: string) => string; phoneHeaderText: string; placeholderPrefix: string; invalidFormat: (pattern: string) => string; valueMissing: (pattern: string) => string; rangeUnderflow: (minimum: string) => string; rangeOverflow: (maximum: string) => string }
-const defaultDateTimePickerTexts: DateTimePickerTexts = {
+type DateTimePickerTexts = { roleDescription: string; pickerLabel: (name: string) => string; phoneHeaderText: string; placeholderPrefix: string; invalidFormat: (pattern: string) => string; valueMissing: (pattern: string) => string; rangeUnderflow: (minimum: string) => string; rangeOverflow: (maximum: string) => string; negativeType?: string; criticalType?: string; positiveType?: string; informationType?: string; phoneHeaderRegion?: string; phoneContentRegion?: string; phoneFooterRegion?: string; submitDescription?: string }
+const defaultDateTimePickerTexts = {
   roleDescription: "Date Time Input", // UI5 DATETIME_DESCRIPTION
-  pickerLabel: (_name) => "Choose Date and Time", // UI5 DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME; retain pre-E5 English default without a provider.
+  pickerLabel: (name) => `Choose Date and Time for ${name}`.trimEnd(), // UI5 DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME
   phoneHeaderText: "Enter date", // UI5 DATEPICKER_MOBILE_HEADER_TITLE
+  phoneHeaderRegion: "Header", // UI5 DIALOG_HEADER_ARIA_LABEL
+  phoneContentRegion: "Content", // UI5 DIALOG_CONTENT_ARIA_LABEL
+  phoneFooterRegion: "Footer", // UI5 DIALOG_FOOTER_ARIA_LABEL
+  submitDescription: "Default Action", // UI5 Button.js:ariaDescriptionText, BUTTON_ARIA_TYPE_EMPHASIZED
   placeholderPrefix: "e.g.", // UI5 DATETIME_COMPONENTS_PLACEHOLDER_PREFIX
   invalidFormat: (pattern) => "This format is not supported. Enter the date and time in the following format: {0}.".replaceAll("{0}", pattern), // UI5 DATETIME_PATTERN_MISMATCH
   valueMissing: (pattern) => "Enter the date and time in the following format: {0}.".replaceAll("{0}", pattern), // UI5 DATETIME_VALUE_MISSING
   rangeUnderflow: (minimum) => "Enter a value higher than the minimum value of {0}.".replaceAll("{0}", minimum), // UI5 DATETIME_RANGEUNDERFLOW
   rangeOverflow: (maximum) => "Enter a value lower than the maximum value of {0}.".replaceAll("{0}", maximum), // UI5 DATETIME_RANGEOVERFLOW
-}
-const defaultDateTimePickerTextsKeys = { roleDescription: "DATETIME_DESCRIPTION", pickerLabel: "DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME", phoneHeaderText: "DATEPICKER_MOBILE_HEADER_TITLE", placeholderPrefix: "DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", invalidFormat: "DATETIME_PATTERN_MISMATCH", valueMissing: "DATETIME_VALUE_MISSING", rangeUnderflow: "DATETIME_RANGEUNDERFLOW", rangeOverflow: "DATETIME_RANGEOVERFLOW" } as const
+  negativeType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
+  criticalType: "Value State Warning", // UI5 VALUE_STATE_TYPE_WARNING
+  positiveType: "Value State Success", // UI5 VALUE_STATE_TYPE_SUCCESS
+  informationType: "Value State Information", // UI5 VALUE_STATE_TYPE_INFORMATION
+} satisfies DateTimePickerTexts
+const defaultDateTimePickerTextsKeys = { roleDescription: "DATETIME_DESCRIPTION", pickerLabel: "DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME", phoneHeaderText: "DATEPICKER_MOBILE_HEADER_TITLE", phoneHeaderRegion: "DIALOG_HEADER_ARIA_LABEL", phoneContentRegion: "DIALOG_CONTENT_ARIA_LABEL", phoneFooterRegion: "DIALOG_FOOTER_ARIA_LABEL", submitDescription: "BUTTON_ARIA_TYPE_EMPHASIZED", placeholderPrefix: "DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", invalidFormat: "DATETIME_PATTERN_MISMATCH", valueMissing: "DATETIME_VALUE_MISSING", rangeUnderflow: "DATETIME_RANGEUNDERFLOW", rangeOverflow: "DATETIME_RANGEOVERFLOW", negativeType: "VALUE_STATE_TYPE_ERROR", criticalType: "VALUE_STATE_TYPE_WARNING", positiveType: "VALUE_STATE_TYPE_SUCCESS", informationType: "VALUE_STATE_TYPE_INFORMATION" } as const

@@ -151,6 +151,47 @@ function usePickerState<T>({
   return { value, text, setText, editing, setEditing, valueState, open, setOpen, updateState, setValue }
 }
 
+/** @internal Resolve the owning input name for DatePicker popup headers and dialog labels. */
+function useDatePickerFieldName(inputRef: React.RefObject<HTMLInputElement | null>, open: boolean, fallback?: string) {
+  const [fieldName, setFieldName] = React.useState<string | null>(null)
+  // DatePicker.js:ariaLabelText supplies pickerAccessibleName and _headerTitleText.
+  // AccessibilityTextsHelper.js also tracks changes to referenced and associated labels.
+  React.useLayoutEffect(() => {
+    const input = inputRef.current
+    if (!open || !input) return
+    const root = input.getRootNode() as Document | ShadowRoot
+    const update = () => {
+      const ids = input.getAttribute("aria-labelledby")?.trim().split(/\s+/).filter(Boolean) ?? []
+      const referenced = ids.map((id) => root.getElementById?.(id) ?? input.ownerDocument.getElementById(id))
+        .map((element) => element?.textContent?.trim()).filter(Boolean).join(" ")
+      const associated = Array.from(input.labels ?? [], (label) => label.textContent?.trim()).filter(Boolean).join(" ")
+      setFieldName(referenced || input.getAttribute("aria-label")?.trim() || associated)
+    }
+    update()
+    const observer = new MutationObserver(update)
+    const options = { childList: true, subtree: true, characterData: true, attributes: true,
+      attributeFilter: ["aria-label", "aria-labelledby", "id", "for"] }
+    observer.observe(root, options)
+    if (root !== input.ownerDocument) observer.observe(input.ownerDocument, options)
+    return () => observer.disconnect()
+  }, [inputRef, open])
+  return fieldName ?? fallback ?? ""
+}
+
+/** @internal Keep a desktop selection outlet in the enclosing modal or document. */
+function useDatePickerAnnouncementTarget(inputRef: React.RefObject<HTMLInputElement | null>, enabled: boolean) {
+  const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
+  React.useLayoutEffect(() => {
+    const anchor = inputRef.current
+    if (!enabled || !anchor) return
+    // Popup.js:_registerInvisibleMessageRegion registers only modal popups.
+    // DatePicker's desktop popover closes on selection, leaving the containing
+    // modal or the document's announcement region available.
+    setAnnouncementTarget(anchor.closest<HTMLElement>('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]') ?? anchor.ownerDocument.body)
+  }, [enabled, inputRef])
+  return announcementTarget
+}
+
 function DatePicker({
   value: valueProp,
   defaultValue,
@@ -199,40 +240,10 @@ function DatePicker({
     return d && inRange(d) ? startOfDay(d) : null
   }
   const s = usePickerState({ value: valueProp, defaultValue, valueState: valueStateProp, onValueStateChange, open: openProp, defaultOpen, onOpenChange, validate, controlledValueWins: phone })
-  const [fieldName, setFieldName] = React.useState<string | null>(null)
   const open = s.open && !props.disabled && !props.readOnly
   const { announce, region } = useCalendarSelectionAnnouncement(props.id)
-  const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
-  React.useLayoutEffect(() => {
-    const anchor = changeTarget.current
-    if (phone || !open || !anchor) return
-    // Popup.js:_registerInvisibleMessageRegion registers only modal popups.
-    // DatePicker's desktop popover closes on selection, leaving the containing
-    // modal or the document's announcement region available.
-    setAnnouncementTarget(anchor.closest<HTMLElement>('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]') ?? anchor.ownerDocument.body)
-  }, [open, phone])
-  // DatePicker.js:ariaLabelText supplies pickerAccessibleName and _headerTitleText.
-  // AccessibilityTextsHelper.js also tracks changes to referenced and associated labels.
-  React.useLayoutEffect(() => {
-    const input = changeTarget.current
-    if (!open || !input) return
-    const root = input.getRootNode() as Document | ShadowRoot
-    const update = () => {
-      const ids = input.getAttribute("aria-labelledby")?.trim().split(/\s+/).filter(Boolean) ?? []
-      const referenced = ids.map((id) => root.getElementById?.(id) ?? input.ownerDocument.getElementById(id))
-        .map((element) => element?.textContent?.trim()).filter(Boolean).join(" ")
-      const associated = Array.from(input.labels ?? [], (label) => label.textContent?.trim()).filter(Boolean).join(" ")
-      setFieldName(referenced || input.getAttribute("aria-label")?.trim() || associated)
-    }
-    update()
-    const observer = new MutationObserver(update)
-    const options = { childList: true, subtree: true, characterData: true, attributes: true,
-      attributeFilter: ["aria-label", "aria-labelledby", "id", "for"] }
-    observer.observe(root, options)
-    if (root !== input.ownerDocument) observer.observe(input.ownerDocument, options)
-    return () => observer.disconnect()
-  }, [open])
-  const accessibleFieldName = fieldName ?? props["aria-label"] ?? ""
+  const announcementTarget = useDatePickerAnnouncementTarget(changeTarget, open && !phone)
+  const accessibleFieldName = useDatePickerFieldName(changeTarget, open, props["aria-label"])
   const date = validate(s.text) ?? null
   const parsedForValidity = parsePickerDate(normalizeLocaleDigits(s.text, locale), pattern, dateLocale, "date")
   const formValidityMessage = !s.text ? (props.required ? fieldTexts.valueMissing(pattern) : "") : !parsedForValidity ? fieldTexts.invalidFormat(pattern) : minDate && dayKey(parsedForValidity) < dayKey(minDate) ? fieldTexts.rangeUnderflow(formatPickerDate(minDate, pattern, dateLocale)) : maxDate && dayKey(parsedForValidity) > dayKey(maxDate) ? fieldTexts.rangeOverflow(formatPickerDate(maxDate, pattern, dateLocale)) : ""
@@ -340,7 +351,7 @@ function DatePicker({
   </CalendarSelectionAnnouncementContext.Provider>
 }
 
-export { DatePicker, usePickerState, formatPickerDate, parsePickerDate, type DatePickerProps, type DatePickerTexts }
+export { DatePicker, usePickerState, formatPickerDate, parsePickerDate, useDatePickerFieldName, useDatePickerAnnouncementTarget, type DatePickerProps, type DatePickerTexts }
 
 type DatePickerTexts = { roleDescription: string; pickerLabel: (name: string) => string; phoneHeaderText: string; placeholderPrefix: string; invalidFormat: (pattern: string) => string; valueMissing: (pattern: string) => string; rangeUnderflow: (minimum: string) => string; rangeOverflow: (maximum: string) => string; negativeType?: string; criticalType?: string; positiveType?: string; informationType?: string; phoneHeaderRegion?: string; phoneContentRegion?: string; phoneFooterRegion?: string }
 const defaultDatePickerTexts = {

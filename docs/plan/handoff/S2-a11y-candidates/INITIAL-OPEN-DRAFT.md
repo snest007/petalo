@@ -1,6 +1,10 @@
 # S2 — initial-open picker draft candidates
 
-Owners: P2 (TimePicker), P2a (DateTimePicker). Discovered in the fifth-attempt Morning/HCB How screenshot review, 2026-11-19. The original six S2 patches and CANDIDATE-REPORT.md are unchanged.
+Owners: P2 (TimePicker), P2a2 (DateTimePicker).
+
+P2a2 seeds the DateTimePicker calendar and clock from the supplied date and time on initial open and controlled reopen. The open and negative stories assert the actual draft; the TimePicker cases retain their P2 marker.
+
+Discovered in the fifth-attempt Morning/HCB How screenshot review, 2026-11-19. The original six S2 patches and CANDIDATE-REPORT.md are unchanged.
 
 ## Defect and reproduction
 

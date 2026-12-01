@@ -137,7 +137,7 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
       continue
     }
     const disabled = props.disabled === true
-    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => child.role === "button" || child.role === "textbox") : []
+    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton"].includes(child.role)) : []
     // Button, NumericInput and its inner Input are form-associated custom
     // elements. CDP repeats the native control's disabled state on an otherwise
     // inert shadow host and adds implicit invalid=false. Keep the control itself.
@@ -299,7 +299,8 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 }
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
-type Allowed = { navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type DateTimePickerList = { ax: string; snapshot: string; name: string }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -718,8 +719,8 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
       reconcileNumericInputMessage(adjusted.ours, native, allowed.numericInputMessage)
     }
     if (allowed?.disabledDatePickerIcon) {
-      if (id !== "date-picker-disabled" || !key.startsWith("webcomponents/")) {
-        throw new Error("Disabled icon allowance applies only to the paired desktop DatePicker fixture")
+      if (!/^webcomponents\/(?:ltr|rtl)\/date-(?:(?:range|time)-)?picker-disabled$/.test(key)) {
+        throw new Error("Disabled icon allowance applies only to the paired desktop date picker fixtures")
       }
       // InputTemplate.js and DatePickerInputTemplate.js expose these two
       // disabled tabindex=-1 shells. DatePicker.js:_onkeydown can open from
@@ -734,8 +735,8 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
       removeEmptyInputPhoneAlerts(native)
     }
     if (allowed?.datePickerPhonePoliteAlert) {
-      if (!/^phone\/ltr\/date-picker-phone(?:-default-title|-negative)?$/.test(key)) {
-        throw new Error("Idle polite outlet allowance applies only to the paired DatePicker phone dialogs")
+      if (!/^phone\/ltr\/(?:date-picker-phone(?:-default-title|-negative)?|date-range-picker-phone(?:-negative)?|date-time-picker-phone(?:-negative|-time)?)$/.test(key)) {
+        throw new Error("Idle polite outlet allowance applies only to the paired date picker phone dialogs")
       }
       const [dialog] = native.ax as { role: string; children: unknown[] }[]
       const [snapshot] = native.snapshot
@@ -749,6 +750,34 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
       expect(snapshot.children.at(-2)).toEqual({ role: "alert", states: [], children: [] })
       dialog.children.splice(-2, 1)
       snapshot.children.splice(-2, 1)
+    }
+    if (allowed?.dateTimePickerLists) {
+      if (!/^(?:webcomponents\/(?:ltr|rtl)\/date-time-picker-popover|phone\/ltr\/date-time-picker-phone(?:-negative|-time)?)$/.test(key)) {
+        throw new Error("DateTimePicker listbox allowance applies only to the live paired dialogs")
+      }
+      for (const { ax, snapshot, name } of allowed.dateTimePickerLists) {
+        // SegmentedButtonTemplate.js exposes these native listboxes without a
+        // name. Keep the existing Petalo names required by axe. Chromium also
+        // adds implicit invalid=false to the option buttons unlike UI5's divs.
+        const nodeAt = (capture: unknown, path: string) => path.slice(1).split("/").reduce((node: any, part) => node?.[part], capture as any)
+        const reactBox = nodeAt(adjusted.ours, ax), nativeBox = nodeAt(native, ax)
+        expect(reactBox).toMatchObject({ role: "listbox", name })
+        expect(nativeBox).toMatchObject({ role: "listbox", name: "" })
+        expect(reactBox.children).toHaveLength(2)
+        expect(nativeBox.children).toHaveLength(2)
+        for (const [index, option] of reactBox.children.entries()) {
+          expect(option).toMatchObject({ role: "option", properties: { invalid: "false" } })
+          expect(nativeBox.children[index].role).toBe("option")
+          expect(nativeBox.children[index].properties.invalid).toBeUndefined()
+          delete option.properties.invalid
+        }
+        const reactSnapshot = nodeAt(adjusted.ours, snapshot), nativeSnapshot = nodeAt(native, snapshot)
+        expect(reactSnapshot).toMatchObject({ role: "listbox", name })
+        expect(nativeSnapshot.role).toBe("listbox")
+        expect(nativeSnapshot.name).toBeUndefined()
+        reactBox.name = ""
+        delete reactSnapshot.name
+      }
     }
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")

@@ -74,7 +74,8 @@ test.describe("D1b phone native contracts", () => {
     await expect(time).toHaveAttribute("aria-selected", "true")
 
     const renderedClocks = await clocks.elementHandle()
-    const announcement = dialog.locator('[data-slot="segmented-button-announcement"][data-owner="Date / Time"]')
+    const announcement = dialog.locator('[data-slot="calendar-announcement"][data-owner="date-time-picker-phone-field"]')
+    await expect(announcement).toHaveAttribute("aria-live", "assertive")
     await expect(announcement).toHaveText("Selected")
     const initialMessage = await announcement.locator("span").elementHandle()
     await time.click()

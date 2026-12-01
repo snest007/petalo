@@ -30,6 +30,8 @@ const packages = ["@ui5/webcomponents", "@ui5/webcomponents-fiori"]
 const verified = Object.fromEntries([
   ["Input", "inner native input", "tests/input.spec.ts: Input <channel> reaches the same native textbox as UI5", "ok"],
   ["DatePicker", "inner native input", "tests/date-picker.spec.ts: DatePicker [ltr/rtl] input owns the native name and description channels", "ok"],
+  ["DateTimePicker", "inner native input", "tests/date-time-picker.spec.ts: both directions name the input and the live dialog from each native label channel", "ok"],
+  ["DateRangePicker", "inner native input", "tests/date-range-picker.spec.ts: both directions own the input name and description channels and name the live dialog", "ok"],
   ["SegmentedButton", "root listbox", "tests/segmented-button.spec.ts: root <channel> reaches the UI5 owning element", "ok"],
   ["SegmentedButtonItem", "option host (including asChild); description refs include the owned hint target", "tests/segmented-button.spec.ts: item <channel> reaches the UI5 owning element", "fixed in E4"],
 ].flatMap(([component, element, proof, status]) => [
@@ -166,6 +168,37 @@ for (const [key, field] of [
   equivalent: `DatePicker.texts.${field} on the input's validity channel`,
   proof: "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text",
   status: "ok",
+}
+for (const [key, equivalent, proof] of [
+  ["DATERANGE_DESCRIPTION", "DateRangePicker.texts.roleDescription", "tests/date-range-picker.spec.ts: both directions own native input semantics and the phone fixture localizes them"],
+  ["DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", "DateRangePicker.texts.placeholderPrefix on the empty input", "tests/date-range-picker.spec.ts: native date hint and localized phone fixtures"],
+  ["DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME", "DateRangePicker resolves the owned input name into texts.pickerLabel. Explicit pickerLabel takes precedence.", "tests/date-range-picker.spec.ts: direct, referenced and associated names reach the live dialog in both directions"],
+  ["CALENDAR_FOOTER_CANCEL_BUTTON", "DateRangePicker.cancelLabel or the translated phone Cancel text", "tests/date-range-picker.spec.ts: localized phone footer matches UI5 in de-DE, zh-CN and ar-EG"],
+  ["CALENDAR_FOOTER_OK_BUTTON", "DateRangePicker.submitLabel or the translated phone OK text", "tests/date-range-picker.spec.ts: localized phone footer matches UI5 in de-DE, zh-CN and ar-EG"],
+  ["DATERANGE_VALUE_MISSING", "DateRangePicker.texts.valueMissing on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_PATTERN_MISMATCH", "DateRangePicker.texts.invalidFormat on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_UNDERFLOW", "DateRangePicker.texts.rangeUnderflow on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_OVERFLOW", "DateRangePicker.texts.rangeOverflow on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+]) verifiedTexts[`date-range-picker.${key}`] = { equivalent, proof, status: "ok" }
+for (const [key, equivalent] of [
+  ["DATETIME_DESCRIPTION", "DateTimePicker.texts.roleDescription on the input"],
+  ["DATETIMEPICKER_POPOVER_ACCESSIBLE_NAME", "DateTimePicker resolves the input name into texts.pickerLabel or the translated default; pickerLabel takes precedence"],
+]) verifiedTexts[`date-time-picker.${key}`] = {
+  equivalent, status: "ok", proof: "tests/date-time-picker.spec.ts: both directions name the input and the live dialog from each native label channel",
+}
+for (const [key, field] of [
+  ["TIMEPICKER_SUBMIT_BUTTON", "submitLabel"], ["TIMEPICKER_CANCEL_BUTTON", "cancelLabel"],
+  ["DATETIME_PICKER_DATE_BUTTON", "dateLabel"], ["DATETIME_PICKER_TIME_BUTTON", "timeLabel"],
+]) verifiedTexts[`date-time-picker.${key}`] = {
+  equivalent: `DateTimePicker.${field} or the translated default`, status: "ok",
+  proof: "tests/date-time-picker.spec.ts: live phone dialog and toggle in de-DE, zh-CN and ar-EG",
+}
+for (const [key, field] of [
+  ["DATETIME_VALUE_MISSING", "valueMissing"], ["DATETIME_PATTERN_MISMATCH", "invalidFormat"],
+  ["DATETIME_RANGEUNDERFLOW", "rangeUnderflow"], ["DATETIME_RANGEOVERFLOW", "rangeOverflow"],
+]) verifiedTexts[`date-time-picker.${key}`] = {
+  equivalent: `DateTimePicker.texts.${field} on the input's validity channel`, status: "ok",
+  proof: "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text",
 }
 for (const [labels, proof] of [
   [{

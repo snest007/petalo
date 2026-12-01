@@ -6,7 +6,7 @@
 > Known items for this group: the Calendar selection announcement (`returns/done/E4.md`, if E4 doesn't land it) and the
 > day/month pickers' non-mirrored horizontal arrow keys in RTL (X0 spike README). Week-number defects stay in **H6c**.
 >
-> **Owner split on 2026-12-01.** [P2a2](../P2a2-parity-range-datetime-pickers.md) now owns DateRangePicker and
+> **Owner split on 2026-12-01.** [P2a2](P2a2-parity-range-datetime-pickers.md) now owns DateRangePicker and
 > DateTimePicker. Only Calendar and DatePicker remain in this card. See the [split decision](../../decisions.md#2026-12-01--split-range-and-date-time-picker-parity-into-p2a2).
 
 **Goal:** shrink this group's share of the two ratchet baselines to zero: every `tests/a11y-tree-baseline.json`

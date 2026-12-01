@@ -65,7 +65,7 @@ function worktrees() {
 }
 
 function cardFor(branch) {
-  const id = branch.match(/^codex\/([A-Z]\d+[a-z]?)/)?.[1]
+  const id = branch.match(/^codex\/([A-Z]\d+(?:[a-z]\d*)?)/)?.[1]
   if (!id) return null
   // Open cards live in docs/plan/tasks/, finished ones in docs/plan/tasks/done/ (scripts/plan-check.mjs).
   for (const dir of ["docs/plan/tasks", "docs/plan/tasks/done"]) {

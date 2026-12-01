@@ -268,6 +268,12 @@ if (existsSync('docs/plan/i18n-audit.md')) {
     if (component && cells[4] === 'gap' && Object.values(categories).includes(cells[5])) triage.set(`${component}/${cells[1]}`, { triage: cells[5], triageNote: cells[6] })
   }
 }
+for (const name of ["date-range-picker", "date-time-picker"]) {
+  triage.set(`${name}/INPUT_CLEAR_ICON_ACC_NAME`, {
+    triage: "absent-feature",
+    triageNote: "DatePickerInputTemplate.js forwards the optional DatePicker.showClearIcon property. Petalo does not expose a clearing action on this picker.",
+  })
+}
 // Wave P's Calendar pilot is P2a. Its owner-table cell ends in an explanatory
 // parenthesis; keep that note out of the final component's public name.
 const ownerByComponent = Object.fromEntries([...readFileSync('docs/plan/README.md', 'utf8').matchAll(/^\| (P(?:2a2?|[1-6])) \| ([^|]+) \|$/gm)].flatMap(match => match[2].replace(/\s+\([^)]*\)\s*$/, '').split(',').map(component => [component.trim(), match[1]])))
@@ -409,6 +415,44 @@ unrendered('date-picker', ['INPUT_AVALIABLE_VALUES', 'INPUT_SUGGESTIONS', 'INPUT
   'DatePickerInputTemplate.js never enables Input suggestions on DateTimeInput. Input.js:showSuggestions defaults to false.')
 unrendered('date-range-picker', ['TIMEPICKER_CANCEL_BUTTON'],
   'DateRangePickerTemplate.js supplies its phone footer with DateRangePicker.js:_cancelButtonText. DatePicker.js:showFooter suppresses the footer on desktop.')
+unrendered('date-range-picker', ['BUSY_INDICATOR_TITLE', 'BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'],
+  'DateRangePickerTemplate.js:footer creates non-loading OK and Cancel buttons without a badge. ButtonTemplate.js gates the BusyIndicator and badge on those channels.')
+unrendered('date-range-picker', ['BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION'],
+  'Button.js:effectiveAccRoleTranslation supplies accessibilityInfo.type. DateRangePickerTemplate.js:footer renders its buttons directly with no role override.')
+unrendered('date-range-picker', ['DIALOG_FULLSCREEN_MAXIMIZE', 'DIALOG_FULLSCREEN_RESTORE'],
+  'ResponsivePopoverTemplate.js stretches the phone Dialog without enabling showFullscreenButton.')
+unrendered('date-range-picker', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'DateRangePickerTemplate.js uses DatePickerInputTemplate.js with a decorative desktop icon and a named touch button. Icon.js:_getAriaTypeDescription provides metadata outside the direct rendered icon role.')
+unrendered('date-range-picker', ['INPUT_AVALIABLE_VALUES', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_COLLAPSED',
+  'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT', 'INPUT_SUGGESTIONS_OK_BUTTON',
+  'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'DateRangePickerTemplate.js delegates to DatePickerInputTemplate.js without enabling Input suggestions on DateTimeInput.')
+unrendered('date-range-picker', ['LABEL_COLON'],
+  'DatePickerInputTemplate.js renders DateTimeInput and reads a consumer label only for its text. Label.js owns the optional colon.')
+unrendered('date-range-picker', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'DateRangePickerTemplate.js uses DatePickerPopoverTemplate.js without enabling the popover resize handle.')
+unrendered('date-range-picker', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'DatePickerInputTemplate.js forwards the slot to DateTimeInput. Input.js:linksInAriaValueStateHiddenText queries the slot element DOM children, which excludes its assigned value-state links.')
+unrendered('date-time-picker', ['BUSY_INDICATOR_TITLE', 'BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'],
+  'DateTimePickerTemplate.js:footer creates non-loading OK and Cancel buttons without a badge. ButtonTemplate.js gates the BusyIndicator and badge on those channels.')
+unrendered('date-time-picker', ['BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION'],
+  'Button.js:effectiveAccRoleTranslation supplies accessibilityInfo.type. DateTimePickerTemplate.js:footer renders its buttons directly with no role override.')
+unrendered('date-time-picker', ['DIALOG_FULLSCREEN_MAXIMIZE', 'DIALOG_FULLSCREEN_RESTORE'],
+  'ResponsivePopoverTemplate.js stretches the phone Dialog without enabling showFullscreenButton.')
+unrendered('date-time-picker', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'DateTimePickerTemplate.js uses DatePickerInputTemplate.js with a decorative desktop icon and a named touch button. Icon.js:_getAriaTypeDescription provides metadata outside the direct rendered icon role.')
+unrendered('date-time-picker', ['INPUT_AVALIABLE_VALUES', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_COLLAPSED',
+  'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT', 'INPUT_SUGGESTIONS_OK_BUTTON',
+  'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'DateTimePickerTemplate.js delegates to DatePickerInputTemplate.js without enabling Input suggestions on DateTimeInput.')
+unrendered('date-time-picker', ['LABEL_COLON'],
+  'DatePickerInputTemplate.js renders DateTimeInput and reads a consumer label only for its text. Label.js owns the optional colon.')
+unrendered('date-time-picker', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'DateTimePickerTemplate.js uses DatePickerPopoverTemplate.js without enabling the popover resize handle.')
+unrendered('date-time-picker', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'DatePickerInputTemplate.js forwards the slot to DateTimeInput. Input.js:linksInAriaValueStateHiddenText queries the slot element DOM children, which excludes its assigned value-state links.')
 unrendered('navigation-menu', ['NAVIGATION_MENU_SELECTABLE_ITEM_HIDDEN_TEXT'],
   'NavigationMenuItem.js only assigns this text when an associated SideNavigation item is selectable. The standalone menu has no associated item or duplicated selectable parent.')
 unrendered('navigation-menu', ['MENU_POPOVER_ACCESSIBLE_NAME', 'MENU_ITEM_END_CONTENT_ACCESSIBLE_NAME'],
