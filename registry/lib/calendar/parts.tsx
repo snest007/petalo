@@ -75,6 +75,7 @@ type CalendarPartProps = Readonly<{
   defaultContent: React.ReactNode
   day?: CalendarDayInfo
   week?: CalendarWeekInfo
+  weekNumber?: number
   item?: CalendarItemInfo
   direction?: CalendarDirection
   buttonKind?: CalendarHeaderKind

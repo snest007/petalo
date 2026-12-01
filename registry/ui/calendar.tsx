@@ -46,6 +46,7 @@ import {
 
 type CalendarSelectionMode = "single" | "multiple" | "range"
 type CalendarPicker = "day" | "month" | "year" | "yearrange"
+type CalendarSelectionDetail = { date: Date; picker: CalendarPicker; source: CalendarSource }
 type CalendarDayType = "NonWorking" | "Working" | `Type${"0" | "1"}${number}` | "Type20"
 
 type SpecialDate = {
@@ -126,7 +127,8 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   /** Selected days. In "range" mode: [start] while choosing, then [start, end]. */
   selectedDates?: Date[]
   defaultSelectedDates?: Date[]
-  onSelectedDatesChange?: (dates: Date[]) => void
+  /** Receives the proposed selection and the date that the user activated. */
+  onSelectedDatesChange?: (dates: Date[], detail: CalendarSelectionDetail) => void
   /** The day that has (or gets) focus; it decides which month/year is shown. Defaults to the first selected day, else today. */
   focusedDate?: Date
   defaultFocusedDate?: Date
@@ -164,6 +166,8 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
   renderYear?: (item: CalendarItemInfo) => React.ReactNode
   /** @experimental Shared header and keyboard paging policy. Null disables the direction. */
   getPage?: (date: Date, direction: CalendarDirection, picker: CalendarPicker | "item") => Date | null
+  /** @experimental React-only policy for the visible and accessible week number. */
+  getWeekNumber?: (week: CalendarWeekInfo) => number
   /** @experimental Standalone keyed items with their own selection and focus. */
   itemPicker?: CalendarItemPicker
   /**
@@ -181,12 +185,12 @@ type CalendarProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChang
 
 /** Date fields own the value, focus, locale, bounds, and popup lifecycle. */
 type CalendarFieldProps = Pick<CalendarProps, "classNames" | "components" | "renderDay" | "renderMonth" | "renderYear"
-  | "getDayLabel" | "getDayProps" | "getPage" | "legend" | "texts" | "onSelectedDatesChange">
+  | "getDayLabel" | "getDayProps" | "getPage" | "getWeekNumber" | "legend" | "texts" | "onSelectedDatesChange">
 
 /** @internal Allowlist takes effect for JavaScript consumers as well. */
 function calendarFieldExtensions(options?: CalendarFieldProps): Omit<CalendarFieldProps, "onSelectedDatesChange"> {
-  const { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, legend, texts } = options ?? {}
-  return { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, legend, texts }
+  const { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, getWeekNumber, legend, texts } = options ?? {}
+  return { classNames, components, renderDay, renderMonth, renderYear, getDayLabel, getDayProps, getPage, getWeekNumber, legend, texts }
 }
 
 const MIN_DATE = (() => {
@@ -264,6 +268,7 @@ function Calendar({
   getDayLabel,
   getDayProps,
   getPage,
+  getWeekNumber,
   itemPicker,
   labels: labelsProp,
   texts: textsProp,
@@ -360,9 +365,11 @@ function Calendar({
     if (selectionMode === "range" && selected.length >= 1) setSecondDate(next)
     return next
   }
-  const setSelected = (dates: Date[]) => {
+  const setSelected = (dates: Date[], date: Date, source: CalendarSource) => {
     if (selectedProp === undefined) setSelectedInner(dates)
-    onSelectedDatesChange?.(dates)
+    // Calendar.js:_fireEventAndUpdateSelectedDates reports the activated
+    // timestamp separately from its proposed range or multiple selection.
+    onSelectedDatesChange?.(dates, { date: new Date(date), picker, source })
   }
   const showPicker = (p: CalendarPicker) => {
     if (itemPicker) return
@@ -380,11 +387,11 @@ function Calendar({
   const isDisabled = (d: Date) => dayKey(d) < dayKey(minDate) || dayKey(d) > dayKey(maxDate) || !!isDateDisabled?.(d)
 
   /* ---------------------------------------------------------------- selection */
-  const selectDay = (day: Date, shift: boolean) => {
+  const selectDay = (day: Date, { source, shiftKey }: CalendarSelectionAction) => {
     if (isDisabled(day)) return
     if (selectionMode === "multiple") {
       const has = (d: Date) => selected.some((s) => isSameDay(s, d))
-      if (selected.length && shift) {
+      if (selected.length && shiftKey) {
         // UI5 _multipleSelection: extend to the clicked day, or toggle from it to the nearer end when inside.
         const keys = selected.map(dayKey)
         const min = selected[keys.indexOf(Math.min(...keys))]
@@ -408,12 +415,12 @@ function Calendar({
             if (toggle) announceSelected()
           }
         }
-        setSelected(next)
+        setSelected(next, day, source)
       } else {
         // DayPicker.js:_toggleTimestampInSelection announces only additions.
         // _selectWeek deliberately does not announce.
         if (!has(day)) announceSelected()
-        setSelected(has(day) ? selected.filter((s) => !isSameDay(s, day)) : [...selected, day])
+        setSelected(has(day) ? selected.filter((s) => !isSameDay(s, day)) : [...selected, day], day, source)
       }
       return
     }
@@ -423,10 +430,10 @@ function Calendar({
     if (selectionMode === "range" && selected.length === 1) {
       const [a, b] = [selected[0], day].sort((x, y) => dayKey(x) - dayKey(y))
       setSecondDate(null)
-      setSelected([a, b])
+      setSelected([a, b], day, source)
       return
     }
-    setSelected([day])
+    setSelected([day], day, source)
   }
 
   /* ---------------------------------------------------------------- header */
@@ -567,7 +574,7 @@ function Calendar({
       minimalDays: firstDayOfWeek === undefined ? weekInfo.minimalDays : 1 },
     components, classNames,
     focus: (date, moveDOMFocus) => new Date(setFocused(date, moveDOMFocus)),
-    select: (date, { shiftKey }) => { if (!itemPicker) { setFocused(date); selectDay(startOfDay(date), !!shiftKey) } },
+    select: (date, action) => { if (!itemPicker) { setFocused(date); selectDay(startOfDay(date), action) } },
     showPicker, page,
   }, header)
 
@@ -637,6 +644,7 @@ function Calendar({
                 renderDay={renderDay}
                 getDayLabel={getDayLabel}
                 getDayProps={getDayProps}
+                getWeekNumber={getWeekNumber}
               />
             )}
             {!itemPicker && picker === "month" && (
@@ -660,10 +668,10 @@ function Calendar({
                 onFocusItem={item => setFocused(item.date!)}
                 onPage={dir => page(dir, true)}
                 renderItem={renderMonth}
-                onSelect={item => {
+                onSelect={(item, source) => {
                   const d = item.date!
                   setFocused(d)
-                  if (selectionLevel === "month") setSelected([d])
+                  if (selectionLevel === "month") setSelected([d], d, source)
                   else showPicker("day")
                 }}
               />
@@ -688,10 +696,10 @@ function Calendar({
                 onFocusItem={item => setFocused(item.date!)}
                 onPage={dir => page(dir, true)}
                 renderItem={renderYear}
-                onSelect={item => {
+                onSelect={(item, source) => {
                   const d = item.date!
                   setFocused(d)
-                  if (selectionLevel === "year") setSelected([d])
+                  if (selectionLevel === "year") setSelected([d], d, source)
                   else showPicker(selectionLevel === "month" ? "month" : "day")
                 }}
               />
@@ -752,12 +760,13 @@ type DayPickerProps = {
   maxDate: Date
   setFocused: (d: Date, focus?: boolean) => Date
   setSecondDate: (d: Date | null) => void
-  selectDay: (d: Date, shift: boolean) => void
-  setSelected: (dates: Date[]) => void
+  selectDay: (d: Date, action: CalendarSelectionAction) => void
+  setSelected: (dates: Date[], date: Date, source: CalendarSource) => void
   page: (direction: CalendarDirection, keyboard: boolean) => void
   renderDay?: CalendarProps["renderDay"]
   getDayLabel?: CalendarProps["getDayLabel"]
   getDayProps?: CalendarProps["getDayProps"]
+  getWeekNumber?: CalendarProps["getWeekNumber"]
 }
 
 function DayPicker({
@@ -781,6 +790,7 @@ function DayPicker({
   renderDay,
   getDayLabel,
   getDayProps,
+  getWeekNumber,
 }: DayPickerProps) {
   const runtime = useCalendarRuntime()
   const { classNames, locale: resolvedLocale } = runtime.facade
@@ -833,7 +843,7 @@ function DayPicker({
       const d = cellDate(e.target)
       if (d) {
         setFocused(d)
-        selectDay(d, shift)
+        selectDay(d, { source: "keyboard", shiftKey: shift })
       }
     } else if (key === " " && !ctrl && !alt) {
       // Selection happens on keyup, like UI5.
@@ -864,10 +874,11 @@ function DayPicker({
       // Shift+Space toggles the whole week of the focused day.
       const row = weeks.find((w) => w.some((x) => isSameDay(x, d)))!.filter((x) => !isDisabled(x))
       const all = row.every((x) => selected.some((s) => isSameDay(s, x)))
-      setSelected(all ? selected.filter((s) => !row.some((x) => isSameDay(x, s))) : [...selected, ...row.filter((x) => !selected.some((s) => isSameDay(s, x)))])
+      const next = all ? selected.filter((s) => !row.some((x) => isSameDay(x, s))) : [...selected, ...row.filter((x) => !selected.some((s) => isSameDay(s, x)))]
+      setSelected(next, d, "keyboard")
     } else {
       setFocused(d)
-      selectDay(d, false)
+      selectDay(d, { source: "keyboard" })
     }
   }
 
@@ -875,18 +886,21 @@ function DayPicker({
   const rows = new Map<number, Part>()
   const rowHeaders = new Map<number, Part>()
   const weekModels: CalendarWeekInfo[] = []
+  const weekFormatter = getWeekNumber && new Intl.NumberFormat(resolvedLocale, { useGrouping: false })
   const rowModels = weeks.map(week => {
     const key = dayKey(week[0])
-    const wn = weekNumber(week[6], firstDay, firstDayOfWeek === undefined ? weekInfo.minimalDays : 1)
+    const defaultNumber = weekNumber(week[6], firstDay, firstDayOfWeek === undefined ? weekInfo.minimalDays : 1)
     const info: CalendarWeekInfo = {
       days: week.map(date => new Date(date)),
-      weekStart: new Date(week[0]), weekEnd: new Date(week[6]), defaultNumber: wn, locale: resolvedLocale,
+      weekStart: new Date(week[0]), weekEnd: new Date(week[6]), defaultNumber, locale: resolvedLocale,
     }
     weekModels.push(info)
+    const wn = hideWeekNumbers ? defaultNumber : getWeekNumber?.(info) ?? defaultNumber
+    // DayPickerTemplate shares the same numeric value between the label and the cell text.
     const weekHeader: Part = {
-      name: "WeekNumber", info: { week: info },
+      name: "WeekNumber", info: { week: info, weekNumber: wn },
       props: { role: "rowheader", "data-slot": "calendar-week-number", "aria-label": labels.calendarWeek(wn), className: "fiori-dp-weekname-container" } as CalendarExtraProps,
-      content: <span className="fiori-dp-weekname">{wn}</span>,
+      content: <span className="fiori-dp-weekname">{weekFormatter ? weekFormatter.format(wn) : wn}</span>,
     }
     if (!hideWeekNumbers) rowHeaders.set(key, weekHeader)
     const row = week.map(date => {
@@ -1000,7 +1014,7 @@ function DayPicker({
   }
   const click: React.MouseEventHandler<HTMLDivElement> = e => {
     const d = cellDate(e.target)
-    if (d) selectDay(d, e.shiftKey)
+    if (d) selectDay(d, { source: "pointer", shiftKey: e.shiftKey })
   }
   const mouseOver: React.MouseEventHandler<HTMLDivElement> = e => {
     if (selectionMode !== "range" || selected.length !== 1) return
@@ -1385,6 +1399,7 @@ export {
   type CalendarLegendItemType,
   type CalendarPicker,
   type CalendarProps,
+  type CalendarSelectionDetail,
   type CalendarSelectionMode,
   type CalendarTexts,
   type SpecialDate,

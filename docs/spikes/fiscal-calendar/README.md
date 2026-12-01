@@ -51,8 +51,8 @@ Uses a running server on `PORT` if there is one (e.g. `PORT=5181`); otherwise it
 |---|---|---|
 | G1 | A day cell can't show its period ("P03"), period colour band or boundary line. The only visual hook is the special-day bar. | 1 `renderDay` (+ 3 `data-*` states / `classNames` / `getDayProps` for a period band) |
 | G2 | Only boundary days carry fiscal text in their accessible name. An ordinary day says nothing about its period (test `screen reader name …` documents this). | 1 `getDayLabel` |
-| G3 | The week-number column shows calendar weeks. For 4-4-5 it should show fiscal weeks; the consumer can only hide it. | **Not in H6.** Add `getWeekNumber?(weekStart) => number \| string` or include the week column in `renderDay`'s slot model. |
-| G4 | "Select the whole period" relies on range-mode internals (a click on a full range restarts with `[clicked]`). There is no "day activated" event and no way to say "this click selects span X". | **Not in H6.** Add `onDayActivate?(date, event)` (fires on click / Enter / Space before selection, preventable), or a `getSelectionRange?(date) => [start, end]`. |
+| G3 | A 4-4-5 calendar needs fiscal week numbers. | H6b uses `getWeekNumber(week)` for both the displayed number and the row-header name. |
+| G4 | A day activation selects its whole fiscal period. | H6b reads `detail.date` from `onSelectedDatesChange(dates, detail)` and controls the resulting range. |
 | G5 | DatePicker / DateRangePicker don't forward any of this. A fiscal date *field* would need its own popover. | 6 passthrough (`calendarProps`) |
 | G6 | `CalendarLegendItem` takes only `text`; no custom marker for "period band". | 4 legend `children` / marker slot |
 
@@ -74,7 +74,7 @@ extension points). These needs show which **structural** points Calendar lacks. 
 > pass, plus one new assertion: every in-month cell's name contains its period. Default rendering, pixel fixtures and
 > the accessibility tree stay unchanged.
 
-G3 and G4 need a decision from the owner: extend H6, or open a small follow-up card.
+H6b closes G3 and G4 with the public week-number policy and activation detail.
 
 ## Notes
 

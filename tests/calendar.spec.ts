@@ -550,30 +550,111 @@ for (const [kind, locale, dir] of [
     await expect(target).toHaveClass(/extension-day-cell/)
     await expect(target.locator("[data-calendar-content-locale]")).toHaveAttribute("data-calendar-content-locale", locale)
     await expect(dialog.getByRole("grid", { name: "Foreign item grid" })).toHaveCount(0)
+    const weekText = await dialog.locator('[data-slot="calendar-week-number"] .fiori-dp-weekname').first().textContent()
+    expect(weekText).toMatch(/^\p{Decimal_Number}{3}$/u)
     await expect(dialog.locator('[data-date="20240309"]')).toHaveAttribute("aria-disabled", "true")
     await expect(dialog.locator('[data-date="20240312"]')).toHaveAttribute("aria-selected", "true")
     await target.click()
     const events = holder.getByTestId("calendar-field-events")
     if (kind === "date-range-picker") {
       await expect(field).toHaveValue(original)
-      await expect(events).toHaveText("calendar:18")
+      await expect(events).toHaveText("calendar:18:18:day:pointer")
       await dialog.locator('[data-date="20240320"]').click()
       await expect(field).toHaveValue("2024-03-18 - 2024-03-20")
-      await expect(events).toHaveText("calendar:18|field:2024-03-18 - 2024-03-20|calendar:18,20")
+      await expect(events).toHaveText("calendar:18:18:day:pointer|field:2024-03-18 - 2024-03-20|calendar:18,20:20:day:pointer")
     } else if (kind === "date-time-picker") {
       await expect(field).toHaveValue(original)
-      await expect(events).toHaveText("calendar:18")
+      await expect(events).toHaveText("calendar:18:18:day:pointer")
       await dialog.locator(".fiori-dt-picker-ok").click()
       await expect(field).toHaveValue("2024-03-18 15:25:40")
-      await expect(events).toHaveText("calendar:18|field:2024-03-18 15:25:40")
+      await expect(events).toHaveText("calendar:18:18:day:pointer|field:2024-03-18 15:25:40")
     } else {
       await expect(field).toHaveValue("2024-03-18")
-      await expect(events).toHaveText("field:2024-03-18|calendar:18")
+      await expect(events).toHaveText("field:2024-03-18|calendar:18:18:day:pointer")
     }
     await expect(dialog).toHaveCount(0)
     await expect(field).toBeFocused()
     await field.fill("not a date")
     await field.press("Tab")
     await expect(field).toHaveAttribute("aria-invalid", "true")
+  })
+}
+
+
+async function policyCalendar(page: Page, mode: string, options = "") {
+  await page.goto(`/index.html?fixtures&only=calendar-extension-neutral&calendar-h6b=${mode}${options}`)
+  const holder = page.locator("#calendar-policy-probe")
+  await expect(holder.getByRole("grid")).toBeVisible()
+  return holder
+}
+
+test("Calendar H6b reports the activated day through pointer, Enter, Space and context", async ({ page }) => {
+  const root = await policyCalendar(page, "day")
+  const event = root.getByTestId("calendar-policy-selection")
+  const cell = (date: number) => root.locator(`[data-date="${date}"]`)
+  await cell(20240307).click()
+  await expect(event).toHaveText("2024/3/7 day pointer | 2024/3/7")
+  await cell(20240308).press("Enter")
+  await expect(event).toHaveText("2024/3/8 day keyboard | 2024/3/8")
+  await cell(20240309).press("Space")
+  await expect(event).toHaveText("2024/3/9 day keyboard | 2024/3/9")
+  await root.getByRole("button", { name: "Select from custom header" }).click()
+  await expect(event).toHaveText("2024/3/19 day pointer | 2024/3/19")
+  await expect(cell(20240319)).toHaveAttribute("aria-selected", "true")
+})
+
+test("Calendar H6b keeps an earlier activation separate from the ordered range", async ({ page }) => {
+  const root = await policyCalendar(page, "range")
+  const event = root.getByTestId("calendar-policy-selection")
+  await root.locator('[data-date="20240307"]').click({ modifiers: ["Shift"] })
+  await expect(event).toHaveText("2024/3/7 day pointer | 2024/3/7,2024/3/12")
+  await root.locator('[data-date="20240315"]').press("Shift+Enter")
+  await expect(event).toHaveText("2024/3/15 day keyboard | 2024/3/15")
+  await root.locator('[data-date="20240311"]').press("Shift+Enter")
+  await expect(event).toHaveText("2024/3/11 day keyboard | 2024/3/11,2024/3/15")
+})
+
+test("Calendar H6b keeps the focused day in the Shift+Space week activation", async ({ page }) => {
+  const root = await policyCalendar(page, "multiple", "&dir=rtl")
+  const event = root.getByTestId("calendar-policy-selection")
+  const anchor = root.locator('[data-date="20240312"]')
+  await anchor.press("Shift+Space")
+  await expect(event).toHaveText(/2024\/3\/12 day keyboard \| .*2024\/3\/16$/)
+  await anchor.press("Shift+Space")
+  await expect(event).toHaveText("2024/3/12 day keyboard |")
+})
+
+for (const [picker, target, date, source] of [
+  ["month", 3, "2024/4/12", "pointer"],
+  ["year", 2025, "2025/3/12", "keyboard"],
+] as const) {
+  test(`Calendar H6b reports the selected ${picker} item`, async ({ page }) => {
+    const root = await policyCalendar(page, picker)
+    const item = root.locator(`[data-key="${target}"]`)
+    if (source === "pointer") await item.click()
+    else await item.press("Space")
+    await expect(root.getByTestId("calendar-policy-selection")).toHaveText(`${date} ${picker} ${source} | ${date}`)
+  })
+}
+
+for (const [locale, dir, expected] of [
+  ["en-US", "ltr", [1, 2]],
+  ["de-DE", "rtl", [53, 1]],
+] as const) {
+  test(`Calendar H6b resolves week names while preserving the original ${locale} numbers in ${dir}`, async ({ page }) => {
+    const root = await policyCalendar(page, "week", `&locale=${locale}&dir=${dir}`)
+    for (const [index, day] of ["20261228", "20270104"].entries()) {
+      const row = root.getByRole("row").filter({ has: page.locator(`[data-date="${day}"]`) })
+      const number = expected[index] + 100
+      const header = row.getByRole("rowheader", { name: `Delivery week ${number}` })
+      await expect(header).toHaveText(String(number))
+      await expect(header.locator("[data-default-week]")).toHaveAttribute("data-default-week", String(expected[index]))
+      await expect(header.locator("[data-resolved-week]")).toHaveAttribute("data-resolved-week", String(number))
+      const headerBox = await header.boundingBox()
+      const dayBox = await row.getByRole("gridcell").first().boundingBox()
+      expect(headerBox).not.toBeNull()
+      expect(dayBox).not.toBeNull()
+      expect(Math.sign(headerBox!.x - dayBox!.x)).toBe(dir === "rtl" ? 1 : -1)
+    }
   })
 }

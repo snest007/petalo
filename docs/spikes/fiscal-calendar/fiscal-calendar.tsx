@@ -3,7 +3,7 @@
 // do through today's props — the input for cards H6 and X0 (extension architecture).
 import * as React from "react"
 
-import { Calendar, CalendarLegend, CalendarLegendItem, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarLegend, CalendarLegendItem, type CalendarSelectionDetail, type SpecialDate } from "@/components/ui/calendar"
 import { Button } from "@/components/ui/button"
 import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
 
@@ -30,6 +30,7 @@ export type FiscalCalendarTexts = {
   noPeriod: string
   selection: string
   fiscalWeek: (week: number) => string
+  fiscalWeekColumn: string
 }
 
 const defaultTexts: FiscalCalendarTexts = {
@@ -43,6 +44,7 @@ const defaultTexts: FiscalCalendarTexts = {
   noPeriod: "No period selected",
   selection: "Selected period",
   fiscalWeek: (w) => `Fiscal week ${w}`,
+  fiscalWeekColumn: "Fiscal week",
 }
 
 const pad3 = (n: number) => String(n).padStart(3, "0")
@@ -70,21 +72,14 @@ export function FiscalCalendar({ id = "fiscal-calendar", locale = "en-US", defau
     onPeriodChange?.(p)
   }
 
-  // Selecting a day selects its whole regular period. Works today: range mode + controlled selectedDates.
-  // Calendar shows [start, end] as a range and announces "First/Last date of range" on the ends.
-  const selectFromDates = (dates: Date[]) => {
-    // While a full period is selected ([start, end]), Calendar's range mode restarts with [clicked] on the
-    // next click / Enter / Space, so the last entry is the day the user chose.
-    // GAP: this leans on range-mode internals. There is no "day activated" callback and no way to tell
-    // Calendar "a click selects this whole span" — a selection-expansion hook (or getDayProps onClick) would.
-    const clicked = dates[dates.length - 1]
-    const p = clicked ? periodOf(variant, clicked) : null
-    setPeriod(p)
-    if (clicked) setFocused(clicked)
+  // Control the displayed selection with the period containing the activated day.
+  const selectPeriod = (_dates: Date[], { date }: CalendarSelectionDetail) => {
+    setPeriod(periodOf(variant, date))
+    setFocused(date)
   }
 
   // Period boundaries via specialDates: the only per-day visual hook today (a coloured bar under the day).
-  // GAP: no way to put "P03" or a fiscal-week number in the cell — renderDay / week-number override needed.
+  // This variation uses the existing special-day marker to identify a fiscal period boundary.
   // GAP: special-day bar colours are legend Type01…Type20; a boundary *line* or tinted period band is not possible.
   const first = new Date(focused.getFullYear(), focused.getMonth() - 1, 1)
   const last = new Date(focused.getFullYear(), focused.getMonth() + 2, 0)
@@ -140,15 +135,15 @@ export function FiscalCalendar({ id = "fiscal-calendar", locale = "en-US", defau
           locale={locale}
           selectionMode="range"
           selectedDates={selectedDates}
-          onSelectedDatesChange={selectFromDates}
+          onSelectedDatesChange={selectPeriod}
           focusedDate={focused}
           onFocusedDateChange={setFocused}
           minDate={min}
           maxDate={max}
           specialDates={specialDates}
-          // GAP: the visible week column is ISO/locale calendar weeks; for Z445 it should show fiscal weeks
-          // (1…53). We can only hide it, not replace it.
-          hideWeekNumbers={variant.weekBased}
+          firstDayOfWeek={variant.weekBased ? coverage(variant).min.getDay() : undefined}
+          getWeekNumber={variant.weekBased ? week => fiscalWeek(variant, week.weekEnd) ?? week.defaultNumber : undefined}
+          labels={variant.weekBased ? { weekNumber: texts.fiscalWeekColumn, calendarWeek: texts.fiscalWeek } : undefined}
           legend={
             <CalendarLegend hideWorkingDay hideNonWorkingDay>
               <CalendarLegendItem type="Type01" text={texts.periodStart} />

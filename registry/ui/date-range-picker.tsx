@@ -256,14 +256,14 @@ function DateRangePicker({
           labels={calendarLabels}
           defaultSelectedDates={dates}
           defaultFocusedDate={dates[0]}
-          onSelectedDatesChange={(ds) => {
+          onSelectedDatesChange={(ds, detail) => {
             if (ds.length >= 2) {
               commit(build(ds))
               // DateRangePicker.js/onSelectedDatesChange updates completed ranges on phone,
               // but waits for OK before emitting change; Cancel does not undo that public value.
               if (!phone) s.setOpen(false)
             }
-            calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)))
+            calendarProps?.onSelectedDatesChange?.(ds.map(date => new Date(date)), detail)
           }}
         />
       )}

@@ -133,6 +133,12 @@ test.describe("FiscalCalendar on Calendar's public API", () => {
     await expectRange(page, "2026-01-26", "2026-02-22")
   })
 
+  test("a fiscal row shares its displayed number and accessible name in RTL", async ({ page }) => {
+    await open(page, "variant=Z445&date=2026-03-10&dir=rtl")
+    const row = root(page).getByRole("row").filter({ has: page.locator('[data-date="20260310"]') })
+    await expect(row.getByRole("rowheader", { name: "Fiscal week 11" })).toHaveText("11")
+  })
+
   test("screen reader name carries fiscal info only on boundary days (gap: no per-day label hook)", async ({ page }) => {
     await open(page, "variant=Z445&date=2026-03-10")
     await expect(cell(page, "2026-03-30")).toHaveAccessibleName(/Start of period 2026 \/ 004/)
