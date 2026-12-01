@@ -32,7 +32,8 @@ export const inventorySpecs = [
 /** AGENTS.md rule 3: all component-owned paths share the component's basename. */
 export function ownedComponent(file) {
   const owned = file.match(/^registry\/(?:ui\/([^/]+)\.tsx|items\/([^/]+)\.json|styles\/components\/([^/]+)\.css)$/)
-    ?? file.match(/^docs\/src\/(?:fixtures|demos)\/([^/]+)\.(?:tsx|ui5\.ts)$/)
+    ?? file.match(/^docs\/src\/fixtures\/([^/]+?)\.(?:wcr\.tsx|(?:cases|ui5)\.tsx?|tsx)$/)
+    ?? file.match(/^docs\/src\/demos\/([^/]+)\.(?:tsx|ui5\.ts)$/)
     ?? file.match(/^docs\/stories\/[^/]+\/([^/]+)\.stories\.tsx$/)
   return owned?.slice(1).find(Boolean)
 }

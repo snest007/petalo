@@ -65,10 +65,11 @@ before drafting a third follow-up. Record the decision in [decisions.md](decisio
 
 ## 4b. Done → merge
 
-1. In the separate orchestrator worktree, start from current local `main` and name the branch reviewed in step 1 in
-   `git merge --no-ff --no-commit <reviewed-branch>`. Keep both sides of shared inventory additions and regenerate
-   with `pnpm generate && pnpm registry:build`. If two cards touched a component file, preserve both behaviours and
-   run both cards' specs.
+1. In a clean, separate orchestrator worktree based on current local `main`, run
+   `node scripts/integrate.mjs merge <reviewed-branch>`. This checks the named local branch's scope and prepares
+   its exact commit as an uncommitted merge candidate. Resolve conflicts in this worktree, keep both sides of shared
+   inventory additions, and regenerate with `pnpm generate && pnpm registry:build`. If two cards touched a component
+   file, preserve both behaviours and run both cards' specs.
 2. Verify the candidate before advancing `main`. Repeat scoped Tier 2 where it applies under the
    [verification budget](../../AGENTS.md#verification-budget). Use `pnpm test:summary` to check merge impact with the
    card's specs and affected inventory checks (`tests/a11y-tree*.spec.ts`, `tests/i18n.spec.ts`,
@@ -77,9 +78,6 @@ before drafting a third follow-up. Record the decision in [decisions.md](decisio
    update the Backlog Status table, and run `node scripts/plan-check.mjs` for zero errors.
 4. Commit the verified candidate. Confirm the main checkout is clean and run
    `git -C "<main checkout>" merge --ff-only <orchestrator-branch>`.
-
-Use these steps for card merges. The legacy `node scripts/integrate.mjs merge` writes directly to local `main`
-before candidate verification and defaults to all pending `codex/*` branches when names are omitted.
 
 ## 5. When something fails after merging (it passed on each branch alone)
 
@@ -117,7 +115,8 @@ At the end of a wave, after about 3–5 merged cards, or when the owner asks to 
    listed by `plan-check`.
 
 For integration milestones requiring installed-consumer and recorded-usage proofs, `node scripts/integrate.mjs verify`
-wraps the milestone command on clean local `main` and writes `.integration/REPORT.md`.
+wraps the milestone command on clean local `main` and writes `.integration/REPORT.md`. The report lists first-parent
+merges ahead of the local upstream-tracking ref, or the latest merge when no upstream is configured.
 
 ## 7. Report to the owner
 

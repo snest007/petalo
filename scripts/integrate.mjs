@@ -7,16 +7,17 @@
 //                                                     prints the worktree path
 //   node scripts/integrate.mjs status                 list codex/* branches, worktrees, merge state
 //   node scripts/integrate.mjs scope [branch…]        files each branch changes vs. what its card allows
-//   node scripts/integrate.mjs merge [branch…]        scope check, then merge --no-ff in the given order
+//   node scripts/integrate.mjs merge <branch>         stage one named branch for verification in a reviewer worktree
 //   node scripts/integrate.mjs verify [--runs=1|2] [--workers=<positive integer>]
 //                                                     install, milestone (both suites, default one run), smoke install, recorded usage output build
 //   node scripts/integrate.mjs cleanup [branch…]      remove merged branches and their (clean) worktrees
 //
-// Branches default to every local codex/* branch not yet merged into main (cleanup: merged ones).
+// With no arguments, scope lists pending local codex/* branches and cleanup selects merged ones.
 // Test runners select their own ports at invocation.
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, appendFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import { ownedComponent } from "./changed-scope.mjs"
 import { checkExplicitPorts } from "./free-port.mjs"
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
@@ -24,17 +25,18 @@ const OUT = ".integration"
 mkdirSync(OUT, { recursive: true })
 
 function sh(cmd, { allowFail = false, quiet = true, env = {}, log } = {}) {
-  const r = spawnSync(cmd, { shell: true, encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, ...env } })
+  const [program, ...args] = Array.isArray(cmd) ? cmd : [cmd]
+  const r = spawnSync(program, args, { shell: !Array.isArray(cmd), encoding: "utf8", maxBuffer: 1 << 28, env: { ...process.env, ...env } })
   const out = (r.stdout ?? "") + (r.stderr ?? "")
   if (log) writeFileSync(join(OUT, log), out)
   if (!quiet) process.stdout.write(out)
   if (r.status !== 0 && !allowFail) {
-    console.error(`\n✖ ${cmd}\n${out.split("\n").slice(-40).join("\n")}`)
+    console.error(`\n✖ ${[program, ...args].join(" ")}\n${out.split("\n").slice(-40).join("\n")}`)
     process.exit(1)
   }
   return { ok: r.status === 0, out: out.trim() }
 }
-const git = (args, opts) => sh(`git ${args}`, opts).out
+const git = (args, opts) => sh(Array.isArray(args) ? ["git", ...args] : `git ${args}`, opts).out
 
 function requireCleanMain() {
   if (git("rev-parse --abbrev-ref HEAD") !== "main") fail("Check out main in this checkout first (git switch main).")
@@ -75,32 +77,31 @@ function cardFor(branch) {
   return { id, path: null, text: "" }
 }
 
-// Files a component owns (AGENTS.md rule 3); a file here is fine when its component is named in the card.
-const OWNED = [
-  /^registry\/ui\/([^/]+)\.tsx$/, /^registry\/items\/([^/]+)\.json$/, /^registry\/styles\/components\/([^/]+)\.css$/,
+// Review also covers blocks, specs and reference sources outside the changed-component test selector.
+const REVIEW_OWNED = [
   /^registry\/blocks\/([^/]+)\.tsx$/, /^registry\/block-items\/([^/]+)\.json$/,
-  /^docs\/src\/fixtures(?:-sapui5)?\/([^/.]+)(?:\.ui5)?\.tsx?$/, /^docs\/src\/demos\/([^/]+)\.tsx$/,
+  /^docs\/src\/fixtures(?:-sapui5)?\/([^/.]+)(?:\.ui5)?\.tsx?$/,
   /^tests\/((?!visual|a11y)[^/]+)\.spec\.ts$/, /^sapui5\/(?:webapp\/)?fixtures\/([^/]+)\.js$/, /^sapui5\/webapp\/([^/]+)\.js$/,
 ]
 const ALWAYS_OK = new Set(["docs/plan/README.md"])
 
-function scopeOf(branch) {
+function scopeOf(branch, tip = branch) {
   const card = cardFor(branch)
-  const files = git(`diff --name-only main...${branch}`).split("\n").filter(Boolean)
-  const messages = git(`log main..${branch} --format=%B`)
+  const files = git(["diff", "--name-only", `main...${tip}`, "--"]).split("\n").filter(Boolean)
+  const messages = git(["log", "--format=%B", `main..${tip}`, "--"])
   const rows = files.map((file) => {
     if (ALWAYS_OK.has(file)) return { file, verdict: "ok", why: "backlog checkbox" }
     if (card?.text.includes(file)) return { file, verdict: "ok", why: "listed in card" }
-    const owner = OWNED.map((re) => file.match(re)?.[1]).find(Boolean)
+    const owner = ownedComponent(file) ?? REVIEW_OWNED.map((re) => file.match(re)?.[1]).find(Boolean)
     // The card must name the component as a file/path ("registry/ui/<owner>.tsx", "<owner>.css",
     // "tests/<owner>.spec.ts", "`<owner>`"), not just use the word in prose ("…opens a button").
-    const named = owner && new RegExp(`(^|[\\s\`/(])${owner.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.(tsx?|css|json|js|spec\\.ts|ui5\\.ts)|\`|/)`, "m").test(card?.text ?? "")
+    const named = owner && new RegExp(`(^|[\\s\`/(])${owner.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\.(?:(?:(?:spec|ui5|wcr|cases|stories)\\.)?tsx?|css|json|js)|\`|/)`, "m").test(card?.text ?? "")
     if (named) return { file, verdict: "ok", why: `owned by ${owner}` }
     const base = file.split("/").pop()
     if (messages.includes(file) || messages.includes(base)) return { file, verdict: "called-out", why: "named in a commit message" }
     return { file, verdict: "UNLISTED", why: owner ? `component "${owner}" not in card` : "shared file not in card" }
   })
-  return { branch, card, files, rows, commits: git(`log --oneline main..${branch}`).split("\n").filter(Boolean) }
+  return { branch, card, files, rows, commits: git(["log", "--oneline", `main..${tip}`, "--"]).split("\n").filter(Boolean) }
 }
 
 function printScope(s) {
@@ -149,31 +150,32 @@ if (cmd === "prepare") {
   for (const b of pending(args)) bad += printScope(scopeOf(b)).bad
   process.exit(bad ? 3 : 0)
 } else if (cmd === "merge") {
-  requireCleanMain()
-  const branches = pending(args)
-  if (!branches.length) fail("No unmerged codex/* branches.")
-  const before = git("rev-parse --short main")
-  if (!existsSync(join(OUT, "main-before.txt"))) writeFileSync(join(OUT, "main-before.txt"), before + "\n")
-  console.log(`main before merging: ${before} (rollback: git reset --hard ${before})`)
-  const scopes = branches.map(scopeOf)
-  const bad = scopes.reduce((n, s) => n + printScope(s).bad, 0)
+  const branches = args.filter((arg) => arg !== "--accept-scope")
+  if (branches.length !== 1 || branches[0].startsWith("-")) fail("merge requires one explicit local branch: merge <branch> [--accept-scope].")
+  const branch = branches[0]
+  const checkout = git("rev-parse --abbrev-ref HEAD")
+  const [gitDir, commonDir] = git("rev-parse --path-format=absolute --git-dir --git-common-dir").split("\n")
+  if (gitDir === commonDir || ["HEAD", "main", branch].includes(checkout)) {
+    fail("Run merge from a separate worktree on a reviewer branch based on local main.")
+  }
+  if (sh(["git", "rev-parse", "--verify", "--quiet", "MERGE_HEAD"], { allowFail: true }).ok) {
+    fail("This worktree already has a pending merge. Finish its verification or abort the merge first.")
+  }
+  if (git("status --porcelain") || git("rev-parse HEAD") !== git("rev-parse refs/heads/main")) {
+    fail("Prepare a clean reviewer worktree at the current local main commit.")
+  }
+  const source = sh(["git", "show-ref", "--verify", "--hash", `refs/heads/${branch}`], { allowFail: true })
+  if (!source.ok) fail(`Unknown local branch: ${branch}`)
+  const { bad } = printScope(scopeOf(branch, source.out))
   if (bad && !args.includes("--accept-scope")) {
-    console.error(`\n✖ ${bad} file(s) outside their card's scope. Review them; if they are justified, re-run with --accept-scope and explain each in REPORT.md.`)
+    console.error(`✖ ${bad} file(s) outside card scope. Review them and explain each justified exception before using --accept-scope.`)
     process.exit(3)
   }
-  for (const s of scopes) {
-    if (isMerged(s.branch)) continue
-    const title = s.card?.text.match(/^#\s+(.+)$/m)?.[1] ?? s.branch
-    const r = sh(`git merge --no-ff ${s.branch} -m "Merge ${s.branch}: ${title.replace(/"/g, "'")}"`, { allowFail: true })
-    if (!r.ok) {
-      const conflicts = git("diff --name-only --diff-filter=U", { allowFail: true })
-      console.error(`\n✖ Conflict merging ${s.branch}:\n${conflicts.split("\n").map((f) => "  " + f).join("\n")}`)
-      console.error("Resolve (INTEGRATION.md §Conflicts), `git add` them, `git commit --no-edit`, then re-run `merge` for the rest.")
-      process.exit(2)
-    }
-    console.log(`✔ merged ${s.branch}`)
+  const result = sh(["git", "merge", "--no-ff", "--no-commit", source.out], { quiet: false, allowFail: true })
+  if (!result.ok) process.exit(2)
+  if (sh(["git", "rev-parse", "--verify", "--quiet", "MERGE_HEAD"], { allowFail: true }).ok) {
+    console.log(`Verify the candidate for ${branch} at ${source.out} in this worktree, then follow INTEGRATION.md §4b to commit and fast-forward main.`)
   }
-  appendFileSync(join(OUT, "merged.txt"), branches.join("\n") + "\n")
 } else if (cmd === "verify") {
   const workerArgs = args.filter((a) => a === "--workers" || a.startsWith("--workers="))
   const workers = workerArgs[0]?.slice("--workers=".length)
@@ -199,13 +201,15 @@ if (cmd === "prepare") {
   // Preserve installed-consumer and recorded-page evidence at integration milestones.
   const ok = install.ok && milestone.ok && smoke.ok && usageBuild.ok
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
+  const upstream = sh(["git", "rev-parse", "--verify", "--quiet", "main@{upstream}"], { allowFail: true })
+  const range = upstream.ok ? [`${upstream.out}..main`] : ["-1", "main"]
+  const merges = git(["log", "--first-parent", "--merges", "--format=- %h %s", ...range, "--"])
   const report = [
     `# Integration report — ${date}`, "",
     `main: ${git("rev-parse --short main")} — ${git("log -1 --format=%s main")}`,
     `Result: **${ok ? "PASS" : "FAIL"}**`, "",
-    `main before merging: ${existsSync(join(OUT, "main-before.txt")) ? readFileSync(join(OUT, "main-before.txt"), "utf8").trim() : "(unknown)"}`,
-    "", "## Branches merged in this integration", "",
-    existsSync(join(OUT, "merged.txt")) ? readFileSync(join(OUT, "merged.txt"), "utf8").trim().split("\n").map((b) => `- ${b}`).join("\n") : "- (none recorded)",
+    upstream.ok ? `## Local merges ahead of upstream ${upstream.out.slice(0, 12)}` : "## Latest merge on local main",
+    "", merges || "(none)",
     "", "## Verification", "",
     `- install: ${install.ok ? "PASS" : "FAIL"} | Log: .integration/install.log`,
     milestone.out,
@@ -240,7 +244,7 @@ if (cmd === "prepare") {
     console.log(`✔ removed ${b}${path ? ` and worktree ${path}` : ""}`)
   }
   sh("git worktree prune")
-  // The integration is finished: next one starts with a fresh record.
+  // Remove records left by older versions of the direct-to-main merge command.
   for (const f of ["merged.txt", "main-before.txt"]) if (existsSync(join(OUT, f))) rmSync(join(OUT, f))
 } else {
   fail(`Unknown command "${cmd}". See the header of scripts/integrate.mjs.`)
