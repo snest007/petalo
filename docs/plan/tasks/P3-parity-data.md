@@ -10,6 +10,9 @@ run the full tree matrix).
 
 `table`, `data-table`, `list`, `tree`, `timeline`, `upload-collection`, `object-status`, `object-number`, `object-identifier` — includes the custom-content announcements (`CustomAnnouncement.js`, `ListItemCustom.js:97–128`, `TableCustomAnnouncement.js:38–85`) E5 deferred.
 
+ObjectStatus implementation is tracked by [P3a](P3a-object-status-localization.md).
+Keep the existing P3 audit ownership and refer to P3a's evidence when closing P3.
+
 ## How
 
 1. Start from the data, not from memory: `node scripts/a11y-baseline.mjs --list P3` (or filter the JSON by
