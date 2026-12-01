@@ -373,7 +373,7 @@
     ]
   },
   "data-table": {
-    "owner": "P3",
+    "owner": "P3b",
     "gapCount": 13,
     "okKeys": [
       "ACC_STATE_DISABLED",
@@ -981,7 +981,7 @@
     ]
   },
   "list": {
-    "owner": "P3",
+    "owner": "P3b",
     "gapCount": 26,
     "okKeys": [
       "ARIA_LABEL_LIST_DELETABLE",
@@ -1456,7 +1456,7 @@
     ]
   },
   "table": {
-    "owner": "P3",
+    "owner": "P3b",
     "gapCount": 22,
     "okKeys": [
       "ACC_STATE_DISABLED",
@@ -1665,7 +1665,7 @@
     ]
   },
   "tree": {
-    "owner": "P3",
+    "owner": "P3b",
     "gapCount": 27,
     "okKeys": [
       "ARIA_LABEL_LIST_DELETABLE",
@@ -1689,7 +1689,7 @@
     ]
   },
   "upload-collection": {
-    "owner": "P3",
+    "owner": "P3b",
     "gapCount": 2,
     "okKeys": [
       "UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT",

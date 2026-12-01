@@ -45,5 +45,5 @@ rows serially. ObjectStatus keeps its existing `P3` ownership in the audits.
   Existing language-pack entries retain their values. Verify deterministic
   generation and the existing provider interface.
 - Pass the affected UI5 visual and accessibility checks, audit ratchets and
-  the applicable verification tier in AGENTS.md. Record the evidence for
-  P3 closeout. Start with the retained paired proof in the P3 worktree.
+  the applicable verification tier in AGENTS.md. Record evidence in the
+  P3a return. Start with the retained paired proof in the P3 worktree.

@@ -7,8 +7,8 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (new components) | H6, H6b, H6c | **Next: [H6 Calendar extension points](tasks/H6-calendar-extension-points.md)**, then H6b → H6c. |
-| P (accessibility and localization parity) | P1–P6, P3a | P3 started in parallel with H6. [P3a](tasks/P3a-object-status-localization.md) tracks ObjectStatus separately. Other P cards follow the Calendar chain. |
+| H (new components) | H6, H6a, H6b, H6c | **Next: [H6a verification](tasks/H6a-calendar-exact-verification.md)** closes H6, then H6b → H6c. |
+| P (accessibility and localization parity) | P1–P6, P3a, P3b | P3 closeout runs in parallel with H6. [P3a](tasks/P3a-object-status-localization.md) owns the ObjectStatus follow-up. [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) follows P3. Other P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
@@ -39,6 +39,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 [extension contract](../extension-contract.md) for consumer customization.
 
 - [ ] [H6 Calendar extension points (+ date pickers)](tasks/H6-calendar-extension-points.md) — M (after E4, E5, P2a, P2a2; X0-approved design)
+- [ ] [H6a Calendar exact verification closeout](tasks/H6a-calendar-exact-verification.md) — M (on the H6 branch)
 - [ ] [H6b Calendar: activated day in selection events, custom week numbers](tasks/H6b-calendar-selection-detail-week-numbers.md) — S (after H6; same file, never in parallel with it)
 - [ ] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
 
@@ -99,7 +100,8 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 | P2 | combobox, multi-combobox, multi-input, token, tokenizer, file-uploader, color-palette, color-palette-popover, color-picker, time-picker, picker-field, dynamic-date-range |
 | P2a | calendar, date-picker (split from P2 on 2026-11-17) |
 | P2a2 | date-range-picker, date-time-picker (split from P2a on 2026-12-01) |
-| P3 | table, data-table, list, tree, timeline, upload-collection, object-status, object-number, object-identifier |
+| P3 | timeline, object-status, object-number, object-identifier |
+| P3b | list, tree, table, data-table, upload-collection |
 | P4 | action-sheet, user-settings-dialog, dialog, message-box, popover, responsive-popover, menu, navigation-menu, toast, user-menu, value-help-dialog, view-settings-dialog, adapt-filters-dialog |
 | P5 | analytical-card-header, avatar, busy-indicator, card, carousel, expandable-text, hero-banner, illustrated-message, link, media-gallery, message-strip, panel, progress-indicator, tag, text, title |
 | P6 | bar, breadcrumbs, filter-bar, notification-list, product-switch, search, shell-bar, side-navigation, tabs, toolbar, variant-management, wizard, dynamic-page, dynamic-side-content, flexible-column-layout, navigation-layout, object-page, page, f6-navigation, variants |
@@ -111,8 +113,9 @@ Register Wave H components under the P group for their demo category. Apply
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
-- [ ] [P3 Data (incl. custom-content announcements)](tasks/P3-parity-data.md) — L (after E4, E5)
+- [ ] [P3 Timeline, ObjectNumber and ObjectIdentifier](tasks/P3-parity-data.md) — L (after E4, E5)
 - [ ] [P3a ObjectStatus OpenUI5 localization](tasks/P3a-object-status-localization.md) — M (after the P3 return)
+- [ ] [P3b Lists, trees, tables and uploads](tasks/P3b-parity-list-tree-tables-uploads.md) — L (after P3)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
 - [ ] [P5 Display](tasks/P5-parity-display.md) — L (after E4, E5)
 - [ ] [P6 Navigation and layout](tasks/P6-parity-navigation-layout.md) — L (after E4, E5)
@@ -121,7 +124,7 @@ Register Wave H components under the P group for their demo category. Apply
 
 Follow the [approved extension contract](../extension-contract.md#amendments-at-approval-they-override-the-sections-below-where-they-conflict).
 Turn candidates into S or M cards as each group is scheduled. Start after its P card merges and keep component
-scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → X12 → X13.
+scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P3b → X12 → X13.
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
 
@@ -150,17 +153,17 @@ scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → X
 
 - [ ] **X11 Time and picker field** — M, after P2; apply the inventory tiers to `time-picker`, `picker-field`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X12 List** — M, after P3; apply the inventory tiers to `list`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X12 List** — M, after P3b; apply the inventory tiers to `list`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X13 Tree** — M, after P3; apply the inventory tiers to `tree`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X13 Tree** — M, after P3b; apply the inventory tiers to `tree`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X14 Table** — M, after P3; apply the inventory tiers to `table`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X14 Table** — M, after P3b; apply the inventory tiers to `table`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X15 Data table** — M, after P3; apply the inventory tiers to `data-table`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X15 Data table** — M, after P3b; apply the inventory tiers to `data-table`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X16 Timeline and uploads** — M, after P3; apply the inventory tiers to `timeline`, `upload-collection`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X16 Timeline and uploads** — M, after P3 and P3b; apply the inventory tiers to `timeline`, `upload-collection`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] **X17 Object display** — S, after P3; apply the inventory tiers to `object-status`, `object-number`, `object-identifier`, preserving defaults and validating owned parts, locale and installed consumers.
+- [ ] **X17 Object display** — S, after P3 and P3a; apply the inventory tiers to `object-status`, `object-number`, `object-identifier`, preserving defaults and validating owned parts, locale and installed consumers.
 
 - [ ] **X18 Dialog** — M, after P4; apply the inventory tiers to `dialog`, preserving defaults and validating owned parts, locale and installed consumers.
 
