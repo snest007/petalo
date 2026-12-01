@@ -673,6 +673,8 @@ export default defineFixtures<Props>({
   ],
   react: ({ nodes, mode, headerText, channel, rtl }) => {
     const { locale } = readPageOptions()
+    // Match the same native fixture with inert classes on the owned parts.
+    const neutralStyle = new URLSearchParams(location.search).has("tree-neutral-style")
     let n = 0
     const selected: string[] = []
     const render = (node: NodeSpec): React.ReactNode => {
@@ -684,6 +686,7 @@ export default defineFixtures<Props>({
           {...(node.conflictingAttributes ? { role: "button", tabIndex: 7, "aria-selected": true, "aria-expanded": false, "aria-level": 9, "aria-posinset": 7, "aria-setsize": 8, "aria-owns": "missing-tree-group" } : {})}
           key={value}
           value={value}
+          classNames={neutralStyle ? { root: "tree-fixture-node", content: "tree-fixture-content", group: "tree-fixture-group", toggle: "tree-fixture-toggle" } : undefined}
           {...(node.custom ? { content: <span>{node.text}</span> } : { text: node.text })}
           type={node.type}
           aria-label={node.accessibleName}
@@ -703,6 +706,7 @@ export default defineFixtures<Props>({
       <div style={{ width: TREE_WIDTH }} dir={rtl ? "rtl" : undefined}>
         {channel && <span hidden id={targetId}>{channel.startsWith("name") ? "File hierarchy" : "Browse company documents"}</span>}
         <Tree aria-label={channel === "name" ? "File hierarchy" : channel === "name-ref" ? undefined : "Tree"}
+          classNames={neutralStyle ? { root: "tree-fixture-root", tree: "tree-fixture-body" } : undefined}
           aria-labelledby={channel === "name-ref" ? targetId : undefined}
           aria-description={channel === "description" ? "Browse company documents" : undefined}
           aria-describedby={channel === "description-ref" ? targetId : undefined}

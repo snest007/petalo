@@ -1,15 +1,41 @@
 import * as React from "react"
 
-import { Tree, TreeItem } from "@/components/ui/tree"
+import { Tree, TreeItem, TreeItemCustom } from "@/components/ui/tree"
 import { document as documentIcon, folder } from "@/lib/fiori-icons"
 
 import { defineDemo } from "./types"
+
+export function ContractWorkspaceTree() {
+  const [expanded, setExpanded] = React.useState(false)
+  const [selected, setSelected] = React.useState<string[]>([])
+  const [rootAttached, setRootAttached] = React.useState(false)
+  const rootRef = React.useCallback((root: HTMLDivElement | null) => {
+    setRootAttached(root?.id === "contract-workspace-tree")
+  }, [])
+  return (
+    <Tree id="contract-workspace-tree" ref={rootRef} data-ref-ready={rootAttached || undefined}
+      aria-label="Contract documents" headerText="Contracts" footerText={`Marked for export: ${selected.length}`}
+      className="max-w-lg" classNames={{ root: "w-full", tree: "contract-tree-body", header: "contract-tree-heading" }}
+      selectionMode="multiple" value={selected} onValueChange={setSelected}
+      texts={{ selected: "Marked for export", notSelected: "Outside export", expandText: "Show documents" }}>
+      <TreeItem id="contract-active" value="active" text="Active contracts" icon={folder}
+        expanded={expanded} onExpandedChange={setExpanded}
+        classNames={{ title: "font-bold", group: "contract-tree-group", toggle: "contract-tree-toggle" }}>
+        <TreeItemCustom id="contract-northwind" value="northwind" aria-label="Northwind renewal"
+          content={<span>Northwind renewal</span>} classNames={{ customContent: "contract-tree-file" }} />
+        <TreeItem value="appendix" text="Pricing appendix" additionalText="PDF" icon={documentIcon}
+          classNames={{ additionalText: "contract-tree-file-type" }} />
+      </TreeItem>
+      <TreeItem value="archived" text="Archived contracts" />
+    </Tree>
+  )
+}
 
 function TreeDemo() {
   const [selected, setSelected] = React.useState<string[]>([])
   const [lazy, setLazy] = React.useState<string[] | null>(null)
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div id="tree-demo-examples" className="grid gap-6 md:grid-cols-2">
       <Tree id="tree-demo" headerText="Files" selectionMode="multiple" value={selected} onValueChange={setSelected} footerText={`${selected.length} selected`}>
         <TreeItem value="docs" text="Documents" icon={folder} defaultExpanded>
           <TreeItem value="reports" text="Reports" icon={folder}>
@@ -37,6 +63,11 @@ function TreeDemo() {
       <Tree id="tree-demo-texts" aria-label="Custom file tree" selectionMode="multiple" texts={{ treeItem: "File node", active: "Opens a file", selected: "File selected", notSelected: "File deselected", expandText: "Open folder", collapseText: "Close folder" }}>
         <TreeItem value="docs" text="Documents"><TreeItem value="report" text="Report.pdf" /></TreeItem>
       </Tree>
+      <div id="tree-customise">
+        <h3>Customise</h3>
+        <p>Experimental T1 styles. Use <code>classNames</code> for the node, toggle and subtree while the application owns selection and expansion.</p>
+        <ContractWorkspaceTree />
+      </div>
     </div>
   )
 }
