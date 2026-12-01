@@ -2260,9 +2260,9 @@ Owner: P3
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| EMPTY_INDICATOR | – | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifierRenderer.js:143 (ObjectIdentifierRenderer.renderEmptyIndicator) | openui5 |
-| EMPTY_INDICATOR_TEXT | Empty value | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifierRenderer.js:149 (ObjectIdentifierRenderer.renderEmptyIndicator) | openui5 |
-| OI_ARIA_ROLE | Object Identifier | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:197 (ObjectIdentifier.prototype.init); node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:501 (ObjectIdentifier.prototype.enhanceAccessibilityState); node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:543 (ObjectIdentifier.prototype.getAccessibilityInfo) | openui5 |
+| EMPTY_INDICATOR | – | No implemented provider/override text owner | gap | absent-feature | ObjectIdentifierRenderer.renderEmptyIndicator uses the optional ObjectIdentifier.emptyIndicatorMode property. Petalo has no empty-indicator mode. | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifierRenderer.js:143 (ObjectIdentifierRenderer.renderEmptyIndicator) | openui5 |
+| EMPTY_INDICATOR_TEXT | Empty value | No implemented provider/override text owner | gap | absent-feature | ObjectIdentifierRenderer.renderEmptyIndicator uses the optional ObjectIdentifier.emptyIndicatorMode property. Petalo has no empty-indicator mode. | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifierRenderer.js:149 (ObjectIdentifierRenderer.renderEmptyIndicator) | openui5 |
+| OI_ARIA_ROLE | Object Identifier | object-identifier: texts/labels.identifier | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:197 (ObjectIdentifier.prototype.init); node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:501 (ObjectIdentifier.prototype.enhanceAccessibilityState); node_modules/@openui5/sap.m/src/sap/m/ObjectIdentifier.js:543 (ObjectIdentifier.prototype.getAccessibilityInfo) | openui5 |
 
 ## object-number
 
@@ -2270,13 +2270,13 @@ Owner: P3
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| EMPTY_INDICATOR | – | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:220 (ObjectNumberRenderer.renderEmptyIndicator) | openui5 |
-| EMPTY_INDICATOR_TEXT | Empty value | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:226 (ObjectNumberRenderer.renderEmptyIndicator) | openui5 |
+| EMPTY_INDICATOR | – | No implemented provider/override text owner | gap | absent-feature | ObjectNumberRenderer.renderEmptyIndicator uses the optional ObjectNumber.emptyIndicatorMode property. Petalo has no empty-indicator mode. | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:220 (ObjectNumberRenderer.renderEmptyIndicator) | openui5 |
+| EMPTY_INDICATOR_TEXT | Empty value | No implemented provider/override text owner | gap | absent-feature | ObjectNumberRenderer.renderEmptyIndicator uses the optional ObjectNumber.emptyIndicatorMode property. Petalo has no empty-indicator mode. | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:226 (ObjectNumberRenderer.renderEmptyIndicator) | openui5 |
 | OBJECTNUMBER_ARIA_VALUE_STATE_ERROR | Value State Error | object-number: texts/labels.negative | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties:1328 (library definition; channel still needs review) | openui5 |
 | OBJECTNUMBER_ARIA_VALUE_STATE_INFORMATION | Value State Information | object-number: texts/labels.information | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties:1334 (library definition; channel still needs review) | openui5 |
 | OBJECTNUMBER_ARIA_VALUE_STATE_SUCCESS | Value State Success | object-number: texts/labels.positive | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties:1332 (library definition; channel still needs review) | openui5 |
 | OBJECTNUMBER_ARIA_VALUE_STATE_WARNING | Value State Warning | object-number: texts/labels.critical | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties:1330 (library definition; channel still needs review) | openui5 |
-| OBJECTNUMBER_EMPHASIZED | Emphasized | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:186 (ObjectNumberRenderer.renderEmphasizedInfoElement) | openui5 |
+| OBJECTNUMBER_EMPHASIZED | Emphasized | object-number: texts/labels.emphasized | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/ObjectNumberRenderer.js:186 (ObjectNumberRenderer.renderEmphasizedInfoElement) | openui5 |
 
 ## object-page
 
@@ -3056,8 +3056,12 @@ Owner: P3
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TIMELINE_ARIA_LABEL | Timeline | timeline: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:138 (ariaLabel); node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:139 (ariaLabel) | ui5-fiori |
-| TIMELINE_LOAD_MORE_BUTTON_TEXT | Load More | timeline: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:157 (growingButtonText) | ui5-fiori |
+| TIMELINE_ARIA_LABEL | Timeline | timeline: texts/labels.timeline | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:138 (ariaLabel); node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:139 (ariaLabel) | ui5-fiori |
+| TIMELINE_ITEM_CRITICAL_STATE_TEXT | Critical State | timeline: texts/labels.Critical | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/TimelineItem.js:92 (typeTextMappings) | ui5-fiori |
+| TIMELINE_ITEM_INFORMATION_STATE_TEXT | Information State | timeline: texts/labels.Information | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/TimelineItem.js:89 (typeTextMappings) | ui5-fiori |
+| TIMELINE_ITEM_NEGATIVE_STATE_TEXT | Negative State | timeline: texts/labels.Negative | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/TimelineItem.js:91 (typeTextMappings) | ui5-fiori |
+| TIMELINE_ITEM_POSITIVE_STATE_TEXT | Positive State | timeline: texts/labels.Positive | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/TimelineItem.js:90 (typeTextMappings) | ui5-fiori |
+| TIMELINE_LOAD_MORE_BUTTON_TEXT | Load More | timeline: texts/labels.loadMore | fixed in E5 |  |  | node_modules/@ui5/webcomponents-fiori/dist/Timeline.js:157 (growingButtonText) | ui5-fiori |
 
 ## title
 

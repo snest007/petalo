@@ -21,14 +21,14 @@ const isGroup = (e: TimelineFixtureEntry): e is TimelineFixtureGroup => "group" 
 const item = (e: TimelineFixtureItem) =>
   h(
     "ui5-timeline-item",
-    { icon: e.icon, name: e.name, "name-clickable": e.clickable, "title-text": e.title, "subtitle-text": e.subtitle, state: e.state },
+    { icon: e.icon, "icon-tooltip": e.iconTooltip, name: e.name, "name-clickable": e.clickable, "title-text": e.title, "subtitle-text": e.subtitle, state: e.state },
     ...(e.text ? [e.text] : [])
   )
 
-export default defineUi5(set, ({ layout = "Vertical", width, entries, growing }) => {
+export default defineUi5(set, ({ layout = "Vertical", width, entries, growing, accessibleName, dir }) => {
   const t = h(
     "ui5-timeline",
-    { layout, growing: growing ? "Button" : undefined },
+    { layout, dir, "accessible-name": accessibleName, growing: growing ? "Button" : undefined },
     ...entries.map((e) => (isGroup(e) ? h("ui5-timeline-group-item", { "group-name": e.group, collapsed: e.collapsed }, ...e.items.map(item)) : item(e)))
   )
   t.style.width = width

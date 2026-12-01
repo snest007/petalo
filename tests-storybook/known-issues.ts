@@ -253,24 +253,6 @@ export async function classifyViolations(page: Page, raw: Violations, context: A
         }
 
         // S2
-        // component defect, fixed by E4 — see docs/plan/handoff/S2-a11y-candidates
-        if (rule === "color-contrast" && context.theme === "sap_horizon"
-          && context.story === "data-object-number--inverted" && !context.primary) {
-          const args = JSON.parse(canvas.getAttribute("data-fiori-args") ?? "{}")
-          const number = unique('[data-slot="object-number"][data-state="positive"][data-inverted][data-emphasized]')
-          const inner = number ? unique(':scope > .fiori-object-number__inner', number) : null
-          const text = inner ? unique(':scope > .fiori-object-number__text', inner) : null
-          const unit = inner ? unique(':scope > .fiori-object-number__unit', inner) : null
-          if (!number || !inner || !text || !unit || (actual !== text && actual !== unit) || !visible(actual)
-            || number.hasAttribute("data-large") || number.hasAttribute("data-active") || inner.children.length !== 2
-            || args.state !== "positive" || args.inverted !== true || args.emphasized !== true
-            || text.textContent !== "379.99" || unit.textContent !== "USD") return false
-          const css = getComputedStyle(actual), badge = getComputedStyle(inner)
-          // OpenUI5 Horizon ObjectNumber.less applies sapContent_ContrastTextShadow
-          // here; the current port omits it. Only the reproduced 12px badge is known.
-          return css.color === "rgb(255, 255, 255)" && css.fontSize === "12px" && css.fontWeight === "700"
-            && css.textShadow === "none" && badge.backgroundColor === "rgb(48, 145, 76)"
-        }
         if (rule === "scrollable-region-focusable" && context.story === "data-table--scroll-overflow" && !context.primary) {
           const table = unique('[data-slot="table"][data-overflow-mode="scroll"].max-w-xs')
           const grid = table ? unique(':scope > .fiori-table__grid[role="grid"][aria-label="Products"][aria-rowcount="5"][aria-colcount="3"]', table) : null
@@ -339,21 +321,6 @@ export async function classifyViolations(page: Page, raw: Violations, context: A
           if (!spacer || rows.children.length !== 1 || spacer.children.length !== 4
             || [...spacer.children].some((row) => row.getAttribute("role") !== "row" || row.getAttribute("data-slot") !== "table-row")) return false
           return [...grid.querySelectorAll("[role]")].filter((element) => !element.closest('[role="row"]')).every((element) => element === progress)
-        }
-        const s2TimelineStories = ["data-timeline--playground", "data-timeline--vertical", "data-timeline--vertical-mixed-icons", "data-timeline--none", "data-timeline--negative", "data-timeline--critical", "data-timeline--positive", "data-timeline--information", "data-timeline--growing-button", "data-timeline--growing-scroll", "data-timeline--grouped", "data-timeline--collapsed-group", "data-timeline--horizontal", "data-timeline--horizontal-mixed-icons", "data-timeline--horizontal-growing", "data-timeline--horizontal-group", "data-timeline--horizontal-collapsed-group", "data-timeline--loading", "data-timeline--with-header", "data-timeline--custom-texts", "data-timeline--rtl"]
-        if (rule === "aria-required-children" && s2TimelineStories.includes(context.story)
-          && (!context.primary || context.story === "data-timeline--playground")) {
-          const list = unique('.fiori-timeline__list[aria-live="polite"]')
-          if (!list || actual !== list || !["list", "tree"].includes(list.getAttribute("role") ?? "") || !visible(list)) return false
-          const images = [...list.querySelectorAll('.fiori-tli__icon-outer > [role="img"]')].filter(visible)
-          if (!images.length || images.some((image) => {
-            const item = image.closest('[data-slot="timeline-item"]')
-            const bubble = item ? unique('.fiori-tli__bubble[data-timeline-nav][role="listitem"], .fiori-tli__bubble[data-timeline-nav][role="treeitem"]', item) : null
-            const name = image.getAttribute("aria-label")
-            return !name || !bubble || !(bubble.getAttribute("aria-label") ?? bubble.getAttribute("aria-description") ?? "").includes(name)
-          })) return false
-          // Only existing tooltip images outside the valid item subtrees are approved.
-          return [...list.querySelectorAll("[role]")].filter((element) => visible(element) && !element.closest('[role="listitem"], [role="treeitem"]')).every((element) => images.includes(element))
         }
         // S3
         // component defect, fixed by E4 — see docs/plan/handoff/S3-a11y-candidates

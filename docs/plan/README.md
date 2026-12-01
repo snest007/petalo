@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | H6, H6a, H6b, H6c | **Next: [H6a verification](tasks/H6a-calendar-exact-verification.md)** closes H6, then H6b → H6c. |
-| P (accessibility and localization parity) | P1–P6, P3a, P3b | P3 closeout runs in parallel with H6. [P3a](tasks/P3a-object-status-localization.md) owns the ObjectStatus follow-up. [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) follows P3. Other P cards follow the Calendar chain. |
+| P (accessibility and localization parity) | P1–P6, P3a, P3b | [P3 is complete](returns/done/P3.md). [P3a](tasks/P3a-object-status-localization.md) tracks ObjectStatus and [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) tracks the remaining data components. Other P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
@@ -113,7 +113,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
-- [ ] [P3 Timeline, ObjectNumber and ObjectIdentifier](tasks/P3-parity-data.md) — L (after E4, E5)
+- [x] [P3 Timeline, ObjectNumber and ObjectIdentifier](tasks/done/P3-parity-data.md) — L (after E4, E5)
 - [ ] [P3a ObjectStatus OpenUI5 localization](tasks/P3a-object-status-localization.md) — M (after the P3 return)
 - [ ] [P3b Lists, trees, tables and uploads](tasks/P3b-parity-list-tree-tables-uploads.md) — L (after P3)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)

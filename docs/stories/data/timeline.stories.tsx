@@ -60,7 +60,7 @@ export const Empty: Story = { args: { empty: true } }
 export const WithHeader: Story = { args: { header: <Title level="H2" size="H5">Order history</Title>, infoBar: <p>Events for purchase order PO-48865</p>, stickyHeader: true } }
 export const CustomTexts: Story = { args: { timelineText: "Order activity", loadMoreText: "Load older events", growing: "Button" }, render: function LocalizedTimeline(args: Args) {
   const [extra, setExtra] = React.useState(0)
-  return <Timeline accessibleName="Shipment" timelineText="Shipment activity" growing="Button" loadMoreText="Load older events" onLoadMore={() => { args.onLoadMore?.(); setExtra((current) => current + 1) }}><TimelineGroupItem groupName="Previous updates" collapsedText="Updates hidden" expandedText="Updates visible"><TimelineItem icon={phone} iconTooltip="Supplier contact" titleText="Delivery confirmed" state="Positive" stateText="Delivery succeeded" /></TimelineGroupItem>{Array.from({ length: extra }, (_, index) => <TimelineItem key={index} titleText={`Older update ${index + 1}`} />)}</Timeline>
+  return <Timeline accessibleName="Shipment" texts={{ timeline: "Shipment activity", loadMore: "Load older events" }} growing="Button" onLoadMore={() => { args.onLoadMore?.(); setExtra((current) => current + 1) }}><TimelineGroupItem groupName="Previous updates" collapsedText="Updates hidden" expandedText="Updates visible"><TimelineItem icon={phone} iconTooltip="Supplier contact" titleText="Delivery confirmed" state="Positive" texts={{ Positive: "Delivery succeeded" }} /></TimelineGroupItem>{Array.from({ length: extra }, (_, index) => <TimelineItem key={index} titleText={`Older update ${index + 1}`} />)}</Timeline>
 } }
 export const RTL: Story = { globals: { dir: "rtl" }, args: { layout: "Horizontal" } }
 
@@ -79,32 +79,32 @@ function S2DocsPage() {
     "key": "Application text; no identical UI5 2.28 default"
   },
   {
-    "prop": "timelineText",
+    "prop": "texts.timeline / timelineText",
     "text": "Timeline",
     "key": "TIMELINE_ARIA_LABEL"
   },
   {
-    "prop": "loadMoreText",
+    "prop": "texts.loadMore / loadMoreText",
     "text": "Load More",
     "key": "TIMELINE_LOAD_MORE_BUTTON_TEXT"
   },
   {
-    "prop": "TimelineItem.stateText (Information)",
+    "prop": "TimelineItem.texts.Information / stateText",
     "text": "Information State",
     "key": "TIMELINE_ITEM_INFORMATION_STATE_TEXT"
   },
   {
-    "prop": "TimelineItem.stateText (Positive)",
+    "prop": "TimelineItem.texts.Positive / stateText",
     "text": "Positive State",
     "key": "TIMELINE_ITEM_POSITIVE_STATE_TEXT"
   },
   {
-    "prop": "TimelineItem.stateText (Negative)",
+    "prop": "TimelineItem.texts.Negative / stateText",
     "text": "Negative State",
     "key": "TIMELINE_ITEM_NEGATIVE_STATE_TEXT"
   },
   {
-    "prop": "TimelineItem.stateText (Critical)",
+    "prop": "TimelineItem.texts.Critical / stateText",
     "text": "Critical State",
     "key": "TIMELINE_ITEM_CRITICAL_STATE_TEXT"
   }
