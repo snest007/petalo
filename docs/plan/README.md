@@ -128,7 +128,7 @@ scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
 - [x] [X12 List](tasks/done/X12-list-extension.md) — M (after P3b)
-- [ ] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
+- [x] [X13 Tree](tasks/X13-tree-extension.md) — M (after P3b and X12)
 
 <details>
 <summary>Extension rollout candidates X1–X40</summary>
