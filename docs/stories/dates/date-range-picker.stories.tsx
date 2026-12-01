@@ -44,7 +44,25 @@ export const Required: Story = { args: { required: true } }
 export const InvalidText: Story = { args: { value: "Invalid entry" } }
 export const Open: Story = { args: { open: true }, parameters: { docs: { story: { inline: false, height: "560px" } } } }
 export const OpenNegative: Story = { args: { open: true, valueState: "negative" }, parameters: { docs: { story: { inline: false, height: "600px" } } } }
-export const CustomTexts: Story = { args: { openIconLabel: "Choose a delivery slot", closeIconLabel: "Close delivery selection", pickerLabel: "Delivery selection", valueStateMessage: "Choose an available delivery slot.", calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" } } }
+export const CustomTexts: Story = {
+  args: {
+    openIconLabel: "Choose a delivery slot",
+    closeIconLabel: "Close delivery selection",
+    pickerLabel: "Delivery selection",
+    valueStateMessage: "Choose an available delivery slot.",
+    calendarLabels: { nextMonth: "Next delivery month", previousMonth: "Previous delivery month" },
+    texts: {
+      phoneHeaderRegion: "Delivery heading",
+      phoneContentRegion: "Available dates",
+      phoneFooterRegion: "Delivery actions",
+      submitDescription: "Confirm the delivery period",
+      negativeType: "Unavailable period",
+      criticalType: "Review the delivery period",
+      positiveType: "Delivery period accepted",
+      informationType: "Delivery period information",
+    },
+  },
+}
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const LabelledField: Story = { render: function LabelledPicker() {
   const id = React.useId()

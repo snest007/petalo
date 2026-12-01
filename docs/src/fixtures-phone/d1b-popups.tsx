@@ -90,6 +90,37 @@ export default defineFixtures<D1bCase>({
         "datePickerPhonePoliteAlert": true,
         "calendarHeaderBug": { "shortcutAX": "/ax/0/children/1/children/1/children/2" }
       }
+    },
+    {
+      "cases": ["date-range-picker-phone"],
+      "diff": {
+        "reason": "DateRangePickerTemplate.js uses DatePicker's modal and adds OK and Cancel form and text wrappers. PopupTemplate.js adds two empty guards and Radix uses the dialog root as a fallback. Popup.js allocates the idle polite outlet, while DayPicker.js uses the assertive one. CalendarHeaderTemplate.js exposes the invalid Shift + F4 shortcut.",
+        "ignore": [
+          "/ax/0/properties/focusable",
+          "/ui5/ax/0/children/3/children/0/children/0/children/0",
+          "/ui5/ax/0/children/3/children/1/children/0/children/0"
+        ],
+        "ui5FormHosts": ["/ui5/ax/0/children/3/children/0", "/ui5/ax/0/children/3/children/1"],
+        "ui5FocusScaffolding": ["/ui5/ax/0/children/0", "/ui5/ax/0/children/4"],
+        "datePickerPhonePoliteAlert": true,
+        "calendarHeaderBug": { "shortcutAX": "/ax/0/children/1/children/0/children/2" }
+      }
+    },
+    {
+      "cases": ["date-range-picker-phone-negative"],
+      "diff": {
+        "reason": "DateRangePickerTemplate.js uses DatePicker's modal and adds OK and Cancel form and text wrappers. PopupTemplate.js adds two empty guards. DatePickerPopoverTemplate.js adds one unnamed decorative icon wrapper beside the retained validation text. Popup.js allocates the idle polite outlet and DayPicker.js uses the assertive one. CalendarHeaderTemplate.js exposes the invalid Shift + F4 shortcut. The Radix fallback stays in the live test.",
+        "ignore": [
+          "/ax/0/properties/focusable",
+          "/ui5/ax/0/children/2/children/0/children/0",
+          "/ui5/ax/0/children/3/children/0/children/0/children/0",
+          "/ui5/ax/0/children/3/children/1/children/0/children/0"
+        ],
+        "ui5FormHosts": ["/ui5/ax/0/children/3/children/0", "/ui5/ax/0/children/3/children/1"],
+        "ui5FocusScaffolding": ["/ui5/ax/0/children/0", "/ui5/ax/0/children/4"],
+        "datePickerPhonePoliteAlert": true,
+        "calendarHeaderBug": { "shortcutAX": "/ax/0/children/1/children/1/children/2" }
+      }
     }
   ],
   cases: [

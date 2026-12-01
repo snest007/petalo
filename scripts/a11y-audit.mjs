@@ -30,6 +30,7 @@ const packages = ["@ui5/webcomponents", "@ui5/webcomponents-fiori"]
 const verified = Object.fromEntries([
   ["Input", "inner native input", "tests/input.spec.ts: Input <channel> reaches the same native textbox as UI5", "ok"],
   ["DatePicker", "inner native input", "tests/date-picker.spec.ts: DatePicker [ltr/rtl] input owns the native name and description channels", "ok"],
+  ["DateRangePicker", "inner native input", "tests/date-range-picker.spec.ts: both directions own the input name and description channels and name the live dialog", "ok"],
   ["SegmentedButton", "root listbox", "tests/segmented-button.spec.ts: root <channel> reaches the UI5 owning element", "ok"],
   ["SegmentedButtonItem", "option host (including asChild); description refs include the owned hint target", "tests/segmented-button.spec.ts: item <channel> reaches the UI5 owning element", "fixed in E4"],
 ].flatMap(([component, element, proof, status]) => [
@@ -167,6 +168,17 @@ for (const [key, field] of [
   proof: "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text",
   status: "ok",
 }
+for (const [key, equivalent, proof] of [
+  ["DATERANGE_DESCRIPTION", "DateRangePicker.texts.roleDescription", "tests/date-range-picker.spec.ts: both directions own native input semantics and the phone fixture localizes them"],
+  ["DATETIME_COMPONENTS_PLACEHOLDER_PREFIX", "DateRangePicker.texts.placeholderPrefix on the empty input", "tests/date-range-picker.spec.ts: native date hint and localized phone fixtures"],
+  ["DATERANGEPICKER_POPOVER_ACCESSIBLE_NAME", "DateRangePicker resolves the owned input name into texts.pickerLabel. Explicit pickerLabel takes precedence.", "tests/date-range-picker.spec.ts: direct, referenced and associated names reach the live dialog in both directions"],
+  ["CALENDAR_FOOTER_CANCEL_BUTTON", "DateRangePicker.cancelLabel or the translated phone Cancel text", "tests/date-range-picker.spec.ts: localized phone footer matches UI5 in de-DE, zh-CN and ar-EG"],
+  ["CALENDAR_FOOTER_OK_BUTTON", "DateRangePicker.submitLabel or the translated phone OK text", "tests/date-range-picker.spec.ts: localized phone footer matches UI5 in de-DE, zh-CN and ar-EG"],
+  ["DATERANGE_VALUE_MISSING", "DateRangePicker.texts.valueMissing on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_PATTERN_MISMATCH", "DateRangePicker.texts.invalidFormat on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_UNDERFLOW", "DateRangePicker.texts.rangeUnderflow on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+  ["DATERANGE_OVERFLOW", "DateRangePicker.texts.rangeOverflow on the native input", "tests/i18n.spec.ts: picker required, format and bounds texts reach native input validation without replacing value-state text"],
+]) verifiedTexts[`date-range-picker.${key}`] = { equivalent, proof, status: "ok" }
 for (const [labels, proof] of [
   [{
     CALENDAR_HEADER_MONTH_BUTTON: "Calendar.labels.monthButton",

@@ -718,8 +718,8 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
       reconcileNumericInputMessage(adjusted.ours, native, allowed.numericInputMessage)
     }
     if (allowed?.disabledDatePickerIcon) {
-      if (id !== "date-picker-disabled" || !key.startsWith("webcomponents/")) {
-        throw new Error("Disabled icon allowance applies only to the paired desktop DatePicker fixture")
+      if (!/^webcomponents\/(?:ltr|rtl)\/date-(?:range-)?picker-disabled$/.test(key)) {
+        throw new Error("Disabled icon allowance applies only to the paired desktop date and date-range picker fixtures")
       }
       // InputTemplate.js and DatePickerInputTemplate.js expose these two
       // disabled tabindex=-1 shells. DatePicker.js:_onkeydown can open from
@@ -734,8 +734,8 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
       removeEmptyInputPhoneAlerts(native)
     }
     if (allowed?.datePickerPhonePoliteAlert) {
-      if (!/^phone\/ltr\/date-picker-phone(?:-default-title|-negative)?$/.test(key)) {
-        throw new Error("Idle polite outlet allowance applies only to the paired DatePicker phone dialogs")
+      if (!/^phone\/ltr\/(?:date-picker-phone(?:-default-title|-negative)?|date-range-picker-phone(?:-negative)?)$/.test(key)) {
+        throw new Error("Idle polite outlet allowance applies only to the paired date and date-range picker phone dialogs")
       }
       const [dialog] = native.ax as { role: string; children: unknown[] }[]
       const [snapshot] = native.snapshot
