@@ -115,7 +115,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [x] [P3 Timeline, ObjectNumber and ObjectIdentifier](tasks/done/P3-parity-data.md) — L (after E4, E5)
 - [x] [P3a ObjectStatus OpenUI5 localization](tasks/done/P3a-object-status-localization.md) — M (after the P3 return)
-- [ ] [P3b Lists, trees, tables and uploads](tasks/P3b-parity-list-tree-tables-uploads.md) — L (after P3)
+- [x] [P3b Lists, trees, tables and uploads](tasks/P3b-parity-list-tree-tables-uploads.md) — L (after P3)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
 - [ ] [P5 Display](tasks/P5-parity-display.md) — L (after E4, E5)
 - [ ] [P6 Navigation and layout](tasks/P6-parity-navigation-layout.md) — L (after E4, E5)
