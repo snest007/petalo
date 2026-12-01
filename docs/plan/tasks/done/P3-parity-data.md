@@ -5,7 +5,7 @@
 
 The owner approved moving List, Tree, Table, DataTable and UploadCollection
 to [P3b](../P3b-parity-list-tree-tables-uploads.md). ObjectStatus follows
-[P3a](../P3a-object-status-localization.md) and retains its P3 audit ownership.
+[P3a](P3a-object-status-localization.md) and retains its P3 audit ownership.
 
 ## Review findings
 

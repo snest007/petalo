@@ -1,19 +1,32 @@
 // Optional SAP translations. No timestamps; sorted language IDs, keys and deterministic source fallbacks.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs'
-import { audit, defaults, properties } from './i18n-audit.mjs'
-const keys = [...new Set(audit.flatMap(group => group.rows.filter(row => row.source === 'wcr' || row.status === 'ok' || row.status === 'fixed in E5').map(row => row.key)))].sort()
+import { audit, defaults, objectStatusOpenUi5Keys, properties } from './i18n-audit.mjs'
+const sourceSpecificKeys = Object.entries(objectStatusOpenUi5Keys)
+const keys = [...new Set(audit.flatMap(group => group.rows
+  .filter(row => row.source === 'wcr' || row.status === 'ok' || row.status === 'fixed in E5')
+  .flatMap(row => row.packAlias ? [row.key, row.packAlias] : [row.key])))].sort()
 const source = 'node_modules/@ui5/webcomponents/dist/generated/assets/i18n'
 const wcrSource = 'node_modules/@ui5/webcomponents-react/dist/assets/i18n'
 const languageMap = { iw: 'he', sh: 'sr-Latn', cnr: 'sr-ME', no: 'nb', zh_CN: 'zh-CN', zh_TW: 'zh-TW', pt: 'pt-BR' }
+const openPath = (pkg, locale = '') => `node_modules/@openui5/${pkg}/src/${pkg.replaceAll('.', '/')}/messagebundle${locale ? `_${locale}` : ''}.properties`
+const nativeDefaults = Object.fromEntries([...new Set(sourceSpecificKeys.map(([, pkg]) => pkg))].map(pkg => [pkg, {
+  ...properties(readFileSync(openPath(pkg), 'utf8')),
+  ...properties(readFileSync(openPath(pkg, 'en'), 'utf8')),
+}]))
 mkdirSync('registry/i18n', { recursive: true })
 const items = []
 for (const file of readdirSync(source).filter(file => /^messagebundle_.*\.json$/.test(file) && !/en_US_sap/.test(file)).sort()) {
   const lang = file.slice('messagebundle_'.length, -5), tag = languageMap[lang] ?? lang.replaceAll('_', '-')
   const table = { ...defaults }
+  const openTables = {}
   for (const pkg of ['sap.m', 'sap.ui.mdc', 'sap.ui.core', 'sap.ui.layout', 'sap.ui.fl']) {
-    const path = `node_modules/@openui5/${pkg}/src/${pkg.replaceAll('.', '/')}/messagebundle_${lang}.properties`
-    if (existsSync(path)) Object.assign(table, properties(readFileSync(path, 'utf8')))
+    const path = openPath(pkg, lang)
+    if (existsSync(path)) {
+      openTables[pkg] = properties(readFileSync(path, 'utf8'))
+      Object.assign(table, openTables[pkg])
+    }
   }
+  for (const [key, pkg] of sourceSpecificKeys) table[`openui5:${key}`] = openTables[pkg]?.[key] ?? nativeDefaults[pkg][key]
   for (const pkg of ['webcomponents', 'webcomponents-fiori', 'webcomponents-icons']) {
     const path = `node_modules/@ui5/${pkg}/dist/generated/assets/i18n/messagebundle_${lang}.json`
     if (existsSync(path)) Object.assign(table, JSON.parse(readFileSync(path, 'utf8')))

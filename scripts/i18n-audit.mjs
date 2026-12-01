@@ -44,6 +44,15 @@ export function properties(text) {
   return table
 }
 const openBundles = {}
+// ObjectStatus consumes these shared keys from OpenUI5. Their raw pack entries
+// remain available to the Web Components ports and existing text providers.
+export const objectStatusOpenUi5Keys = {
+  LABEL_COLON: 'sap.m',
+  VALUE_STATE_ERROR: 'sap.ui.core',
+  VALUE_STATE_INFORMATION: 'sap.ui.core',
+  VALUE_STATE_SUCCESS: 'sap.ui.core',
+  VALUE_STATE_WARNING: 'sap.ui.core',
+}
 for (const pkg of ['sap.m', 'sap.ui.mdc', 'sap.ui.core', 'sap.ui.layout', 'sap.ui.fl']) {
   const file = `node_modules/@openui5/${pkg}/src/${pkg.replaceAll('.', '/')}/messagebundle.properties`
   const text = readFileSync(file, 'utf8')
@@ -54,6 +63,10 @@ for (const pkg of ['sap.m', 'sap.ui.mdc', 'sap.ui.core', 'sap.ui.layout', 'sap.u
   Object.assign(defaults, openBundles[pkg])
   for (const [index, line] of text.split(/\r?\n/).entries()) { const key = line.match(/^([^#!\s][^=]*)=/)?.[1]; if (key) definitions[key] = definitionSources[key] = `${file}:${index + 1} (library definition; channel still needs review)` }
 }
+const objectStatusEnglishPath = 'node_modules/@openui5/sap.m/src/sap/m/messagebundle_en.properties'
+const objectStatusEnglishSource = readFileSync(objectStatusEnglishPath, 'utf8')
+const objectStatusEnglish = properties(objectStatusEnglishSource)
+sourceHashes[objectStatusEnglishPath] = createHash('sha256').update(objectStatusEnglishSource).digest('hex')
 // Source references do not prove render reachability. In particular accessibilityInfo
 // types can be consumed by CustomAnnouncement.getCustomAnnouncement in ListItemCustom
 // and Table; they must not be globally erased as unused metadata.
@@ -161,6 +174,10 @@ const nativeKeys = name => {
 }
 function sourceDomain(file) { return file.match(/node_modules\/(@(?:ui5|openui5)\/[^/]+)/)?.[1] }
 function englishDefinition(component, key, references, property) {
+  if (component === 'object-status' && key === 'OBJECT_STATUS_ICON') {
+    const line = objectStatusEnglishSource.split('\n').findIndex(value => value.startsWith(`${key}=`)) + 1
+    return { source: 'openui5', english: objectStatusEnglish[key], englishSource: `${objectStatusEnglishPath}:${line} (English definition)` }
+  }
   // Select/ComboBox own WC LIST_ITEM_POSITION ("List item {0} of {1}");
   // sap.m's identically named key has a different contract ("{0} of {1}").
   // Resolve the bundle from the native consuming counterpart, never the merged key table.
@@ -218,12 +235,22 @@ for (const name of shipped) {
     }
     if (ts.isVariableDeclaration(node) && usedMappings.has(node.name.getText(sf))) {
       const init = node.initializer && (ts.isAsExpression(node.initializer) ? node.initializer.expression : node.initializer)
-      function object(n, path = []) { if (!n || !ts.isObjectLiteralExpression(n)) return; for (const prop of n.properties) if (ts.isPropertyAssignment(prop)) { const p = [...path, prop.name.getText(sf).replace(/^['"]|['"]$/g, '')]; if (ts.isStringLiteral(prop.initializer)) {
-        const output = translatedOutputs.get(node.name.getText(sf))
-        // Registering an unused map is not a text owner. Require use of the translated output.
-        const usedOutput = !output || source.includes(`${output}.${p[0]}`) || source.includes(`${output}[`)
-        if (usedOutput) rows[prop.initializer.text] = `${name}: texts/labels.${p.join('.')}`
-      } else object(prop.initializer, p) } }
+      function object(n, path = []) {
+        if (!n || !ts.isObjectLiteralExpression(n)) return
+        for (const prop of n.properties) if (ts.isPropertyAssignment(prop)) {
+          const p = [...path, prop.name.getText(sf).replace(/^['"]|['"]$/g, '')]
+          const value = prop.initializer
+          const aliased = name === 'object-status' && ts.isCallExpression(value) && value.expression.getText(sf) === 'openUi5Text'
+          const keyNode = aliased ? value.arguments[0] : value
+          if (keyNode && ts.isStringLiteral(keyNode)) {
+            // Registering an unused map is not a text owner. Require use of the translated output.
+            const output = translatedOutputs.get(node.name.getText(sf))
+            const usedOutput = !output || source.includes(`${output}.${p[0]}`) || source.includes(`${output}[`)
+            if (aliased && !Object.hasOwn(objectStatusOpenUi5Keys, keyNode.text)) throw new Error(`No pinned OpenUI5 pack source for ObjectStatus ${keyNode.text}`)
+            if (usedOutput) rows[keyNode.text] = `${name}: texts/labels.${p.join('.')}${aliased ? ` (openui5:${keyNode.text})` : ''}`
+          } else object(value, p)
+        }
+      }
       object(init)
     }
     ts.forEachChild(node, visit)
@@ -272,6 +299,18 @@ for (const name of ["date-range-picker", "date-time-picker"]) {
   triage.set(`${name}/INPUT_CLEAR_ICON_ACC_NAME`, {
     triage: "absent-feature",
     triageNote: "DatePickerInputTemplate.js forwards the optional DatePicker.showClearIcon property. Petalo does not expose a clearing action on this picker.",
+  })
+}
+for (const key of ['EMPTY_INDICATOR', 'EMPTY_INDICATOR_TEXT']) {
+  triage.set(`object-status/${key}`, {
+    triage: 'absent-feature',
+    triageNote: 'ObjectStatusRenderer.renderEmptyIndicator uses the optional ObjectStatus.emptyIndicatorMode property. Petalo exposes no empty indicator mode.',
+  })
+}
+for (let color = 11; color <= 20; color++) {
+  triage.set(`object-status/INDICATION_STATE_INDICATION${color}`, {
+    triage: 'absent-feature',
+    triageNote: 'ObjectStatus._getStateText delegates to IndicationColorSupport.getAdditionalText. Petalo exposes indication colors 1 through 10.',
   })
 }
 // Wave P's Calendar pilot is P2a. Its owner-table cell ends in an explanatory
@@ -516,7 +555,8 @@ const audit = shipped.filter(component => !wcrComponents[component]).map(compone
   const nativeReferences = [...new Set(componentSources[component].flatMap(file => [...(referenceCache.get(file)?.[key] ?? [])]))].sort()
   const definition = englishDefinition(component, key, nativeReferences, property)
   if (!nativeReferences.length && definition.englishSource) nativeReferences.push(definition.englishSource)
-  return { key, ...definition, property, status, ...(status === 'gap' ? triage.get(`${component}/${key}`) ?? { triage: 'owner-review', triageNote: 'Newly inventoried native channel requires owning P-card review.' } : {}), nativeReferences }
+  const packAlias = component === 'object-status' && Object.hasOwn(objectStatusOpenUi5Keys, key) && implementation?.endsWith(`(openui5:${key})`)
+  return { key, ...definition, property, status, ...(packAlias ? { packAlias: `openui5:${key}` } : {}), ...(status === 'gap' ? triage.get(`${component}/${key}`) ?? { triage: 'owner-review', triageNote: 'Newly inventoried native channel requires owning P-card review.' } : {}), nativeReferences }
 }) }))
 for (const [component, [native, owner]] of Object.entries(wcrComponents)) {
   const rows = wcrRows(component, native)

@@ -12,7 +12,7 @@ records and fingerprints. P3a remains the ObjectStatus follow-up.
 
 ## 2026-12-01 — Track ObjectStatus localization separately from P3
 
-The owner selected [P3a](tasks/P3a-object-status-localization.md) after the paired
+The owner selected [P3a](tasks/done/P3a-object-status-localization.md) after the paired
 ObjectStatus probe exposed different German translations for the same OpenUI5 and
 Web Components key. Resolve the shared generator behavior in P3a so the
 ObjectStatus counterpart gets its own source text and existing Web Components

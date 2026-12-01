@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | H6c | **Next: [H6c Calendar week numbering](tasks/H6c-calendar-week-numbering.md)**. |
-| P (accessibility and localization parity) | P1–P6, P3a, P3b | [P3 is complete](returns/done/P3.md). [P3a](tasks/P3a-object-status-localization.md) tracks ObjectStatus and [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) tracks the remaining data components. Other P cards follow the Calendar chain. |
+| P (accessibility and localization parity) | P1–P6, P3b | [P3](returns/done/P3.md) and [P3a](returns/done/P3a.md) are complete. [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) covers the remaining data components. Other P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
@@ -114,7 +114,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [x] [P3 Timeline, ObjectNumber and ObjectIdentifier](tasks/done/P3-parity-data.md) — L (after E4, E5)
-- [ ] [P3a ObjectStatus OpenUI5 localization](tasks/P3a-object-status-localization.md) — M (after the P3 return)
+- [x] [P3a ObjectStatus OpenUI5 localization](tasks/done/P3a-object-status-localization.md) — M (after the P3 return)
 - [ ] [P3b Lists, trees, tables and uploads](tasks/P3b-parity-list-tree-tables-uploads.md) — L (after P3)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
 - [ ] [P5 Display](tasks/P5-parity-display.md) — L (after E4, E5)

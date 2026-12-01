@@ -8,16 +8,20 @@ const densities = ["cozy", "compact"]
 const directions = ["ltr", "rtl"]
 const canvas = { position: "fixed", top: "20px", left: "20px" } as const
 
-type ObjectDisplay = "ObjectIdentifier" | "ObjectNumber"
-type NativeCase = { large?: boolean; [key: string]: string | boolean | undefined }
+const displays = {
+  ObjectIdentifier: { component: "object-identifier", fixtureId: "object-status-identifier", nativeLanguage: "en" },
+  ObjectNumber: { component: "object-number", fixtureId: "object-status-number", nativeLanguage: "en" },
+  ObjectStatus: { component: "object-status", fixtureId: "object-status-localized-pixels", nativeLanguage: "zh-CN" },
+} as const
+type ObjectDisplay = keyof typeof displays
+type NativeCase = { large?: boolean; keyboardFocus?: boolean; [key: string]: string | boolean | undefined }
 
 export async function compareObjectDisplay(
   page: Page, port: number, control: ObjectDisplay, cases: NativeCase[], info: TestInfo,
 ) {
   const native = await page.context().newPage()
   const origin = `http://localhost:${port}`
-  const component = control === "ObjectIdentifier" ? "object-identifier" : "object-number"
-  const fixtureId = `object-status-${component.slice("object-".length)}`
+  const { component, fixtureId, nativeLanguage } = displays[control]
   const fixture = page.locator(`[data-fixture="${fixtureId}"] > div`)
   const failures: string[] = []
   const report: Record<string, { ours: string; native: string; ratio?: number }> = {}
@@ -41,7 +45,7 @@ export async function compareObjectDisplay(
           const options = { waitUntil: "domcontentloaded" } as const
           await Promise.all([
             page.goto(`/index.html?fixtures&only=${fixtureId}&${query}&dir=${dir}`, options),
-            native.goto(`${origin}/index.html?only=object-display-pixels&${query}&sap-ui-rtl=${dir === "rtl"}`, options),
+            native.goto(`${origin}/index.html?only=object-display-pixels&${query}&sap-ui-rtl=${dir === "rtl"}&sap-ui-language=${nativeLanguage}`, options),
           ])
           await Promise.all([page, native].map(tab => tab.waitForSelector("html[data-ready=true]", { timeout: 60_000 })))
           expect(await native.evaluate(() => (window as any).sap.ui.version), "Pinned OpenUI5 reference").toBe("1.154.0")
@@ -66,7 +70,7 @@ export async function compareObjectDisplay(
             await new Promise<void>((resolve, reject) => sap.ui.require(
               [`sap/m/${control}`, "sap/ui/core/Rendering"],
               (Control: any, Rendering: any) => {
-                for (const [index, { large, ...settings }] of cases.entries()) {
+                for (const [index, { large, keyboardFocus, ...settings }] of cases.entries()) {
                   const control = new Control(`native-object-display-${index}`, settings)
                   // ObjectNumber.js documents this as the equivalent to the large display variant.
                   if (large) control.addStyleClass("sapMObjectNumberLarge")
@@ -86,12 +90,15 @@ export async function compareObjectDisplay(
           await expect(controls).toHaveCount(cases.length)
           await expect(controls.first()).toHaveCSS("direction", dir)
           await expect(native.locator("#native-object-display > :first-child")).toHaveCSS("direction", dir)
-          for (const [index] of cases.entries()) {
+          for (const [index, { keyboardFocus }] of cases.entries()) {
             const name = `${theme}-${density}-${dir}-${index}`
             const screenshot = { animations: "disabled", caret: "hide" } as const
-            const [actualBuffer, expectedBuffer] = await Promise.all([
-              controls.nth(index).screenshot(screenshot), native.locator(`#native-object-display-${index}`).screenshot(screenshot),
-            ])
+            const pair = [controls.nth(index), native.locator(`#native-object-display-${index}`)]
+            if (keyboardFocus) await Promise.all(pair.map(async target => {
+              await target.focus()
+              await expect(target).toBeFocused()
+            }))
+            const [actualBuffer, expectedBuffer] = await Promise.all(pair.map(target => target.screenshot(screenshot)))
             const a = PNG.sync.read(actualBuffer)
             const b = PNG.sync.read(expectedBuffer)
             const row = { ours: `${a.width}x${a.height}`, native: `${b.width}x${b.height}`, ratio: undefined as number | undefined }
