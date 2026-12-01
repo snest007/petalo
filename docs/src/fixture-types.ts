@@ -47,6 +47,7 @@ type FixtureA11yDiff = {
   ui5FormHosts?: string[]
   /** Exact empty UI5 popup/List focus sentinels and the anonymous UI5 popup host. */
   ui5FocusScaffolding?: string[]
+  disabledDatePickerIcon?: true
   /** Popup.js resolves custom header name references in the host before emitting aria-label. */
   messageBoxNameRef?: true
   /** InputSuggestionsTemplate's phone Dialog allocates empty Popup announcement outlets. */

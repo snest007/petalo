@@ -162,9 +162,10 @@ export default defineFixtures<PickerFieldFixture>({
     {
       "cases": ["date-picker-disabled"],
       "diff": {
-        "reason": "DatePickerInputTemplate.js delegates to the form-associated DateTimeInput. Unwrap the exact layout and form hosts while keeping the textbox's disabled state. InputTemplate.js and DatePickerInputTemplate.js give both icon hosts tabindex=-1. Keep both disabled and focusable nodes in the comparison.",
+        "reason": "InputTemplate.js and DatePickerInputTemplate.js give the disabled icon hosts tabindex=-1. DatePicker.js:_onkeydown accepts F4 from those hosts without checking disabled. Petalo keeps the disabled picker closed. The paired behavior test checks both sides. The textbox and its disabled state stay in the tree comparison.",
         "ignore": ["/ui5/ax/0/children/0/children/0"],
-        "ui5FormHosts": ["/ui5/ax/0/children/0"]
+        "ui5FormHosts": ["/ui5/ax/0/children/0"],
+        "disabledDatePickerIcon": true
       }
     },
     {

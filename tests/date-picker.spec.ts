@@ -273,6 +273,8 @@ for (const dir of ["ltr", "rtl"]) test(`DatePicker ${dir} disabled opener skips 
       await shell.evaluate((element) => HTMLElement.prototype.focus.call(element))
       if (!native) {
         await expect(before).toBeFocused()
+        await page.keyboard.press("F4")
+        await expect(dialog).toHaveCount(0)
         continue
       }
       await expect(shell).toHaveAttribute("tabindex", "-1")

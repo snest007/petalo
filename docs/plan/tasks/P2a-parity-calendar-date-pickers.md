@@ -48,8 +48,8 @@ run the full tree matrix).
   covers six existing DatePicker phone fingerprints for the SAP dialog name.
 - The [closed DatePicker state decision](../decisions.md#2026-11-30--replace-closed-datepicker-state-comparison-records)
   covers the 16 replacement desktop opener records in the four closed value states in LTR and RTL.
-- The [disabled DatePicker decision](../decisions.md#2026-12-01--replace-disabled-datepicker-comparison-records)
-  covers the two moved disabled icon subtree records in LTR and RTL.
+- The [disabled DatePicker decision](../decisions.md#2026-12-01--keep-disabled-datepicker-closed-on-f4)
+  allows the exact native icon subtree exception in LTR and RTL and retains the paired interaction checks.
 - The [DatePicker phone regions decision](../decisions.md#2026-12-01--update-retained-datepicker-phone-region-fingerprints)
   covers the 15 retained fingerprints and 12 stale records in the three Phone LTR cases.
 - The [DatePicker phone focus decision](../decisions.md#2026-12-01--update-retained-datepicker-phone-focus-fingerprints)

@@ -299,7 +299,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 }
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
-type Allowed = { navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; messageBoxNameRef?: true; inputPhoneAlerts?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -716,6 +716,18 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.numericInputMessage) {
       if (id !== "numeric-input-information") throw new Error("Nested value-state slot allowance is specific to numeric-input-information")
       reconcileNumericInputMessage(adjusted.ours, native, allowed.numericInputMessage)
+    }
+    if (allowed?.disabledDatePickerIcon) {
+      if (id !== "date-picker-disabled" || !key.startsWith("webcomponents/")) {
+        throw new Error("Disabled icon allowance applies only to the paired desktop DatePicker fixture")
+      }
+      // InputTemplate.js and DatePickerInputTemplate.js expose these two
+      // disabled tabindex=-1 shells. DatePicker.js:_onkeydown can open from
+      // either shell. Remove only this exact unnamed subtree from the comparison.
+      const [root] = native.ax as { children: unknown[] }[]
+      const shell = { role: "generic", name: "", properties: { disabled: true, focusable: true }, children: [] }
+      expect(root?.children[1]).toEqual({ ...shell, children: [shell] })
+      root.children.splice(1, 1)
     }
     if (allowed?.inputPhoneAlerts) {
       if (!id.startsWith("input-suggestions-phone")) throw new Error("Empty phone outlets allowance is specific to Input")

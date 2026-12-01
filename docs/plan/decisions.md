@@ -3,6 +3,18 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-01 — Keep disabled DatePicker closed on F4
+
+The owner approved an exact rule 9 exception for the two disabled icon
+hosts in the Web Components LTR and RTL `date-picker-disabled` fixtures.
+`InputTemplate.js` and `DatePickerInputTemplate.js` give those hosts
+`tabindex=-1`. `DatePicker.js:_onkeydown` can open the calendar on F4
+after script focus reaches either disabled host. Petalo keeps the field
+closed. The comparer checks the complete excluded shape and retains the
+textbox comparison. The paired interaction tests retain pointer, Tab
+and script-focus coverage. This replaces the earlier baseline retention
+decision for the two records.
+
 ## 2026-12-01 — Split range and date-time picker parity into P2a2
 
 The owner approved moving DateRangePicker and DateTimePicker from P2a to

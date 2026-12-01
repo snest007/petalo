@@ -35467,14 +35467,6 @@
     },
     {
       "matrix": "webcomponents/ltr",
-      "caseId": "date-picker-disabled",
-      "path": "/ax/0/children/1",
-      "kind": "missing-node",
-      "owner": "P2a",
-      "fingerprint": "bf41d416bca703158f6283101bfc8ba6198fb3824a2d725a8cfdadf71dc33487"
-    },
-    {
-      "matrix": "webcomponents/ltr",
       "caseId": "date-range-picker-critical",
       "path": "/ax/0/children/0/children/0/children/0/name",
       "kind": "name",
@@ -119952,14 +119944,6 @@
       "kind": "role",
       "owner": "P5",
       "fingerprint": "28700b5c32a42690b2b783b8360337e21165c02ba92f5529937551c1bd9955d0"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "date-picker-disabled",
-      "path": "/ax/0/children/1",
-      "kind": "missing-node",
-      "owner": "P2a",
-      "fingerprint": "bf41d416bca703158f6283101bfc8ba6198fb3824a2d725a8cfdadf71dc33487"
     },
     {
       "matrix": "webcomponents/rtl",

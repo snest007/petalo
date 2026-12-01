@@ -605,11 +605,38 @@ These final runs had zero failures, flakes or skips. The main and
 Storybook scoped runs specified zero retries. Full main runs, full
 Storybook runs and CI pushes were zero for this checkpoint.
 
+## Approved disabled DatePicker exception and scope split
+
+The [owner exception](../decisions.md#2026-12-01--keep-disabled-datepicker-closed-on-f4)
+applies only to the two unnamed native icon hosts in the disabled desktop case.
+The comparer verifies the exact two-node AX subtree, including both disabled
+and focusable states, before removing it from the comparison. It still compares
+the disabled textbox and retains the raw native capture. The paired regression
+checks Tab, pointer, script focus and the F4 behavior on both sides in LTR and RTL.
+No runtime component changes were needed.
+
+The initial six-matrix run flagged exactly the two stale disabled records.
+The separate phone fixture inventory needed explicit free preview ports after the
+default port returned a page without the fixture runtime. The complete capture and
+replay verify all 1,295 cases and all 16,370 remaining identities and fingerprints.
+P2a has 52 tree records after the authorized prune.
+
+The scope split retags 441 DateRangePicker and 566 DateTimePicker entries as
+P2a2. It preserves all 1,007 fingerprints, both components' audit counts and
+the other 15,365 tree records before the disabled prune. The localization audit
+and its owner test track both cards. P2a2 starts after P2a merges. Both cards
+must merge before H6 because H6 changes all three date pickers.
+
+Typecheck, Registry build, both audit checks and plan validation passed.
+Two repeat-scoped runs passed 32 desktop tree, disabled interaction and
+pixel checks with zero failures, flakes, skips or retries. Full main and
+Storybook suite runs and CI pushes were zero for these two approvals.
+Logs are under `.integration/P2a/split-disabled/`.
+
 ## Remaining work
 
-DatePicker retains 52 records in the three Phone LTR whole-page cases
-and two previously approved disabled icon subtree records in Web
-Components LTR and RTL. The phone follow-up should compare the actual
+DatePicker retains 52 records in the three Phone LTR whole-page cases.
+The phone follow-up should compare the actual
 dialog as the primary surface while explicitly checking the covered
 field, opener and live regions on the surrounding page. The current
 phone reports save both captures. Their dialog-only differences include
@@ -617,14 +644,5 @@ native focus guards, the idle polite outlet and the validation icon
 wrapper. Verify the remaining semantics before changing fingerprints.
 Review P2's shared phone opener in the joint candidate before integration.
 
-The two disabled records retain SAP's programmatically focusable icon
-hosts, which allow F4 to open the disabled field's calendar. The
-[owner-approved comparison](../decisions.md#2026-12-01--replace-disabled-datepicker-comparison-records)
-keeps that subtree. Ask the owner before treating the behavior as a
-permanent Rule 9 exception. Keep the paired interaction checks either way.
-
-The owner approved splitting DateRangePicker (441 tree records) and
-DateTimePicker (566) into [P2a2](../tasks/P2a2-parity-range-datetime-pickers.md).
-The transfer preserves all 1,007 fingerprints, audit counts and components.
-P2a stays open for the DatePicker phone comparison. Both cards must merge
-into local main before H6 so each affected picker clears parity first.
+Both deferred components are tracked in [P2a2](../tasks/P2a2-parity-range-datetime-pickers.md).
+P2a stays open for the DatePicker phone comparison.
