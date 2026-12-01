@@ -623,8 +623,8 @@ hosts, which allow F4 to open the disabled field's calendar. The
 keeps that subtree. Ask the owner before treating the behavior as a
 permanent Rule 9 exception. Keep the paired interaction checks either way.
 
-The branch already exceeds size L. DateRangePicker (441 tree records)
-and DateTimePicker (566) have no implementation checkpoint on this
-branch. Carry the remaining whole components into the owner-directed
-split described by the card. P2a stays open. H6 requires P2a merged
-into local main under its current dependency.
+The owner approved splitting DateRangePicker (441 tree records) and
+DateTimePicker (566) into [P2a2](../tasks/P2a2-parity-range-datetime-pickers.md).
+The transfer preserves all 1,007 fingerprints, audit counts and components.
+P2a stays open for the DatePicker phone comparison. Both cards must merge
+into local main before H6 so each affected picker clears parity first.

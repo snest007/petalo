@@ -3,6 +3,14 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-01 — Split range and date-time picker parity into P2a2
+
+The owner approved moving DateRangePicker and DateTimePicker from P2a to
+[P2a2](tasks/P2a2-parity-range-datetime-pickers.md) after P2a exceeded size L.
+P2a retains Calendar and DatePicker. The two components transfer with all
+1,007 existing tree records, audit counts and fingerprints. H6 still
+follows parity for every picker it changes. Both cards must merge first.
+
 ## 2026-12-01 — Group the DatePicker desktop validation header
 
 The owner approved a desktop validation header with `role="group"`.

@@ -1,4 +1,4 @@
-# P2a — Accessibility and localization parity: Calendar and date pickers
+# P2a — Accessibility and localization parity: Calendar and DatePicker
 
 > **Split from P2 on 2026-11-17 (owner's decision, X0 approval amendment 2).** Calendar and the date pickers go first so
 > the Calendar extension pilot (H6 → H6b → H6c) isn't blocked behind P2's other 11 components. Runs right after E4 and
@@ -6,12 +6,8 @@
 > Known items for this group: the Calendar selection announcement (`returns/done/E4.md`, if E4 doesn't land it) and the
 > day/month pickers' non-mirrored horizontal arrow keys in RTL (X0 spike README). Week-number defects stay in **H6c**.
 >
-> **Baseline owners.** E4 and E5 were scoped before the split, so their baselines may label these four components'
-> entries `owner: "P2"`. As this card's first commit, re-label exactly those entries (`caseId` / component prefix
-> `calendar`, `date-picker`, `date-range-picker`, `date-time-picker`) to `"P2a"` in `tests/a11y-tree-baseline.json`,
-> `tests/a11y-audit-baseline.json`, `tests/i18n-audit-baseline.json` and the audit docs' owner columns. Change
-> nothing else; if the ratchet scripts hard-code `P1`–`P6`, add `P2a` to their owner list in the same commit and name
-> it as a shared edit.
+> **Owner split on 2026-12-01.** [P2a2](P2a2-parity-range-datetime-pickers.md) now owns DateRangePicker and
+> DateTimePicker. Only Calendar and DatePicker remain in this card. See the [split decision](../decisions.md#2026-12-01--split-range-and-date-time-picker-parity-into-p2a2).
 
 **Goal:** shrink this group's share of the two ratchet baselines to zero: every `tests/a11y-tree-baseline.json`
 entry with `owner: "P2a"`, every `tests/a11y-audit-baseline.json` gap/unverified count for these components, and
@@ -21,7 +17,7 @@ run the full tree matrix).
 
 ## Components
 
-`calendar`, `date-picker`, `date-range-picker`, `date-time-picker`.
+`calendar`, `date-picker`.
 
 ## How
 
@@ -74,5 +70,4 @@ and `scripts/i18n-audit.mjs` for verified text and source-backed reachability wi
 
 AGENTS.md definition of done; `owner: "P2a"` entries in the tree baseline: **0**; audit/i18n gap counts for these
 components: 0 except rows recorded as `absent-feature` (listed in the final message with their UI5 property) and
-justified `a11yDiff`s; Storybook suite green twice. If the card turns out bigger than L, finish whole components,
-stop, and report which components remain — the owner splits the rest into `P2a2`.
+justified `a11yDiff`s. Storybook suite green twice.

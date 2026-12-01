@@ -455,7 +455,7 @@
     ]
   },
   "date-range-picker": {
-    "owner": "P2a",
+    "owner": "P2a2",
     "gapCount": 35,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",
@@ -525,7 +525,7 @@
     ]
   },
   "date-time-picker": {
-    "owner": "P2a",
+    "owner": "P2a2",
     "gapCount": 34,
     "okKeys": [
       "BUTTON_ARIA_TYPE_ACCEPT",

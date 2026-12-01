@@ -2,7 +2,8 @@
 
 > **Approved with X0 on 2026-11-17.** Implement [docs/extension-contract.md](../../extension-contract.md) (read its
 > amendments first) and [the Calendar design](../../spikes/calendar-composition/README.md). Depends on E4, E5 and
-> **P2a merged** (Calendar and date pickers were split out of P2), and does not run alongside P2a or H6b/H6c.
+> **P2a and P2a2 merged** (the two parity cards cover Calendar and all three date pickers).
+> H6 does not run alongside either parity card or H6b/H6c.
 > Amendment 1 applies: every T3 key here is backed by the X0 fiscal consumers and probes; don't add keys beyond the
 > list below.
 

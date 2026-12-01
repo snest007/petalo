@@ -7,8 +7,8 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (new components) | H6, H6b, H6c | The Calendar chain follows P2a. |
-| P (accessibility and localization parity) | P1–P6, P2a | **Next: [P2a Calendar and date pickers](tasks/P2a-parity-calendar-date-pickers.md)**, then H6 → H6b → H6c. The other P cards follow new component work. |
+| H (new components) | H6, H6b, H6c | The Calendar chain follows P2a and P2a2. |
+| P (accessibility and localization parity) | P1–P6, P2a, P2a2 | **Next: [P2a Calendar and DatePicker](tasks/P2a-parity-calendar-date-pickers.md) → [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md)**, then H6 → H6b → H6c. The other P cards follow new component work. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | E13 and E13b completed and merged locally. |
@@ -38,7 +38,7 @@ Deliver SAP reference parity and reusable extension points for [issue #1](https:
 See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization and the
 [extension contract](../extension-contract.md) for consumer customization.
 
-- [ ] [H6 Calendar extension points (+ date pickers)](tasks/H6-calendar-extension-points.md) — M (after E4, E5, P2a; X0-approved design)
+- [ ] [H6 Calendar extension points (+ date pickers)](tasks/H6-calendar-extension-points.md) — M (after E4, E5, P2a, P2a2; X0-approved design)
 - [ ] [H6b Calendar: activated day in selection events, custom week numbers](tasks/H6b-calendar-selection-detail-week-numbers.md) — S (after H6; same file, never in parallel with it)
 - [ ] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
 
@@ -97,7 +97,8 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 |---|---|
 | P1 | button, split-button, button-badge, segmented-button, toggle-button, label, input, textarea, checkbox, radio-group, switch, slider, rating-indicator, step-input, numeric-input, select, form |
 | P2 | combobox, multi-combobox, multi-input, token, tokenizer, file-uploader, color-palette, color-palette-popover, color-picker, time-picker, picker-field, dynamic-date-range |
-| P2a | calendar, date-picker, date-range-picker, date-time-picker (split from P2 on 2026-11-17 so the Calendar pilot runs first) |
+| P2a | calendar, date-picker (split from P2 on 2026-11-17) |
+| P2a2 | date-range-picker, date-time-picker (split from P2a on 2026-12-01) |
 | P3 | table, data-table, list, tree, timeline, upload-collection, object-status, object-number, object-identifier |
 | P4 | action-sheet, user-settings-dialog, dialog, message-box, popover, responsive-popover, menu, navigation-menu, toast, user-menu, value-help-dialog, view-settings-dialog, adapt-filters-dialog |
 | P5 | analytical-card-header, avatar, busy-indicator, card, carousel, expandable-text, hero-banner, illustrated-message, link, media-gallery, message-strip, panel, progress-indicator, tag, text, title |
@@ -107,7 +108,8 @@ Register Wave H components under the P group for their demo category. Apply
 [new-component acceptance](../../AGENTS.md#definition-of-done-every-card) to any proposed baseline entry.
 
 - [ ] [P1 Actions and text/choice fields](tasks/P1-parity-actions-fields.md) — L (after E4, E5)
-- [ ] [P2a Calendar and date pickers](tasks/P2a-parity-calendar-date-pickers.md) — M (after E4, E5; **first**, unblocks H6)
+- [ ] [P2a Calendar and DatePicker](tasks/P2a-parity-calendar-date-pickers.md) — L (after E4, E5; **first**)
+- [ ] [P2a2 DateRangePicker and DateTimePicker](tasks/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
 - [ ] [P3 Data (incl. custom-content announcements)](tasks/P3-parity-data.md) — L (after E4, E5)
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
