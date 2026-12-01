@@ -322,21 +322,6 @@ export async function classifyViolations(page: Page, raw: Violations, context: A
             || [...spacer.children].some((row) => row.getAttribute("role") !== "row" || row.getAttribute("data-slot") !== "table-row")) return false
           return [...grid.querySelectorAll("[role]")].filter((element) => !element.closest('[role="row"]')).every((element) => element === progress)
         }
-        const s2TimelineStories = ["data-timeline--playground", "data-timeline--vertical", "data-timeline--vertical-mixed-icons", "data-timeline--none", "data-timeline--negative", "data-timeline--critical", "data-timeline--positive", "data-timeline--information", "data-timeline--growing-button", "data-timeline--growing-scroll", "data-timeline--grouped", "data-timeline--collapsed-group", "data-timeline--horizontal", "data-timeline--horizontal-mixed-icons", "data-timeline--horizontal-growing", "data-timeline--horizontal-group", "data-timeline--horizontal-collapsed-group", "data-timeline--loading", "data-timeline--with-header", "data-timeline--custom-texts", "data-timeline--rtl"]
-        if (rule === "aria-required-children" && s2TimelineStories.includes(context.story)
-          && (!context.primary || context.story === "data-timeline--playground")) {
-          const list = unique('.fiori-timeline__list[aria-live="polite"]')
-          if (!list || actual !== list || !["list", "tree"].includes(list.getAttribute("role") ?? "") || !visible(list)) return false
-          const images = [...list.querySelectorAll('.fiori-tli__icon-outer > [role="img"]')].filter(visible)
-          if (!images.length || images.some((image) => {
-            const item = image.closest('[data-slot="timeline-item"]')
-            const bubble = item ? unique('.fiori-tli__bubble[data-timeline-nav][role="listitem"], .fiori-tli__bubble[data-timeline-nav][role="treeitem"]', item) : null
-            const name = image.getAttribute("aria-label")
-            return !name || !bubble || !(bubble.getAttribute("aria-label") ?? bubble.getAttribute("aria-description") ?? "").includes(name)
-          })) return false
-          // Only existing tooltip images outside the valid item subtrees are approved.
-          return [...list.querySelectorAll("[role]")].filter((element) => visible(element) && !element.closest('[role="listitem"], [role="treeitem"]')).every((element) => images.includes(element))
-        }
         // S3
         // component defect, fixed by E4 — see docs/plan/handoff/S3-a11y-candidates
         // Match only the enumerated story, rule and exact owned node. An added

@@ -3,7 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
-import { useFioriLocale } from "@/lib/fiori-locale"
+import { useFioriTexts } from "@/lib/fiori-locale"
 
 import { drillDown, process as processIcon, slimArrowDown, slimArrowLeft, slimArrowRight, slimArrowUp, type FioriIconData } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
@@ -72,9 +72,23 @@ function useHostDirection(owner: React.RefObject<HTMLElement | null>, explicit?:
   return explicit ?? direction
 }
 
+type TimelineItemTexts = Record<Exclude<TimelineItemState, "None">, string>
+const itemTexts: TimelineItemTexts = {
+  Information: "Information State", // UI5 TIMELINE_ITEM_INFORMATION_STATE_TEXT
+  Positive: "Positive State", // UI5 TIMELINE_ITEM_POSITIVE_STATE_TEXT
+  Negative: "Negative State", // UI5 TIMELINE_ITEM_NEGATIVE_STATE_TEXT
+  Critical: "Critical State", // UI5 TIMELINE_ITEM_CRITICAL_STATE_TEXT
+}
+const itemTextKeys = {
+  Information: "TIMELINE_ITEM_INFORMATION_STATE_TEXT",
+  Positive: "TIMELINE_ITEM_POSITIVE_STATE_TEXT",
+  Negative: "TIMELINE_ITEM_NEGATIVE_STATE_TEXT",
+  Critical: "TIMELINE_ITEM_CRITICAL_STATE_TEXT",
+} as const
+
 type TimelineItemProps = Omit<React.ComponentProps<"div">, "title"> & {
   icon?: FioriIconData
-  /** Accessible text for the icon, also its tooltip. */
+  /** Visual icon tooltip and a suffix of the timeline row's accessible name. */
   iconTooltip?: string
   /** Person or object name, shown before the title. */
   name?: string
@@ -86,8 +100,10 @@ type TimelineItemProps = Omit<React.ComponentProps<"div">, "title"> & {
   subtitleText?: string
   /** Colors the icon. */
   state?: TimelineItemState
-  /** Text announced for the state (default "<State> State"). */
+  /** Explicit text announced for the state. */
   stateText?: string
+  /** State text overrides. stateText takes precedence for the current item. */
+  texts?: Partial<TimelineItemTexts>
 }
 
 function TimelineItem({
@@ -100,6 +116,7 @@ function TimelineItem({
   subtitleText,
   state = "None",
   stateText,
+  texts,
   className,
   children,
   ref,
@@ -110,12 +127,14 @@ function TimelineItem({
   const direction = useHostDirection(owner)
   const { layout, itemRole } = React.useContext(TimelineContext)
   const pos = React.useContext(PositionContext)
-  const stateDescription = state === "None" ? undefined : (stateText ?? `${state} State`)
-  const label = [name, titleText, subtitleText, stateDescription, iconTooltip].filter(Boolean).join(", ")
-  // UI5 labels both roles. A treeitem takes its name from its content, and a label that leaves out the
-  // visible text (the item's slot) fails WCAG 2.5.3, so in a tree the extras go to the description.
-  const isTree = itemRole === "treeitem"
-  const description = isTree ? [stateDescription, iconTooltip].filter(Boolean).join(", ") || undefined : stateDescription
+  const resolvedTexts = useFioriTexts(itemTexts, itemTextKeys, texts)
+  const stateDescription = state === "None" ? undefined : stateText ?? resolvedTexts[state]
+  // TimelineItem.js:_getAccessibleLabel omits visible slot content and inserts
+  // commas between fragments. Grouped rows take their name from all visible
+  // content so the spoken label matches the text (WCAG 2.5.3).
+  const grouped = itemRole === "treeitem"
+  const label = grouped ? undefined : [name, titleText, subtitleText, stateDescription, iconTooltip].filter(Boolean).join(", ")
+  const description = grouped ? [stateDescription, iconTooltip].filter(Boolean).join(", ") || undefined : stateDescription
   return (
     <div
       ref={owner}
@@ -142,22 +161,26 @@ function TimelineItem({
             pos?.lineWidth === "large" && "fiori-tli__indicator-large-line"
           )}
         >
-          <div className="fiori-tli__icon-outer">
+          {/* TimelineItemTemplate gives the decorative icon a visual tooltip.
+              The item name already carries the tooltip text. */}
+          <div className="fiori-tli__icon-outer" title={icon ? iconTooltip : undefined} aria-hidden={icon && iconTooltip ? true : undefined}>
             {icon ? (
-              <Icon icon={icon} className="fiori-tli__icon size-[1.375rem]" label={iconTooltip} />
+              <Icon icon={icon} className="fiori-tli__icon size-[1.375rem]" />
             ) : (
               <div className="fiori-tli__dummy-icon-container" />
             )}
           </div>
         </div>
-        <div data-timeline-nav="" className="fiori-tli__bubble" role={itemRole} tabIndex={-1} aria-label={isTree ? undefined : label} aria-description={description}>
+        <div data-timeline-nav="" className="fiori-tli__bubble" role={itemRole} tabIndex={-1} aria-label={label || undefined} aria-description={description}>
           <div className="fiori-tli__title">
             {name &&
               (nameClickable ? (
-                <Link className="fiori-tli__title-name-clickable" wrappingType={layout === "Horizontal" ? "none" : "normal"} onClick={onNameClick}>
-                  {name}
-                  {" "}
-                </Link>
+                <span>
+                  <Link role="link" className="fiori-tli__title-name-clickable" wrappingType={layout === "Horizontal" ? "none" : "normal"} onClick={onNameClick}>
+                    {name}
+                    {" "}
+                  </Link>
+                </span>
               ) : (
                 <span className="fiori-tli__title-name">
                   {name}
@@ -271,6 +294,13 @@ function TimelineGroupItem({
  * @accessibility accessibleName names the region and list/tree, preceded by timelineText. TimelineItem owns listitem/treeitem focus; iconTooltip names its icon, stateText announces the state, and group collapsedText/expandedText describe expansion.
  * @accessibility Items form one Tab stop. Vertical Up/Down or horizontal Left/Right (mirrored in RTL) move events and groups; Home/PageUp and End/PageDown reach boundaries. F2 enters item controls and returns. The last forward key reaches Load More.
  */
+type TimelineTexts = { timeline: string; loadMore: string }
+const timelineTexts: TimelineTexts = {
+  timeline: "Timeline", // UI5 TIMELINE_ARIA_LABEL
+  loadMore: "Load More", // UI5 TIMELINE_LOAD_MORE_BUTTON_TEXT
+}
+const timelineTextKeys = { timeline: "TIMELINE_ARIA_LABEL", loadMore: "TIMELINE_LOAD_MORE_BUTTON_TEXT" } as const
+
 type TimelineProps = React.ComponentProps<"div"> & {
   layout?: TimelineLayout
   /** Accessible name, announced after "Timeline". */
@@ -292,6 +322,8 @@ type TimelineProps = React.ComponentProps<"div"> & {
   timelineText?: string
   /** "Load More" button label. */
   loadMoreText?: string
+  /** Localized labels. timelineText and loadMoreText take precedence. */
+  texts?: Partial<TimelineTexts>
 }
 
 const FOCUSABLE = 'a[href],a[tabindex="0"],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]'
@@ -309,13 +341,14 @@ function Timeline({
   stickyHeader,
   timelineText: timelineTextProp,
   loadMoreText: loadMoreTextProp,
+  texts,
   className,
   children,
   ...props
 }: TimelineProps) {
-  const { t } = useFioriLocale()
-  const timelineText = timelineTextProp ?? t("TIMELINE_ARIA_LABEL", "Timeline") // UI5 TIMELINE_ARIA_LABEL
-  const loadMoreText = loadMoreTextProp ?? t("TIMELINE_LOAD_MORE_BUTTON_TEXT", "Load More") // UI5 TIMELINE_LOAD_MORE_BUTTON_TEXT
+  const resolvedTexts = useFioriTexts(timelineTexts, timelineTextKeys, texts)
+  const timelineText = timelineTextProp ?? resolvedTexts.timeline
+  const loadMoreText = loadMoreTextProp ?? resolvedTexts.loadMore
 
   const rootRef = React.useRef<HTMLDivElement>(null)
   const direction = useHostDirection(rootRef)
@@ -504,4 +537,4 @@ function Timeline({
   )
 }
 
-export { Timeline, TimelineItem, TimelineGroupItem, type TimelineProps, type TimelineItemProps, type TimelineGroupItemProps, type TimelineLayout, type TimelineItemState }
+export { Timeline, TimelineItem, TimelineGroupItem, type TimelineProps, type TimelineItemProps, type TimelineGroupItemProps, type TimelineLayout, type TimelineItemState, type TimelineTexts, type TimelineItemTexts }

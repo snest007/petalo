@@ -71,6 +71,11 @@ verify("TreeItem", "accessibilityAttributes", "aria-haspopup on the owned treeit
 for (const component of ["TreeItem", "TreeItemCustom"]) verify(component, "accessibleRole", "role=treeitem owned on the row; UI5 TreeItemBase.js:_accInfo overrides inherited accessibleRole", "tests/tree.spec.ts: Tree [RTL] custom content cannot replace owned role, states, ids or tab stops (shared TreeNode owner)")
 verified["TreeItemCustom.accessibleName"] = { equivalent: "aria-label composes with the native active hint on the shared TreeNode owner; dedicated custom-name pair still pending", status: "gap" }
 verified["TreeItemCustom.accessibilityAttributes"] = { equivalent: "aria-haspopup reaches the shared TreeNode row; dedicated custom-popup pair still pending", status: "gap" }
+verified["Timeline.accessibleName"] = {
+  equivalent: "accessibleName joins the localized name on the owned region and list/tree",
+  status: "ok",
+  proof: "tests/timeline.spec.ts: Timeline locale keeps the region, item names and decorative tooltip",
+}
 const h10Proof = "tests/a11y-tree-customizations.spec.ts: NavigationMenu protects disclosure roles, name references, descriptions and roving focus"
 verify("NavigationMenuItem", "accessibleName", "accessibleName and LIST_ITEM_ACTIVE name the owned menuitem", h10Proof)
 verify("NavigationMenuItem", "accessibleRole", "NavigationMenuItem.js _accInfo overrides the inherited ListItem role. Petalo owns the required menuitem role on the focus target.", h10Proof)
@@ -106,6 +111,16 @@ const h1Texts = [
 ]
 const inputSuggestionsProof = "tests/input.spec.ts: Input suggestions preview, selection, announcements and phone editor"
 const verifiedTexts = {
+  "timeline.TIMELINE_ARIA_LABEL": {
+    equivalent: "Timeline.texts.timeline or timelineText on the owned region and list/tree",
+    status: "ok",
+    proof: "tests/timeline.spec.ts: Timeline locale keeps the region, item names and decorative tooltip",
+  },
+  "timeline.TIMELINE_LOAD_MORE_BUTTON_TEXT": {
+    equivalent: "Timeline.texts.loadMore or loadMoreText names and describes the owned button",
+    status: "ok",
+    proof: "tests/timeline.spec.ts: Timeline keeps explicit text precedence and uses the Load More name on its button",
+  },
   "table.TABLE_GENERATED_BY_AI": { equivalent: "Table.texts.generatedByAI names the AI action and supplies the focused header and pop-in description", proof: "tests/table.spec.ts: AI header action owns activation and focus in LTR/RTL and uses the native tooltip and name", status: "ok" },
   "segmented-button.LIST_ITEM_SELECTED": { equivalent: "SegmentedButton.texts.selected", proof: "tests/segmented-button.spec.ts: selection announces assertively and deselection does not announce", status: "fixed in E4" },
   "segmented-button.SEGMENTEDBUTTON_ARIA_DESCRIBEDBY": { equivalent: "SegmentedButton.texts.itemDescription / SegmentedButtonItem.texts.itemDescription", proof: "tests/segmented-button.spec.ts: item description and description-ref reach the UI5 owning element", status: "fixed in E4" },

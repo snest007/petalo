@@ -394,12 +394,12 @@
       "unverified": 19
     },
     "timeline": {
-      "accessibleMembers": 1,
-      "texts": 2,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 3,
-      "unverified": 3
+      "gap": 0,
+      "unverified": 0
     },
     "upload-collection": {
       "accessibleMembers": 3,
