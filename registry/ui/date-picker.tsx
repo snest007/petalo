@@ -9,7 +9,6 @@ import { useFioriTexts, useFioriLocale } from "@/lib/fiori-locale"
 import {
   dayKey,
   formatDate,
-  getWeekInfo,
   modifyDateBy,
   parseDate,
   patternFields,
@@ -18,7 +17,7 @@ import {
 } from "@/lib/fiori-dates"
 import { appointment2 } from "@/lib/fiori-icons"
 import { useIsPhone } from "@/lib/use-is-phone"
-import { Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement, calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarSelectionAnnouncementContext, useCalendarSelectionAnnouncement, calendarFieldExtensions, type CalendarFieldProps, type CalendarLabels, type CalendarWeekNumbering, type SpecialDate } from "@/components/ui/calendar"
 import { createPortal } from "react-dom"
 import type { ValueState } from "@/components/ui/input"
 import { examplePlaceholder, PickerField } from "@/components/ui/picker-field"
@@ -52,6 +51,8 @@ type DatePickerProps = Omit<React.ComponentProps<"input">, "value" | "defaultVal
   maxDate?: Date
   hideWeekNumbers?: boolean
   firstDayOfWeek?: number
+  /** Non-Default schemes set the week rule and override firstDayOfWeek. */
+  calendarWeekNumbering?: CalendarWeekNumbering
   specialDates?: SpecialDate[]
   /** Set from outside, or leave it to the picker: it switches to "negative" for invalid text and back. */
   valueState?: ValueState
@@ -208,6 +209,7 @@ function DatePicker({
   maxDate,
   hideWeekNumbers,
   firstDayOfWeek,
+  calendarWeekNumbering,
   specialDates,
   valueState: valueStateProp,
   onValueStateChange,
@@ -333,7 +335,8 @@ function DatePicker({
           minDate={minDate}
           maxDate={maxDate}
           hideWeekNumbers={hideWeekNumbers}
-          firstDayOfWeek={firstDayOfWeek ?? getWeekInfo(locale).firstDay}
+          firstDayOfWeek={firstDayOfWeek}
+          calendarWeekNumbering={calendarWeekNumbering}
           specialDates={specialDates}
           selectionLevel={selectionLevel}
           labels={calendarLabels}

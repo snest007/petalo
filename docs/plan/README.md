@@ -7,7 +7,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (new components) | H6c | **Next: [H6c Calendar week numbering](tasks/H6c-calendar-week-numbering.md)**. |
+| H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
 | P (accessibility and localization parity) | P1–P6, P3b | [P3](returns/done/P3.md) and [P3a](returns/done/P3a.md) are complete. [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) covers the remaining data components. Other P cards follow the Calendar chain. |
 | X (extension rollout) | X1–X40 candidates | Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
@@ -41,7 +41,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [x] [H6 Calendar extension points (+ date pickers)](tasks/done/H6-calendar-extension-points.md) — M (after E4, E5, P2a, P2a2; X0-approved design)
 - [x] [H6a Calendar exact verification closeout](tasks/done/H6a-calendar-exact-verification.md) — M (on the H6 branch)
 - [x] [H6b Calendar: activated day in selection events, custom week numbers](tasks/done/H6b-calendar-selection-detail-week-numbers.md) — S (after H6; same file, never in parallel with it)
-- [ ] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
+- [x] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/done/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
 
 <details>
 <summary>Completed Wave H cards</summary>

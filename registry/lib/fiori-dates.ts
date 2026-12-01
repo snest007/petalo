@@ -3,13 +3,15 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 // Date and time helpers for the Fiori date/time components (Calendar, DatePicker, DateRangePicker,
-// TimePicker, DateTimePicker). No dependencies: everything locale-specific comes from Intl.
+// TimePicker, DateTimePicker). Intl formats locale data. Week rules are pinned to UI5's CLDR.
 //
 // Gregorian calendar only. Dates are plain local `Date` objects; a "day" is compared by its
 // local year/month/date, never by timestamp, so DST changes can't shift a selection.
 //
 // Patterns are LDML (the same syntax UI5's `formatPattern` uses): y, yy, M, MM, MMM, MMMM, d, dd,
 // E, EEEE, H, HH, h, hh, m, mm, s, ss, a, and 'quoted literals'.
+
+import { fioriWeekData } from "./fiori-week-data"
 
 export type DateStyle = "short" | "medium" | "long"
 
@@ -77,51 +79,90 @@ export type WeekInfo = {
   weekend: number[]
 }
 
-const SUNDAY_FIRST = new Set(["US", "CA", "MX", "BR", "JP", "KR", "TW", "HK", "IL", "PH", "IN", "ZA", "AU", "SA", "PE", "CO", "VE", "GT", "PR", "DO"])
 const weekInfoCache = new Map<string, WeekInfo>()
 
-/** First day of the week, minimal days in week 1 and the weekend, from Intl.Locale's week info. */
+/** Week boundaries from UI5's CLDR and weekend days from Intl.Locale when supported. */
 export function getWeekInfo(locale: string): WeekInfo {
   const cached = weekInfoCache.get(locale)
   if (cached) return cached
-  let info: WeekInfo | undefined
+  let rule = fioriWeekData["001"]
+  let weekend = [6, 0]
   try {
     const loc = new Intl.Locale(locale) as Intl.Locale & {
-      getWeekInfo?: () => { firstDay: number; minimalDays: number; weekend: number[] }
-      weekInfo?: { firstDay: number; minimalDays: number; weekend: number[] }
+      getWeekInfo?: () => { weekend: number[] }
+      weekInfo?: { weekend: number[] }
     }
-    const wi = loc.getWeekInfo?.() ?? loc.weekInfo
-    // Some engines omit minimalDays: ISO (4) for Monday-first locales, 1 otherwise (the CLDR defaults).
-    if (wi) info = { firstDay: wi.firstDay % 7, minimalDays: wi.minimalDays ?? (wi.firstDay === 1 ? 4 : 1), weekend: wi.weekend.map((d) => d % 7) }
+    const language = loc.language === "no" ? "nb" : loc.language
+    // LocaleData's asset selector derives a Chinese region from its script.
+    const chineseRegion = loc.script === "Hant" ? "TW" : loc.script === "Hans" ? "CN" : undefined
+    const region = loc.region ?? (language === "zh" ? chineseRegion : undefined)
+    const regionalRule = region ? fioriWeekData[`${language}-${region}`] : undefined
+    rule = fioriWeekData[loc.baseName] ?? regionalRule ?? fioriWeekData[language] ?? rule
+    const weekdays = loc.getWeekInfo?.() ?? loc.weekInfo
+    if (weekdays) weekend = weekdays.weekend.map(day => day % 7)
   } catch {
-    // fall through to the default below
+    // The CLDR world rule covers invalid and unsupported locale tags.
   }
-  if (!info) {
-    // Older engines without weekInfo: Sunday-first regions vs ISO weeks.
-    let region = ""
-    try {
-      region = new Intl.Locale(locale).maximize().region ?? ""
-    } catch {
-      region = ""
-    }
-    info = SUNDAY_FIRST.has(region) ? { firstDay: 0, minimalDays: 1, weekend: [6, 0] } : { firstDay: 1, minimalDays: 4, weekend: [6, 0] }
-  }
+  const [firstDay, minimalDays] = rule
+  const info = { firstDay, minimalDays, weekend }
   weekInfoCache.set(locale, info)
   return info
 }
 
-/** Week number of `d` for a week starting on `firstDay` whose first week has at least `minimalDays` days of the year. */
-export function weekNumber(d: Date, firstDay: number, minimalDays: number) {
-  const weekStart = addDays(d, -((d.getDay() - firstDay + 7) % 7))
-  const week1Start = (year: number) => {
-    const jan1 = new Date(year, 0, 1)
-    const offset = (jan1.getDay() - firstDay + 7) % 7
-    return addDays(jan1, 7 - offset >= minimalDays ? -offset : 7 - offset)
+export type CalendarWeekNumbering = "Default" | "ISO_8601" | "MiddleEastern" | "WesternTraditional"
+
+const weekNumberingRules = {
+  ISO_8601: [1, 4],
+  MiddleEastern: [6, 1],
+  WesternTraditional: [0, 1],
+} as const
+
+/** Resolve the visible first column separately from the week-number rule. */
+export function getCalendarWeekInfo(locale: string, numbering: CalendarWeekNumbering, firstDayOfWeek?: number) {
+  const localeWeek = getWeekInfo(locale)
+  // DayPicker.js:_getFirstDayOfWeek applies an explicit numbering scheme
+  // before the first-column override. Its formatter uses only the scheme/locale.
+  const [weekFirstDay, minimalDays] = numbering === "Default"
+    ? [localeWeek.firstDay, localeWeek.minimalDays]
+    : weekNumberingRules[numbering]
+  const splitWeek = (numbering === "Default" || numbering === "WesternTraditional") && /^en(?:-[a-z]{4})?-US(?:-|$)/i.test(locale)
+  return {
+    firstDay: numbering === "Default" ? firstDayOfWeek ?? weekFirstDay : weekFirstDay,
+    weekFirstDay, minimalDays, splitWeek, weekend: localeWeek.weekend,
   }
-  let year = addDays(weekStart, 6).getFullYear()
-  let start = week1Start(year)
-  if (dayKey(weekStart) < dayKey(start)) start = week1Start(--year)
-  return Math.round((weekStart.getTime() - start.getTime()) / 86400000 / 7) + 1
+}
+
+type WeekNumberRule = { weekFirstDay: number; minimalDays: number; splitWeek: boolean }
+
+function utcCalendarDate(year: number, month: number, day: number) {
+  const date = new Date(0)
+  date.setUTCFullYear(year, month, day)
+  return date
+}
+
+/** Week number for the specified local civil date, with the UI5 split-week rule. */
+export function calendarWeekNumber(date: Date, { weekFirstDay, minimalDays, splitWeek }: WeekNumberRule) {
+  // UniversalDate.js:getWeekByDate resolves whole civil days in UTC. In a
+  // split week it counts from the date's own year even if week 1 overlaps.
+  const firstWeekStart = (year: number) => {
+    const januaryFirst = utcCalendarDate(year, 0, 1)
+    const offset = (januaryFirst.getUTCDay() - weekFirstDay + 7) % 7
+    januaryFirst.setUTCDate(1 - offset + (7 - offset < minimalDays ? 7 : 0))
+    return januaryFirst.getTime()
+  }
+  const year = date.getFullYear()
+  const timestamp = utcCalendarDate(year, date.getMonth(), date.getDate()).getTime()
+  let start = firstWeekStart(year)
+  if (!splitWeek) {
+    if (timestamp >= firstWeekStart(year + 1)) return 1
+    if (timestamp < start) start = firstWeekStart(year - 1)
+  }
+  return Math.floor((timestamp - start) / (7 * 86_400_000)) + 1
+}
+
+/** Week number with an explicit first day and minimum number of days in week 1. */
+export function weekNumber(date: Date, firstDay: number, minimalDays: number) {
+  return calendarWeekNumber(date, { weekFirstDay: firstDay, minimalDays, splitWeek: false })
 }
 
 const memo = new Map<string, unknown>()
