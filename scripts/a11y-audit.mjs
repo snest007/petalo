@@ -53,6 +53,28 @@ verify("ListItemStandard", "accessibleName", "aria-label prop composed with the 
 verify("ListItemCustom", "accessibleName", "aria-label prop composed with the active hint in li aria-labelledby", "tests/list.spec.ts: List list-a11y-custom-name preserves UI5 descriptions and custom content semantics")
 verify("ListItemCustom", "accessibleRole", "role on the owned li, overriding parent inheritance and retaining selection under an ordinary list", "tests/list.spec.ts: List list-a11y-custom-name preserves UI5 descriptions and custom content semantics; list: an explicit Option item keeps its selected state under an ordinary list")
 verify("ListItemCustom", "accessibilityAttributes", "aria-posinset / aria-setsize on the owned li, retaining selected/description/tabindex", "tests/list.spec.ts: List list-a11y-custom-name preserves UI5 descriptions and custom content semantics")
+for (const component of ["ListItem", "ListItemStandard"]) {
+  verify(component, "accessibleRole", "role on the owned item host with its native selection state",
+    "tests/list.spec.ts: grouped listbox summarizes its groups and names its native options")
+  verify(component, "accessibilityAttributes", "aria-haspopup, aria-posinset and aria-setsize on the owned item",
+    "tests/list.spec.ts: List list-a11y-standard-name preserves UI5 descriptions and custom content semantics")
+}
+verify("Table", "accessibleName", "aria-label names the owned grid",
+  "tests/table.spec.ts: grid semantics; the paired UI5 table fixtures compare the Products grid name")
+verify("Table", "accessibleNameRef", "aria-labelledby names the owned grid through the external target",
+  "tests/table.spec.ts: external accessible name reaches the owned grid")
+verify("TreeItemBase", "accessibleName", "an explicit name on the owned TreeNode and its inherited active hint",
+  "tests/tree.spec.ts: item name and popup channel retain the native active hint")
+verify("TreeItemBase", "accessibilityAttributes", "aria-haspopup on the shared TreeNode item owner",
+  "tests/tree.spec.ts: item name and popup channel retain the native active hint")
+verify("TreeItemBase", "accessibleRole", "the owning treeitem role from TreeItemBase.js:_accInfo",
+  "tests/tree.spec.ts: custom content cannot replace owned role, states, ids or tab stops")
+verify("UploadCollection", "accessibleName", "aria-label names the file list inside the owned region",
+  "tests/upload-collection.spec.ts: region with a list, including the paired LTR/RTL fixture evidence")
+verify("UploadCollectionItem", "accessibleRole", "role lands on the file row",
+  "tests/upload-collection.spec.ts: inherited item role and popup attributes reach the native file row")
+verify("UploadCollectionItem", "accessibilityAttributes", "aria-haspopup, aria-posinset and aria-setsize on the file row",
+  "tests/upload-collection.spec.ts: inherited item role and popup attributes reach the native file row")
 verify("ListItemGroupHeader", "accessibleName", "accessibleName appended to visible title in the owned li aria-label", "tests/list.spec.ts: List list-a11y-group-header-name preserves UI5 descriptions and custom content semantics")
 for (const [member, equivalent] of [
   ["accessibleName", "aria-label on SelectTrigger combobox"],
@@ -69,8 +91,10 @@ for (const [member, equivalent] of [
 verify("TreeItem", "accessibleName", "aria-label prop composed with the native active hint in the owned treeitem aria-labelledby", "tests/tree.spec.ts: Tree [RTL] item name and popup channel retain the native active hint")
 verify("TreeItem", "accessibilityAttributes", "aria-haspopup on the owned treeitem; positions remain owned as TreeItemBase.js:_accInfo specifies", "tests/tree.spec.ts: Tree [RTL] item name and popup channel retain the native active hint")
 for (const component of ["TreeItem", "TreeItemCustom"]) verify(component, "accessibleRole", "role=treeitem owned on the row; UI5 TreeItemBase.js:_accInfo overrides inherited accessibleRole", "tests/tree.spec.ts: Tree [RTL] custom content cannot replace owned role, states, ids or tab stops (shared TreeNode owner)")
-verified["TreeItemCustom.accessibleName"] = { equivalent: "aria-label composes with the native active hint on the shared TreeNode owner; dedicated custom-name pair still pending", status: "gap" }
-verified["TreeItemCustom.accessibilityAttributes"] = { equivalent: "aria-haspopup reaches the shared TreeNode row; dedicated custom-popup pair still pending", status: "gap" }
+verify("TreeItemCustom", "accessibleName", "aria-label composes with the native active hint on the shared TreeNode owner",
+  "tests/tree.spec.ts: custom content cannot replace owned role, states, ids or tab stops")
+verify("TreeItemCustom", "accessibilityAttributes", "aria-haspopup reaches the shared TreeNode item",
+  "tests/tree.spec.ts: custom content cannot replace owned role, states, ids or tab stops")
 verified["Timeline.accessibleName"] = {
   equivalent: "accessibleName joins the localized name on the owned region and list/tree",
   status: "ok",
@@ -347,6 +371,72 @@ for (const [key, equivalent] of [
   ["SEMANTIC_COLOR_CRITICAL", "critical"], ["SEMANTIC_COLOR_ERROR", "negative"],
 ]) verifiedTexts[`analytical-card-header.${key}`] = { equivalent: `AnalyticalCardHeader.texts.${equivalent}`, status: "ok", proof: h11Proof }
 
+const p3bTableRowProof = "tests/table.spec.ts: grouped row and cell focus names match UI5 in German, Simplified Chinese and Arabic; selected rows, header controls, actions and pop-in get their native focus names"
+const p3bTablePopinProof = "tests/table.spec.ts: responsive pop-in focus names its native header and content in LTR and RTL"
+const p3bListFocusProof = "tests/list.spec.ts: List custom focus description matches UI5 content and controls and clears on blur"
+const p3bListWidgetProof = "tests/list.spec.ts: List custom widget metadata matches UI5 in German, Simplified Chinese and Arabic"
+const p3bTableSpecialProof = "tests/table.spec.ts: empty cell, navigation details, overflow and clear-all keep native accessibility text"
+for (const [key, field, proof] of [
+  ["LABEL_COLON", "texts.colon", "tests/table.spec.ts: popin moves low-importance columns into the row as label: value; paired table-popin visuals"],
+  ["TABLE_ROW_OVERFLOW_BUTTON", "texts.moreActions", p3bTableSpecialProof],
+  ["TABLE_COLUMNHEADER_CLEARALL_DESCRIPTION", "texts.clearAllDescription", p3bTableSpecialProof],
+  ["ACC_STATE_DISABLED", "texts.disabled", p3bTableSpecialProof],
+  ["TABLE_ROW_NAVIGABLE", "texts.rowNavigable", p3bTableSpecialProof],
+  ["TABLE_NO_DATA", "noDataText or texts.noData", "tests/table.spec.ts: table no data row; paired table-no-data fixture"],
+  ["TABLE_GROUP_ROW", "texts.groupRow", p3bTableRowProof],
+  ["TABLE_MORE", "growingText or texts.more", "tests/table.spec.ts: growing button loads more rows and focuses the first new one"],
+  ["TABLE_MORE_DESCRIPTION", "texts.moreDescription", "tests/table.spec.ts: growing button loads more rows; paired table-growing description"],
+  ["TABLE_COLUMN_HEADER_ROW", "texts.columnHeaderRow", p3bTableRowProof],
+  ["TABLE_SELECTION", "texts.selection", p3bTableRowProof],
+  ["TABLE_ROW_POPIN", "texts.rowPopin", "tests/table.spec.ts: popin moves low-importance columns into the row; paired table-popin header"],
+  ["TABLE_ROW_ACTIONS", "texts.rowActions", "tests/table.spec.ts: row press and row actions; paired table-actions header"],
+  ["TABLE_NAVIGATION", "texts.navigation", p3bTableRowProof],
+  ["TABLE_ROW_SELECTOR", "texts.rowSelector", "tests/table.spec.ts: grid semantics and clicks on selection controls"],
+  ["TABLE_DESELECT_ALL_ROWS", "texts.deselectAll", "tests/table.spec.ts: clicks on selection controls; paired table-multi-all selected tooltip"],
+  ["TABLE_SELECT_ALL_ROWS", "texts.selectAll", "tests/table.spec.ts: clicks on selection controls; paired table-multi tooltip"],
+  ["TABLE_COLUMNHEADER_SELECTALL_DESCRIPTION", "texts.selectAllDescription", p3bTableRowProof],
+  ["TABLE_ROW_INDEX", "texts.rowIndex", p3bTableRowProof],
+  ["TABLE_ROW_SELECTED", "texts.rowSelected", p3bTableRowProof],
+  ["TABLE_ROW_ACTIVE", "texts.rowActive", p3bTableRowProof],
+  ["TABLE_ROW_NAVIGATED", "texts.rowNavigated", p3bTableRowProof],
+]) verifiedTexts[`table.${key}`] = { equivalent: `Table.${field}`, proof, status: "ok" }
+for (const [key, field, proof] of [
+  ["LIST_ROLE_LISTBOX_GROUP_DESCRIPTION", "listboxGroupDescription", "grouped listbox summarizes its groups and names its native options"],
+  ["ARIA_LABEL_LIST_SELECTABLE", "selectable", "List single-start selection control keeps its UI5 role, state, label and keyboard activation; paired list-mode-single-start"],
+  ["ARIA_LABEL_LIST_DELETABLE", "deletable", "delete mode removes items; paired list-mode-delete"],
+  ["LOAD_MORE_TEXT", "loadMore", "growing button may be activated with Enter; paired list-growing"],
+  ["DELETE", "delete", "delete mode Delete key and button remove items; paired list-mode-delete"],
+]) verifiedTexts[`list.${key}`] = { equivalent: `List.texts.${field}`, status: "ok", proof: `tests/list.spec.ts: ${proof}` }
+for (const [key, field] of [
+  ["UPLOADCOLLECTION_NO_DATA_TEXT", "noDataText"],
+  ["UPLOADCOLLECTION_NO_DATA_DESCRIPTION", "noDataDescription"],
+]) verifiedTexts[`upload-collection.${key}`] = { equivalent: `UploadCollection.${field}`, status: "ok",
+  proof: "tests/upload-collection.spec.ts: empty file list retains native focus target; paired empty-state title and description" }
+for (const [key, field] of [
+  ["UPLOADCOLLECTIONITEM_UPLOADING_STATE", "stateTexts.uploading"],
+  ["UPLOADCOLLECTIONITEM_ERROR_STATE", "stateTexts.error"],
+  ["UPLOADCOLLECTIONITEM_READY_STATE", "stateTexts.ready"],
+  ["UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT", "retryText or texts.retry"],
+  ["UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT", "terminateText or texts.terminate"],
+]) verifiedTexts[`upload-collection.${key}`] = { equivalent: `UploadCollectionItem.${field}`, status: "ok",
+  proof: "tests/upload-collection.spec.ts: states, progress and buttons per state; paired ready, uploading and error trees" }
+for (const [key, equivalent] of [
+  ["UPLOADCOLLECTION_DRAG_FILE_INDICATOR", "dragText"], ["UPLOADCOLLECTION_DROP_FILE_INDICATOR", "dropText"],
+]) verifiedTexts[`upload-collection.${key}`] = { equivalent: `UploadCollection.${equivalent}`, status: "ok",
+  proof: "tests/upload-collection.spec.ts: drag and drop overlays keep their native messages in English, German, Simplified Chinese and Arabic" }
+for (const [key, equivalent] of [
+  ["ACC_STATE_EMPTY", "empty"], ["ACC_STATE_REQUIRED", "required"], ["ACC_STATE_DISABLED", "disabled"], ["ACC_STATE_READONLY", "readonly"],
+]) verifiedTexts[`list,table.${key}`] = { equivalent: `List.texts.${equivalent} and Table.texts.customAnnouncement.${equivalent}; pinned base-package English fallback`,
+  status: "ok", proof: key === "ACC_STATE_EMPTY" ? p3bTableSpecialProof : p3bListWidgetProof }
+verifiedTexts["upload-collection.UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION"] = { equivalent: "UploadCollection.roleDescription", status: "ok",
+  proof: "tests/upload-collection.spec.ts: compares the role description against native UI5 in German, Simplified Chinese and Arabic" }
+for (const [key, concept] of [
+  ["UPLOADCOLLECTIONITEM_EDIT_BUTTON_TEXT", "Edit is available only for type=Detail"],
+  ["UPLOADCOLLECTIONITEM_RENAMEBUTTON_TEXT", "Rename is visible only in the native inline editor"],
+  ["UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT", "Cancel belongs only to the native inline editor; Delete has a different key"],
+]) verifiedTexts[`upload-collection.${key}`] = { equivalent: concept, status: "ok",
+  proof: "UploadCollectionItem.js:showEditButton and UploadCollectionItemTemplate.js; tests/upload-collection.spec.ts exercises the native Edit → Cancel distinction and verifies that the port supplies only the Delete action" }
+
 const rows = [], sourceFiles = new Map()
 for (const pkg of packages) {
   const manifestPath = `node_modules/${pkg}/dist/custom-elements.json`
@@ -445,7 +535,15 @@ for (const [file, owner] of sourceFiles) {
     if (owner === "select-dialog" && lines[index].includes("announce(i18nBundle.getText(SELECTED_ITEMS")) Object.assign(row, {
       status: "ok", equivalent: "SelectDialog's polite live region reports the number of selected items",
       proof: "tests/select-dialog.spec.ts: SelectDialog retains filtered multi-selection, announces the count, clears and cancels" })
-    if (file.endsWith("/ListItemCustom.js")) Object.assign(row, { equivalent: "ListItemCustom focus name/connected label targets verified for custom text + Fiori Button; other widget/state hooks still gap", proof: "tests/list.spec.ts: List custom focus description matches UI5 content and controls and clears on blur" })
+    if (file.endsWith("/ListItemCustom.js")) Object.assign(row, { status: "ok", equivalent: "ListItemCustom updates the owned focus name and restores the normal name on blur", proof: p3bListFocusProof })
+    if (file.endsWith("/CustomAnnouncement.js")) Object.assign(row, { status: "ok",
+      equivalent: "Both owners use the shared custom-content traversal, retaining native nested widget announcement metadata",
+      proof: `${p3bListWidgetProof}; ${p3bTableRowProof}` })
+    if (file.endsWith("/TableCustomAnnouncement.js")) {
+      const popin = /getCustomAnnouncement\(popinCell/.test(row.native) || row.native.includes("applyCustomAnnouncement(cell, descriptions)")
+      Object.assign(row, { status: "ok", equivalent: "Table sets a connected focus name on the owning row or cell and removes it on blur",
+        proof: popin ? p3bTablePopinProof : p3bTableRowProof })
+    }
   }
 }
 for (const [key, file] of [

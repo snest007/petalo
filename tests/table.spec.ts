@@ -383,6 +383,7 @@ test("data-table: virtualization keeps the full row count and navigates beyond t
   const last = g.locator('[data-slot="table-row"][aria-rowindex="10001"]')
   await expect(last).toBeFocused()
   await expect(last).toContainText("P10000")
+  await expect(last).toHaveAccessibleName(/Row \. 10001 of 10001 .*P10000/)
   await page.keyboard.press("PageUp")
   await expect(g.locator('[data-slot="table-row"][aria-rowindex="9981"]')).toBeFocused()
   await page.keyboard.press("Space")
@@ -593,4 +594,197 @@ test("table: keyboard reentry clears a row's earlier pointer marker", async ({ p
   await expect(row).toBeFocused()
   await expect(row).not.toHaveAttribute("data-pointer-focus")
   expect(await row.evaluate((node) => node.matches(":focus-visible"))).toBe(true)
+})
+
+// TableNavigation.js:_focusElement sets tabindex=-1 before focusing a grid part.
+function focusTablePart(target: Locator) {
+  return target.evaluate(element => {
+    element.tabIndex = -1
+    element.focus()
+  })
+}
+
+for (const [locale, direction] of [["de-DE", "ltr"], ["zh-CN", "ltr"], ["ar-EG", "rtl"]] as const) test(`table: grouped row and cell focus names match UI5 in ${locale}`, async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const query = `?fixtures&only=table-group&locale=${locale}&dir=${direction}`
+  try {
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const ours = page.locator('[data-fixture="table-group"]').getByRole("grid")
+    // Native rows are light DOM slots of the shadow grid.
+    const native = reference.locator('[data-fixture="table-group"]')
+    const group = ours.locator('[data-slot="table-group-row"]').first()
+    const row = bodyRows(ours).first()
+    const nativeGroup = native.locator("ui5-table-group-row").first()
+    const nativeRow = native.locator("ui5-table-row").first()
+    const focusName = (element: Locator) => element.evaluate(node => node.ariaLabelledByElements?.[0]?.textContent)
+    await focusTablePart(nativeGroup)
+    await expect(nativeGroup).toBeFocused()
+    await page.locator('[data-fixture="table-group"] [data-table-sentinel]').first().focus()
+    await expect(group).toBeFocused()
+    const groupName = await focusName(nativeGroup)
+    expect(groupName).toContain("Very Best Screens")
+    await expect(group).toHaveAccessibleName(groupName!)
+    await nativeGroup.press("ArrowDown")
+    await expect(nativeRow).toBeFocused()
+    await group.press("ArrowDown")
+    await expect(row).toBeFocused()
+    await expect(group).not.toHaveAttribute("aria-labelledby")
+    const name = await focusName(nativeRow)
+    expect(name).toContain("Notebook Basic 15")
+    await expect(row).toHaveAccessibleName(name!)
+    const forward = direction === "rtl" ? "ArrowLeft" : "ArrowRight"
+    await nativeRow.press(forward)
+    await row.press(forward)
+    const nativeCell = nativeRow.locator("ui5-table-cell").first()
+    const cell = row.getByRole("gridcell").first()
+    await expect(nativeCell).toBeFocused()
+    await expect(cell).toBeFocused()
+    const cellName = await focusName(nativeCell)
+    expect(cellName).toBe("Notebook Basic 15")
+    await expect(cell).toHaveAccessibleName(cellName!)
+    await expect(row).not.toHaveAttribute("aria-labelledby")
+  } finally { await reference.close() }
+})
+
+test("table: selected rows, header controls, actions and pop-in get their native focus names", async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const pairs = [
+    ["table-multi", '[data-slot="table-header-row"]', "ui5-table-header-row", 0, "Select All Checkbox Not checked"],
+    ["table-multi", '[data-slot="table-row"]', "ui5-table-row", 0, "Selected"],
+    ["table-interactive", '[data-slot="table-row"]', "ui5-table-row", 0, "Is Active"],
+    ["table-actions", '[data-slot="table-row"]', "ui5-table-row", 1, "3 row actions available . Navigated"],
+    ["table-ai-popin", '[data-slot="table-row"]', "ui5-table-row", 0, "Price . 956.00 EUR . Supplier . Very Best Screens"],
+  ] as const
+  try {
+    for (const [id, reactSelector, nativeSelector, index, fragment] of pairs) {
+      const query = `?fixtures&only=${id}`
+      await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+      await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+      const native = reference.locator(`[data-fixture="${id}"]`).locator(nativeSelector).nth(index)
+      const ours = page.locator(`[data-fixture="${id}"]`).locator(reactSelector).nth(index)
+      await focusTablePart(native)
+      await expect(native).toBeFocused()
+      await focusTablePart(ours)
+      await expect(ours).toBeFocused()
+      const name = await native.evaluate(node => node.ariaLabelledByElements?.[0]?.textContent)
+      expect(name).toContain(fragment)
+      await expect(ours).toHaveAccessibleName(name!)
+    }
+  } finally { await reference.close() }
+})
+
+for (const direction of ["ltr", "rtl"] as const) test(`table: row actions use their native focus name in ${direction}`, async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const query = `?fixtures&only=table-actions&dir=${direction}`
+  try {
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const ours = page.locator('[data-fixture="table-actions"] [data-slot="table-row"]').nth(1)
+    const native = reference.locator('[data-fixture="table-actions"] ui5-table-row').nth(1)
+    const actionCell = ours.locator("[data-actions-cell]")
+    const nativeActionCell = native.locator("#actions-cell")
+    expect(await nativeActionCell.evaluate(node => node.ariaLabelledByElements?.length ?? 0)).toBe(0)
+    await expect(actionCell).not.toHaveAttribute("aria-labelledby")
+
+    const forward = direction === "rtl" ? "ArrowLeft" : "ArrowRight"
+    for (const [row, first, actions] of [
+      [ours, ours.getByRole("gridcell").first(), actionCell],
+      [native, native.locator("ui5-table-cell[role=gridcell]").first(), nativeActionCell],
+    ]) {
+      await focusTablePart(row)
+      await expect(row).toBeFocused()
+      await row.press(forward)
+      await expect(first).toBeFocused()
+      await first.press("End")
+      await expect(actions).toBeFocused()
+    }
+
+    const name = await nativeActionCell.evaluate(node => node.ariaLabelledByElements?.[0]?.textContent)
+    expect(name).toBe("3 row actions available")
+    await expect(actionCell).toHaveAccessibleName(name!)
+    await actionCell.press("Home")
+    await expect(ours.getByRole("gridcell").first()).toBeFocused()
+    await expect(actionCell).not.toHaveAttribute("aria-labelledby")
+  } finally { await reference.close() }
+})
+
+for (const direction of ["ltr", "rtl"] as const) test(`table: responsive pop-in focus names its native header and content in ${direction}`, async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const id = "table-ai-popin"
+  const query = `?fixtures&only=${id}&dir=${direction}`
+  try {
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const ours = page.locator(`[data-fixture="${id}"]`).locator('[data-slot="table-row"]').first()
+    const native = reference.locator(`[data-fixture="${id}"]`).locator("ui5-table-row").first()
+    const forward = direction === "rtl" ? "ArrowLeft" : "ArrowRight"
+    for (const [row, isNative] of [[ours, false], [native, true]] as const) {
+      await focusTablePart(row)
+      await expect(row).toBeFocused()
+      const first = row.locator(isNative ? "ui5-table-cell[role=gridcell]" : '[data-slot="table-cell"][role=gridcell]').first()
+      const last = row.locator(isNative ? "#popin-cell" : "[data-popin-cell]")
+      await row.press(forward)
+      await expect(first).toBeFocused()
+      await first.press("End")
+      await expect(last).toBeFocused()
+    }
+    const nativeName = await native.locator("#popin-cell").evaluate(node => node.ariaLabelledByElements?.[0]?.textContent)
+    expect(nativeName).toContain("Supplier Generated by AI")
+    expect(nativeName).toContain("Very Best Screens")
+    await expect(ours.locator("[data-popin-cell]")).toHaveAccessibleName(nativeName!)
+  } finally { await reference.close() }
+})
+
+test("table: the external accessible name reaches the owned grid", async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const query = "?fixtures&only=table&table-name-ref"
+  try {
+    for (const current of [page, reference]) {
+      await current.goto(`/${current === page ? "index" : "ui5"}.html${query}`)
+      await current.waitForSelector("html[data-ready=true]")
+      const fixture = current.locator('[data-fixture="table"]')
+      const grid = fixture.getByRole("grid")
+      await expect(grid).toHaveAccessibleName("Warehouse inventory")
+      if (current === page) await expect(grid).toHaveAttribute("aria-labelledby", "table-external-name")
+      else await expect(fixture.locator("ui5-table")).toHaveAttribute("accessible-name-ref", "table-external-name")
+    }
+  } finally { await reference.close() }
+})
+
+test("table: empty cell, navigation details, overflow and clear-all keep native accessibility text", async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  try {
+    for (const [id, proof, expected] of [
+      ["table", "empty-cell", "Empty"],
+      ["table-actions", "navigable", "Has Details"],
+      ["table-actions", "overflow", "More Actions"],
+      ["table-multi", "clear-all", "Clear All Button Disabled"],
+    ] as const) {
+      const query = `?fixtures&only=${id}&table-proof=${proof}`
+      await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+      await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+      const cell = `[data-fixture="${id}"]`
+      const [ours, native] = [page, reference].map(current => current.locator(cell))
+      if (proof === "overflow") {
+        await expect(ours.getByRole("button", { name: expected, exact: true }).first()).toBeVisible()
+        await expect(native.getByRole("button", { name: expected, exact: true }).first()).toBeVisible()
+        continue
+      }
+      const actual = proof === "clear-all" ? ours.locator('[data-slot="table-header-row"]') : ours.locator('[data-slot="table-row"]').first()
+      const ui5 = proof === "clear-all" ? native.locator("ui5-table-header-row") : native.locator("ui5-table-row").first()
+      for (const target of [actual, ui5]) {
+        await focusTablePart(target)
+        await expect(target).toBeFocused()
+        if (proof === "empty-cell") await target.press("ArrowRight")
+      }
+      const actualOwner = proof === "empty-cell" ? actual.getByRole("gridcell").first() : actual
+      const nativeOwner = proof === "empty-cell" ? ui5.locator("ui5-table-cell").first() : ui5
+      await expect(actualOwner).toBeFocused()
+      await expect(nativeOwner).toBeFocused()
+      const name = await nativeOwner.evaluate(node => node.ariaLabelledByElements?.[0]?.textContent)
+      expect(name).toContain(expected)
+      await expect(actualOwner).toHaveAccessibleName(name!)
+    }
+  } finally { await reference.close() }
 })

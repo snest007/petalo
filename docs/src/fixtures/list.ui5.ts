@@ -57,12 +57,13 @@ function item(it: ItemSpec) {
     },
     it.text
   )
-  ;(li as any).accessibilityAttributes = { ariaPosinset: it.position, ariaSetsize: it.setSize }
+  ;(li as any).accessibilityAttributes = { ariaPosinset: it.position, ariaSetsize: it.setSize, hasPopup: it.hasPopup }
   if (it.avatar) li.append(h("ui5-avatar", { slot: "image", initials: it.avatar, size: "S" }))
   return li
 }
 
 export default defineUi5(set, ({ items, mode: m, headerText, footerText, noDataText, separators, growing, dropPlacement, focusFirst, channel, growingA11y, listbox, role, groupHeaderA11y, rtl }) => {
+  const listboxGroups = new URLSearchParams(location.search).has("listbox-group-description")
   const targetId = `list-a11y-${channel}-target-ui5`
   const list = h(
     "ui5-list",
@@ -71,7 +72,7 @@ export default defineUi5(set, ({ items, mode: m, headerText, footerText, noDataT
       "accessible-name-ref": channel === "name-ref" ? targetId : undefined,
       "accessible-description": channel === "description" ? "Fresh fruit" : undefined,
       "accessible-description-ref": channel === "description-ref" ? targetId : undefined,
-      "accessible-role": role === "listbox" || listbox ? "ListBox" : role ? cap(role) : undefined,
+      "accessible-role": role === "listbox" || listbox || listboxGroups ? "ListBox" : role ? cap(role) : undefined,
       "selection-mode": mode(m),
       "header-text": headerText,
       "footer-text": footerText,
@@ -80,7 +81,7 @@ export default defineUi5(set, ({ items, mode: m, headerText, footerText, noDataT
       growing: cap(growing),
     },
     ...(groupHeaderA11y ? [h("ui5-li-group-header", { "accessible-name": "Produce categories" }, "Fruit group")] : []),
-    ...items.map((x) => ("group" in x ? h("ui5-li-group", { "header-text": x.group }, ...x.items.map(item)) : item(x)))
+    ...items.map((x) => ("group" in x ? h("ui5-li-group", { "header-text": x.group }, ...x.items.map(it => item(listboxGroups ? { ...it, itemRole: "option" } : it))) : item(x)))
   )
   if (growingA11y) (list as any).accessibilityAttributes = { growingButton: { name: "Load produce", description: "Fetch additional fruit" } }
   const wrap = h("div", {}, ...(channel ? [h("span", { hidden: true, id: targetId }, channel.startsWith("name") ? "Produce" : "Fresh fruit")] : []), list)

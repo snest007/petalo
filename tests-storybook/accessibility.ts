@@ -71,6 +71,32 @@ export async function expectNamedControls(page: Page, context?: AuditContext, te
         await expect(control).toHaveAccessibleName("")
         continue
       }
+      if (role === "gridcell" && context && /^data-(?:data-)?table--/.test(context.story)) {
+        // UI5 TableCustomAnnouncement._handleTableCellFocusin exposes the
+        // TableRowTemplate action count as the cell's name while it has focus.
+        const actionName = await control.evaluate(node => node.matches(
+          '[data-table-grid] > .fiori-table__rows > .fiori-table__spacer > [data-slot="table-row"] > [data-actions-cell][data-table-nav-cell]'
+        ) ? node.getAttribute("data-ui5-acc-text") : null)
+        if (actionName?.trim()) {
+          const tabIndex = await control.getAttribute("tabindex")
+          try {
+            await control.evaluate(node => {
+              const cell = node as HTMLElement
+              if (!cell.hasAttribute("tabindex")) cell.tabIndex = -1
+              cell.focus({ preventScroll: true })
+            })
+            await expect(control).toBeFocused()
+            await expect(control).toHaveAccessibleName(actionName)
+          } finally {
+            await control.evaluate((node, priorTabIndex) => {
+              (node as HTMLElement).blur()
+              if (priorTabIndex === null) node.removeAttribute("tabindex")
+              else node.setAttribute("tabindex", priorTabIndex)
+            }, tabIndex)
+          }
+          continue
+        }
+      }
       // component defect, fixed by E4 — see docs/plan/handoff/S3-a11y-candidates
       // This sole approved P4 listbox is checked against its actual owning node.
       // No callback, generic selector or other role can bypass name assertions.

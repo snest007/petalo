@@ -3,6 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
+import { getCustomAnnouncement as describeCustomContent, type CustomAccessibilityInfo } from "@/lib/fiori-custom-announcement"
 import { createPortal } from "react-dom"
 import { useFioriLocale, useFioriTexts } from "@/lib/fiori-locale"
 
@@ -35,6 +36,7 @@ type ListTexts = {
   selected: string; notSelected: string; active: string; customItem: string
   required: string; disabled: string; readonly: string; empty: string
   singleControl: string; multipleControls: string; buttonType: string; linkType: string
+  checkboxType?: string; checkboxChecked?: string; checkboxNotChecked?: string; iconImage?: string; iconInteractive?: string
   listDescription: string; groupHeader: string; selectable: string; multiSelectable: string; deletable: string
   checkboxLabel: string; radioLabel: string; loadMore: string; delete: string
   inactive: string; navigation: string; detail: string
@@ -58,6 +60,11 @@ const defaultListTexts: ListTexts = {
   multipleControls: "Includes elements", // UI5 ACC_STATE_MULTIPLE_CONTROLS
   buttonType: "Button", // UI5 BUTTON_ROLE_DESCRIPTION
   linkType: "Link", // UI5 LINK_ROLE_DESCRIPTION
+  checkboxType: "Checkbox", // UI5 CHECKBOX_ARIA_TYPE
+  checkboxChecked: "Checked", // UI5 CHECKBOX_CHECKED
+  checkboxNotChecked: "Not checked", // UI5 CHECKBOX_NOT_CHECKED
+  iconImage: "Image", // UI5 ICON_ARIA_TYPE_IMAGE
+  iconInteractive: "Button", // UI5 ICON_ARIA_TYPE_INTERACTIVE
   listDescription: "List with interactive items. To move to the content, press F2.", // UI5 LIST_ROLE_DESCRIPTION
   groupHeader: "Group Header", // UI5 GROUP_HEADER_TEXT
   selectable: "Contains Selectable Items", // UI5 ARIA_LABEL_LIST_SELECTABLE
@@ -73,6 +80,13 @@ const defaultListTexts: ListTexts = {
   listboxGroupDescription: (groups) => `contains ${formatListCount(groups)} sub groups`, // UI5 LIST_ROLE_LISTBOX_GROUP_DESCRIPTION
 }
 const defaultListTextsKeys = {
+  active: "LIST_ITEM_ACTIVE", customItem: "LISTITEMCUSTOM_TYPE_TEXT",
+  // CustomAnnouncement.js reads its six ACC_STATE_* strings from the base
+  // bundle, which omits them in 2.28.1. Its English fallbacks stay overridable.
+  buttonType: "BUTTON_ROLE_DESCRIPTION", linkType: "LINK_ROLE_DESCRIPTION",
+  checkboxType: "CHECKBOX_ARIA_TYPE", checkboxChecked: "CHECKBOX_CHECKED", checkboxNotChecked: "CHECKBOX_NOT_CHECKED",
+  iconImage: "ICON_ARIA_TYPE_IMAGE", iconInteractive: "ICON_ARIA_TYPE_INTERACTIVE",
+  checkboxLabel: "ARIA_LABEL_LIST_ITEM_CHECKBOX", radioLabel: "ARIA_LABEL_LIST_ITEM_RADIO_BUTTON",
   selectable: "ARIA_LABEL_LIST_SELECTABLE", multiSelectable: "ARIA_LABEL_LIST_MULTISELECTABLE",
   deletable: "ARIA_LABEL_LIST_DELETABLE", delete: "DELETE", selected: "LIST_ITEM_SELECTED",
   notSelected: "LIST_ITEM_NOT_SELECTED", loadMore: "LOAD_MORE_TEXT", listDescription: "LIST_ROLE_DESCRIPTION",
@@ -81,45 +95,9 @@ const defaultListTextsKeys = {
 } as const
 function formatListCount(count: number) { return new Intl.NumberFormat(typeof navigator === "undefined" ? "en" : navigator.language).format(count) }
 
-type CustomAccessibilityInfo = {
-  type?: string; description?: string; required?: boolean; disabled?: boolean; readonly?: boolean; children?: Node[]
-}
-/** Port CustomAnnouncement.js:getCustomAnnouncement. Custom DOM hosts can expose
- * accessibilityInfo, or data-ui5-acc-text, exactly as native custom content does.
- */
-function getCustomAnnouncement(element: Node | null, texts: ListTexts = defaultListTexts, options: { lessDetails?: boolean; rootInfo?: CustomAccessibilityInfo } = {}, root = true): string {
-  if (!element) return ""
-  if (element.nodeType === Node.TEXT_NODE) return element.textContent?.trim() ?? ""
-  if (!(element instanceof HTMLElement)) return ""
-  if (element.hasAttribute("data-ui5-acc-text")) return element.getAttribute("data-ui5-acc-text") ?? ""
-  if (element.ariaHidden === "true" || !(element.checkVisibility() || getComputedStyle(element).display === "contents")) return root ? texts.empty : ""
-  const supplied = options.rootInfo ?? (element as HTMLElement & { accessibilityInfo?: CustomAccessibilityInfo }).accessibilityInfo
-  // Button.js:accessibilityInfo supplies its type, disabled state and text slot.
-  // Native HTML alone has no such hook; recognize the owning Fiori Button host.
-  const info = supplied ?? (element.dataset.slot === "button" ? {
-    type: element.getAttribute("role") === "link" ? texts.linkType : texts.buttonType, disabled: (element as HTMLButtonElement).disabled,
-    description: element.getAttribute("aria-description") ?? undefined,
-    children: [...element.childNodes],
-  } : undefined)
-  const parts: string[] = []
-  if (info?.type) parts.push(info.type)
-  if (info?.description) parts.push(info.description)
-  if (!options.lessDetails) {
-    if (info?.required) parts.push(texts.required)
-    if (info?.disabled) parts.push(texts.disabled)
-    if (info?.readonly) parts.push(texts.readonly)
-  }
-  const children = info ? info.children ?? [] : (element.localName === "slot" ? (element as HTMLSlotElement).assignedNodes({ flatten: true }) : [...(element.shadowRoot?.childNodes ?? element.childNodes)])
-  for (const child of children) {
-    const description = getCustomAnnouncement(child, texts, { lessDetails: options.lessDetails }, false)
-    if (description) parts.push(description)
-  }
-  if (root && (!parts.length || !options.lessDetails)) {
-    const tabbables = [...element.querySelectorAll<HTMLElement>(TABBABLE)].filter((node) => node.checkVisibility() && node.ariaHidden !== "true" && node.getAttribute("tabindex") !== "-1")
-    const tail = tabbables.length === 1 ? texts.singleControl : tabbables.length > 1 ? texts.multipleControls : !parts.length ? texts.empty : ""
-    if (tail) { if (parts.length) parts.push("."); parts.push(tail) }
-  }
-  return parts.join(" ").trim()
+/** Keep the existing List defaults for consumers composing their own items. */
+function getCustomAnnouncement(element: Node | null, texts: ListTexts = defaultListTexts, options: { lessDetails?: boolean; rootInfo?: CustomAccessibilityInfo } = {}, root = true) {
+  return describeCustomContent(element, texts, options, root)
 }
 
 const PAGE_SIZE = 10
@@ -373,7 +351,7 @@ function handleNavigationKey(e: React.KeyboardEvent, core: ListCore, opts?: { gr
 
 /**
  * @accessibility aria-label / aria-labelledby name the internal list/listbox. accessibleRole chooses listitem or option semantics. ListItemCustom preserves owned roles, selection state and roving tabindex; selectedText/notSelectedText and deleteText/detailText name item actions.
- * @accessibility Items form one Tab stop. Up/Down, Home/End and PageUp/Down move items. Enter/Space activates or selects; Delete requests deletion. Tab enters custom controls and returns to list navigation; movable items request order changes with Ctrl/Cmd+arrows or Home/End.
+ * @accessibility Items form one Tab stop. Up/Down, Home/End and PageUp/Down move items. Enter/Space activates or selects; Delete requests deletion. Tab enters custom controls. F7 remembers the internal focus position on return to the row. Movable items request order changes with Ctrl/Cmd+arrows or Home/End.
  */
 type ListProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & FioriMoveHandlers & {
   texts?: Partial<ListTexts>
@@ -585,6 +563,7 @@ function List({
   }, [growing])
 
   const [moreActive, setMoreActive] = React.useState(false)
+  const lastContentIndex = React.useRef(0)
   const loadMore = () => onLoadMoreRef.current?.()
 
   const body = (
@@ -611,7 +590,24 @@ function List({
           aria-multiselectable={accessibleRole === "listbox" && selectionMode === "multiple" ? true : undefined}
           className="fiori-list__ul"
           onKeyDown={(e) => {
-            if (!e.defaultPrevented && !dragAndDrop.handleKeyDown(e)) handleNavigationKey(e, core, { growingButton: growingRef.current })
+            if (e.defaultPrevented || dragAndDrop.handleKeyDown(e)) return
+            // List.js:_handleF7 remembers the last internal focus index across rows.
+            if (e.key === "F7" && !(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)) {
+              const target = e.target as HTMLElement
+              const item = target.closest<HTMLElement>('[data-slot="list-item"]')
+              if (!item || item.closest('[data-slot="list"]') !== core.rootRef.current) return
+              const controls = tabbablesIn(item).filter(control => control.checkVisibility() && !control.closest("[inert]"))
+              if (!controls.length) return
+              e.preventDefault()
+              e.stopPropagation()
+              if (target === item) {
+                lastContentIndex.current = Math.min(lastContentIndex.current, controls.length - 1)
+                controls[lastContentIndex.current].focus()
+              } else {
+                lastContentIndex.current = Math.max(0, controls.indexOf(target))
+                item.focus()
+              }
+            } else handleNavigationKey(e, core, { growingButton: growingRef.current })
           }}
         >
           {children}
@@ -813,35 +809,44 @@ function SelectionElement({
   selected,
   inactive,
   disabled,
+  option = core.itemRole === "option",
+  indicatorTexts,
 }: {
   core: ListCore
   value: string
   selected: boolean
   inactive: boolean
   disabled?: boolean
+  option?: boolean
+  indicatorTexts?: Pick<ListTexts, "checkboxLabel" | "radioLabel">
 }) {
   const mode = core.mode
   const off = inactive || disabled
-  const texts = core.texts ?? defaultListTexts
+  const texts = indicatorTexts ?? core.texts ?? defaultListTexts
   if (isSingle(mode) && mode !== "single" && mode !== "singleAuto") {
     // Drawn like ui5-radio-button but not focusable: the item is the focus stop (UI5 tabindex -1).
     return (
       <span
-        // ListItemTemplate.js:selectionElement exposes the inner radio at tabindex=-1.
-        role="radio"
-        aria-label={texts.radioLabel}
-        aria-checked={selected}
-        aria-disabled={off || undefined}
-        tabIndex={-1}
+        // ListItem.js:ariaSelectedText explains why selection is carried on an option
+        // rather than exposing a nested interactive radio or checkbox.
+        role={option ? undefined : "radio"}
+        aria-hidden={option || undefined}
+        aria-label={option ? undefined : texts.radioLabel}
+        aria-checked={option ? undefined : selected}
+        aria-disabled={option ? undefined : off || undefined}
+        tabIndex={option ? undefined : -1}
         data-li-selection=""
         data-state={selected ? "checked" : "unchecked"}
         data-disabled={off ? "" : undefined}
         className="fiori-radio fiori-li__selection"
-        onKeyDown={(event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, true) }}
-        onKeyUp={(event) => { if (!off && event.key === " ") core.select(value, true) }}
+        onKeyDown={option ? undefined : (event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, true) }}
+        onKeyUp={option ? undefined : (event) => { if (!off && event.key === " ") core.select(value, true) }}
         onClick={(e) => {
           e.stopPropagation()
-          if (!off) core.select(value, true)
+          if (!off) {
+            if (option) e.currentTarget.closest<HTMLElement>("[data-li-row]")?.focus()
+            core.select(value, true)
+          }
         }}
       >
         <span className="fiori-radio__inner">
@@ -856,23 +861,28 @@ function SelectionElement({
   if (mode === "multiple") {
     return (
       <span
-        // ListItemTemplate.js:selectionElement exposes the checkbox, including required=false.
-        role="checkbox"
-        aria-label={texts.checkboxLabel}
-        aria-checked={selected}
-        aria-disabled={off || undefined}
-        aria-required={false}
-        tabIndex={-1}
+        // ListItemTemplate.js:selectionElement supplies the checkbox in a plain list.
+        // A listbox option owns the state and the inner indicator is decorative.
+        role={option ? undefined : "checkbox"}
+        aria-hidden={option || undefined}
+        aria-label={option ? undefined : texts.checkboxLabel}
+        aria-checked={option ? undefined : selected}
+        aria-disabled={option ? undefined : off || undefined}
+        aria-required={option ? undefined : false}
+        tabIndex={option ? undefined : -1}
         data-li-selection=""
         data-state={selected ? "checked" : "unchecked"}
         data-disabled={off ? "" : undefined}
         className="fiori-checkbox fiori-li__selection"
         // CheckBox.js:_onkeydown toggles Enter, _onkeyup toggles Space.
-        onKeyDown={(event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, !selected) }}
-        onKeyUp={(event) => { if (!off && event.key === " ") core.select(value, !selected) }}
+        onKeyDown={option ? undefined : (event) => { if (event.key === " ") event.preventDefault(); if (!off && event.key === "Enter") core.select(value, !selected) }}
+        onKeyUp={option ? undefined : (event) => { if (!off && event.key === " ") core.select(value, !selected) }}
         onClick={(e) => {
           e.stopPropagation()
-          if (!off) core.select(value, !selected)
+          if (!off) {
+            if (option) e.currentTarget.closest<HTMLElement>("[data-li-row]")?.focus()
+            core.select(value, !selected)
+          }
         }}
       >
         <span className="fiori-checkbox__inner">
@@ -887,8 +897,8 @@ function SelectionElement({
         <Button
           variant="transparent"
           size="icon"
+          // The icon-only UI5 action uses the tooltip as its accessible name.
           title={core.deleteText}
-          aria-label={core.deleteText}
           disabled={disabled}
           onClick={(e) => {
             e.stopPropagation()
@@ -990,7 +1000,7 @@ function ListItemRoot({
   const effectiveRole = props.role ?? core.itemRole
   const before = mode === "multiple" || mode === "singleStart"
   const after = mode === "singleEnd" || mode === "delete"
-  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} />
+  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} option={effectiveRole === "option"} />
   return (
     <li
       {...props}

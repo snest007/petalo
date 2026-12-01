@@ -3,8 +3,14 @@ import type * as React from "react"
 import type { ListSelectionMode } from "@/components/ui/list"
 import { Tree, TreeItem, TreeItemCustom } from "@/components/ui/tree"
 import { document as documentIcon, folder } from "@/lib/fiori-icons"
+import { FioriLocaleProvider } from "@/lib/fiori-locale"
+import ar from "../../../registry/i18n/ar.json"
+import de from "../../../registry/i18n/de.json"
+import zh from "../../../registry/i18n/zh-CN.json"
 
-import { defineFixtures } from "../fixture-types"
+import { defineFixtures, readPageOptions } from "../fixture-types"
+
+const packs = { "de-DE": de, "zh-CN": zh, "ar-EG": ar }
 
 // Data-driven so tree.ui5.ts renders the same trees.
 export type NodeSpec = {
@@ -66,9 +72,14 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/2",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1"
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1",
+        "/ui5/snapshot/1/children/0/children"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/0"
+      ]
     },
     "tree-a11y-custom-rtl": {
       "ignore": [
@@ -93,9 +104,14 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/2",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1"
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1",
+        "/ui5/snapshot/1/children/0/children"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/0"
+      ]
     },
     "tree-a11y-description": {
       "ignore": [
@@ -239,7 +255,8 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. List.js:ariaLabelTxt resolves the external name into aria-label. Compare that effective name and keep Petalo’s valid labelledby relation.",
+      "listNameRef": { "role": "tree", "name": "File hierarchy" }
     },
     "tree-a11y-name-ref-rtl": {
       "ignore": [
@@ -257,7 +274,8 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. List.js:ariaLabelTxt resolves the external name into aria-label. Compare that effective name and keep Petalo’s valid labelledby relation.",
+      "listNameRef": { "role": "tree", "name": "File hierarchy" }
     },
     "tree-a11y-name-rtl": {
       "ignore": [
@@ -337,9 +355,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/0/children/1",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/2",
-        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/2/children/0/children/0"
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/2/children/0/children/0",
+        "/ui5/snapshot/0/children/0/children",
+        "/ui5/snapshot/0/children/1/children/0/children"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree."
     },
     "tree-collapsed": {
       "ignore": [
@@ -426,7 +446,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/2",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/2"
+      ]
     },
     "tree-mode-multiple": {
       "ignore": [
@@ -496,9 +520,21 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/2",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/0/children/0/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/1"
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/1",
+        "/ui5/snapshot/1/children/0/children",
+        "/ui5/snapshot/1/children/1/children/0/children",
+        "/ax/2/properties/multiselectable"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree. TreeTemplate.js delegates Multiple mode to ListTemplate.js, whose tree host omits aria-multiselectable. Petalo exposes true so assistive technology can recognize simultaneous selection.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/5/children/0/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/5/children/1/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/1/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/0"
+      ]
     },
     "tree-mode-single": {
       "ignore": [
@@ -538,9 +574,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/4/children/0/children/0/children/4/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/4/children/0/children/0/children/4/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/4/children/0/children/0/children/4/children/1",
-        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/4/children/0/children/0/children/4/children/1/children/0/children/0"
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/4/children/0/children/0/children/4/children/1/children/0/children/0",
+        "/ui5/snapshot/1/children/0/children",
+        "/ui5/snapshot/1/children/1/children/0/children"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree."
     },
     "tree-mode-single-start": {
       "ignore": [
@@ -603,16 +641,27 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/2",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2",
-        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/1"
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/1",
+        "/ui5/snapshot/1/children/0/children",
+        "/ui5/snapshot/1/children/1/children/0/children"
       ],
-      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in tree: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. TreeItemBaseTemplate.js renders a shadow sibling group under the TreeItemBase._accInfo aria-owns relationship. Preserve that actual AX relationship and relocate only the matching snapshot group's complete subtree.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/5/children/0/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/0/children/0/children/5/children/1/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/5/children/1/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/0"
+      ]
     }
   },
   cases: [
     ...(["name", "name-ref", "description", "description-ref"] as const).flatMap((channel) => [false, true].map((rtl) => ({ id: `tree-a11y-${channel}${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Documents" }], channel, rtl } }))),
     ...[false, true].flatMap((rtl) => [
       { id: `tree-a11y-item-name${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Documents", accessibleName: "Document collection", hasPopup: "dialog" as const }], rtl } },
-      { id: `tree-a11y-custom${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Custom documents", custom: true, conflictingAttributes: true, expanded: true, children: [{ text: "Owned child" }] }], mode: "singleStart" as const, rtl } },
+      { id: `tree-a11y-custom${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Custom documents", accessibleName: "Custom file controls", hasPopup: "dialog" as const, custom: true, conflictingAttributes: true, expanded: true, children: [{ text: "Owned child" }] }], mode: "singleStart" as const, rtl } },
     ]),
     { id: "tree-basic", props: { nodes: sample() } },
     { id: "tree-collapsed", props: { nodes: [{ text: "Root A", children: [{ text: "A1" }] }, { text: "Root B", children: [{ text: "B1" }] }, { text: "Leaf" }] } },
@@ -623,6 +672,7 @@ export default defineFixtures<Props>({
     { id: "tree-mode-delete", props: { nodes: sample().slice(1), mode: "delete" } },
   ],
   react: ({ nodes, mode, headerText, channel, rtl }) => {
+    const { locale } = readPageOptions()
     let n = 0
     const selected: string[] = []
     const render = (node: NodeSpec): React.ReactNode => {
@@ -649,7 +699,7 @@ export default defineFixtures<Props>({
     }
     const items = nodes.map(render)
     const targetId = `tree-a11y-${channel}${rtl ? "-rtl" : ""}-target`
-    return (
+    const content = (
       <div style={{ width: TREE_WIDTH }} dir={rtl ? "rtl" : undefined}>
         {channel && <span hidden id={targetId}>{channel.startsWith("name") ? "File hierarchy" : "Browse company documents"}</span>}
         <Tree aria-label={channel === "name" ? "File hierarchy" : channel === "name-ref" ? undefined : "Tree"}
@@ -661,5 +711,6 @@ export default defineFixtures<Props>({
         </Tree>
       </div>
     )
+    return locale ? <FioriLocaleProvider locale={locale} texts={packs[locale as keyof typeof packs]}>{content}</FioriLocaleProvider> : content
   },
 })

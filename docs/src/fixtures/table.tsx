@@ -131,7 +131,21 @@ export default defineFixtures<TableFixtureProps>({
         "/ui5/ax/0/children/1/children/4/children/3/children/1",
         "/ui5/ax/0/children/1/children/4/children/3/children/2"
       ],
-      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/1/children/1/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/1/children/3/children/1/children/0",
+        "/ui5/ax/0/children/1/children/1/children/3/children/2/children/0",
+        "/ui5/ax/0/children/1/children/2/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/2/children/3/children/1/children/0",
+        "/ui5/ax/0/children/1/children/2/children/3/children/2/children/0",
+        "/ui5/ax/0/children/1/children/3/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/3/children/3/children/1/children/0",
+        "/ui5/ax/0/children/1/children/3/children/3/children/2/children/0",
+        "/ui5/ax/0/children/1/children/4/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/4/children/3/children/1/children/0",
+        "/ui5/ax/0/children/1/children/4/children/3/children/2/children/0"
+      ]
     },
     "table-alternate": {
       "ignore": [
@@ -200,6 +214,7 @@ export default defineFixtures<TableFixtureProps>({
       "ignore": [
         "/ours/ax/0",
         "/ours/ax/0/children/0",
+        "/ours/ax/0/children/0/children/2",
         "/ours/ax/0/children/0/children/2/children/0",
         "/ours/ax/0/children/0/children/2/children/0/children/0/children/0",
         "/ours/ax/0/children/0/children/2/children/0/children/0/children/0/children/0",
@@ -213,7 +228,7 @@ export default defineFixtures<TableFixtureProps>({
         "/ui5/ax/0/children/1/children/5/children/0/children/0/children/0/children/1",
         "/ui5/ax/0/children/1/children/5/children/0/children/0/children/0/children/2"
       ],
-      "reason": "UI5 TableTemplate.js nests BusyIndicator under role=grid, violating axe aria-required-children. Relocate its complete loading overlay after its exact owning grid, preserving the progressbar and native focus sentinel with every channel/descendant/order. All busy, row/inert, spinner-description and focus-sentinel differences remain compared. React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order.",
+      "reason": "UI5 TableTemplate.js nests BusyIndicator under role=grid, violating axe aria-required-children. Relocate its complete loading overlay after its exact owning grid, preserving the progressbar and native focus sentinel with every channel/descendant/order. The pinned native grid lacks aria-busy. Petalo puts the busy state on its grid, reports the same named progressbar, and uses the table sentinels for the same loading Tab boundaries. The only compared exceptions are that exact grid status, the duplicate Please wait description, and the native empty inner sentinel verified by the loading keyboard test. React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order.",
       "tableLoadingOverlay": {
         "gridName": "Products",
         "progressbarName": "Please wait",
@@ -232,7 +247,14 @@ export default defineFixtures<TableFixtureProps>({
         "/ui5/ax/0/children/1/children/3/children/0/children/0/children/0/children/0",
         "/ui5/ax/0/children/1/children/4/children/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. TableSelectionMulti.renderHeaderSelectionCell supplies the tooltip on the UI5 Checkbox host. Compare the exact tooltip on its corresponding React checkbox, retaining the name and selection states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/1/children/1/children/0/children/0",
+        "/ui5/ax/0/children/1/children/2/children/0/children/0",
+        "/ui5/ax/0/children/1/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/4/children/0/children/0"
+      ],
+      "tableSelectionHosts": true
     },
     "table-multi-all": {
       "ignore": [
@@ -245,7 +267,14 @@ export default defineFixtures<TableFixtureProps>({
         "/ui5/ax/0/children/1/children/3/children/0/children/0/children/0/children/0",
         "/ui5/ax/0/children/1/children/4/children/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. TableSelectionMulti.renderHeaderSelectionCell supplies the tooltip on the UI5 Checkbox host. Compare the exact tooltip on its corresponding React checkbox, retaining the name and selection states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/1/children/1/children/0/children/0",
+        "/ui5/ax/0/children/1/children/2/children/0/children/0",
+        "/ui5/ax/0/children/1/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/4/children/0/children/0"
+      ],
+      "tableSelectionHosts": true
     },
     "table-no-data": {
       "ignore": [
@@ -272,7 +301,14 @@ export default defineFixtures<TableFixtureProps>({
         "/ours/ax/0/children/0/children/1/children/0/children/0/children/0",
         "/ui5/ax/0"
       ],
-      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. The native single-selector header already names itself Selection. Keep the equal visible-accessibility text required by axe in React and compare the exact name and selected state.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/1/children/1/children/0/children/0",
+        "/ui5/ax/0/children/1/children/2/children/0/children/0",
+        "/ui5/ax/0/children/1/children/3/children/0/children/0",
+        "/ui5/ax/0/children/1/children/4/children/0/children/0"
+      ],
+      "tableSingleHeaderText": true
     },
     "table-sorted": {
       "ignore": [
@@ -308,6 +344,9 @@ export default defineFixtures<TableFixtureProps>({
   // so there's nothing to compare it with. Checked by screenshot only.
   skipCompare: ["table-highlight"],
   react: ({ selection, selected, highlight, actions, navigated, group, noData, popin, growing, sort, alternate, dropPlacement, interactive, loading, aiAction }) => {
+    const query = new URLSearchParams(location.search)
+    const refName = query.has("table-name-ref")
+    const proof = query.get("table-proof")
     const rows = noData ? [] : TABLE_ROWS
     const renderRow = (r: (typeof TABLE_ROWS)[number], i: number) => (
       <TableRow
@@ -321,27 +360,30 @@ export default defineFixtures<TableFixtureProps>({
             <>
               <TableRowAction icon={edit} text="Edit" />
               <TableRowAction icon={deleteIcon} text="Delete" />
-              <TableRowActionNavigation interactive />
+              <TableRowActionNavigation interactive={proof !== "navigable"} />
             </>
           )
         }
       >
         {TABLE_COLUMNS.map((c) => (
-          <TableCell key={c.id}>{r[c.id as keyof typeof r]}</TableCell>
+          <TableCell key={c.id}>{proof === "empty-cell" && i === 0 && c.id === "product" ? "" : r[c.id as keyof typeof r]}</TableCell>
         ))}
       </TableRow>
     )
     const table = (
       <StaticTableDrop placement={dropPlacement}>
+      {refName && <span id="table-external-name" hidden>Warehouse inventory</span>}
       <Table
-        aria-label="Products"
+        aria-label={refName ? undefined : "Products"}
+        aria-labelledby={refName ? "table-external-name" : undefined}
         loading={loading}
         loadingDelay={0}
         style={{ width: popin ? TABLE_POPIN_WIDTH : TABLE_WIDTH }}
         overflowMode={popin ? "popin" : "scroll"}
         selectionMode={selection ?? "none"}
-        selectedRows={selected}
-        rowActionCount={actions ? 3 : 0}
+        selectedRows={proof === "clear-all" ? [] : selected}
+        headerSelector={proof === "clear-all" ? "clearAll" : undefined}
+        rowActionCount={actions ? proof === "overflow" ? 2 : 3 : 0}
         alternateRowColors={alternate}
         growing={growing ? "button" : undefined}
       >
@@ -374,7 +416,7 @@ export default defineFixtures<TableFixtureProps>({
       </StaticTableDrop>
     )
     const { locale, dir } = readPageOptions()
-    return aiAction && locale && Object.hasOwn(packs, locale)
+    return locale && Object.hasOwn(packs, locale)
       ? <FioriLocaleProvider locale={locale} dir={dir} texts={packs[locale as keyof typeof packs]}>{table}</FioriLocaleProvider>
       : table
   },

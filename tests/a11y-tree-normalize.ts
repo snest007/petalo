@@ -137,12 +137,15 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
       continue
     }
     const disabled = props.disabled === true
-    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton"].includes(child.role)) : []
-    // Button, NumericInput and its inner Input are form-associated custom
-    // elements. CDP repeats the native control's disabled state on an otherwise
-    // inert shadow host and adds implicit invalid=false. Keep the control itself.
+    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton", "checkbox", "radio"].includes(child.role)) : []
+    // A form-associated host repeats its native control's disabled state and
+    // carries implicit invalid=false. ListItemTemplate.js also sets tabindex=-1
+    // on the selection host, which duplicates its inner control's focusability.
+    const selectionHost = ownedControl.length === 1 && ["checkbox", "radio"].includes(ownedControl[0].role)
+    const repeatedFocus = selectionHost && props.focusable === true && ownedControl[0].properties.focusable === true
     const formState = form
-      && props.invalid === "false" && Object.keys(props).length === (disabled ? 2 : 1)
+      && props.invalid === "false" && Object.keys(props).length === 1 + Number(disabled) + Number(repeatedFocus)
+      && (!selectionHost || (node.children.length === 1 && repeatedFocus))
       && ownedControl.length === 1 && (ownedControl[0].properties.disabled === true) === disabled
     if (!Array.isArray(parent) || !node || node.role !== "generic" || node.name !== "" || node.description !== undefined
       || node.value !== undefined || !(form ? formState : Object.keys(props).length === 0) || !Array.isArray(node.children)) {
@@ -157,6 +160,10 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
     const capture = values[parts[0]]
     let target = values as any
     for (const part of parts.slice(0, -1)) target = target?.[part]
+    if (parts[0] === "ui5" && target?.role === "treeitem") {
+      relocateTreeItemSnapshot(capture, target, "/" + parts.join("/"))
+      continue
+    }
     if (!target || target.role !== "list" || !target.name || target.children.length) throw new Error(`Owned snapshot relocation requires an empty named list: /${parts.join("/")}`)
     const findAX = (nodes: any[]): any[] => nodes.flatMap((node) => [...(node.role === target.role && node.name === target.name ? [node] : []), ...findAX(node.children)])
     const candidates = findAX(capture.ax)
@@ -180,6 +187,43 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
     target.children.push(...siblings.splice(index + 1, moved.length))
   }
   return { ours: values.ours, ui5: values.ui5, leaves: paths.filter((path) => !/^\/(ours|ui5)\/(ax|snapshot)\//.test(path)) }
+}
+
+function relocateTreeItemSnapshot(capture: any, target: any, path: string) {
+  const owners = (nodes: any[]): any[] => nodes.flatMap(node => [
+    ...(node.role === "treeitem" && node.name === target.name ? [node] : []), ...owners(node.children),
+  ])
+  const candidates = owners(capture.ax)
+  const owner = candidates[0]
+  const groups = owner?.children.filter((node: any) => node.role === "group") ?? []
+  if (!target.name || candidates.length !== 1 || groups.length !== 1 || owner.properties.owns?.length !== 1
+    || owner.properties.owns[0].role !== "group" || owner.properties.owns[0].valid !== true) {
+    throw new Error(`Tree snapshot relocation requires one live AX owner and a valid group relationship: ${path}`)
+  }
+  const snapshotParents = (nodes: any[]): { siblings: any[]; index: number }[] => nodes.flatMap((node, index) => [
+    ...(node === target ? [{ siblings: nodes, index }] : []), ...snapshotParents(node.children),
+  ])
+  const [location] = snapshotParents(capture.snapshot)
+  const group = location?.siblings[location.index + 1]
+  const expected = groups[0].children
+  if (group?.role !== "group" || target.children.some((node: any) => node.role === "group")
+    || group.children.length !== expected.length || group.children.some((node: any, index: number) =>
+      node.role !== "treeitem" || node.role !== expected[index].role || node.name !== expected[index].name)) {
+    throw new Error(`Tree snapshot relocation must preserve the owned child roles, names and order: ${path}`)
+  }
+  // TreeItemBaseTemplate.js renders the owned group beside its shadow treeitem.
+  // Chromium AX resolves aria-owns, while ariaSnapshot leaves it as a sibling.
+  if (!target.children.length) {
+    const ownText = owner.children.filter((node: any) => node.role === "StaticText").map((node: any) => node.name).join(" ")
+    const text = target.text ?? (ownText === target.name ? ownText : undefined)
+    // A leaf snapshot uses its inline text field or omits a duplicate name.
+    // Restore only existing snapshot text or that exact native AX duplicate.
+    if (text) {
+      target.children.push({ role: "text", states: [], text, children: [] })
+      delete target.text
+    }
+  }
+  target.children.push(...location.siblings.splice(location.index + 1, 1))
 }
 
 export function diffTree(ours: unknown, reference: unknown, ignore: string[] = [], path = ""): string[] {
@@ -258,6 +302,27 @@ export function relocateTableLoadingOverlay(capture: any, declaration: TableLoad
   return adjusted
 }
 
+/** TableTemplate.js leaves its grid's loading state implicit and delegates
+ * tabbing across the overlay to BusyIndicator. The paired behavior test
+ * verifies identical entrance and exit focus. Reconcile only these exact
+ * channels after the native overlay is moved outside its grid. */
+function reconcileTableLoadingChannels(ours: any, ui5: any) {
+  const { ax: actual } = ours, { ax: native } = ui5
+  expect(actual).toHaveLength(4)
+  expect(native).toHaveLength(5)
+  for (const grid of [actual[1], native[1]]) expect(grid).toMatchObject({ role: "grid", name: "Products" })
+  expect(actual[1].properties.busy).toBe(1)
+  expect(native[1].properties.busy).toBeUndefined()
+  native[1].properties.busy = 1
+  for (const bar of [actual[2], native[2]]) expect(bar).toMatchObject({ role: "progressbar", name: "Please wait" })
+  expect(actual[2].description).toBe("Please wait")
+  expect(native[2].description).toBeUndefined()
+  native[2].description = native[2].name
+  const sentinel = { role: "generic", name: "", properties: { focusable: true }, children: [] }
+  for (const node of [actual[3], native[3], native[4]]) expect(node).toEqual(sentinel)
+  native.splice(3, 1)
+}
+
 export type CalendarHeaderBug = { shortcutAX: string; yearRange?: { ax: string; snapshot: string; from: number; to: number } }
 /** Only the two source-pinned CalendarHeaderTemplate.js defects. Correct the
  * reference's invalid shortcut and S0's missing visible range name, while
@@ -300,7 +365,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -420,6 +485,108 @@ export function reconcileMessageBoxNameRef(ours: any, ui5: any) {
     throw new Error("WCR MessageBox must resolve its exact title and message reference texts")
   }
   native.properties.labelledby = refs
+}
+
+/** TableHeaderRowTemplate labels the single-selector column without a text
+ * node. Keep the exact repeated text that axe requires in React. */
+function reconcileTableSingleHeaderText(ours: any, ui5: any) {
+  const reactHeader = ours.ax[1]?.children[0]?.children[0], nativeHeader = ui5.ax[1]?.children[0]?.children[0]
+  for (const header of [reactHeader, nativeHeader]) {
+    expect(header).toMatchObject({ role: "columnheader", name: "Selection", properties: { selected: false } })
+  }
+  const text = { role: "StaticText", name: "Selection", properties: {}, children: [] }
+  expect(reactHeader.children).toEqual([text])
+  expect(nativeHeader.children).toEqual([])
+  nativeHeader.children.push(text)
+}
+
+/** TableSelectionMulti puts the select-all tooltip on the native shadow host,
+ * separated from its owning checkbox. Compare the complete text and validity
+ * on the React checkbox that supplies both associated channels. */
+function reconcileTableSelectionHosts(ours: any, ui5: any, all: boolean) {
+  const actual = ours.ax[1], native = ui5.ax[1]
+  for (const grid of [actual, native]) expect(grid).toMatchObject({ role: "grid", name: "Products" })
+  const tooltip = all ? "Deselect All Rows" : "Select All Rows"
+  const checked = String(all)
+  const reactHeader = actual.children[0].children[0].children[0]
+  const nativeHeaderChildren = native.children[0].children[0].children
+  const nativeHost = nativeHeaderChildren[0]
+  expect(nativeHost).toEqual({
+    role: "generic", name: tooltip, properties: { focusable: true, invalid: "false" },
+    children: [{ role: "checkbox", name: "Row Selector", properties: { checked, focusable: true }, children: [] }],
+  })
+  expect(reactHeader).toEqual({
+    role: "checkbox", name: "Row Selector", description: tooltip, properties: { checked, focusable: true, invalid: "false" }, children: [],
+  })
+  nativeHeaderChildren[0] = { ...nativeHost.children[0], description: tooltip, properties: { ...nativeHost.children[0].properties, invalid: "false" } }
+  for (const [index, nativeRow] of native.children.entries()) {
+    if (index === 0) continue
+    const browserCheckbox = actual.children[index].children[0].children[0]
+    const ui5Checkbox = nativeRow.children[0].children[0]
+    for (const checkbox of [browserCheckbox, ui5Checkbox]) expect(checkbox).toMatchObject({ role: "checkbox", name: "Row Selector" })
+    expect(browserCheckbox.properties.invalid).toBe("false")
+    expect(ui5Checkbox.properties.invalid).toBeUndefined()
+    delete browserCheckbox.properties.invalid
+  }
+}
+
+/** UploadCollectionItemTemplate.js hides per-bar text. Keep React's existing
+ * axe-required name, verify the exact owning file text, and compare the value. */
+function reconcileUploadProgressName(ours: any, ui5: any) {
+  const row = (capture: any, tree: string) => capture[tree][0]?.children[0]?.children[0]
+  const name = "LaptopHT-1000.jpg"
+  for (const capture of [ours, ui5]) {
+    expect(row(capture, "ax")).toMatchObject({ role: "listitem" })
+    expect(row(capture, "snapshot")).toMatchObject({ role: "listitem" })
+    expect(row(capture, "ax").children[0]).toMatchObject({ role: "StaticText", name })
+    expect(row(capture, "snapshot").children[0]).toMatchObject({ role: "text", text: name })
+    expect(row(capture, "ax").children[1]).toMatchObject({ role: "progressbar" })
+    expect(row(capture, "snapshot").children[1]).toMatchObject({ role: "progressbar" })
+  }
+  const progress = (capture: any, tree: string) => row(capture, tree).children[1]
+  expect(progress(ours, "ax").name).toBe(name)
+  expect(progress(ours, "snapshot").name).toBe(name)
+  expect(progress(ui5, "ax").name).toBe("")
+  expect(progress(ui5, "snapshot").name).toBeUndefined()
+  progress(ui5, "ax").name = name
+  progress(ui5, "snapshot").name = name
+}
+
+/** AvatarTemplate.js repeats its painted initials as a text child of an
+ * image whose accessible name already includes them. React hides that
+ * presentational child. Preserve each image role and its complete name. */
+function reconcileListAvatarInitials(ours: any, ui5: any) {
+  const [actual, native] = [ours, ui5].map(capture => capture.ax[1])
+  const [actualSnapshot, nativeSnapshot] = [ours, ui5].map(capture => capture.snapshot[0])
+  for (const list of [actual, native, actualSnapshot, nativeSnapshot]) {
+    expect(list).toMatchObject({ role: "list" })
+    expect(list.children).toHaveLength(2)
+  }
+  for (const [index, initials] of ["JD", "AB"].entries()) {
+    const name = `Avatar ${initials}`
+    const image = actual.children[index].children[0], nativeImage = native.children[index].children[0]
+    const snapshotImage = actualSnapshot.children[index].children[0], nativeSnapshotImage = nativeSnapshot.children[index].children[0]
+    for (const node of [image, nativeImage]) expect(node).toMatchObject({ role: "image", name })
+    for (const node of [snapshotImage, nativeSnapshotImage]) expect(node).toMatchObject({ role: "img", name })
+    expect(nativeImage.children).toEqual([{ role: "StaticText", name: initials, properties: {}, children: [] }])
+    expect(image.children).toEqual([])
+    expect(nativeSnapshotImage.text).toBe(initials)
+    expect(snapshotImage.text).toBeUndefined()
+    nativeImage.children = []
+    delete nativeSnapshotImage.text
+  }
+}
+
+/** List.js:ariaLabelTxt reads the external target and emits an aria-label via
+ * ListTemplate.js. Keep React's exact valid IDREF and compare the common name. */
+export function reconcileListNameRef(ours: any, ui5: any, { role, name }: NonNullable<Allowed["listNameRef"]>) {
+  const actual = ours.ax[1], native = ui5.ax[1]
+  expect(actual).toMatchObject({ role, name, properties: { labelledby: [{ text: name, valid: true }] } })
+  expect(native).toMatchObject({ role, name })
+  expect(actual.properties.labelledby).toEqual([{ text: name, valid: true }])
+  expect(native.properties.labelledby).toBeUndefined()
+  for (const capture of [ours, ui5]) expect(capture.snapshot[0]).toMatchObject({ role, name })
+  native.properties.labelledby = actual.properties.labelledby
 }
 
 /** Popup.js allocates two empty global announcement outlets on phone. Input uses
@@ -672,6 +839,7 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
   try {
     const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding)
     let native = allowed?.tableLoadingOverlay ? relocateTableLoadingOverlay(adjusted.ui5, allowed.tableLoadingOverlay) : adjusted.ui5
+    if (allowed?.tableLoadingOverlay && id === "table-loading") reconcileTableLoadingChannels(adjusted.ours, native)
     if (allowed?.calendarHeaderBug) native = correctCalendarHeaderBugs(adjusted.ours, native, allowed.calendarHeaderBug)
     if (allowed?.pinnedPopupShell) {
       if (allowed.pinnedPopupShell.kind !== "settings-dialog" && !/^(select-dialog|dynamic-date-range)-/.test(id)) throw new Error("Pinned popup shell applies only to H9 paired fixtures")
@@ -782,6 +950,26 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")
       reconcileMessageBoxNameRef(adjusted.ours, native)
+    }
+    if (allowed?.tableSingleHeaderText) {
+      if (id !== "table-single") throw new Error("Single-selector header text allowance is specific to table-single")
+      reconcileTableSingleHeaderText(adjusted.ours, native)
+    }
+    if (allowed?.tableSelectionHosts) {
+      if (id !== "table-multi" && id !== "table-multi-all") throw new Error("Table selection host allowance is specific to the multi-select fixtures")
+      reconcileTableSelectionHosts(adjusted.ours, native, id === "table-multi-all")
+    }
+    if (allowed?.uploadProgressName) {
+      if (!/^upload-collection-(?:error|ready|uploading)$/.test(id)) throw new Error("Progress name allowance requires a paired upload progress fixture")
+      reconcileUploadProgressName(adjusted.ours, native)
+    }
+    if (allowed?.listAvatarInitials) {
+      if (id !== "list-avatar") throw new Error("Avatar initials allowance is specific to list-avatar")
+      reconcileListAvatarInitials(adjusted.ours, native)
+    }
+    if (allowed?.listNameRef) {
+      if (!/^(list-a11y-name-ref|tree-a11y-name-ref(?:-rtl)?)$/.test(id)) throw new Error("Name reference allowance is specific to the paired List and Tree name-reference fixtures")
+      reconcileListNameRef(adjusted.ours, native, allowed.listNameRef)
     }
     if (allowed?.inputSuggestionBanner) {
       if (id !== "input-suggestions-state") throw new Error("Validation header allowance is specific to input-suggestions-state")

@@ -227,10 +227,11 @@ for (const rtl of [false, true]) test(`Tree ${rtl ? "RTL " : ""}custom content c
       await current.goto(`/${index ? "ui5" : "index"}.html?fixtures&only=${id}`)
       await current.waitForSelector("html[data-ready=true]")
       const root = current.locator(`[data-fixture="${id}"]`)
-      const row = root.getByRole("treeitem", { name: "Custom documents Tree Item Is Active", exact: true })
+      const row = root.getByRole("treeitem", { name: "Custom file controls Is Active", exact: true })
       await expect(row).toHaveAttribute("aria-selected", "false")
       await expect(row).toHaveAccessibleDescription("Not Selected")
       await expect(row).toHaveAttribute("aria-expanded", "true")
+      await expect(row).toHaveAttribute("aria-haspopup", "dialog")
       await expect(row).toHaveAttribute("aria-level", "1")
       await expect(row).toHaveAttribute("aria-posinset", "1")
       await expect(row).toHaveAttribute("aria-setsize", "1")
@@ -272,4 +273,37 @@ test("Tree text overrides keep selection descriptions and polite announcements c
   await page.keyboard.press("ArrowRight")
   await expect(row).toHaveAttribute("aria-expanded", "true")
   await expect(row.locator("[title='Close folder']")).toHaveCount(1)
+})
+
+for (const [locale, dir] of [["de-DE", "ltr"], ["zh-CN", "ltr"], ["ar-EG", "rtl"]] as const) test(`Tree labels and selection use native locale text (${locale})`, async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  try {
+    const id = "tree-mode-multiple"
+    const query = `?fixtures&only=${id}&locale=${locale}&dir=${dir}`
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const [ours, native] = [page, reference].map(current => current.locator(`[data-fixture="${id}"]`))
+    const nativeRow = native.getByRole("treeitem").first()
+    const row = ours.getByRole("treeitem").first()
+    expect((await row.ariaSnapshot()).split("\n")[0]).toBe((await nativeRow.ariaSnapshot()).split("\n")[0])
+    const checkbox = await nativeRow.getByRole("checkbox").first().getAttribute("aria-label")
+    expect(checkbox).toBeTruthy()
+    await expect(row.getByRole("checkbox").first()).toHaveAccessibleName(checkbox!)
+    const nativeToggle = nativeRow.locator('ui5-icon[part="toggle-icon"]')
+    const tooltip = await nativeToggle.evaluate(node => (node as HTMLElement & { accessibleName: string }).accessibleName)
+    expect(tooltip).toBeTruthy()
+    await expect(row.locator(".fiori-tree-item__toggle")).toHaveAttribute("title", tooltip)
+    for (const [current, target, nativeMode] of [[page, row, false], [reference, nativeRow, true]] as const) {
+      await target.focus()
+      await expect(target).toBeFocused()
+      await current.keyboard.press("Space")
+      await expect(target).toHaveAttribute("aria-selected", "true")
+      const live = current.locator(nativeMode ? ".ui5-invisiblemessage-polite" : '[data-slot="tree-announcement"]')
+      await expect(live).not.toHaveText("")
+    }
+    const expected = await reference.locator(".ui5-invisiblemessage-polite").textContent()
+    expect(expected).toBeTruthy()
+    await expect(page.locator('[data-slot="tree-announcement"]')).toHaveText(expected!)
+    await expect(row).toHaveAccessibleDescription(expected!)
+  } finally { await reference.close() }
 })

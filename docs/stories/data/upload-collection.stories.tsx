@@ -22,14 +22,14 @@ const meta = {
     ...base.argTypes,
     fileName: { control: "text" }, uploadState: { control: "select", options: ["complete", "ready", "uploading", "error"] }, progress: { control: { type: "range", min: 0, max: 100 } }, fileNameClickable: { control: "boolean" }, description: { control: "text" },
     hideDragOverlay: { control: "boolean" }, hideDeleteButton: { control: "boolean" }, disableDeleteButton: { control: "boolean" }, hideRetryButton: { control: "boolean" }, hideTerminateButton: { control: "boolean" }, disabled: { control: "boolean" }, empty: { control: "boolean" },
-    noDataText: { control: "text" }, noDataDescription: { control: "text" }, dragText: { control: "text" }, dropText: { control: "text" }, roleDescription: { control: "text" }, deleteText: { control: "text" }, retryText: { control: "text" }, terminateText: { control: "text" }, stateTexts: { control: "object" }, header: { control: false }, thumbnail: { control: false },
+    noDataText: { control: "text" }, noDataDescription: { control: "text" }, dragText: { control: "text" }, dropText: { control: "text" }, roleDescription: { control: "text" }, deleteText: { control: "text" }, retryText: { control: "text" }, terminateText: { control: "text" }, stateTexts: { control: "object" }, texts: { control: "object" }, header: { control: false }, thumbnail: { control: false },
     onDropFiles: { control: false }, onFileNameClick: { control: false }, onDelete: { control: false }, onRetry: { control: false }, onTerminate: { control: false },
   },
   render: function AttachmentCollection(args: Args) {
     const [, updateArgs] = useArgs<Args>()
-    const { fileName, uploadState, progress, fileNameClickable, description, hideDeleteButton, disableDeleteButton, hideRetryButton, hideTerminateButton, disabled, stateTexts, deleteText, retryText, terminateText, onFileNameClick, onDelete, onRetry, onTerminate, thumbnail, empty, ...collection } = args
+    const { fileName, uploadState, progress, fileNameClickable, description, hideDeleteButton, disableDeleteButton, hideRetryButton, hideTerminateButton, disabled, stateTexts, texts, deleteText, retryText, terminateText, onFileNameClick, onDelete, onRetry, onTerminate, thumbnail, empty, ...collection } = args
     return <UploadCollection {...collection} onDropFiles={(files) => { args.onDropFiles?.(files); if (files[0]) updateArgs({ fileName: files[0].name, uploadState: "ready", progress: 0, empty: false }) }}>
-      {!empty && <UploadCollectionItem fileName={fileName} fileNameClickable={fileNameClickable} uploadState={uploadState} progress={progress} thumbnail={thumbnail ?? <Icon icon={documentIcon} />} disabled={disabled} hideDeleteButton={hideDeleteButton} disableDeleteButton={disableDeleteButton} hideRetryButton={hideRetryButton} hideTerminateButton={hideTerminateButton} stateTexts={stateTexts} deleteText={deleteText} retryText={retryText} terminateText={terminateText} onFileNameClick={onFileNameClick} onDelete={() => { onDelete?.(); updateArgs({ empty: true }) }} onRetry={() => { onRetry?.(); updateArgs({ uploadState: "uploading", progress: 0 }) }} onTerminate={() => { onTerminate?.(); updateArgs({ uploadState: "error" }) }}>{description}</UploadCollectionItem>}
+      {!empty && <UploadCollectionItem fileName={fileName} fileNameClickable={fileNameClickable} uploadState={uploadState} progress={progress} thumbnail={thumbnail ?? <Icon icon={documentIcon} />} disabled={disabled} hideDeleteButton={hideDeleteButton} disableDeleteButton={disableDeleteButton} hideRetryButton={hideRetryButton} hideTerminateButton={hideTerminateButton} stateTexts={stateTexts} texts={texts} deleteText={deleteText} retryText={retryText} terminateText={terminateText} onFileNameClick={onFileNameClick} onDelete={() => { onDelete?.(); updateArgs({ empty: true }) }} onRetry={() => { onRetry?.(); updateArgs({ uploadState: "uploading", progress: 0 }) }} onTerminate={() => { onTerminate?.(); updateArgs({ uploadState: "error" }) }}>{description}</UploadCollectionItem>}
     </UploadCollection>
   },
 } satisfies Meta<Args>
@@ -49,7 +49,7 @@ export const NoDeleteButton: Story = { args: { hideDeleteButton: true } }
 export const NoRetryButton: Story = { args: { uploadState: "error", hideRetryButton: true } }
 export const NoTerminateButton: Story = { args: { uploadState: "uploading", hideTerminateButton: true } }
 export const LongFileName: Story = { args: { fileName: "Quarterly procurement report with supplier attachments and delivery estimates.pdf", className: "max-w-md" } }
-export const CustomTexts: Story = { args: { uploadState: "error", stateTexts: { ready: "Awaiting transfer", uploading: "Transfer in progress", error: "Transfer failed" }, deleteText: "Remove attachment", retryText: "Try transfer again", terminateText: "Stop transfer", dragText: "Drag attachments here", dropText: "Drop attachments to add them", roleDescription: "Order attachments" } }
+export const CustomTexts: Story = { args: { uploadState: "error", stateTexts: { ready: "Awaiting transfer", uploading: "Transfer in progress", error: "Transfer failed" }, texts: { active: "Attachment available" }, deleteText: "Remove attachment", retryText: "Try transfer again", terminateText: "Stop transfer", dragText: "Drag attachments here", dropText: "Drop attachments to add them", roleDescription: "Order attachments" } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const WithUploadToolbar: Story = { render: function ManagedAttachments() {
   type Attachment = { id: number; name: string; state: UploadState; progress: number }
@@ -82,18 +82,23 @@ function S2DocsPage() {
   },
   {
     "prop": "dropText",
-    "text": "Drop files to upload",
-    "key": "Application text; no identical UI5 2.28 default"
+    "text": "Drop files to upload them",
+    "key": "UPLOADCOLLECTION_DROP_FILE_INDICATOR"
   },
   {
     "prop": "roleDescription",
-    "text": "Upload collection",
-    "key": "Application text; no identical UI5 2.28 default"
+    "text": "Upload Collection",
+    "key": "UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION"
+  },
+  {
+    "prop": "texts.active",
+    "text": "Is Active",
+    "key": "LIST_ITEM_ACTIVE"
   },
   {
     "prop": "deleteText",
     "text": "Delete",
-    "key": "DELETE, TOKEN_ARIA_DELETE"
+    "key": "DELETE"
   },
   {
     "prop": "retryText",

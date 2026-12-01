@@ -5,7 +5,7 @@ records their rationale and dates, newest first. Record findings for individual 
 
 ## 2026-12-01 — Split the remaining data parity work into P3b
 
-The owner approved [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) after P3
+The owner approved [P3b](tasks/done/P3b-parity-list-tree-tables-uploads.md) after P3
 reached its size limit. P3 closes Timeline, ObjectNumber and ObjectIdentifier.
 P3b takes List, Tree, Table, DataTable and UploadCollection with their existing
 records and fingerprints. P3a remains the ObjectStatus follow-up.

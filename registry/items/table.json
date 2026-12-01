@@ -11,6 +11,10 @@
   "description": "Fiori responsive table (ui5-table): selection, popin, growing, row actions, AI column header actions, group rows and grid keyboard navigation.",
   "files": [
     {
+      "path": "registry/lib/fiori-custom-announcement.ts",
+      "type": "registry:lib"
+    },
+    {
       "path": "registry/lib/fiori-drag-and-drop.ts",
       "type": "registry:lib"
     }

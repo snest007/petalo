@@ -4,7 +4,7 @@
 
 import * as React from "react"
 import { createPortal } from "react-dom"
-import { useFioriLocale } from "@/lib/fiori-locale"
+import { useFioriTexts } from "@/lib/fiori-locale"
 
 import { navigationDownArrow, navigationRightArrow, type FioriIconData } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
@@ -33,6 +33,7 @@ type TreeItemType = "active" | "inactive" | "inactiveSelectable"
 type TreeTexts = {
   expandText: string; collapseText: string; treeItem: string; active: string
   selected: string; notSelected: string; selectable: string; multiSelectable: string; deletable: string; delete: string
+  checkboxLabel: string; radioLabel: string
 }
 const defaultTreeTexts: TreeTexts = {
   expandText: "Expand Node", // UI5 TREE_ITEM_EXPAND_NODE
@@ -45,7 +46,15 @@ const defaultTreeTexts: TreeTexts = {
   multiSelectable: "Contains Multi-Selectable Items", // UI5 ARIA_LABEL_LIST_MULTISELECTABLE
   deletable: "Contains Deletable Items", // UI5 ARIA_LABEL_LIST_DELETABLE
   delete: "Delete", // UI5 DELETE
+  checkboxLabel: "Multiple Selection Mode", // UI5 ARIA_LABEL_LIST_ITEM_CHECKBOX
+  radioLabel: "Item Selection.", // UI5 ARIA_LABEL_LIST_ITEM_RADIO_BUTTON
 }
+const treeTextKeys = {
+  expandText: "TREE_ITEM_EXPAND_NODE", collapseText: "TREE_ITEM_COLLAPSE_NODE", treeItem: "TREE_ITEM_ARIA_LABEL",
+  active: "LIST_ITEM_ACTIVE", selected: "LIST_ITEM_SELECTED", notSelected: "LIST_ITEM_NOT_SELECTED",
+  selectable: "ARIA_LABEL_LIST_SELECTABLE", multiSelectable: "ARIA_LABEL_LIST_MULTISELECTABLE", deletable: "ARIA_LABEL_LIST_DELETABLE",
+  delete: "DELETE", checkboxLabel: "ARIA_LABEL_LIST_ITEM_CHECKBOX", radioLabel: "ARIA_LABEL_LIST_ITEM_RADIO_BUTTON",
+} as const
 const TreeTextsContext = React.createContext<TreeTexts & { onItemToggle?: (value: string, expanded: boolean) => void }>({
   ...defaultTreeTexts,
 })
@@ -117,11 +126,12 @@ function Tree({
   ...props
 }: TreeProps) {
   const id = React.useId()
-  const { t } = useFioriLocale()
-  const expandText = expandTextProp ?? textOverrides?.expandText ?? t("TREE_ITEM_EXPAND_NODE", defaultTreeTexts.expandText)
-  const collapseText = collapseTextProp ?? textOverrides?.collapseText ?? t("TREE_ITEM_COLLAPSE_NODE", defaultTreeTexts.collapseText)
-  const texts = { ...defaultTreeTexts, ...textOverrides, expandText, collapseText,
-    delete: deleteTextProp ?? textOverrides?.delete ?? defaultTreeTexts.delete, onItemToggle }
+  const texts = useFioriTexts(defaultTreeTexts, treeTextKeys, {
+    ...textOverrides,
+    expandText: expandTextProp ?? textOverrides?.expandText,
+    collapseText: collapseTextProp ?? textOverrides?.collapseText,
+    delete: deleteTextProp ?? textOverrides?.delete,
+  })
   const [announcement, setAnnouncement] = React.useState({ text: "", sequence: 0 })
   const [announcementTarget, setAnnouncementTarget] = React.useState<HTMLElement | null>(null)
   const { core, focusArea } = useListCoreValue({
@@ -164,7 +174,7 @@ function Tree({
   const modeText = hasData ? (isSingle(selectionMode) ? texts.selectable : selectionMode === "multiple" ? texts.multiSelectable : selectionMode === "delete" ? texts.deletable : undefined) : undefined
   return (
     <ListCoreContext.Provider value={core}>
-      <TreeTextsContext.Provider value={texts}>
+      <TreeTextsContext.Provider value={{ ...texts, onItemToggle }}>
         <div
           {...props}
           ref={core.rootRef}
@@ -306,7 +316,7 @@ function TreeItemRoot({
   const ariaSelected = mode === "multiple" || (isSingle(mode) && mode !== "singleAuto") ? selected : undefined
   const before = !hideSelectionElement && (mode === "multiple" || mode === "singleStart")
   const after = !hideSelectionElement && (mode === "singleEnd" || mode === "delete")
-  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} />
+  const sel = <SelectionElement core={core} value={value} selected={selected} inactive={inactive} disabled={disabled} indicatorTexts={{ checkboxLabel: texts.checkboxLabel, radioLabel: texts.radioLabel }} />
   const hasBorder = core.hasBorder(value)
 
   // The subtree sits next to the treeitem (not inside it) and is linked with aria-owns, as in UI5, so the

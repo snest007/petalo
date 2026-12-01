@@ -16,6 +16,7 @@ import set from "./upload-collection"
 const states = { complete: "Complete", uploading: "Uploading", ready: "Ready", error: "Error" }
 
 export default defineUi5(set, ({ state = "ready", progress, clickable, empty, description }) => {
+  const itemAttributes = new URLSearchParams(location.search).has("upload-item-attributes")
   const uc = h("ui5-upload-collection", { "accessible-name": "Attachments" })
   uc.style.width = "40rem"
   if (!empty) {
@@ -23,6 +24,7 @@ export default defineUi5(set, ({ state = "ready", progress, clickable, empty, de
       "ui5-upload-collection-item",
       {
         "file-name": "LaptopHT-1000.jpg",
+        "accessible-role": itemAttributes ? "ListItem" : undefined,
         "file-name-clickable": clickable,
         "upload-state": states[state],
         progress: progress === undefined ? undefined : String(progress),
@@ -30,6 +32,7 @@ export default defineUi5(set, ({ state = "ready", progress, clickable, empty, de
       h("ui5-icon", { name: "document", slot: "thumbnail" }),
       ...(description ? [description] : [])
     )
+    if (itemAttributes) Object.assign(item, { accessibilityAttributes: { hasPopup: "dialog", ariaPosinset: 2, ariaSetsize: 7 } })
     uc.append(item)
   }
   return uc
