@@ -199,7 +199,7 @@ export function recordStructuralDifferences(component: string, report: Record<st
         : !sameSemantics ? "semantic sequence or parentage differs"
         : known.has(entryKey(entry)) ? "existing fingerprint changed"
         : !newComponent ? "component already exists on main"
-        : !/^P[1-6]a?$/.test(owner) ? "component has no owning P card"
+        : !/^P(?:3b|[1-6]a?)$/.test(owner) ? "component has no owning P card"
         : undefined
       if (reason) errors.push(`${key}: ${line} (${reason})`)
       else additions.push(entry)
