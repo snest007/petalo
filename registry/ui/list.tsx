@@ -47,6 +47,8 @@ type ListGroupSlot = typeof groupSlots[number]
 type ListGroupHeaderSlot = typeof groupHeaderSlots[number]
 type ListClasses<Slot extends string> = Partial<Record<Slot, string>>
 
+declare const process: { env: { NODE_ENV?: string } }
+
 function resolveListClasses<Slot extends string>(part: string, slots: readonly Slot[], classes?: ListClasses<Slot>) {
   const result: ListClasses<Slot> = {}
   if (classes) {
