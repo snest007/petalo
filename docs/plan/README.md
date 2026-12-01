@@ -41,7 +41,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [x] [H6 Calendar extension points (+ date pickers)](tasks/done/H6-calendar-extension-points.md) — M (after E4, E5, P2a, P2a2; X0-approved design)
 - [x] [H6a Calendar exact verification closeout](tasks/done/H6a-calendar-exact-verification.md) — M (on the H6 branch)
 - [x] [H6b Calendar: activated day in selection events, custom week numbers](tasks/done/H6b-calendar-selection-detail-week-numbers.md) — S (after H6; same file, never in parallel with it)
-- [ ] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
+- [x] [H6c Calendar week numbers: match UI5 2.28 + `calendarWeekNumbering`](tasks/H6c-calendar-week-numbering.md) — M (after E5, P2a, H6, H6b; same files, never in parallel with them)
 
 <details>
 <summary>Completed Wave H cards</summary>
