@@ -56,6 +56,8 @@ type FixtureA11yDiff = {
   listNameRef?: { role: "list" | "tree"; name: string }
   /** SegmentedButton's shadow listbox or option resolves an external reference into text. */
   segmentedButtonRef?: true
+  /** The native Input resolves the custom-host Label association into text. */
+  labelControlRef?: true
   /** Avatar initials already present in the native and React image names. */
   listAvatarInitials?: true
   /** The upload row supplies a filename to UI5’s unnamed hideValue progressbar. */

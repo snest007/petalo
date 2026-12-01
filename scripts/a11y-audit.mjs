@@ -148,6 +148,7 @@ const verifiedTexts = {
   "table.TABLE_GENERATED_BY_AI": { equivalent: "Table.texts.generatedByAI names the AI action and supplies the focused header and pop-in description", proof: "tests/table.spec.ts: AI header action owns activation and focus in LTR/RTL and uses the native tooltip and name", status: "ok" },
   "segmented-button.LIST_ITEM_SELECTED": { equivalent: "SegmentedButton.texts.selected", proof: "tests/segmented-button.spec.ts: selection announces assertively and deselection does not announce", status: "fixed in E4" },
   "segmented-button.SEGMENTEDBUTTON_ARIA_DESCRIBEDBY": { equivalent: "SegmentedButton.texts.itemDescription / SegmentedButtonItem.texts.itemDescription", proof: "tests/segmented-button.spec.ts: item description and description-ref reach the UI5 owning element", status: "fixed in E4" },
+  "label.LABEL_COLON": { equivalent: "Label.texts.colon and locale provider", proof: "tests/label.spec.ts: the localized colon remains visible and aria-hidden in de-DE, zh-CN and ar-EG on both references", status: "ok" },
 }
 for (const [key, equivalent, proof] of [
   ["LIST_ROLE_DESCRIPTION", "listDescription", "List list-custom / list-types preserves UI5 descriptions and custom content semantics; List texts overrides keep owned selection, group and focus descriptions"],
