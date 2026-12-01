@@ -54,6 +54,8 @@ type FixtureA11yDiff = {
   messageBoxNameRef?: true
   /** List.js resolves the external name reference into aria-label in its inner List or Tree host. */
   listNameRef?: { role: "list" | "tree"; name: string }
+  /** SegmentedButton's shadow listbox or option resolves an external reference into text. */
+  segmentedButtonRef?: true
   /** Avatar initials already present in the native and React image names. */
   listAvatarInitials?: true
   /** The upload row supplies a filename to UI5’s unnamed hideValue progressbar. */

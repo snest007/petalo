@@ -91,14 +91,25 @@ for (const item of [false, true]) for (const channel of ["name", "name-ref", "de
     await native.waitForSelector("html[data-ready=true]")
     const oursCell = page.locator(`[data-fixture="${id}"]`), nativeCell = native.locator(`[data-fixture="${id}"]`)
     const role = item ? "option" : "listbox"
+    const ours = oursCell.getByRole(role).first(), ui5 = nativeCell.getByRole(role).first()
     if (channel.startsWith("name")) {
-      await expect(oursCell.getByRole(role, { name: "Cartography", exact: true })).toHaveCount(1)
-      await expect(nativeCell.getByRole(role, { name: "Cartography", exact: true })).toHaveCount(1)
+      await expect(ours).toHaveAccessibleName("Cartography")
+      await expect(ui5).toHaveAccessibleName("Cartography")
     } else {
-      const ours = oursCell.getByRole(role).first(), ui5 = nativeCell.getByRole(role).first()
       const expected = `Choose a map layer${item ? " Press SPACE or ENTER to select an item" : ""}`
       await expect(ours).toHaveAccessibleDescription(expected)
       await expect(ui5).toHaveAccessibleDescription(expected)
+    }
+    if (channel.endsWith("-ref")) {
+      const name = channel === "name-ref"
+      const targetId = `segmented-button-${item ? "item" : "root"}-${channel}`
+      const refs = (await ours.getAttribute(name ? "aria-labelledby" : "aria-describedby"))?.split(/\s+/) ?? []
+      const expected = name ? ["Cartography"] : ["Choose a map layer", ...(item ? ["Press SPACE or ENTER to select an item"] : [])]
+      expect(refs[0]).toBe(targetId)
+      expect(refs).toHaveLength(expected.length)
+      for (const [index, ref] of refs.entries()) await expect(oursCell.locator(`[id="${ref}"]`)).toHaveText(expected[index])
+      await expect(ui5).not.toHaveAttribute(name ? "aria-labelledby" : "aria-describedby")
+      await expect(ui5).toHaveAttribute(name ? "aria-label" : "aria-description", expected.join(" "))
     }
   } finally { await native.close() }
 })

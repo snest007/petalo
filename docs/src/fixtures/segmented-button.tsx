@@ -18,6 +18,7 @@ export default defineFixtures<Props>({
   name: "segmented-button",
   a11yDiff: {
     "segmented-button-a11y-item-description-ref": {
+      "segmentedButtonRef": true,
       "ignore": [
         "/ui5/ax/0",
         "/ui5/ax/0/children/0/children/0/children/0",
@@ -25,7 +26,7 @@ export default defineFixtures<Props>({
         "/ax/0/children/0/properties/invalid",
         "/ax/0/children/1/properties/invalid"
       ],
-      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
+      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state. SegmentedButtonItem.js:ariaDescriptionText resolves the external reference into text before rendering the inner host. Compare that text and validate the React IDREFs."
     },
     "segmented-button-a11y-item-description": {
       "ignore": [
@@ -38,6 +39,7 @@ export default defineFixtures<Props>({
       "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
     },
     "segmented-button-a11y-item-name-ref": {
+      "segmentedButtonRef": true,
       "ignore": [
         "/ui5/ax/0",
         "/ui5/ax/0/children/0/children/0/children/0",
@@ -45,7 +47,7 @@ export default defineFixtures<Props>({
         "/ax/0/children/0/properties/invalid",
         "/ax/0/children/1/properties/invalid"
       ],
-      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
+      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state. SegmentedButtonItem.js:ariaLabelText resolves the external reference into text before rendering the inner host. Compare that text and validate the React IDREFs."
     },
     "segmented-button-a11y-item-name": {
       "ignore": [
@@ -58,6 +60,7 @@ export default defineFixtures<Props>({
       "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
     },
     "segmented-button-a11y-root-description-ref": {
+      "segmentedButtonRef": true,
       "ignore": [
         "/ui5/ax/0",
         "/ui5/ax/0/children/0/children/0/children/0",
@@ -65,7 +68,7 @@ export default defineFixtures<Props>({
         "/ax/0/children/0/properties/invalid",
         "/ax/0/children/1/properties/invalid"
       ],
-      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
+      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state. SegmentedButton.js:ariaDescriptionText resolves the external reference into text before rendering the inner host. Compare that text and validate the React IDREFs."
     },
     "segmented-button-a11y-root-description": {
       "ignore": [
@@ -78,6 +81,7 @@ export default defineFixtures<Props>({
       "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
     },
     "segmented-button-a11y-root-name-ref": {
+      "segmentedButtonRef": true,
       "ignore": [
         "/ui5/ax/0",
         "/ui5/ax/0/children/0/children/0/children/0",
@@ -85,7 +89,7 @@ export default defineFixtures<Props>({
         "/ax/0/children/0/properties/invalid",
         "/ax/0/children/1/properties/invalid"
       ],
-      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state."
+      "reason": "React/DOM difference in segmented-button: these literal capture-proven paths unwrap only unnamed, description-free, value-free generic nodes with no properties, preserving every descendant role/name/state/order. SegmentedButtonItemTemplate.js:5 uses a li option; our native button option has Chromium implicit invalid=false. Only the exact false-versus-absence scalar paths are allowed; the runtime guard rejects every actual invalid state. SegmentedButton.js:ariaLabelText resolves the external reference into text before rendering the inner host. Compare that text and validate the React IDREFs."
     },
     "segmented-button-a11y-root-name": {
       "ignore": [

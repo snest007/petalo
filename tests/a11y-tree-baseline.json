@@ -81475,38 +81475,6 @@
     },
     {
       "matrix": "webcomponents/ltr",
-      "caseId": "segmented-button-a11y-item-description-ref",
-      "path": "/ax/0/children/0/properties/describedby",
-      "kind": "state:describedby",
-      "owner": "P1",
-      "fingerprint": "aaeaf2dbaf651e256e499d9e818c724288137affd3144e5c010aad6be7e18fab"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "segmented-button-a11y-item-name-ref",
-      "path": "/ax/0/children/0/properties/labelledby",
-      "kind": "state:labelledby",
-      "owner": "P1",
-      "fingerprint": "d63ce003bd3f220a6e60739c52e80a40c9a789d08701444a017d1fb77bac8fc0"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "segmented-button-a11y-root-description-ref",
-      "path": "/ax/0/properties/describedby",
-      "kind": "state:describedby",
-      "owner": "P1",
-      "fingerprint": "5267a560f1fc79f4fa5ff715ea168de7223715f54b82e2af28e53f39ac120174"
-    },
-    {
-      "matrix": "webcomponents/ltr",
-      "caseId": "segmented-button-a11y-root-name-ref",
-      "path": "/ax/0/properties/labelledby",
-      "kind": "state:labelledby",
-      "owner": "P1",
-      "fingerprint": "ba964f78d4e788a3043911fa3a85a575166d8c7b26b905d6d03c768e8db9e503"
-    },
-    {
-      "matrix": "webcomponents/ltr",
       "caseId": "select-a11y-description-ref-rtl",
       "path": "/ax/0/children/0/children/0",
       "kind": "missing-node",
@@ -109416,38 +109384,6 @@
       "kind": "role",
       "owner": "P5",
       "fingerprint": "28700b5c32a42690b2b783b8360337e21165c02ba92f5529937551c1bd9955d0"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "segmented-button-a11y-item-description-ref",
-      "path": "/ax/0/children/0/properties/describedby",
-      "kind": "state:describedby",
-      "owner": "P1",
-      "fingerprint": "aaeaf2dbaf651e256e499d9e818c724288137affd3144e5c010aad6be7e18fab"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "segmented-button-a11y-item-name-ref",
-      "path": "/ax/0/children/0/properties/labelledby",
-      "kind": "state:labelledby",
-      "owner": "P1",
-      "fingerprint": "d63ce003bd3f220a6e60739c52e80a40c9a789d08701444a017d1fb77bac8fc0"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "segmented-button-a11y-root-description-ref",
-      "path": "/ax/0/properties/describedby",
-      "kind": "state:describedby",
-      "owner": "P1",
-      "fingerprint": "5267a560f1fc79f4fa5ff715ea168de7223715f54b82e2af28e53f39ac120174"
-    },
-    {
-      "matrix": "webcomponents/rtl",
-      "caseId": "segmented-button-a11y-root-name-ref",
-      "path": "/ax/0/properties/labelledby",
-      "kind": "state:labelledby",
-      "owner": "P1",
-      "fingerprint": "ba964f78d4e788a3043911fa3a85a575166d8c7b26b905d6d03c768e8db9e503"
     },
     {
       "matrix": "webcomponents/rtl",
