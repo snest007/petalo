@@ -99,7 +99,7 @@ export const DropAfter: Story = { render: () => <PositionedDropIndicator placeme
 export const DropOn: Story = { render: () => <PositionedDropIndicator placement="On" /> }
 export const DragAndDrop: Story = { args: { movable: true } }
 export const StickyHeader: Story = { args: { stickyHeader: true, className: "max-h-60 overflow-auto", items: [...products, ...products.map((item) => ({ ...item, id: `${item.id}-extra` }))] } }
-export const CustomTexts: Story = { args: { selectionMode: "multi", growing: "button", texts: { more: "Load more products", moreDescription: "Load the next products", selectAll: "Select all products", deselectAll: "Clear selected products", rowSelector: "Product selection", navigation: "Product details" } } }
+export const CustomTexts: Story = { args: { selectionMode: "multi", growing: "button", texts: { more: "Load more products", moreDescription: "Load the next products", selectAll: "Select all products", deselectAll: "Clear selected products", rowSelector: "Product selection", navigation: "Product details", row: "Product row", rowSelected: "Product selected", rowIndex: (index, total) => `Position ${index} of ${total}` } } }
 export const RTL: Story = { globals: { dir: "rtl" }, args: { withActions: true, selectionMode: "multi" } }
 
 export const AIColumnHeader: Story = {

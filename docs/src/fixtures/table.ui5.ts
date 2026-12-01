@@ -22,22 +22,26 @@ import { defineUi5, h, type Ui5FixtureElement } from "../fixture-types"
 import set, { TABLE_COLUMNS, TABLE_POPIN_WIDTH, TABLE_ROWS, TABLE_WIDTH } from "./table"
 
 export default defineUi5(set, ({ selection, selected, actions, navigated, group, noData, popin, growing, sort, alternate, dropPlacement, interactive, loading, aiAction }) => {
+  const query = new URLSearchParams(location.search)
+  const refName = query.has("table-name-ref")
+  const proof = query.get("table-proof")
   const rows = noData ? [] : TABLE_ROWS
   const row = (r: (typeof TABLE_ROWS)[number], i: number) =>
     h(
       "ui5-table-row",
       { "row-key": r.key, navigated: navigated && i === 1, interactive },
-      ...TABLE_COLUMNS.map((c) => h("ui5-table-cell", {}, r[c.id as keyof typeof r])),
+      ...TABLE_COLUMNS.map((c) => h("ui5-table-cell", {}, proof === "empty-cell" && i === 0 && c.id === "product" ? "" : r[c.id as keyof typeof r])),
       ...(actions
         ? [
             h("ui5-table-row-action", { slot: "actions", icon: "edit", text: "Edit" }),
             h("ui5-table-row-action", { slot: "actions", icon: "delete", text: "Delete" }),
-            h("ui5-table-row-action-navigation", { slot: "actions", interactive: true }),
+            h("ui5-table-row-action-navigation", { slot: "actions", interactive: proof !== "navigable" }),
           ]
         : [])
     )
   const features: HTMLElement[] = []
-  if (selection === "multi") features.push(h("ui5-table-selection-multi", { slot: "features", selected: selected?.join(" ") }))
+  if (selection === "multi") features.push(h("ui5-table-selection-multi", { slot: "features",
+    selected: proof === "clear-all" ? undefined : selected?.join(" "), "header-selector": proof === "clear-all" ? "ClearAll" : undefined }))
   if (selection === "single") features.push(h("ui5-table-selection-single", { slot: "features", selected: selected?.[0] }))
   if (growing) features.push(h("ui5-table-growing", { slot: "features", mode: "Button" }))
   const body = group
@@ -51,11 +55,12 @@ export default defineUi5(set, ({ selection, selected, actions, navigated, group,
   const table = h(
     "ui5-table",
     {
-      "accessible-name": "Products",
+      "accessible-name": refName ? undefined : "Products",
+      "accessible-name-ref": refName ? "table-external-name" : undefined,
       loading,
       "loading-delay": "0",
       "overflow-mode": popin ? "Popin" : "Scroll",
-      "row-action-count": actions ? "3" : undefined,
+      "row-action-count": actions ? proof === "overflow" ? "2" : "3" : undefined,
       "alternate-row-colors": alternate,
     },
     ...features,
@@ -91,5 +96,5 @@ export default defineUi5(set, ({ selection, selected, actions, navigated, group,
       await new Promise(requestAnimationFrame)
     })()
   }
-  return table
+  return refName ? h("div", {}, h("span", { id: "table-external-name", hidden: true }, "Warehouse inventory"), table) : table
 })

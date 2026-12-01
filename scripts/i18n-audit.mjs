@@ -134,7 +134,7 @@ const nativeKeys = name => {
     // UploadCollectionItemTemplate consumes the inherited ListItem.deleteText.
     const listItem = 'node_modules/@ui5/webcomponents/dist/ListItem.js'
     scan(listItem, seen, false)
-    keys.push('DELETE')
+    keys.push('DELETE', 'LIST_ITEM_ACTIVE')
   }
   if (name === 'navigation-menu') {
     // MenuItemTemplate uses the Back icon's localized accessible name in the phone dialog.
@@ -272,6 +272,17 @@ for (const name of shipped) {
   visit(sf)
   resolutions[name] = { source, rows, contextualRows, imports: [...source.matchAll(/from "@\/components\/ui\/([^"/]+)"/g)].map(m => m[1]) }
 }
+// The pinned CustomAnnouncement helper takes these keys from the base bundle,
+// which has no localized entries for them. The React helpers match the English
+// native fallback and expose each value as an explicit component text.
+const customAnnouncementFallback = {
+  ACC_STATE_DISABLED: 'disabled',
+  ACC_STATE_EMPTY: 'empty',
+  ACC_STATE_MULTIPLE_CONTROLS: 'multipleControls',
+  ACC_STATE_READONLY: 'readonly',
+  ACC_STATE_REQUIRED: 'required',
+  ACC_STATE_SINGLE_CONTROL: 'singleControl',
+}
 function resolveKey(name, key, seen = new Set()) {
   if (seen.has(name)) return undefined
   seen.add(name)
@@ -287,6 +298,14 @@ function resolveKey(name, key, seen = new Set()) {
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
   // Other pickers import DatePicker's state and date utilities without rendering its field.
   if (name === 'date-picker' && seen.size > 1 && /^(?:VALUE_STATE_TYPE_|DIALOG_(?:HEADER|CONTENT|FOOTER)_ARIA_LABEL$)/.test(key)) return undefined
+  if (Object.hasOwn(customAnnouncementFallback, key) && (seen.size === 1 || name === 'table' && [...seen][0] === 'data-table')) {
+    const field = customAnnouncementFallback[key]
+    if (name === 'list' && owner.source.includes('getCustomAnnouncement(event.currentTarget, listTexts')) return `List.texts.${field}; CustomAnnouncement.js base-bundle fallback`
+    if (name === 'table' && owner.source.includes('getCustomAnnouncement(node, texts.customAnnouncement')) {
+      const tableField = owner.rows[key] ? `${owner.rows[key]}; ` : ''
+      return `${tableField}Table.texts.customAnnouncement.${field}; CustomAnnouncement.js base-bundle fallback`
+    }
+  }
   if (owner.rows[key]) return owner.rows[key]
   // DateTimePicker renders both Calendar and TimePicker. Their native DayPicker
   // and SegmentedButton each consume LIST_ITEM_SELECTED; implementing one must
@@ -562,6 +581,23 @@ unrendered('dynamic-date-range', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER
   'DynamicDateRangePopoverTemplate and the built-in editors never make their popovers resizable.')
 unrendered('dynamic-date-range', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC', 'VALUE_STATE_TYPE_SUCCESS'],
   'DynamicDateRangeInputTemplate and the built-in editors provide no value state link or positive value state.')
+for (const [component, reason] of [
+  ['list', 'ListItemTemplate.js uses icon-only Detail and Delete buttons without a badge.'],
+  ['tree', 'TreeItemBaseTemplate.js uses an icon-only toggle and ListItemTemplate.js selection actions without a badge.'],
+  ['table', 'TableRowActionBaseTemplate.js creates icon actions without the Button badge feature.'],
+]) unrendered(component, ['BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'], reason)
+for (const component of ['list', 'tree', 'table']) {
+  unrendered(component, ['FORM_CHECKABLE_REQUIRED', 'FORM_SELECTABLE_REQUIRED2'],
+    'ListItemTemplate.js and TableSelectionMulti/Single render internal selectors without the CheckBox or RadioButton required property.')
+}
+for (const component of ['list', 'tree']) {
+  unrendered(component, ['LABEL_COLON', 'VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'],
+    'ListItemTemplate.js does not render a showColon Label or set any valueState on its selection controls.')
+}
+unrendered('tree', [
+  ...Object.keys(customAnnouncementFallback), 'LISTITEMCUSTOM_TYPE_TEXT', 'BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION',
+  'CHECKBOX_ARIA_TYPE', 'CHECKBOX_CHECKED', 'CHECKBOX_NOT_CHECKED', 'ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE',
+], 'TreeItemCustom.js extends TreeItemBase and uses its own slot name logic. It never invokes ListItemCustom.js:_onfocusin or CustomAnnouncement.')
 unrendered('upload-collection', ['UPLOADCOLLECTIONITEM_EDIT_BUTTON_TEXT', 'UPLOADCOLLECTIONITEM_RENAMEBUTTON_TEXT', 'UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT'],
   'UploadCollectionItemTemplate.js uses UploadCollectionItem.showEditButton when the inherited type is Detail, then renders Rename/Cancel while editing. Petalo does not expose type=Detail or inline renaming.')
 

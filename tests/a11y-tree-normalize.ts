@@ -302,6 +302,27 @@ export function relocateTableLoadingOverlay(capture: any, declaration: TableLoad
   return adjusted
 }
 
+/** TableTemplate.js leaves its grid's loading state implicit and delegates
+ * tabbing across the overlay to BusyIndicator. The paired behavior test
+ * verifies identical entrance and exit focus. Reconcile only these exact
+ * channels after the native overlay is moved outside its grid. */
+function reconcileTableLoadingChannels(ours: any, ui5: any) {
+  const { ax: actual } = ours, { ax: native } = ui5
+  expect(actual).toHaveLength(4)
+  expect(native).toHaveLength(5)
+  for (const grid of [actual[1], native[1]]) expect(grid).toMatchObject({ role: "grid", name: "Products" })
+  expect(actual[1].properties.busy).toBe(1)
+  expect(native[1].properties.busy).toBeUndefined()
+  native[1].properties.busy = 1
+  for (const bar of [actual[2], native[2]]) expect(bar).toMatchObject({ role: "progressbar", name: "Please wait" })
+  expect(actual[2].description).toBe("Please wait")
+  expect(native[2].description).toBeUndefined()
+  native[2].description = native[2].name
+  const sentinel = { role: "generic", name: "", properties: { focusable: true }, children: [] }
+  for (const node of [actual[3], native[3], native[4]]) expect(node).toEqual(sentinel)
+  native.splice(3, 1)
+}
+
 export type CalendarHeaderBug = { shortcutAX: string; yearRange?: { ax: string; snapshot: string; from: number; to: number } }
 /** Only the two source-pinned CalendarHeaderTemplate.js defects. Correct the
  * reference's invalid shortcut and S0's missing visible range name, while
@@ -344,7 +365,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -464,6 +485,83 @@ export function reconcileMessageBoxNameRef(ours: any, ui5: any) {
     throw new Error("WCR MessageBox must resolve its exact title and message reference texts")
   }
   native.properties.labelledby = refs
+}
+
+/** TableSelectionMulti puts the select-all tooltip on the native shadow host,
+ * separated from its owning checkbox. Compare the complete text and validity
+ * on the React checkbox that supplies both associated channels. */
+function reconcileTableSelectionHosts(ours: any, ui5: any, all: boolean) {
+  const actual = ours.ax[1], native = ui5.ax[1]
+  for (const grid of [actual, native]) expect(grid).toMatchObject({ role: "grid", name: "Products" })
+  const tooltip = all ? "Deselect All Rows" : "Select All Rows"
+  const checked = String(all)
+  const reactHeader = actual.children[0].children[0].children[0]
+  const nativeHeaderChildren = native.children[0].children[0].children
+  const nativeHost = nativeHeaderChildren[0]
+  expect(nativeHost).toEqual({
+    role: "generic", name: tooltip, properties: { focusable: true, invalid: "false" },
+    children: [{ role: "checkbox", name: "Row Selector", properties: { checked, focusable: true }, children: [] }],
+  })
+  expect(reactHeader).toEqual({
+    role: "checkbox", name: "Row Selector", description: tooltip, properties: { checked, focusable: true, invalid: "false" }, children: [],
+  })
+  nativeHeaderChildren[0] = { ...nativeHost.children[0], description: tooltip, properties: { ...nativeHost.children[0].properties, invalid: "false" } }
+  for (const [index, nativeRow] of native.children.entries()) {
+    if (index === 0) continue
+    const browserCheckbox = actual.children[index].children[0].children[0]
+    const ui5Checkbox = nativeRow.children[0].children[0]
+    for (const checkbox of [browserCheckbox, ui5Checkbox]) expect(checkbox).toMatchObject({ role: "checkbox", name: "Row Selector" })
+    expect(browserCheckbox.properties.invalid).toBe("false")
+    expect(ui5Checkbox.properties.invalid).toBeUndefined()
+    delete browserCheckbox.properties.invalid
+  }
+}
+
+/** UploadCollectionItemTemplate.js hides per-bar text. Keep React's existing
+ * axe-required name, verify the exact owning file text, and compare the value. */
+function reconcileUploadProgressName(ours: any, ui5: any) {
+  const row = (capture: any, tree: string) => capture[tree][0]?.children[0]?.children[0]
+  const name = "LaptopHT-1000.jpg"
+  for (const capture of [ours, ui5]) {
+    expect(row(capture, "ax")).toMatchObject({ role: "listitem" })
+    expect(row(capture, "snapshot")).toMatchObject({ role: "listitem" })
+    expect(row(capture, "ax").children[0]).toMatchObject({ role: "StaticText", name })
+    expect(row(capture, "snapshot").children[0]).toMatchObject({ role: "text", text: name })
+    expect(row(capture, "ax").children[1]).toMatchObject({ role: "progressbar" })
+    expect(row(capture, "snapshot").children[1]).toMatchObject({ role: "progressbar" })
+  }
+  const progress = (capture: any, tree: string) => row(capture, tree).children[1]
+  expect(progress(ours, "ax").name).toBe(name)
+  expect(progress(ours, "snapshot").name).toBe(name)
+  expect(progress(ui5, "ax").name).toBe("")
+  expect(progress(ui5, "snapshot").name).toBeUndefined()
+  progress(ui5, "ax").name = name
+  progress(ui5, "snapshot").name = name
+}
+
+/** AvatarTemplate.js repeats its painted initials as a text child of an
+ * image whose accessible name already includes them. React hides that
+ * presentational child. Preserve each image role and its complete name. */
+function reconcileListAvatarInitials(ours: any, ui5: any) {
+  const [actual, native] = [ours, ui5].map(capture => capture.ax[1])
+  const [actualSnapshot, nativeSnapshot] = [ours, ui5].map(capture => capture.snapshot[0])
+  for (const list of [actual, native, actualSnapshot, nativeSnapshot]) {
+    expect(list).toMatchObject({ role: "list" })
+    expect(list.children).toHaveLength(2)
+  }
+  for (const [index, initials] of ["JD", "AB"].entries()) {
+    const name = `Avatar ${initials}`
+    const image = actual.children[index].children[0], nativeImage = native.children[index].children[0]
+    const snapshotImage = actualSnapshot.children[index].children[0], nativeSnapshotImage = nativeSnapshot.children[index].children[0]
+    for (const node of [image, nativeImage]) expect(node).toMatchObject({ role: "image", name })
+    for (const node of [snapshotImage, nativeSnapshotImage]) expect(node).toMatchObject({ role: "img", name })
+    expect(nativeImage.children).toEqual([{ role: "StaticText", name: initials, properties: {}, children: [] }])
+    expect(image.children).toEqual([])
+    expect(nativeSnapshotImage.text).toBe(initials)
+    expect(snapshotImage.text).toBeUndefined()
+    nativeImage.children = []
+    delete nativeSnapshotImage.text
+  }
 }
 
 /** List.js:ariaLabelTxt reads the external target and emits an aria-label via
@@ -728,6 +826,7 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
   try {
     const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding)
     let native = allowed?.tableLoadingOverlay ? relocateTableLoadingOverlay(adjusted.ui5, allowed.tableLoadingOverlay) : adjusted.ui5
+    if (allowed?.tableLoadingOverlay && id === "table-loading") reconcileTableLoadingChannels(adjusted.ours, native)
     if (allowed?.calendarHeaderBug) native = correctCalendarHeaderBugs(adjusted.ours, native, allowed.calendarHeaderBug)
     if (allowed?.pinnedPopupShell) {
       if (allowed.pinnedPopupShell.kind !== "settings-dialog" && !/^(select-dialog|dynamic-date-range)-/.test(id)) throw new Error("Pinned popup shell applies only to H9 paired fixtures")
@@ -838,6 +937,18 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")
       reconcileMessageBoxNameRef(adjusted.ours, native)
+    }
+    if (allowed?.tableSelectionHosts) {
+      if (id !== "table-multi" && id !== "table-multi-all") throw new Error("Table selection host allowance is specific to the multi-select fixtures")
+      reconcileTableSelectionHosts(adjusted.ours, native, id === "table-multi-all")
+    }
+    if (allowed?.uploadProgressName) {
+      if (!/^upload-collection-(?:error|ready|uploading)$/.test(id)) throw new Error("Progress name allowance requires a paired upload progress fixture")
+      reconcileUploadProgressName(adjusted.ours, native)
+    }
+    if (allowed?.listAvatarInitials) {
+      if (id !== "list-avatar") throw new Error("Avatar initials allowance is specific to list-avatar")
+      reconcileListAvatarInitials(adjusted.ours, native)
     }
     if (allowed?.listNameRef) {
       if (!/^(list-a11y-name-ref|tree-a11y-name-ref(?:-rtl)?)$/.test(id)) throw new Error("Name reference allowance is specific to the paired List and Tree name-reference fixtures")

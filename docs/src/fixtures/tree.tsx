@@ -661,7 +661,7 @@ export default defineFixtures<Props>({
     ...(["name", "name-ref", "description", "description-ref"] as const).flatMap((channel) => [false, true].map((rtl) => ({ id: `tree-a11y-${channel}${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Documents" }], channel, rtl } }))),
     ...[false, true].flatMap((rtl) => [
       { id: `tree-a11y-item-name${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Documents", accessibleName: "Document collection", hasPopup: "dialog" as const }], rtl } },
-      { id: `tree-a11y-custom${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Custom documents", custom: true, conflictingAttributes: true, expanded: true, children: [{ text: "Owned child" }] }], mode: "singleStart" as const, rtl } },
+      { id: `tree-a11y-custom${rtl ? "-rtl" : ""}`, props: { nodes: [{ text: "Custom documents", accessibleName: "Custom file controls", hasPopup: "dialog" as const, custom: true, conflictingAttributes: true, expanded: true, children: [{ text: "Owned child" }] }], mode: "singleStart" as const, rtl } },
     ]),
     { id: "tree-basic", props: { nodes: sample() } },
     { id: "tree-collapsed", props: { nodes: [{ text: "Root A", children: [{ text: "A1" }] }, { text: "Root B", children: [{ text: "B1" }] }, { text: "Leaf" }] } },

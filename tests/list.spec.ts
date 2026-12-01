@@ -590,7 +590,13 @@ for (const id of ["list-custom", "list-groups", "list-types", "list-a11y-group-h
         })())).toBe(true)
       }
       if (id === "list-a11y-group-header-name") await expect(holder.getByRole("listitem", { name: "Fruit group Produce categories", exact: true })).toHaveAttribute("aria-roledescription", "Group Header")
-      if (id === "list-a11y-standard-name") await expect(holder.getByRole("listitem")).toHaveAccessibleName("Produce row Is Active")
+      if (id === "list-a11y-standard-name") {
+        const standard = holder.getByRole("listitem")
+        await expect(standard).toHaveAccessibleName("Produce row Is Active")
+        await expect(standard).toHaveAttribute("aria-haspopup", "dialog")
+        await expect(standard).toHaveAttribute("aria-posinset", "2")
+        await expect(standard).toHaveAttribute("aria-setsize", "7")
+      }
       if (id === "list-a11y-custom-name") {
         const custom = holder.getByRole("option")
         await expect(custom).toHaveAccessibleName("Produce row Is Active")
@@ -672,6 +678,79 @@ for (const suffix of ["", "-rtl"]) test(`list: an explicit Option item keeps its
       const cell = current.locator(`[data-fixture="list-a11y-item-option-selected${suffix}"]`)
       await expect(cell.getByRole("list")).toHaveCount(1)
       await expect(cell.getByRole("option", { name: "Apples Is Active", exact: true })).toHaveAttribute("aria-selected", "true")
+    }
+  } finally { await reference.close() }
+})
+
+for (const [locale, direction] of [["de-DE", "ltr"], ["zh-CN", "ltr"], ["ar-EG", "rtl"]] as const) test(`List custom widget metadata matches UI5 in ${locale}`, async ({ page, browser }) => {
+  await page.goto("/index.html#/checkbox")
+  await page.waitForSelector("html[data-ready=true]")
+  const checkboxes = await page.locator("#notify-email, #terms, #cb-readonly, #cb-disabled").evaluateAll(controls => controls.map(control => control.outerHTML).join(""))
+  const reference = await browser.newPage()
+  const query = `?fixtures&only=list-custom&locale=${locale}&dir=${direction}`
+  try {
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const fixture = '[data-fixture="list-custom"]'
+    const ours = page.locator(fixture).getByRole("listitem").first()
+    const native = reference.locator(fixture).getByRole("listitem").first()
+    const nativeContent = reference.locator(fixture).locator("ui5-li-custom > div").first()
+    await nativeContent.evaluate(element => {
+      for (const [text, attr, checked] of [["Email", "", true], ["I accept the terms", "required", false], ["Read only", "readonly", true], ["Disabled", "disabled", false]] as const) {
+        const check = document.createElement("ui5-checkbox")
+        check.setAttribute("text", text)
+        if (attr) check.setAttribute(attr, "")
+        check.toggleAttribute("checked", checked)
+        element.append(check)
+      }
+      for (const [mode, label] of [["Image", "Supplier mark"], ["Interactive", "Supplier action"]]) {
+        const icon = document.createElement("ui5-icon")
+        icon.setAttribute("name", "employee")
+        icon.setAttribute("mode", mode)
+        icon.setAttribute("accessible-name", label)
+        icon.style.cssText = "flex:none;inline-size:1rem;block-size:1rem"
+        element.append(icon)
+      }
+    })
+    // Copy the actual rendered Checkbox from its demo, and give the Icon
+    // markup the Img semantics that its documented label prop supplies.
+    await ours.locator(".fiori-li__content > div").evaluate((element, markup) => {
+      element.insertAdjacentHTML("beforeend", markup)
+      for (const [role, label] of [["img", "Supplier mark"], ["button", "Supplier action"]]) {
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+        icon.setAttribute("data-slot", "icon")
+        icon.setAttribute("role", role)
+        icon.setAttribute("aria-label", label)
+        icon.setAttribute("width", "16")
+        icon.setAttribute("height", "16")
+        icon.style.flex = "none"
+        if (role === "button") icon.setAttribute("tabindex", "0")
+        element.append(icon)
+      }
+    }, checkboxes)
+    await expect(reference.locator(fixture).locator("ui5-li-custom").first().getByRole("checkbox", { name: "Email" })).toBeVisible()
+    await expect(reference.locator(fixture).locator("ui5-li-custom").first().getByRole("img", { name: "Supplier mark" })).toBeVisible()
+    await native.focus()
+    await expect(native).toBeFocused()
+    await ours.focus()
+    await expect(ours).toBeFocused()
+    const name = await native.evaluate(node => node.ariaLabelledByElements?.map(ref => ref.textContent).filter(Boolean).join(" "))
+    expect(name).toContain("Email")
+    expect(name).toContain("Supplier mark")
+    await expect(ours).toHaveAccessibleName(name!)
+  } finally { await reference.close() }
+})
+
+test("List grouped listbox summarizes its groups and names its native options", async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const query = "?fixtures&only=list-groups&listbox-group-description"
+  try {
+    for (const current of [page, reference]) {
+      await current.goto(`/${current === page ? "index" : "ui5"}.html${query}`)
+      await current.waitForSelector("html[data-ready=true]")
+      const fixture = current.locator('[data-fixture="list-groups"]')
+      await expect(fixture.getByRole("listbox", { name: "List", exact: true })).toHaveAccessibleDescription("contains 2 sub groups")
+      await expect(fixture.getByRole("option", { name: "Apples Is Active", exact: true })).toHaveCount(1)
     }
   } finally { await reference.close() }
 })

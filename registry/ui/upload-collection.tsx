@@ -16,14 +16,14 @@ import { Link } from "@/components/ui/link"
 import { ProgressIndicator } from "@/components/ui/progress-indicator"
 
 // Mirrors ui5-upload-collection / ui5-upload-collection-item (Horizon, @ui5/webcomponents-fiori).
-// The collection is a list (role="list", roledescription "Upload collection"); items are list items with a
+// The collection is a list (role="list", roledescription "Upload Collection"); items are list items with a
 // thumbnail, the file name (optionally a link), a description, and — unless Complete — a progress bar
 // with the state text. Buttons: Retry (Error), Terminate (Uploading), Delete (always, unless hidden).
 // Keyboard (as ui5-list): items form one Tab stop; ↑/↓ move between items, Home/End to the first/last;
 // Tab moves into the focused item's buttons; Delete on a focused item requests its deletion (onDelete);
 // Enter/Space activate the item (onClick).
 // Drag & drop: while files are dragged over the page a dashed "Drag files here" overlay covers the
-// collection; over the collection it turns solid ("Drop files to upload") and dropping calls onDropFiles.
+// collection; over the collection it turns solid ("Drop files to upload them") and dropping calls onDropFiles.
 // Upload transport, progress and state are the caller's job (props only).
 // Not implemented: inline renaming.
 
@@ -34,7 +34,7 @@ const draggingFiles = (e: DragEvent | React.DragEvent) => !!e.dataTransfer && Ar
 
 /**
  * @accessibility aria-label names the internal file list; roleDescription describes the upload region. File items own listitem roles and roving tabindex. File names, deleteText/retryText/terminateText and stateTexts name and describe each action/progress state.
- * @accessibility Up/Down and Home/End move between file items; Tab enters the current item actions. Enter/Space activates; Delete requests deletion. onDropFiles exposes file drops; upload transport/progress are caller-managed.
+ * @accessibility Up/Down and Home/End move between file items; Tab enters the current item actions. F2 toggles focus between a row and its actions. Enter/Space activates; Delete requests deletion. onDropFiles exposes file drops; upload transport/progress are caller-managed.
  */
 type UploadCollectionProps = React.ComponentProps<"div"> & {
   /** Content above the list (UI5 `header` slot), e.g. a Toolbar with a title and an upload button. */
@@ -73,12 +73,13 @@ function UploadCollection({
   const noDataText = noDataTextProp ?? t("UPLOADCOLLECTION_NO_DATA_TEXT", "No files found") // UI5 UPLOADCOLLECTION_NO_DATA_TEXT
   const noDataDescription = noDataDescriptionProp ?? t("UPLOADCOLLECTION_NO_DATA_DESCRIPTION", "Drop files to upload them or use the \"Upload\" button") // UI5 UPLOADCOLLECTION_NO_DATA_DESCRIPTION
   const dragText = dragTextProp ?? t("UPLOADCOLLECTION_DRAG_FILE_INDICATOR", "Drag files here") // UI5 UPLOADCOLLECTION_DRAG_FILE_INDICATOR
-  const dropText = dropTextProp ?? t("UPLOADCOLLECTION_DROP_FILE_INDICATOR", "Drop files to upload") // UI5 UPLOADCOLLECTION_DROP_FILE_INDICATOR; retain existing no-provider English
+  const dropText = dropTextProp ?? t("UPLOADCOLLECTION_DROP_FILE_INDICATOR", "Drop files to upload them") // UI5 UPLOADCOLLECTION_DROP_FILE_INDICATOR
   const roleDescription = roleDescriptionProp ?? t("UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION", "Upload Collection") // UI5 UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION
 
   const [mode, setMode] = React.useState<DndMode>("none")
   const listRef = React.useRef<HTMLUListElement>(null)
   const empty = React.Children.toArray(children).filter(Boolean).length === 0
+  const emptyDescriptionId = React.useId()
 
   // Page-level drag tracking (UI5's UploadCollectionBodyDnD).
   React.useEffect(() => {
@@ -157,8 +158,11 @@ function UploadCollection({
         >
           {children}
           {empty && (
-            <li className="fiori-upload-collection__no-data" data-dnd={mode !== "none" ? "" : undefined}>
+            // UploadCollectionTemplate.js renders a focusable inactive ListItemCustom
+            // and preserves ListItemTemplate.js's description reference.
+            <li tabIndex={0} aria-describedby={emptyDescriptionId} className="fiori-upload-collection__no-data" data-dnd={mode !== "none" ? "" : undefined}>
               <IllustratedMessage illustration={Tent} titleText={noDataText} subtitleText={noDataDescription} titleWrappingType="None" />
+              <span id={emptyDescriptionId} className="sr-only" />
             </li>
           )}
         </ul>
@@ -188,6 +192,13 @@ function UploadCollection({
   )
 }
 
+type UploadCollectionItemTexts = {
+  active: string
+  delete: string
+  retry: string
+  terminate: string
+}
+
 type UploadCollectionItemProps = Omit<React.ComponentProps<"li">, "children"> & {
   fileName: string
   /** Render the file name as a link; fires onFileNameClick. */
@@ -210,11 +221,26 @@ type UploadCollectionItemProps = Omit<React.ComponentProps<"li">, "children"> & 
   disabled?: boolean
   /** Texts (UI5 defaults). */
   stateTexts?: Partial<Record<Exclude<UploadState, "complete">, string>>
+  /** Localized row hint and action labels. The individual text props take precedence. */
+  texts?: Partial<UploadCollectionItemTexts>
   deleteText?: string
   retryText?: string
   terminateText?: string
 }
 
+const defaultItemTexts: UploadCollectionItemTexts = {
+  active: "Is Active", // UI5 LIST_ITEM_ACTIVE
+  // UploadCollectionItemTemplate.js reads the inherited ListItem.deleteText.
+  delete: "Delete", // UI5 DELETE
+  retry: "Retry", // UI5 UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT
+  terminate: "Terminate", // UI5 UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT
+}
+const defaultItemTextKeys = {
+  active: "LIST_ITEM_ACTIVE",
+  delete: "DELETE",
+  retry: "UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT",
+  terminate: "UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT",
+} as const
 const defaultStateTexts = { error: "Terminated", ready: "Pending", uploading: "Uploading" }
 
 function UploadCollectionItem({
@@ -234,19 +260,23 @@ function UploadCollectionItem({
   onTerminate,
   disabled,
   stateTexts,
+  texts: textOverrides,
   deleteText: deleteTextProp,
   retryText: retryTextProp,
   terminateText: terminateTextProp,
   className,
   onKeyUp,
   onKeyDown,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...props
 }: UploadCollectionItemProps) {
-  const { t } = useFioriLocale()
-  // UploadCollectionItemTemplate.js reads the inherited ListItem.deleteText for Delete.
-  const deleteText = deleteTextProp ?? t("DELETE", "Delete") // UI5 DELETE
-  const retryText = retryTextProp ?? t("UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT", "Retry") // UI5 UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT
-  const terminateText = terminateTextProp ?? t("UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT", "Terminate") // UI5 UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT
+  const itemTexts = useFioriTexts(defaultItemTexts, defaultItemTextKeys, textOverrides)
+  const deleteText = deleteTextProp ?? itemTexts.delete
+  const retryText = retryTextProp ?? itemTexts.retry
+  const terminateText = terminateTextProp ?? itemTexts.terminate
+  const id = React.useId()
 
   const [active, setActive] = React.useState(false)
   const texts = useFioriTexts(defaultStateTexts, defaultStateTextsKeys, stateTexts)
@@ -259,10 +289,26 @@ function UploadCollectionItem({
       data-disabled={disabled ? "" : undefined}
       tabIndex={-1}
       aria-disabled={disabled || undefined}
+      aria-label={ariaLabel}
+      // ListItem.js:_accessibleNameRef and ListItemTemplate.js connect the actual
+      // content with the default Active hint.
+      aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : `${id}-content ${id}-active`)}
+      aria-describedby={ariaDescribedBy ?? `${id}-description`}
       className={cn("fiori-upload-collection-item", className)}
       onKeyDown={(e) => {
         onKeyDown?.(e)
-        if (e.target !== e.currentTarget || e.defaultPrevented) return
+        if (e.defaultPrevented) return
+        const row = e.currentTarget
+        if (e.key === "F2") {
+          // ListItem.js:_handleF2 alternates between the row and its first enabled control.
+          const target = e.target === row ? row.querySelector<HTMLElement>('a[role="link"], button:not([disabled])') : row
+          if (target) {
+            e.preventDefault()
+            target.focus()
+          }
+          return
+        }
+        if (e.target !== row) return
         if (e.key === " " || e.key === "Enter") {
           if (e.key === " ") e.preventDefault()
           setActive(true)
@@ -282,7 +328,7 @@ function UploadCollectionItem({
       onPointerLeave={() => setActive(false)}
       {...props}
     >
-      <div className="fiori-upload-collection-item__content">
+      <div id={`${id}-content`} className="fiori-upload-collection-item__content">
         <div className="fiori-upload-collection-item__main">
           {thumbnail && <div className="fiori-upload-collection-item__thumbnail [&>:is(svg,img)]:size-(--fiori-upload-collection-thumbnail-size)">
               {thumbnail}
@@ -292,6 +338,7 @@ function UploadCollectionItem({
               {fileNameClickable ? (
                 <Link
                   wrappingType="none"
+                  role="link"
                   className="fiori-upload-collection-item__file-name"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -328,7 +375,6 @@ function UploadCollectionItem({
               variant="transparent"
               size="icon"
               title={retryText}
-              aria-label={retryText}
               onClick={(e) => {
                 e.stopPropagation()
                 onRetry?.()
@@ -342,7 +388,6 @@ function UploadCollectionItem({
               variant="transparent"
               size="icon"
               title={terminateText}
-              aria-label={terminateText}
               onClick={(e) => {
                 e.stopPropagation()
                 onTerminate?.()
@@ -356,7 +401,6 @@ function UploadCollectionItem({
               variant="transparent"
               size="icon"
               title={deleteText}
-              aria-label={deleteText}
               disabled={disableDeleteButton}
               onClick={(e) => {
                 e.stopPropagation()
@@ -368,11 +412,13 @@ function UploadCollectionItem({
           )}
         </div>
       </div>
+      <span id={`${id}-active`} className="sr-only">{itemTexts.active}</span>
+      <span id={`${id}-description`} className="sr-only" />
     </li>
   )
 }
 
-export { UploadCollection, UploadCollectionItem, type UploadCollectionProps, type UploadCollectionItemProps, type UploadState }
+export { UploadCollection, UploadCollectionItem, type UploadCollectionProps, type UploadCollectionItemProps, type UploadCollectionItemTexts, type UploadState }
 
 // UI5 keys resolved at the existing rendered/announced text owner.
 const defaultStateTextsKeys = {

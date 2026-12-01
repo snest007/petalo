@@ -162,12 +162,12 @@
       "unverified": 5
     },
     "list": {
-      "accessibleMembers": 4,
-      "texts": 9,
-      "announcements": 4,
+      "accessibleMembers": 0,
+      "texts": 0,
+      "announcements": 0,
       "customizations": 0,
-      "gap": 17,
-      "unverified": 14
+      "gap": 0,
+      "unverified": 0
     },
     "menu": {
       "accessibleMembers": 3,
@@ -282,12 +282,12 @@
       "unverified": 6
     },
     "table": {
-      "accessibleMembers": 2,
-      "texts": 28,
-      "announcements": 12,
+      "accessibleMembers": 0,
+      "texts": 0,
+      "announcements": 0,
       "customizations": 0,
-      "gap": 42,
-      "unverified": 42
+      "gap": 0,
+      "unverified": 0
     },
     "textarea": {
       "accessibleMembers": 4,
@@ -330,12 +330,12 @@
       "unverified": 9
     },
     "tree": {
-      "accessibleMembers": 5,
+      "accessibleMembers": 0,
       "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 5,
-      "unverified": 5
+      "gap": 0,
+      "unverified": 0
     },
     "dynamic-page": {
       "accessibleMembers": 2,
@@ -402,12 +402,12 @@
       "unverified": 0
     },
     "upload-collection": {
-      "accessibleMembers": 3,
-      "texts": 13,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 16,
-      "unverified": 16
+      "gap": 0,
+      "unverified": 0
     },
     "user-menu": {
       "accessibleMembers": 3,

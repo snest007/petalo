@@ -48,6 +48,7 @@ export type ItemSpec = {
   accessibleName?: string
   itemRole?: "listitem" | "option" | "treeitem" | "menuitem"
   position?: number
+  hasPopup?: "dialog"
   setSize?: number
   noControl?: boolean
 }
@@ -85,7 +86,7 @@ const cases: FixtureCase<Props>[] = [
   { id: "list-a11y-item-option-selected", props: { items: [{ text: "Apples", custom: true, noControl: true, accessibleName: "Apples", itemRole: "option", selected: true }], mode: "single" } },
   { id: "list-a11y-item-option-selected-rtl", props: { items: [{ text: "Apples", custom: true, noControl: true, accessibleName: "Apples", itemRole: "option", selected: true }], mode: "single", rtl: true } },
   ...(["list", "listbox", "menu", "tree"] as const).map((role) => ({ id: `list-a11y-root-${role}`, props: { items: [{ text: "Apples", type: "inactive" as const }], role } })),
-  { id: "list-a11y-standard-name", props: { items: [{ text: "Apples", accessibleName: "Produce row" }] } },
+  { id: "list-a11y-standard-name", props: { items: [{ text: "Apples", accessibleName: "Produce row", position: 2, setSize: 7, hasPopup: "dialog" }] } },
   { id: "list-a11y-custom-name", props: { items: [{ text: "Apples", custom: true, noControl: true, accessibleName: "Produce row", selected: true, position: 2, setSize: 7, itemRole: "option" }], role: "listbox", mode: "single" } },
   { id: "list-a11y-group-header-name", props: { items: [{ text: "Apples", type: "inactive" }], groupHeaderA11y: true } },
   { id: "list-a11y-selection-rtl", props: { items: three, mode: "multiple", rtl: true } },
@@ -195,6 +196,7 @@ function renderItem(it: ItemSpec, i: number) {
       role={it.itemRole}
       aria-posinset={it.position}
       aria-setsize={it.setSize}
+      aria-haspopup={it.hasPopup}
       text={it.text}
       description={it.description}
       icon={it.icon && listIcons[it.icon]}
@@ -535,7 +537,8 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. AvatarTemplate.js exposes the exact same initials in its image name and painted descendant. Preserve and compare each full image name and discard only the duplicated presentational text.",
+      "listAvatarInitials": true
     },
     "list-basic": {
       "ignore": [
@@ -1309,6 +1312,7 @@ export default defineFixtures<Props>({
   cases,
   react: ({ items, mode, headerText, footerText, noDataText, separators, growing, dropPlacement, focusFirst, channel, growingA11y, listbox, role, groupHeaderA11y, rtl }) => {
     const { locale } = readPageOptions()
+    const listboxGroups = new URLSearchParams(location.search).has("listbox-group-description")
     let n = 0
     const targetId = `list-a11y-${channel}-target`
     const attributes = {
@@ -1322,7 +1326,7 @@ export default defineFixtures<Props>({
       <StaticListDrop placement={dropPlacement}>
         <List
           {...attributes}
-          accessibleRole={role ?? (listbox ? "listbox" : undefined)}
+          accessibleRole={role ?? (listbox || listboxGroups ? "listbox" : undefined)}
           growingButtonName={growingA11y ? "Load produce" : undefined}
           growingButtonDescription={growingA11y ? "Fetch additional fruit" : undefined}
           selectionMode={mode}
@@ -1337,7 +1341,7 @@ export default defineFixtures<Props>({
           {items.map((x, gi) =>
             "group" in x ? (
               <ListItemGroup key={`g${gi}`} headerText={x.group}>
-                {x.items.map((it) => renderItem(it, n++))}
+                {x.items.map((it) => renderItem(listboxGroups ? { ...it, itemRole: "option" } : it, n++))}
               </ListItemGroup>
             ) : (
               renderItem(x, n++)

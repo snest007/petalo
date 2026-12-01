@@ -54,6 +54,10 @@ type FixtureA11yDiff = {
   messageBoxNameRef?: true
   /** List.js resolves the external name reference into aria-label in its inner List or Tree host. */
   listNameRef?: { role: "list" | "tree"; name: string }
+  /** Avatar initials already present in the native and React image names. */
+  listAvatarInitials?: true
+  /** The upload row supplies a filename to UI5’s unnamed hideValue progressbar. */
+  uploadProgressName?: true
   /** InputSuggestionsTemplate's phone Dialog allocates empty Popup announcement outlets. */
   inputPhoneAlerts?: true
   /** The DatePicker phone Dialog uses the assertive outlet for selection. */
@@ -72,6 +76,8 @@ type FixtureA11yDiff = {
   splitButtonMenu?: { item: string; opener: string; dialog: string; activeHint: string }
   /** NumericInputTemplate's nested value-state slot loses its supplied text in the native description. */
   numericInputMessage?: { state: string; message: string }
+  /** TableSelectionMulti's native header tooltip and form-host default validity. */
+  tableSelectionHosts?: true
   /** S0's TableTemplate.js loading-grid defect only. Move the complete native
    * overlay after its grid; preserve and compare every channel and descendant.
    * Paths are exact after strictly inert wrappers are removed.

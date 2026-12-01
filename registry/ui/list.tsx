@@ -3,6 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
+import { getCustomAnnouncement as describeCustomContent, type CustomAccessibilityInfo } from "@/lib/fiori-custom-announcement"
 import { createPortal } from "react-dom"
 import { useFioriLocale, useFioriTexts } from "@/lib/fiori-locale"
 
@@ -35,6 +36,7 @@ type ListTexts = {
   selected: string; notSelected: string; active: string; customItem: string
   required: string; disabled: string; readonly: string; empty: string
   singleControl: string; multipleControls: string; buttonType: string; linkType: string
+  checkboxType?: string; checkboxChecked?: string; checkboxNotChecked?: string; iconImage?: string; iconInteractive?: string
   listDescription: string; groupHeader: string; selectable: string; multiSelectable: string; deletable: string
   checkboxLabel: string; radioLabel: string; loadMore: string; delete: string
   inactive: string; navigation: string; detail: string
@@ -58,6 +60,11 @@ const defaultListTexts: ListTexts = {
   multipleControls: "Includes elements", // UI5 ACC_STATE_MULTIPLE_CONTROLS
   buttonType: "Button", // UI5 BUTTON_ROLE_DESCRIPTION
   linkType: "Link", // UI5 LINK_ROLE_DESCRIPTION
+  checkboxType: "Checkbox", // UI5 CHECKBOX_ARIA_TYPE
+  checkboxChecked: "Checked", // UI5 CHECKBOX_CHECKED
+  checkboxNotChecked: "Not checked", // UI5 CHECKBOX_NOT_CHECKED
+  iconImage: "Image", // UI5 ICON_ARIA_TYPE_IMAGE
+  iconInteractive: "Button", // UI5 ICON_ARIA_TYPE_INTERACTIVE
   listDescription: "List with interactive items. To move to the content, press F2.", // UI5 LIST_ROLE_DESCRIPTION
   groupHeader: "Group Header", // UI5 GROUP_HEADER_TEXT
   selectable: "Contains Selectable Items", // UI5 ARIA_LABEL_LIST_SELECTABLE
@@ -77,6 +84,8 @@ const defaultListTextsKeys = {
   // CustomAnnouncement.js reads its six ACC_STATE_* strings from the base
   // bundle, which omits them in 2.28.1. Its English fallbacks stay overridable.
   buttonType: "BUTTON_ROLE_DESCRIPTION", linkType: "LINK_ROLE_DESCRIPTION",
+  checkboxType: "CHECKBOX_ARIA_TYPE", checkboxChecked: "CHECKBOX_CHECKED", checkboxNotChecked: "CHECKBOX_NOT_CHECKED",
+  iconImage: "ICON_ARIA_TYPE_IMAGE", iconInteractive: "ICON_ARIA_TYPE_INTERACTIVE",
   checkboxLabel: "ARIA_LABEL_LIST_ITEM_CHECKBOX", radioLabel: "ARIA_LABEL_LIST_ITEM_RADIO_BUTTON",
   selectable: "ARIA_LABEL_LIST_SELECTABLE", multiSelectable: "ARIA_LABEL_LIST_MULTISELECTABLE",
   deletable: "ARIA_LABEL_LIST_DELETABLE", delete: "DELETE", selected: "LIST_ITEM_SELECTED",
@@ -86,45 +95,9 @@ const defaultListTextsKeys = {
 } as const
 function formatListCount(count: number) { return new Intl.NumberFormat(typeof navigator === "undefined" ? "en" : navigator.language).format(count) }
 
-type CustomAccessibilityInfo = {
-  type?: string; description?: string; required?: boolean; disabled?: boolean; readonly?: boolean; children?: Node[]
-}
-/** Port CustomAnnouncement.js:getCustomAnnouncement. Custom DOM hosts can expose
- * accessibilityInfo, or data-ui5-acc-text, exactly as native custom content does.
- */
-function getCustomAnnouncement(element: Node | null, texts: ListTexts = defaultListTexts, options: { lessDetails?: boolean; rootInfo?: CustomAccessibilityInfo } = {}, root = true): string {
-  if (!element) return ""
-  if (element.nodeType === Node.TEXT_NODE) return element.textContent?.trim() ?? ""
-  if (!(element instanceof HTMLElement)) return ""
-  if (element.hasAttribute("data-ui5-acc-text")) return element.getAttribute("data-ui5-acc-text") ?? ""
-  if (element.ariaHidden === "true" || !(element.checkVisibility() || getComputedStyle(element).display === "contents")) return root ? texts.empty : ""
-  const supplied = options.rootInfo ?? (element as HTMLElement & { accessibilityInfo?: CustomAccessibilityInfo }).accessibilityInfo
-  // Button.js:accessibilityInfo supplies its type, disabled state and text slot.
-  // Native HTML alone has no such hook; recognize the owning Fiori Button host.
-  const info = supplied ?? (element.dataset.slot === "button" ? {
-    type: element.getAttribute("role") === "link" ? texts.linkType : texts.buttonType, disabled: (element as HTMLButtonElement).disabled,
-    description: element.getAttribute("aria-description") ?? undefined,
-    children: [...element.childNodes],
-  } : undefined)
-  const parts: string[] = []
-  if (info?.type) parts.push(info.type)
-  if (info?.description) parts.push(info.description)
-  if (!options.lessDetails) {
-    if (info?.required) parts.push(texts.required)
-    if (info?.disabled) parts.push(texts.disabled)
-    if (info?.readonly) parts.push(texts.readonly)
-  }
-  const children = info ? info.children ?? [] : (element.localName === "slot" ? (element as HTMLSlotElement).assignedNodes({ flatten: true }) : [...(element.shadowRoot?.childNodes ?? element.childNodes)])
-  for (const child of children) {
-    const description = getCustomAnnouncement(child, texts, { lessDetails: options.lessDetails }, false)
-    if (description) parts.push(description)
-  }
-  if (root && (!parts.length || !options.lessDetails)) {
-    const tabbables = [...element.querySelectorAll<HTMLElement>(TABBABLE)].filter((node) => node.checkVisibility() && node.ariaHidden !== "true" && node.getAttribute("tabindex") !== "-1")
-    const tail = tabbables.length === 1 ? texts.singleControl : tabbables.length > 1 ? texts.multipleControls : !parts.length ? texts.empty : ""
-    if (tail) { if (parts.length) parts.push("."); parts.push(tail) }
-  }
-  return parts.join(" ").trim()
+/** Keep the existing List defaults for consumers composing their own items. */
+function getCustomAnnouncement(element: Node | null, texts: ListTexts = defaultListTexts, options: { lessDetails?: boolean; rootInfo?: CustomAccessibilityInfo } = {}, root = true) {
+  return describeCustomContent(element, texts, options, root)
 }
 
 const PAGE_SIZE = 10
@@ -924,8 +897,8 @@ function SelectionElement({
         <Button
           variant="transparent"
           size="icon"
+          // The icon-only UI5 action uses the tooltip as its accessible name.
           title={core.deleteText}
-          aria-label={core.deleteText}
           disabled={disabled}
           onClick={(e) => {
             e.stopPropagation()
