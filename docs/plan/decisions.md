@@ -3,6 +3,21 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-01 — Split the remaining data parity work into P3b
+
+The owner approved [P3b](tasks/P3b-parity-list-tree-tables-uploads.md) after P3
+reached its size limit. P3 closes Timeline, ObjectNumber and ObjectIdentifier.
+P3b takes List, Tree, Table, DataTable and UploadCollection with their existing
+records and fingerprints. P3a remains the ObjectStatus follow-up.
+
+## 2026-12-01 — Track ObjectStatus localization separately from P3
+
+The owner selected [P3a](tasks/P3a-object-status-localization.md) after the paired
+ObjectStatus probe exposed different German translations for the same OpenUI5 and
+Web Components key. Resolve the shared generator behavior in P3a so the
+ObjectStatus counterpart gets its own source text and existing Web Components
+keep their translations. P3 and P3a share the current P3 audit ownership.
+
 ## 2026-12-01 — Advance serial cards from one project chat
 
 The owner approved using one project chat to advance serial work and see progress. During P2a2, the run ended at the
