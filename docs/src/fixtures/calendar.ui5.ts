@@ -12,7 +12,7 @@ import set, { SPECIAL, CUSTOM_LEGEND } from "./calendar"
 
 const modes = { single: "Single", multiple: "Multiple", range: "Range" }
 
-export default defineUi5(set, ({ dates = [], mode = "single", min, max, hideWeekNumbers, picker, special, legendOnly }) => {
+export default defineUi5(set, ({ dates = [], mode = "single", min, max, hideWeekNumbers, calendarWeekNumbering, picker, special, legendOnly }) => {
   if (legendOnly) {
     const custom = legendOnly === "custom"
     return h("ui5-calendar-legend", {
@@ -46,6 +46,7 @@ export default defineUi5(set, ({ dates = [], mode = "single", min, max, hideWeek
       "min-date": min,
       "max-date": max,
       "hide-week-numbers": hideWeekNumbers,
+      "calendar-week-numbering": calendarWeekNumbering,
     },
     ...children
   )

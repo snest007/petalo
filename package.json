@@ -15,7 +15,7 @@
     "tokens": "node scripts/generate-tokens.mjs",
     "icons": "node scripts/generate-icons.mjs",
     "illustrations": "node scripts/generate-illustrations.mjs",
-    "generate": "pnpm tokens && pnpm icons && pnpm illustrations && pnpm css",
+    "generate": "pnpm tokens && pnpm icons && pnpm illustrations && node scripts/generate-week-data.mjs && pnpm css",
     "dev": "pnpm css && vite",
     "build": "pnpm css && vite build",
     "build:pages": "REGISTRY_URL=https://snest007.github.io/petalo/r BASE_PATH=/petalo/ pnpm registry:build && BASE_PATH=/petalo/ pnpm build && pnpm storybook:build && node -e \"require('node:fs').cpSync('storybook-static', 'dist/storybook', { recursive: true }); require('node:fs').writeFileSync('dist/.nojekyll', '')\"",

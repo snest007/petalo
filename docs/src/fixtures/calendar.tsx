@@ -3,7 +3,7 @@ import { FioriLocaleProvider } from "@/lib/fiori-locale"
 import de from "../../../registry/i18n/de.json"
 import zh from "../../../registry/i18n/zh-CN.json"
 import ar from "../../../registry/i18n/ar.json"
-import { Calendar, CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarLegend, CalendarLegendItem, CalendarNavButton, CalendarRow, useCalendar, type CalendarComponents, type CalendarPartProps, type CalendarPicker, type CalendarSelectionDetail, type CalendarSelectionMode, type SpecialDate } from "@/components/ui/calendar"
+import { Calendar, CalendarCell, CalendarGrid, CalendarHeaderButton, CalendarLegend, CalendarLegendItem, CalendarNavButton, CalendarRow, useCalendar, type CalendarComponents, type CalendarPartProps, type CalendarPicker, type CalendarSelectionDetail, type CalendarSelectionMode, type CalendarWeekNumbering, type SpecialDate } from "@/components/ui/calendar"
 
 import { defineFixtures, readPageOptions } from "../fixture-types"
 
@@ -15,6 +15,7 @@ export type CalendarFixture = {
   min?: string
   max?: string
   hideWeekNumbers?: boolean
+  calendarWeekNumbering?: CalendarWeekNumbering
   picker?: CalendarPicker
   announcementText?: string
   special?: boolean
@@ -185,7 +186,23 @@ function CalendarPolicyProbe({ mode, locale }: { mode: string; locale?: string }
   </section>
 }
 
-const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["react"] = ({ locale, dates = [], mode = "single", min, max, hideWeekNumbers, picker, special, announcementText, legendOnly, neutralExtension }) => {
+const localeTexts: Record<string, typeof de | typeof zh | typeof ar> = { "de-DE": de, "zh-CN": zh, "ar-EG": ar }
+
+const calendarWeekFixtures = [
+  { id: "de-DE", locale: "de-DE" },
+  { id: "zh-CN", locale: "zh-CN" },
+  { id: "en-US", locale: "en-US" },
+  { id: "ar-EG", locale: "ar-EG" },
+  { id: "iso", locale: "en-US", calendarWeekNumbering: "ISO_8601" },
+  { id: "middle-eastern", locale: "de-DE", calendarWeekNumbering: "MiddleEastern" },
+] satisfies { id: string; locale: string; calendarWeekNumbering?: CalendarWeekNumbering }[]
+
+const weekCases = calendarWeekFixtures.flatMap(({ id, ...props }) => [
+  { id: `calendar-weeks-${id}`, props: { ...props, dates: ["2027-01-15"] } },
+  { id: `calendar-weeks-${id}-dec-2020`, props: { ...props, dates: ["2020-12-15"] } },
+])
+
+const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["react"] = ({ locale, dates = [], mode = "single", min, max, hideWeekNumbers, calendarWeekNumbering, picker, special, announcementText, legendOnly, neutralExtension }) => {
   const query = new URLSearchParams(location.search)
   const policyMode = neutralExtension && query.get("calendar-h6b")
   if (policyMode) return <CalendarPolicyProbe mode={policyMode} locale={readPageOptions().locale} />
@@ -207,6 +224,7 @@ const renderFixture: import("../fixture-types").FixtureSet<CalendarFixture>["rea
       minDate={min ? d(min) : undefined}
       maxDate={max ? d(max) : undefined}
       hideWeekNumbers={hideWeekNumbers}
+      calendarWeekNumbering={calendarWeekNumbering}
       initialPicker={picker}
       specialDates={special ? SPECIAL.map((s) => ({ date: d(s.value), type: s.type })) : undefined}
       legend={
@@ -373,6 +391,7 @@ export default defineFixtures<CalendarFixture>({
     }
   },
   cases: ([
+    ...weekCases,
     ...["de-DE", "zh-CN", "ar-EG"].map(locale => ({ id: `calendar-l10n-${locale}`, props: { locale, dates: ["2024-03-12"] } })),
     { id: "calendar-announcement-override", props: { dates: ["2024-03-12"], announcementText: "Delivery date selected" } },
     { id: "calendar-announcement-range-start", props: { mode: "range", dates: ["2024-03-12"] } },
@@ -388,7 +407,7 @@ export default defineFixtures<CalendarFixture>({
     { id: "calendar-special", props: { dates: ["2024-03-12"], special: true } },
     { id: "calendar-month-picker", props: { dates: ["2024-03-12"], picker: "month" } },
     { id: "calendar-year-picker", props: { dates: ["2024-03-12"], picker: "year" } },
-  ] satisfies import("../fixture-types").FixtureCase<CalendarFixture>[]).filter(fixture => !fixture.id.includes("-l10n-") || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
-  react: (props) => props.locale ? <FioriLocaleProvider locale={props.locale} texts={props.locale === "de-DE" ? de : props.locale === "zh-CN" ? zh : ar}>{renderFixture(props)}</FioriLocaleProvider> :
+  ] satisfies import("../fixture-types").FixtureCase<CalendarFixture>[]).filter(fixture => !/-(l10n|weeks)-/.test(fixture.id) || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
+  react: (props) => props.locale ? <FioriLocaleProvider locale={props.locale} texts={localeTexts[props.locale]}>{renderFixture(props)}</FioriLocaleProvider> :
     props.announcementText ? <FioriLocaleProvider texts={{ LIST_ITEM_SELECTED: "Provider selection" }}>{renderFixture(props)}</FioriLocaleProvider> : renderFixture(props),
 })
