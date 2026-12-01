@@ -292,7 +292,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E12 Slim AGENTS.md without losing a rule](tasks/done/E12-slim-agents-md.md) — S (text only; any time, not in parallel with another card that edits AGENTS.md)
 - [x] [E13 Diagnose Linux CI accessibility failures](tasks/done/E13-linux-ci-accessibility-reproduction.md) — S (after H14 publication), [findings](returns/done/E13.md)
 - [x] [E13b Resolve AnalyticalTable scan timeouts](tasks/done/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch), [verification](returns/done/E13b.md)
-- [ ] [E14 WCR fixture ownership and merge candidate preparation](tasks/E14-workflow-tooling.md) — S (after P2a2)
+- [x] [E14 WCR fixture ownership and merge candidate preparation](tasks/E14-workflow-tooling.md) — S (after P2a2)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 
