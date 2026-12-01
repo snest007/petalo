@@ -10,7 +10,7 @@ const items = (page: import("@playwright/test").Page) => page.locator("#upload-c
 test("upload-collection: region with a list; states, progress and buttons per state", async ({ page }) => {
   const uc = page.locator("#upload-collection-demo")
   await expect(uc).toHaveAttribute("role", "region")
-  await expect(uc).toHaveAttribute("aria-roledescription", "Upload collection")
+  await expect(uc).toHaveAttribute("aria-roledescription", "Upload Collection")
   await expect(uc.getByRole("list", { name: "Attachments" })).toBeVisible()
   await expect(items(page)).toHaveCount(4)
   // Complete: no progress, file name is a link.
@@ -69,4 +69,33 @@ test("upload-collection: drag overlay over the page, drop overlay over the colle
   await overlay.dispatchEvent("drop", { dataTransfer: dt })
   await expect(overlay).toHaveCount(0)
   await expect(items(page).last()).toContainText("new.txt")
+})
+
+for (const [locale, dir, names] of [
+  ["de-DE", "ltr", { delete: "Löschen", edit: "Bearbeiten", cancel: "Abbrechen" }],
+  ["zh-CN", "ltr", { delete: "删除", edit: "编辑", cancel: "取消" }],
+  ["ar-EG", "rtl", { delete: "حذف", edit: "تحرير", cancel: "إلغاء" }],
+] as const) test(`upload-collection: Delete and native rename Cancel are distinct in ${locale}`, async ({ page, browser }) => {
+  const reference = await browser.newPage()
+  const fixture = "upload-collection-complete"
+  const query = `?fixtures&only=${fixture}&locale=${locale}&dir=${dir}`
+  try {
+    await Promise.all([page.goto(`/index.html${query}`), reference.goto(`/ui5.html${query}`)])
+    await Promise.all([page, reference].map(current => current.waitForSelector("html[data-ready=true]")))
+    const [ours, native] = [page, reference].map(current => current.locator(`[data-fixture="${fixture}"]`))
+    await expect(native.getByRole("button", { name: names.delete, exact: true })).toBeVisible()
+    await expect(ours.getByRole("button", { name: names.delete, exact: true })).toBeVisible()
+    await expect(ours.getByRole("region")).toHaveAttribute("aria-roledescription", (await native.getByRole("region").getAttribute("aria-roledescription"))!)
+    // Show the optional Edit action on the reference and enter the native rename mode.
+    const nativeItem = native.locator("ui5-upload-collection-item")
+    await nativeItem.evaluate(item => item.setAttribute("type", "Detail"))
+    const edit = native.getByRole("button", { name: names.edit, exact: true })
+    await edit.click()
+    const cancel = native.getByRole("button", { name: names.cancel, exact: true })
+    await expect(cancel).toBeVisible()
+    await expect(native.getByRole("button", { name: names.delete, exact: true })).toHaveCount(0)
+    await cancel.click()
+    await expect(native.getByRole("button", { name: names.delete, exact: true })).toBeVisible()
+    await expect(ours.getByRole("button", { name: names.cancel, exact: true })).toHaveCount(0)
+  } finally { await reference.close() }
 })

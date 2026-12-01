@@ -40,11 +40,11 @@ test("Loading's E4 record does not hide a new invalid grid node or an unapproved
   expect(changed.unexpected.find((rule) => rule.id === "aria-required-children")?.nodes.map((node) => node.target)).toContainEqual([".fiori-table__grid"])
 })
 
-test("Listbox story selection marker rejects another control in the same option", async ({ page }, testInfo) => {
+test("Listbox story reports a consumer button nested inside an option", async ({ page }, testInfo) => {
   const context = { story: "data-list--listbox", theme: "sap_horizon" }
   await page.goto(`/iframe.html?id=${context.story}&viewMode=story&globals=theme:${context.theme}`)
   const option = page.locator('li[data-nav-key="apples"][role="option"]')
-  await expect(option.locator(':scope > [data-li-selection][role="checkbox"]')).toBeVisible()
+  await expect(option.locator(':scope > [data-li-selection][aria-hidden="true"]')).toBeVisible()
   await waitForStoryFinished(page)
   await option.evaluate((row) => {
     const other = document.createElement("button")
@@ -56,7 +56,7 @@ test("Listbox story selection marker rejects another control in the same option"
 
   const audit = await classifyViolations(page, await axeViolations(page, context.theme), context)
   await attachAudit(testInfo, "listbox-foreign-button", audit)
-  expect(audit.known.find((rule) => rule.id === "nested-interactive")?.nodes).toHaveLength(2)
+  expect(audit.known).toEqual([])
   expect(audit.unexpected.find((rule) => rule.id === "nested-interactive")?.nodes.map((node) => node.target)).toEqual([
     ['li[data-nav-key="apples"]'],
   ])

@@ -70,11 +70,10 @@ test("actual ordinary decorator gives List and Tree native headers/footers secti
       const context: AuditContext = {
         story: (await canvas.getAttribute("data-fiori-story"))!,
         theme,
-        fixture: kind === "listbox" ? "html-context-listbox" : undefined,
       }
       const { known, unexpected } = await classifyViolations(page, raw.violations, context)
       if (known.length) await attachKnown(testInfo, `${kind}-${theme}-axe`, { context, violations: known })
-      if (kind !== "listbox") expect(known).toEqual([])
+      expect(known).toEqual([])
       expect(unexpected).toEqual([])
       if (kind === "list-empty") {
         const empty = content.getByRole("listitem")
@@ -100,6 +99,15 @@ test("actual ordinary decorator gives List and Tree native headers/footers secti
         if (kind === "listbox") {
           await expect(content.getByRole("listbox", { name: "Products" })).toHaveAttribute("aria-multiselectable", "true")
           await expect(second).toHaveAttribute("aria-selected", "true")
+          const indicator = first.locator(':scope > [data-li-selection][aria-hidden="true"]')
+          await expect(indicator).toBeVisible()
+          await expect(indicator).not.toHaveAttribute("tabindex")
+          await expect(content.getByRole("checkbox")).toHaveCount(0)
+          await indicator.click()
+          await expect(first).toBeFocused()
+          await expect(first).toHaveAttribute("aria-selected", "true")
+          await page.keyboard.press("Space")
+          await expect(first).toHaveAttribute("aria-selected", "false")
         } else await expect(content.getByRole("list", { name: "Products" })).toBeVisible()
         await first.focus()
         await expect(first).toBeFocused()
@@ -110,12 +118,12 @@ test("actual ordinary decorator gives List and Tree native headers/footers secti
   }
 })
 
-test("List selection checkbox marker rejects a checkbox in option content", async ({ page }, testInfo) => {
+test("List still reports an interactive checkbox supplied inside an option", async ({ page }, testInfo) => {
   const fixture = await buildHtmlContextFixture(testInfo.workerIndex)
   const theme = "sap_horizon"
   await page.goto(`${fixture}?kind=listbox&theme=${theme}&density=compact&dir=rtl`)
   const option = page.locator('li[data-nav-key="apples"][role="option"]')
-  await expect(option.locator(':scope > [data-li-selection][role="checkbox"]')).toBeVisible()
+  await expect(option.locator(':scope > [data-li-selection][aria-hidden="true"]')).toBeVisible()
   await option.evaluate((row) => {
     const checkbox = document.createElement("input")
     checkbox.type = "checkbox"
@@ -124,10 +132,10 @@ test("List selection checkbox marker rejects a checkbox in option content", asyn
     row.querySelector(".fiori-li__content")!.append(checkbox)
   })
 
-  const context: AuditContext = { story: "data-list--listbox", theme, fixture: "html-context-listbox" }
+  const context: AuditContext = { story: "data-list--listbox", theme }
   const raw = await rawAudit(page, testInfo, "listbox-foreign-checkbox")
   const { known, unexpected } = await classifyViolations(page, raw.violations, context)
-  expect(known.find((rule) => rule.id === "nested-interactive")?.nodes).toHaveLength(2)
+  expect(known).toEqual([])
   expect(unexpected.find((rule) => rule.id === "nested-interactive")?.nodes.map((node) => node.target)).toEqual([
     ['li[data-nav-key="apples"]'],
   ])

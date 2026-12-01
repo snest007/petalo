@@ -17,8 +17,14 @@ import {
   type ListSeparators,
 } from "@/components/ui/list"
 import { calendar, email, employee, folder, history, product, settings, type FioriIconData } from "@/lib/fiori-icons"
+import { FioriLocaleProvider } from "@/lib/fiori-locale"
+import ar from "../../../registry/i18n/ar.json"
+import de from "../../../registry/i18n/de.json"
+import zh from "../../../registry/i18n/zh-CN.json"
 
-import { defineFixtures, type FixtureCase } from "../fixture-types"
+import { defineFixtures, readPageOptions, type FixtureCase } from "../fixture-types"
+
+const packs = { "de-DE": de, "zh-CN": zh, "ar-EG": ar }
 
 // Data-driven so list.ui5.ts renders exactly the same lists.
 export type ItemSpec = {
@@ -324,7 +330,10 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListTemplate.js places an empty after-focus marker after Load More. It forwards focus rather than exposing another item.",
+      "ui5FocusScaffolding": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/4"
+      ]
     },
     "list-a11y-name": {
       "ignore": [
@@ -354,7 +363,8 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. List.js:ariaLabelTxt resolves the external name into aria-label. Compare that effective name and keep Petalo’s valid labelledby relation.",
+      "listNameRef": { "role": "list", "name": "Produce" }
     },
     "list-a11y-role": {
       "ignore": [
@@ -454,7 +464,12 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0"
+      ]
     },
     "list-a11y-standard-name": {
       "ignore": [
@@ -561,7 +576,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/1/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/1"
+      ]
     },
     "list-custom-focused": {
       "ignore": [
@@ -575,9 +594,13 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0",
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0/children/0"
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0/children/0",
+        "/snapshot/0/children/0/name"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. CustomAnnouncement.js:applyCustomAnnouncement uses native ariaLabelledByElements. The snapshot omits the name, while the complete Chromium AX name and real DOM target checks retain the announcement.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1"
+      ]
     },
     "list-custom-multiple": {
       "ignore": [
@@ -600,7 +623,13 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/2/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/2",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/2"
+      ]
     },
     "list-custom-single-start": {
       "ignore": [
@@ -621,7 +650,13 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/2/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/2/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/2",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/2"
+      ]
     },
     "list-description": {
       "ignore": [
@@ -731,9 +766,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/1/children/0"
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/1/children/1/children/0",
+        "/ui5/snapshot/0/children/0/children/1/children",
+        "/ui5/snapshot/0/children/3/children/1/children"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemGroupTemplate.js uses aria-owns across shadow roots. The guarded snapshot relocation keeps the group and all items in their validated native AX order."
     },
     "list-groups-rtl": {
       "ignore": [
@@ -754,9 +791,10 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0",
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0"
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/0/children/1/children/0",
+        "/ui5/snapshot/0/children/0/children/1/children"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemGroupTemplate.js uses aria-owns across shadow roots. The guarded snapshot relocation keeps the group and all items in their validated native AX order."
     },
     "list-growing": {
       "ignore": [
@@ -778,7 +816,10 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListTemplate.js places an empty after-focus marker after Load More. It forwards focus rather than exposing another item.",
+      "ui5FocusScaffolding": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/3"
+      ]
     },
     "list-header-footer": {
       "ignore": [
@@ -874,7 +915,12 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/1"
+      ]
     },
     "list-mode-multiple": {
       "ignore": [
@@ -899,7 +945,12 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0"
+      ]
     },
     "list-mode-multiple-description": {
       "ignore": [
@@ -920,7 +971,11 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0"
+      ]
     },
     "list-mode-single": {
       "ignore": [
@@ -986,7 +1041,12 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/1",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/1"
+      ]
     },
     "list-mode-single-start": {
       "ignore": [
@@ -1008,7 +1068,12 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/0/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/1/children/0",
+        "/ui5/ax/0/children/0/children/0/children/0/children/2/children/2/children/0"
+      ]
     },
     "list-movable-active-moving-rich": {
       "ignore": [
@@ -1199,9 +1264,14 @@ export default defineFixtures<Props>({
         "/ui5/ax/0/children/0",
         "/ui5/ax/0/children/0/children/0",
         "/ui5/ax/0/children/0/children/0/children/0",
-        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/4/children/2"
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/4/children/2",
+        "/snapshot/0/children/2/children/1/name",
+        "/ax/1/children/2/children/2/name"
       ],
-      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+      "reason": "React/DOM difference in list: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. ListItemTemplate.js wraps selection and action controls in form-associated shadow hosts. Unwrap only the exact hosts carrying implicit invalid=false and, for radio and checkbox, duplicate focusability. Compare the inner controls and all their states. ListItemTemplate.js renders the icon-only Detail button without an accessible name. Petalo supplies Edit so the action remains labeled for assistive technology.",
+      "ui5FormHosts": [
+        "/ui5/ax/0/children/0/children/0/children/0/children/1/children/2/children/2"
+      ]
     },
     "list-a11y-item-option-selected-rtl": {
       "ignore": [
@@ -1238,6 +1308,7 @@ export default defineFixtures<Props>({
   },
   cases,
   react: ({ items, mode, headerText, footerText, noDataText, separators, growing, dropPlacement, focusFirst, channel, growingA11y, listbox, role, groupHeaderA11y, rtl }) => {
+    const { locale } = readPageOptions()
     let n = 0
     const targetId = `list-a11y-${channel}-target`
     const attributes = {
@@ -1246,7 +1317,7 @@ export default defineFixtures<Props>({
       "aria-description": channel === "description" ? "Fresh fruit" : undefined,
       "aria-describedby": channel === "description-ref" ? targetId : undefined,
     }
-    return (<FocusedListFixture focused={focusFirst} rtl={rtl}>
+    const content = (<FocusedListFixture focused={focusFirst} rtl={rtl}>
       {channel && <span hidden id={targetId}>{channel.startsWith("name") ? "Produce" : "Fresh fruit"}</span>}
       <StaticListDrop placement={dropPlacement}>
         <List
@@ -1275,5 +1346,6 @@ export default defineFixtures<Props>({
         </List>
       </StaticListDrop>
       </FocusedListFixture>)
+    return locale ? <FioriLocaleProvider locale={locale} texts={packs[locale as keyof typeof packs]}>{content}</FioriLocaleProvider> : content
   },
 })

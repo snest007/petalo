@@ -52,6 +52,8 @@ type FixtureA11yDiff = {
   dateTimePickerLists?: { ax: string; snapshot: string; name: string }[]
   /** Popup.js resolves custom header name references in the host before emitting aria-label. */
   messageBoxNameRef?: true
+  /** List.js resolves the external name reference into aria-label in its inner List or Tree host. */
+  listNameRef?: { role: "list" | "tree"; name: string }
   /** InputSuggestionsTemplate's phone Dialog allocates empty Popup announcement outlets. */
   inputPhoneAlerts?: true
   /** The DatePicker phone Dialog uses the assertive outlet for selection. */

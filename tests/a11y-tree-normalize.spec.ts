@@ -116,6 +116,44 @@ test("implicit invalid=false allowance cannot conceal an actual invalid state", 
   expect(() => diffTree({ properties: { invalid: "false" } }, { properties: { invalid: "true" } }, [path])).toThrow("requires invalid=false versus absence")
 })
 
+test("exact List form hosts retain the inner radio and checkbox channels", () => {
+  for (const role of ["radio", "checkbox"]) {
+    const current = { role, name: "Selection", properties: { focusable: true, checked: "false" }, children: [] }
+    const ours = { ax: [current] }
+    const wrapper = { role: "generic", name: "", properties: { invalid: "false", focusable: true }, children: [current] }
+    const base = { ax: [wrapper] }
+    const path = ["/ui5/ax/0"]
+    expect(diffTree(ours, applyAllowedWrappers(ours, base, [], path).ui5)).toEqual([])
+    const changedControl = { ...current, properties: { ...current.properties, checked: "true" } }
+    expect(diffTree(ours, applyAllowedWrappers(ours, { ax: [{ ...wrapper, children: [changedControl] }] }, [], path).ui5)).toEqual([
+      '/ax/0/properties/checked: ours "false"; UI5 "true"',
+    ])
+    for (const changed of [
+      { ...wrapper, properties: { ...wrapper.properties, checked: "true" } },
+      { ...wrapper, properties: { ...wrapper.properties, invalid: "true" } },
+      { ...wrapper, children: [{ ...current, properties: { ...current.properties, focusable: false } }] },
+    ]) expect(() => applyAllowedWrappers(ours, { ax: [changed] }, [], path)).toThrow(/state-free generic wrapper/)
+  }
+})
+
+test("exact Tree snapshot relocation keeps all nodes in the validated owned group", () => {
+  const child = { role: "treeitem", name: "Reports", states: ["[level=2]"], children: [] }
+  const group = { role: "group", states: [], children: [child] }
+  const parent = { role: "treeitem", name: "Documents", states: ["[expanded]", "[level=1]"], children: [] }
+  const axGroup = { role: "group", name: "", properties: {}, children: [{ ...child, properties: { level: 2 } }] }
+  const owner = { role: "treeitem", name: "Documents", properties: { owns: [{ role: "group", valid: true }] }, children: [axGroup] }
+  const capture = { snapshot: [parent, group], ax: [owner] }
+  const expected = { snapshot: [{ ...parent, children: [group] }], ax: [owner] }
+  const path = ["/ui5/snapshot/0/children"]
+  expect(applyAllowedWrappers(expected, capture, path).ui5).toEqual(expected)
+  expect(capture.snapshot).toEqual([parent, group])
+  const changed = structuredClone(capture)
+  changed.ax[0].properties.owns[0].valid = false
+  expect(() => applyAllowedWrappers(expected, changed, path)).toThrow(/valid group relationship/)
+  const foreign = { ...capture, snapshot: [parent, { ...group, children: [{ ...child, name: "Other" }] }] }
+  expect(() => applyAllowedWrappers(expected, foreign, path)).toThrow(/preserve the owned child roles, names and order/)
+})
+
 test("explicit shadow ownership relocation preserves complete nodes and actual AX differences", () => {
   const row = { role: "listitem", name: "Apples", states: ["[selected]"], children: [{ role: "button", name: "Edit", states: [], children: [] }] }
   const list = { role: "list", name: "Fruits", states: [] as string[], children: [row] }

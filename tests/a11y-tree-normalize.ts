@@ -137,12 +137,15 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
       continue
     }
     const disabled = props.disabled === true
-    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton"].includes(child.role)) : []
-    // Button, NumericInput and its inner Input are form-associated custom
-    // elements. CDP repeats the native control's disabled state on an otherwise
-    // inert shadow host and adds implicit invalid=false. Keep the control itself.
+    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton", "checkbox", "radio"].includes(child.role)) : []
+    // A form-associated host repeats its native control's disabled state and
+    // carries implicit invalid=false. ListItemTemplate.js also sets tabindex=-1
+    // on the selection host, which duplicates its inner control's focusability.
+    const selectionHost = ownedControl.length === 1 && ["checkbox", "radio"].includes(ownedControl[0].role)
+    const repeatedFocus = selectionHost && props.focusable === true && ownedControl[0].properties.focusable === true
     const formState = form
-      && props.invalid === "false" && Object.keys(props).length === (disabled ? 2 : 1)
+      && props.invalid === "false" && Object.keys(props).length === 1 + Number(disabled) + Number(repeatedFocus)
+      && (!selectionHost || (node.children.length === 1 && repeatedFocus))
       && ownedControl.length === 1 && (ownedControl[0].properties.disabled === true) === disabled
     if (!Array.isArray(parent) || !node || node.role !== "generic" || node.name !== "" || node.description !== undefined
       || node.value !== undefined || !(form ? formState : Object.keys(props).length === 0) || !Array.isArray(node.children)) {
@@ -157,6 +160,10 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
     const capture = values[parts[0]]
     let target = values as any
     for (const part of parts.slice(0, -1)) target = target?.[part]
+    if (parts[0] === "ui5" && target?.role === "treeitem") {
+      relocateTreeItemSnapshot(capture, target, "/" + parts.join("/"))
+      continue
+    }
     if (!target || target.role !== "list" || !target.name || target.children.length) throw new Error(`Owned snapshot relocation requires an empty named list: /${parts.join("/")}`)
     const findAX = (nodes: any[]): any[] => nodes.flatMap((node) => [...(node.role === target.role && node.name === target.name ? [node] : []), ...findAX(node.children)])
     const candidates = findAX(capture.ax)
@@ -180,6 +187,43 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
     target.children.push(...siblings.splice(index + 1, moved.length))
   }
   return { ours: values.ours, ui5: values.ui5, leaves: paths.filter((path) => !/^\/(ours|ui5)\/(ax|snapshot)\//.test(path)) }
+}
+
+function relocateTreeItemSnapshot(capture: any, target: any, path: string) {
+  const owners = (nodes: any[]): any[] => nodes.flatMap(node => [
+    ...(node.role === "treeitem" && node.name === target.name ? [node] : []), ...owners(node.children),
+  ])
+  const candidates = owners(capture.ax)
+  const owner = candidates[0]
+  const groups = owner?.children.filter((node: any) => node.role === "group") ?? []
+  if (!target.name || candidates.length !== 1 || groups.length !== 1 || owner.properties.owns?.length !== 1
+    || owner.properties.owns[0].role !== "group" || owner.properties.owns[0].valid !== true) {
+    throw new Error(`Tree snapshot relocation requires one live AX owner and a valid group relationship: ${path}`)
+  }
+  const snapshotParents = (nodes: any[]): { siblings: any[]; index: number }[] => nodes.flatMap((node, index) => [
+    ...(node === target ? [{ siblings: nodes, index }] : []), ...snapshotParents(node.children),
+  ])
+  const [location] = snapshotParents(capture.snapshot)
+  const group = location?.siblings[location.index + 1]
+  const expected = groups[0].children
+  if (group?.role !== "group" || target.children.some((node: any) => node.role === "group")
+    || group.children.length !== expected.length || group.children.some((node: any, index: number) =>
+      node.role !== "treeitem" || node.role !== expected[index].role || node.name !== expected[index].name)) {
+    throw new Error(`Tree snapshot relocation must preserve the owned child roles, names and order: ${path}`)
+  }
+  // TreeItemBaseTemplate.js renders the owned group beside its shadow treeitem.
+  // Chromium AX resolves aria-owns, while ariaSnapshot leaves it as a sibling.
+  if (!target.children.length) {
+    const ownText = owner.children.filter((node: any) => node.role === "StaticText").map((node: any) => node.name).join(" ")
+    const text = target.text ?? (ownText === target.name ? ownText : undefined)
+    // A leaf snapshot uses its inline text field or omits a duplicate name.
+    // Restore only existing snapshot text or that exact native AX duplicate.
+    if (text) {
+      target.children.push({ role: "text", states: [], text, children: [] })
+      delete target.text
+    }
+  }
+  target.children.push(...location.siblings.splice(location.index + 1, 1))
 }
 
 export function diffTree(ours: unknown, reference: unknown, ignore: string[] = [], path = ""): string[] {
@@ -300,7 +344,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -420,6 +464,18 @@ export function reconcileMessageBoxNameRef(ours: any, ui5: any) {
     throw new Error("WCR MessageBox must resolve its exact title and message reference texts")
   }
   native.properties.labelledby = refs
+}
+
+/** List.js:ariaLabelTxt reads the external target and emits an aria-label via
+ * ListTemplate.js. Keep React's exact valid IDREF and compare the common name. */
+export function reconcileListNameRef(ours: any, ui5: any, { role, name }: NonNullable<Allowed["listNameRef"]>) {
+  const actual = ours.ax[1], native = ui5.ax[1]
+  expect(actual).toMatchObject({ role, name, properties: { labelledby: [{ text: name, valid: true }] } })
+  expect(native).toMatchObject({ role, name })
+  expect(actual.properties.labelledby).toEqual([{ text: name, valid: true }])
+  expect(native.properties.labelledby).toBeUndefined()
+  for (const capture of [ours, ui5]) expect(capture.snapshot[0]).toMatchObject({ role, name })
+  native.properties.labelledby = actual.properties.labelledby
 }
 
 /** Popup.js allocates two empty global announcement outlets on phone. Input uses
@@ -782,6 +838,10 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")
       reconcileMessageBoxNameRef(adjusted.ours, native)
+    }
+    if (allowed?.listNameRef) {
+      if (!/^(list-a11y-name-ref|tree-a11y-name-ref(?:-rtl)?)$/.test(id)) throw new Error("Name reference allowance is specific to the paired List and Tree name-reference fixtures")
+      reconcileListNameRef(adjusted.ours, native, allowed.listNameRef)
     }
     if (allowed?.inputSuggestionBanner) {
       if (id !== "input-suggestions-state") throw new Error("Validation header allowance is specific to input-suggestions-state")

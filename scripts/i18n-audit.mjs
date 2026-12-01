@@ -130,6 +130,12 @@ const nativeKeys = name => {
   // NavigationMenu's direct inherited text owners are listed above. Their
   // unrelated popup, selection and end-content implementations have separate inventories.
   const keys = sources.flatMap(file => scan(file, seen, name !== 'navigation-menu'))
+  if (name === 'upload-collection') {
+    // UploadCollectionItemTemplate consumes the inherited ListItem.deleteText.
+    const listItem = 'node_modules/@ui5/webcomponents/dist/ListItem.js'
+    scan(listItem, seen, false)
+    keys.push('DELETE')
+  }
   if (name === 'navigation-menu') {
     // MenuItemTemplate uses the Back icon's localized accessible name in the phone dialog.
     keys.push(...scan('node_modules/@ui5/webcomponents-icons/dist/v4/nav-back.js', seen, false))
@@ -193,6 +199,7 @@ for (const name of shipped) {
   const file = `registry/ui/${name}.tsx`, source = readFileSync(file, 'utf8')
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const rows = {}
+  const contextualRows = new Set()
   const usedMappings = new Set()
   const translatedOutputs = new Map()
   // A returned text hook (Input.useValueStateTexts) still owns a map when its caller consumes the translated output.
@@ -227,7 +234,10 @@ for (const name of shipped) {
       // Conditional singular/plural keys still pass to the actual provider translator.
       function keyArgument(argument) {
         if (!argument) return
-        if (ts.isStringLiteral(argument) && argument.text in defaults) rows[argument.text] = `${name}: owning t() text expression`
+        if (ts.isStringLiteral(argument) && argument.text in defaults) {
+          rows[argument.text] = `${name}: owning t() text expression`
+          contextualRows.delete(argument.text)
+        }
         else if (ts.isConditionalExpression(argument)) { keyArgument(argument.whenTrue); keyArgument(argument.whenFalse) }
         else if (ts.isParenthesizedExpression(argument)) keyArgument(argument.expression)
       }
@@ -245,9 +255,13 @@ for (const name of shipped) {
           if (keyNode && ts.isStringLiteral(keyNode)) {
             // Registering an unused map is not a text owner. Require use of the translated output.
             const output = translatedOutputs.get(node.name.getText(sf))
+            // List hands this resolved table to its owned item controls through ListCoreContext.
             const usedOutput = !output || source.includes(`${output}.${p[0]}`) || source.includes(`${output}[`)
+            const listItemContext = name === 'list' && source.includes(`core.texts = ${output}`)
+              && !new RegExp(`\\b${output}\\.${p[0]}\\b`).test(source)
             if (aliased && !Object.hasOwn(objectStatusOpenUi5Keys, keyNode.text)) throw new Error(`No pinned OpenUI5 pack source for ObjectStatus ${keyNode.text}`)
-            if (usedOutput) rows[keyNode.text] = `${name}: texts/labels.${p.join('.')}${aliased ? ` (openui5:${keyNode.text})` : ''}`
+            if (usedOutput || listItemContext) rows[keyNode.text] = `${name}: texts/labels.${p.join('.')}${aliased ? ` (openui5:${keyNode.text})` : ''}`
+            if (listItemContext) contextualRows.add(keyNode.text)
           } else object(value, p)
         }
       }
@@ -256,7 +270,7 @@ for (const name of shipped) {
     ts.forEachChild(node, visit)
   }
   visit(sf)
-  resolutions[name] = { source, rows, imports: [...source.matchAll(/from "@\/components\/ui\/([^"/]+)"/g)].map(m => m[1]) }
+  resolutions[name] = { source, rows, contextualRows, imports: [...source.matchAll(/from "@\/components\/ui\/([^"/]+)"/g)].map(m => m[1]) }
 }
 function resolveKey(name, key, seen = new Set()) {
   if (seen.has(name)) return undefined
@@ -266,6 +280,9 @@ function resolveKey(name, key, seen = new Set()) {
   if (seen.size > 1 && name === 'button' && /^BUTTON_BADGE_(?:ONE_ITEM|MANY_ITEMS)$/.test(key)) return undefined
   const owner = resolutions[name]
   if (!owner) return undefined
+  // An import of List is insufficient to establish that a consumer reaches
+  // the item-context selection controls or custom-content announcements.
+  if (seen.size > 1 && owner.contextualRows.has(key)) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
   // Other pickers import DatePicker's state and date utilities without rendering its field.
@@ -545,6 +562,8 @@ unrendered('dynamic-date-range', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER
   'DynamicDateRangePopoverTemplate and the built-in editors never make their popovers resizable.')
 unrendered('dynamic-date-range', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC', 'VALUE_STATE_TYPE_SUCCESS'],
   'DynamicDateRangeInputTemplate and the built-in editors provide no value state link or positive value state.')
+unrendered('upload-collection', ['UPLOADCOLLECTIONITEM_EDIT_BUTTON_TEXT', 'UPLOADCOLLECTIONITEM_RENAMEBUTTON_TEXT', 'UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT'],
+  'UploadCollectionItemTemplate.js uses UploadCollectionItem.showEditButton when the inherited type is Detail, then renders Rename/Cancel while editing. Petalo does not expose type=Detail or inline renaming.')
 
 for (const component of shipped) if (!ownerByComponent[component] && !wcrComponents[component]) throw new Error(`Missing owning card for ${component}`)
 const audit = shipped.filter(component => !wcrComponents[component]).map(component => ({ component, owner: ownerByComponent[component], rows: [...new Set([...nativeByComponent[component], ...Object.keys(resolutions[component].rows).filter(key => key in defaults)])].sort().map(key => {

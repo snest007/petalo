@@ -2,9 +2,11 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs'
 import { audit, defaults, objectStatusOpenUi5Keys, properties } from './i18n-audit.mjs'
 const sourceSpecificKeys = Object.entries(objectStatusOpenUi5Keys)
-const keys = [...new Set(audit.flatMap(group => group.rows
+// Preserve the published key used by older installed UploadCollection items.
+const retainedKeys = ['UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT']
+const keys = [...new Set([...retainedKeys, ...audit.flatMap(group => group.rows
   .filter(row => row.source === 'wcr' || row.status === 'ok' || row.status === 'fixed in E5')
-  .flatMap(row => row.packAlias ? [row.key, row.packAlias] : [row.key])))].sort()
+  .flatMap(row => row.packAlias ? [row.key, row.packAlias] : [row.key]))])].sort()
 const source = 'node_modules/@ui5/webcomponents/dist/generated/assets/i18n'
 const wcrSource = 'node_modules/@ui5/webcomponents-react/dist/assets/i18n'
 const languageMap = { iw: 'he', sh: 'sr-Latn', cnr: 'sr-ME', no: 'nb', zh_CN: 'zh-CN', zh_TW: 'zh-TW', pt: 'pt-BR' }

@@ -49,7 +49,7 @@ type UploadCollectionProps = React.ComponentProps<"div"> & {
   hideDragOverlay?: boolean
   dragText?: string
   dropText?: string
-  /** aria-roledescription of the region (default "Upload collection"). */
+  /** aria-roledescription of the region (default "Upload Collection"). */
   roleDescription?: string
   /** Accessible name of the list. */
   "aria-label"?: string
@@ -74,7 +74,7 @@ function UploadCollection({
   const noDataDescription = noDataDescriptionProp ?? t("UPLOADCOLLECTION_NO_DATA_DESCRIPTION", "Drop files to upload them or use the \"Upload\" button") // UI5 UPLOADCOLLECTION_NO_DATA_DESCRIPTION
   const dragText = dragTextProp ?? t("UPLOADCOLLECTION_DRAG_FILE_INDICATOR", "Drag files here") // UI5 UPLOADCOLLECTION_DRAG_FILE_INDICATOR
   const dropText = dropTextProp ?? t("UPLOADCOLLECTION_DROP_FILE_INDICATOR", "Drop files to upload") // UI5 UPLOADCOLLECTION_DROP_FILE_INDICATOR; retain existing no-provider English
-  const roleDescription = roleDescriptionProp ?? t("UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION", "Upload collection") // UI5 UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION
+  const roleDescription = roleDescriptionProp ?? t("UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION", "Upload Collection") // UI5 UPLOADCOLLECTION_ARIA_ROLE_DESCRIPTION
 
   const [mode, setMode] = React.useState<DndMode>("none")
   const listRef = React.useRef<HTMLUListElement>(null)
@@ -243,7 +243,8 @@ function UploadCollectionItem({
   ...props
 }: UploadCollectionItemProps) {
   const { t } = useFioriLocale()
-  const deleteText = deleteTextProp ?? t("UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT", "Delete") // UI5 UPLOADCOLLECTIONITEM_CANCELBUTTON_TEXT
+  // UploadCollectionItemTemplate.js reads the inherited ListItem.deleteText for Delete.
+  const deleteText = deleteTextProp ?? t("DELETE", "Delete") // UI5 DELETE
   const retryText = retryTextProp ?? t("UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT", "Retry") // UI5 UPLOADCOLLECTIONITEM_RETRY_BUTTON_TEXT
   const terminateText = terminateTextProp ?? t("UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT", "Terminate") // UI5 UPLOADCOLLECTIONITEM_TERMINATE_BUTTON_TEXT
 

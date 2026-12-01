@@ -1,8 +1,14 @@
 import { document as documentIcon } from "@/lib/fiori-icons"
+import { FioriLocaleProvider } from "@/lib/fiori-locale"
+import ar from "../../../registry/i18n/ar.json"
+import de from "../../../registry/i18n/de.json"
+import zh from "../../../registry/i18n/zh-CN.json"
 import { Icon } from "@/components/ui/icon"
 import { UploadCollection, UploadCollectionItem, type UploadState } from "@/components/ui/upload-collection"
 
-import { defineFixtures } from "../fixture-types"
+import { defineFixtures, readPageOptions } from "../fixture-types"
+
+const localePacks = { "de-DE": de, "zh-CN": zh, "ar-EG": ar }
 
 type Props = { state?: UploadState; progress?: number; clickable?: boolean; empty?: boolean; description?: string }
 
@@ -16,19 +22,23 @@ export default defineFixtures<Props>({
     { id: "upload-collection-link", props: { state: "complete", clickable: true } },
     { id: "upload-collection-empty", props: { empty: true } },
   ],
-  react: ({ state, progress, clickable, empty, description }) => (
-    <UploadCollection style={{ width: "40rem" }} aria-label="Attachments">
-      {!empty && (
-        <UploadCollectionItem
-          fileName="LaptopHT-1000.jpg"
-          fileNameClickable={clickable}
-          uploadState={state}
-          progress={progress}
-          thumbnail={<Icon icon={documentIcon} />}
-        >
-          {description}
-        </UploadCollectionItem>
-      )}
-    </UploadCollection>
-  ),
+  react: ({ state, progress, clickable, empty, description }) => {
+    const locale = readPageOptions().locale as keyof typeof localePacks | null
+    const collection = (
+      <UploadCollection style={{ width: "40rem" }} aria-label="Attachments">
+        {!empty && (
+          <UploadCollectionItem
+            fileName="LaptopHT-1000.jpg"
+            fileNameClickable={clickable}
+            uploadState={state}
+            progress={progress}
+            thumbnail={<Icon icon={documentIcon} />}
+          >
+            {description}
+          </UploadCollectionItem>
+        )}
+      </UploadCollection>
+    )
+    return locale ? <FioriLocaleProvider locale={locale} texts={localePacks[locale]}>{collection}</FioriLocaleProvider> : collection
+  },
 })
