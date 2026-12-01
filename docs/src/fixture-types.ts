@@ -78,6 +78,8 @@ type FixtureA11yDiff = {
   numericInputMessage?: { state: string; message: string }
   /** TableSelectionMulti's native header tooltip and form-host default validity. */
   tableSelectionHosts?: true
+  /** The single-select header adds clipped text for axe at the native Selection label. */
+  tableSingleHeaderText?: true
   /** S0's TableTemplate.js loading-grid defect only. Move the complete native
    * overlay after its grid; preserve and compare every channel and descendant.
    * Paths are exact after strictly inert wrappers are removed.

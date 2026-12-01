@@ -298,15 +298,17 @@ export default defineFixtures<TableFixtureProps>({
       "ignore": [
         "/ours/ax/0",
         "/ours/ax/0/children/0",
+        "/ours/ax/0/children/0/children/1/children/0/children/0/children/0",
         "/ui5/ax/0"
       ],
-      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order.",
+      "reason": "React/DOM difference in table: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order. The native single-selector header already names itself Selection. Keep the equal visible-accessibility text required by axe in React and compare the exact name and selected state.",
       "ui5FormHosts": [
         "/ui5/ax/0/children/1/children/1/children/0/children/0",
         "/ui5/ax/0/children/1/children/2/children/0/children/0",
         "/ui5/ax/0/children/1/children/3/children/0/children/0",
         "/ui5/ax/0/children/1/children/4/children/0/children/0"
-      ]
+      ],
+      "tableSingleHeaderText": true
     },
     "table-sorted": {
       "ignore": [

@@ -365,7 +365,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -485,6 +485,19 @@ export function reconcileMessageBoxNameRef(ours: any, ui5: any) {
     throw new Error("WCR MessageBox must resolve its exact title and message reference texts")
   }
   native.properties.labelledby = refs
+}
+
+/** TableHeaderRowTemplate labels the single-selector column without a text
+ * node. Keep the exact repeated text that axe requires in React. */
+function reconcileTableSingleHeaderText(ours: any, ui5: any) {
+  const reactHeader = ours.ax[1]?.children[0]?.children[0], nativeHeader = ui5.ax[1]?.children[0]?.children[0]
+  for (const header of [reactHeader, nativeHeader]) {
+    expect(header).toMatchObject({ role: "columnheader", name: "Selection", properties: { selected: false } })
+  }
+  const text = { role: "StaticText", name: "Selection", properties: {}, children: [] }
+  expect(reactHeader.children).toEqual([text])
+  expect(nativeHeader.children).toEqual([])
+  nativeHeader.children.push(text)
 }
 
 /** TableSelectionMulti puts the select-all tooltip on the native shadow host,
@@ -937,6 +950,10 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.messageBoxNameRef) {
       if (id !== "message-box-confirm") throw new Error("Name reference allowance is specific to message-box-confirm")
       reconcileMessageBoxNameRef(adjusted.ours, native)
+    }
+    if (allowed?.tableSingleHeaderText) {
+      if (id !== "table-single") throw new Error("Single-selector header text allowance is specific to table-single")
+      reconcileTableSingleHeaderText(adjusted.ours, native)
     }
     if (allowed?.tableSelectionHosts) {
       if (id !== "table-multi" && id !== "table-multi-all") throw new Error("Table selection host allowance is specific to the multi-select fixtures")
