@@ -1,6 +1,6 @@
 # P3a — ObjectStatus OpenUI5 localization parity
 
-The owner separated ObjectStatus from [P3](done/P3-parity-data.md) on 2026-12-01.
+The owner separated ObjectStatus from [P3](P3-parity-data.md) on 2026-12-01.
 Run after the P3 implementation return and with E4 and E5 merged. Use a separate
 worktree from current local main. Schedule P3a and other work on the P3 audit
 rows serially. ObjectStatus keeps its existing `P3` ownership in the audits.
