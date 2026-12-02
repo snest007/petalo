@@ -51,6 +51,16 @@ test.describe("paired Form acceptance", () => {
     await expect(page.getByRole("region", { name: "Updated vendor record" })).toBeVisible()
   })
 
+  test("form: explicitly named wrapper roles keep their ARIA channels", async ({ page }) => {
+    const cell = await openFormFixture(page, "react", "form-name-refs", "&form-explicit-roles")
+    const search = cell.getByRole("search", { name: "Supplier search" })
+    await expect(search).toHaveAccessibleDescription("Use the fields to find a supplier")
+    const group = search.getByRole("group", { name: "Warehouse" })
+    await expect(group).toHaveAccessibleDescription("Use the fields to find a supplier")
+    const region = search.getByRole("region", { name: "Supplier" })
+    await expect(region.locator("dl").first()).toHaveAccessibleName("Address")
+  })
+
   for (const [locale, direction, rootName, groupName] of [
     ["de-DE", "ltr", "Formular", "Gruppe"],
     ["zh-CN", "ltr", "表单", "组"],

@@ -192,10 +192,15 @@ export default defineFixtures<Props>({
       )
     }
     const { root, group, contact } = formNameOverrides
+    const explicitRoles = nameOverrides && new URLSearchParams(location.search).has("form-explicit-roles")
+    const descriptionId = "form-fx-role-description"
     const form = (
       <Form
         texts={customTexts ? formCustomTexts : undefined}
-        aria-labelledby={nameOverrides ? root.id : undefined}
+        role={explicitRoles ? "search" : undefined}
+        aria-label={explicitRoles ? "Supplier search" : undefined}
+        aria-labelledby={nameOverrides && !explicitRoles ? root.id : undefined}
+        aria-describedby={explicitRoles ? descriptionId : undefined}
         // 1rem: the font size the UI5 form inherits from its <body> (sets the line boxes around the texts).
         style={{ width, fontSize: "1rem" }}
         layout={layout}
@@ -209,7 +214,9 @@ export default defineFixtures<Props>({
               <FormGroup
                 key={g.group}
                 headerText={unnamedGroups ? undefined : g.group}
+                role={explicitRoles && index === 0 ? "group" : undefined}
                 aria-labelledby={nameOverrides && index === 0 ? group.id : undefined}
+                aria-describedby={explicitRoles && index === 0 ? descriptionId : undefined}
                 accessibleName={nameOverrides && index === 1 ? contact : undefined}
               >
                 {g.items.map((it) => item(it, `form-fx-${width}-${g.group}-${it[0]}`))}
@@ -219,7 +226,14 @@ export default defineFixtures<Props>({
       </Form>
     )
     if (nameOverrides) {
-      return <div><span hidden id={root.id}>{root.text}</span><span hidden id={group.id}>{group.text}</span>{form}</div>
+      return (
+        <div>
+          <span hidden id={root.id}>{root.text}</span>
+          <span hidden id={group.id}>{group.text}</span>
+          {explicitRoles && <span hidden id={descriptionId}>Use the fields to find a supplier</span>}
+          {form}
+        </div>
+      )
     }
     const locale = readPageOptions().locale as keyof typeof formLocalePacks | undefined
     return locale && formLocalePacks[locale] ? <FioriLocaleProvider locale={locale} texts={formLocalePacks[locale]}>{form}</FioriLocaleProvider> : form

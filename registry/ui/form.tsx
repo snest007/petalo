@@ -127,8 +127,15 @@ function Form({
   const hasHeader = !!header || !!headerText
   // Form.js effectiveAccessibleName[Ref]: an explicit reference or name wins
   // over the built-in title; a custom header supplies its own name.
-  const name = ariaLabel ?? accessibleName
-  const labelledBy = ariaLabelledBy || (!name && headerText && !header ? `${id}-header` : undefined)
+  // An explicit wrapper role also owns the caller's native ARIA attributes.
+  const wrapperSemantics = props.role !== undefined ? {
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-description": ariaDescription,
+    "aria-describedby": ariaDescribedBy,
+  } : undefined
+  const name = (wrapperSemantics ? undefined : ariaLabel) ?? accessibleName
+  const labelledBy = (!wrapperSemantics && ariaLabelledBy) || (!name && headerText && !header ? `${id}-header` : undefined)
   const ctx = React.useMemo(() => ({ mode: accessibleMode, itemSpacing }), [accessibleMode, itemSpacing])
 
   const vars: Record<string, string | number> = {}
@@ -159,6 +166,7 @@ function Form({
         className={cn("fiori-form", className)}
         style={{ ...vars, ...style } as React.CSSProperties}
         {...props}
+        {...wrapperSemantics}
         // UI5 Form.js/setFastNavGroup: FormGroups own navigation; only an ungrouped Form marks its root.
         data-sap-ui-fastnavgroup={hasGroups ? undefined : "true"}
       >
@@ -167,8 +175,8 @@ function Form({
           role={hasGroups ? "region" : "form"}
           aria-label={name ?? (!hasHeader && !labelledBy ? resolvedTexts.formName : undefined)}
           aria-labelledby={labelledBy}
-          aria-description={ariaDescription}
-          aria-describedby={ariaDescribedBy}
+          aria-description={wrapperSemantics ? undefined : ariaDescription}
+          aria-describedby={wrapperSemantics ? undefined : ariaDescribedBy}
         >
           {hasHeader && (
             <div className="fiori-form__header">
@@ -190,24 +198,31 @@ function Form({
                   ...groupProps
                 } = g.props
                 const headerId = `${id}-group-${index}`
-                const name = groupAriaLabel ?? groupName
-                const labelledBy = groupAriaLabelledBy || (!name && groupHeader ? headerId : undefined)
+                const edit = accessibleMode === "edit"
+                const wrapperOwnsAria = !edit && groupProps.role !== undefined
+                const name = (wrapperOwnsAria ? undefined : groupAriaLabel) ?? groupName
+                const labelledBy = (!wrapperOwnsAria && groupAriaLabelledBy) || (!name && groupHeader ? headerId : undefined)
                 // FormTemplate.js groupedItemsLayout names the group in Edit
                 // mode and its definition list in Display mode.
                 const groupSemantics = {
                   "aria-label": name ?? (!labelledBy ? resolvedTexts.groupName(index + 1) : undefined),
                   "aria-labelledby": labelledBy,
+                  "aria-description": wrapperOwnsAria ? undefined : groupDescription,
+                  "aria-describedby": wrapperOwnsAria ? undefined : groupDescribedBy,
+                }
+                const wrapperSemantics = wrapperOwnsAria ? {
+                  "aria-label": groupAriaLabel,
+                  "aria-labelledby": groupAriaLabelledBy,
                   "aria-description": groupDescription,
                   "aria-describedby": groupDescribedBy,
-                }
-                const edit = accessibleMode === "edit"
+                } : undefined
                 return (
                   <div key={g.key ?? index} className="fiori-form__column" style={spanVars(spanOf(g))}>
                     <div
                       data-slot="form-group" data-sap-ui-fastnavgroup="true"
                       className={cn("fiori-form__group", groupClass)}
                       role={edit ? "form" : undefined}
-                      {...(edit ? groupSemantics : undefined)}
+                      {...(edit ? groupSemantics : wrapperSemantics)}
                       {...groupProps}
                     >
                       {groupHeader && (
