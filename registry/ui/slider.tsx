@@ -332,7 +332,7 @@ function Slider({
   ...props
 }: SliderProps) {
   const { locale, localized } = useFioriLocale(localeProp)
-  const resolvedTexts = useFioriTexts(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
+  const resolvedTexts = useFioriTexts<Required<SliderTexts>>(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
   const tooltipInputLabel = tooltipInputLabelProp ?? resolvedTexts.tooltipInputLabel
   const tooltipInputDescription = tooltipInputDescriptionProp ?? resolvedTexts.tooltipInputDescription
   const handleDescription = handleDescriptionProp ?? resolvedTexts.handleDescription
@@ -484,7 +484,7 @@ function RangeSlider({
   ...props
 }: RangeSliderProps) {
   const { locale, localized } = useFioriLocale(localeProp)
-  const resolvedTexts = useFioriTexts(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
+  const resolvedTexts = useFioriTexts<Required<SliderTexts>>(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
   const tooltipInputLabel = tooltipInputLabelProp ?? resolvedTexts.tooltipInputLabel
   const tooltipDescriptionId = React.useId()
   const tooltipInputDescription = tooltipInputDescriptionProp ?? resolvedTexts.tooltipInputDescription
