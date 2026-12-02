@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formulär",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupp {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Tillgängliga värden",
+  "FORM_SELECTABLE_REQUIRED": "Välj ett element i listan.",
   "FORM_TEXTFIELD_REQUIRED": "Fyll i det här fältet.",
   "GROUP_HEADER_TEXT": "Grupphuvud",
   "ICON_ARIA_TYPE_IMAGE": "Bild",

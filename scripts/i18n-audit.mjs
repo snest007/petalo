@@ -581,6 +581,25 @@ unrendered('dynamic-date-range', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER
   'DynamicDateRangePopoverTemplate and the built-in editors never make their popovers resizable.')
 unrendered('dynamic-date-range', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC', 'VALUE_STATE_TYPE_SUCCESS'],
   'DynamicDateRangeInputTemplate and the built-in editors provide no value state link or positive value state.')
+unrendered('select', ['ACC_STATE_DISABLED', 'ACC_STATE_EMPTY', 'ACC_STATE_MULTIPLE_CONTROLS', 'ACC_STATE_READONLY',
+  'ACC_STATE_REQUIRED', 'ACC_STATE_SINGLE_CONTROL', 'LISTITEMCUSTOM_TYPE_TEXT', 'BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION',
+  'CHECKBOX_ARIA_TYPE', 'CHECKBOX_CHECKED', 'CHECKBOX_NOT_CHECKED', 'ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'OptionTemplate uses ListItemBaseTemplate with the option role, text slots and decorative icons. SelectPopoverTemplate uses a plain transparent Cancel Button and never invokes ListItemCustom/CustomAnnouncement.')
+unrendered('select', ['ARIA_LABEL_LIST_DELETABLE', 'ARIA_LABEL_LIST_ITEM_CHECKBOX', 'ARIA_LABEL_LIST_ITEM_RADIO_BUTTON',
+  'ARIA_LABEL_LIST_MULTISELECTABLE', 'ARIA_LABEL_LIST_SELECTABLE', 'DELETE', 'FORM_CHECKABLE_REQUIRED', 'FORM_SELECTABLE_REQUIRED2',
+  'LIST_ITEM_ACTIVE', 'LIST_ITEM_NOT_SELECTED', 'LIST_ITEM_SELECTED'],
+  'SelectPopoverTemplate uses a mode-free List of Options, so the List never renders selection, activation or delete controls. Select.js owns selected state and announces through LIST_ITEM_POSITION.')
+unrendered('select', ['BUSY_INDICATOR_TITLE', 'LOAD_MORE_TEXT'],
+  'SelectPopoverTemplate never sets busy or growing on its internal List.')
+unrendered('select', ['BUTTON_BADGE_MANY_ITEMS', 'BUTTON_BADGE_ONE_ITEM'],
+  'SelectPopoverTemplate renders only the transparent Cancel Button, without a badge.')
+unrendered('select', ['DIALOG_FULLSCREEN_MAXIMIZE', 'DIALOG_FULLSCREEN_RESTORE', 'POPOVER_ARIA_DESCRIBEDBY_RESIZABLE',
+  'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION', 'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'SelectPopoverTemplate does not enable resize or fullscreen on either popup.')
+unrendered('select', ['GROUP_HEADER_TEXT', 'LIST_ROLE_DESCRIPTION', 'LIST_ROLE_LISTBOX_GROUP_DESCRIPTION', 'LIST_ROLE_LIST_GROUP_DESCRIPTION'],
+  'SelectPopoverTemplate sets accessibleRole ListBox. Native Select.js counts only OptionGroup, while List.js only computes its own group descriptions for ListItemGroup. OptionGroupTemplate exposes LIST_ITEM_GROUP_HEADER.')
+unrendered('select', ['LABEL_COLON'],
+  'SelectTemplate renders the selected text or an external caller label slot. It does not render the showColon Label child.')
 for (const [component, reason] of [
   ['list', 'ListItemTemplate.js uses icon-only Detail and Delete buttons without a badge.'],
   ['tree', 'TreeItemBaseTemplate.js uses an icon-only toggle and ListItemTemplate.js selection actions without a badge.'],

@@ -27,7 +27,7 @@ const meta = {
   render: function CountrySelect(args: Args) {
     const [, updateArgs] = useArgs<Args>()
     const { readOnly, valueState, valueStateMessage, valueStateTypeText, texts, placeholder, dialogTitle, cancelText, dialogNamePrefix, ...props } = args
-    return <Select {...props} open={args.open ?? false} onValueChange={(value) => { args.onValueChange?.(value); updateArgs({ value }) }} onOpenChange={(open) => { args.onOpenChange?.(open); updateArgs({ open }) }}>
+    return <Select {...props} texts={texts} open={args.open ?? false} onValueChange={(value) => { args.onValueChange?.(value); updateArgs({ value }) }} onOpenChange={(open) => { args.onOpenChange?.(open); updateArgs({ open }) }}>
       <SelectTrigger aria-label="Country" readOnly={readOnly} disabled={props.disabled} valueState={valueState} valueStateMessage={valueStateMessage} valueStateTypeText={valueStateTypeText} texts={texts}><SelectValue placeholder={placeholder} /></SelectTrigger>
       <SelectContent aria-label="Country choices" dialogTitle={dialogTitle} cancelText={cancelText} dialogNamePrefix={dialogNamePrefix}><SelectGroup><SelectItem value="de">Germany</SelectItem><SelectItem value="fr">France</SelectItem><SelectItem value="cn">China</SelectItem><SelectItem value="us" disabled>United States (unavailable)</SelectItem></SelectGroup></SelectContent>
     </Select>
@@ -53,6 +53,11 @@ export const RTL: Story = { globals: { dir: "rtl" } }
 export const GroupedAnnouncementTexts: Story = { args: { texts: { roleDescription: "Country selector", optionsInGroups: (options, groups) => `Countries ${options}; regions ${groups}`, itemPosition: (position, count) => `Country ${position} among ${count}` } } }
 export const German: Story = { globals: { locale: "de" } }
 export const Arabic: Story = { globals: { locale: "ar", dir: "rtl" } }
+export const RequiredInForm: Story = {
+  args: { value: "", required: true, name: "country", texts: { valueMissing: "Choose a delivery country." } },
+  decorators: [(Story) => <form><Story /></form>],
+}
+export const LocalizedSuccess: Story = { globals: { locale: "de" }, args: { valueState: "positive" } }
 export const LabelledField: Story = { render: function CountryField() {
   const [country, setCountry] = React.useState("de")
   return <div className="grid max-w-md gap-2"><Label htmlFor="select-country" showColon>Country</Label><Select value={country} onValueChange={setCountry}><SelectTrigger id="select-country"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectItem value="de">Germany</SelectItem><SelectItem value="fr">France</SelectItem><SelectItem value="cn">China</SelectItem></SelectGroup></SelectContent></Select></div>

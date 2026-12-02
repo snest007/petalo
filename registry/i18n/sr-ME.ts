@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Obrazac",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupa {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Dostupne vrijednosti",
+  "FORM_SELECTABLE_REQUIRED": "Odaberite stavku s liste.",
   "FORM_TEXTFIELD_REQUIRED": "Popunite ovo polje.",
   "GROUP_HEADER_TEXT": "Zaglavlje grupe",
   "ICON_ARIA_TYPE_IMAGE": "Slika",

@@ -168,6 +168,21 @@ for (const [key, equivalent] of [
   ["LIST_ITEM_POSITION", "itemPosition"],
 ]) verifiedTexts[`select.${key}`] = { equivalent: `Select.texts.${equivalent}`, proof: "tests/select.spec.ts: Select group summary and selection announcements preserve UI5 text and politeness; Select lets callers override role, group and position texts", status: "fixed in E4" }
 for (const [key, equivalent, proof] of [
+  ["LIST_ITEM_GROUP_HEADER", "Select.texts.groupHeader sets the OptionGroup role description", "Select matches native success, group names and required validation"],
+  ["FORM_SELECTABLE_REQUIRED", "Select.texts.valueMissing localizes the owned form-control validation", "Select matches native success, group names and required validation"],
+  ["VALUE_STATE_SUCCESS", "Select.js:hasValueStateText excludes Positive from the default message. Explicit valueStateMessage still supplies caller text.", "Select matches native success, group names and required validation"],
+  ["VALUE_STATE_ERROR", "Select.texts.negative supplies the default message to the linked closed description and popup", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_WARNING", "Select.texts.critical supplies the default message to the linked closed description and popup", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_INFORMATION", "Select.texts.information supplies the default message to the linked closed description and popup", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_TYPE_ERROR", "Select.texts.negativeType prefixes the owned description, with valueStateTypeText override", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_TYPE_WARNING", "Select.texts.criticalType prefixes the owned description, with valueStateTypeText override", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_TYPE_INFORMATION", "Select.texts.informationType prefixes the owned description, with valueStateTypeText override", "Select localizes state types and text and retains external description references"],
+  ["VALUE_STATE_TYPE_SUCCESS", "Select.texts.positiveType prefixes the linked success description", "Select matches native success, group names and required validation"],
+  ["SELECT_LISTBOX_LABEL", "SelectContent.dialogTitle supplies the heading and unnamed listbox fallback", "select: phone names dialog and list separately and follows live label updates"],
+  ["SELECT_DIALOG_CANCEL_BUTTON", "SelectContent.cancelText names the close action", "Select phone localizes its dialog regions and controls"],
+  ["SELECT_POPOVER_ACCESSIBLE_NAME_PREFIX", "SelectContent.dialogNamePrefix prefixes the resolved field name", "Select phone localizes its dialog regions and controls"],
+]) verifiedTexts[`select.${key}`] = { status: "ok", equivalent, proof: `tests/select.spec.ts: ${proof}` }
+for (const [key, equivalent, proof] of [
   ["TREE_ITEM_ARIA_LABEL", "treeItem", "Tree row label references retain only owned content through expansion"],
   ["LIST_ITEM_ACTIVE", "active", "Tree [RTL] item name and popup channel retain the native active hint"],
   ["LIST_ITEM_SELECTED", "selected", "Tree text overrides keep selection descriptions and polite announcements connected"],
@@ -487,6 +502,21 @@ for (const [file, owner] of sourceFiles) {
       ? lines.findIndex(value => value.startsWith("const ") && value.includes(key))
       : directLine) + 1
     textRows.push({ owner, key, source: `${file}:${line}`, status: "gap", equivalent: "Exact overridable text and behavior assertion require verification", ...verifiedTexts[`${owner}.${key}`] })
+  }
+  if (file.endsWith("/Select.js")) {
+    const dialogFile = "node_modules/@ui5/webcomponents/dist/Dialog.js"
+    const dialogLines = read(dialogFile).split("\n")
+    for (const [key, field] of [
+      ["DIALOG_HEADER_ARIA_LABEL", "phoneHeaderRegion"],
+      ["DIALOG_CONTENT_ARIA_LABEL", "phoneContentRegion"],
+      ["DIALOG_FOOTER_ARIA_LABEL", "phoneFooterRegion"],
+    ]) {
+      const line = dialogLines.findIndex(value => value.includes(`getText(${key})`)) + 1
+      if (!line) throw new Error(`Select's phone region key ${key} is missing from Dialog.js`)
+      textRows.push({ owner, key, source: `${dialogFile}:${line}`, status: "ok",
+        equivalent: `Select.texts.${field} names the corresponding phone dialog region`,
+        proof: "tests/select.spec.ts: Select phone localizes its dialog regions and controls" })
+    }
   }
   if (file.endsWith("/DatePicker.js")) {
     const inputFile = "node_modules/@ui5/webcomponents/dist/Input.js"

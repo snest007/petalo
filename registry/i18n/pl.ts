@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formularz",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupa {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Dostępne wartości",
+  "FORM_SELECTABLE_REQUIRED": "Wybierz pozycję z listy.",
   "FORM_TEXTFIELD_REQUIRED": "Wypełnij to pole.",
   "GROUP_HEADER_TEXT": "Nagłówek grupy",
   "ICON_ARIA_TYPE_IMAGE": "Obraz",

@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "フォーム",
   "FORM_GROUP_ACCESSIBLE_NAME": "グループ {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "利用可能な値",
+  "FORM_SELECTABLE_REQUIRED": "一覧内のアイテムを選択してください。",
   "FORM_TEXTFIELD_REQUIRED": "このフィールドに入力してください。",
   "GROUP_HEADER_TEXT": "グループヘッダ",
   "ICON_ARIA_TYPE_IMAGE": "イメージ",

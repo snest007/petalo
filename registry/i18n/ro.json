@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "Formular",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grup {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Valori disponibile",
+  "FORM_SELECTABLE_REQUIRED": "Selectați o poziție în listă.",
   "FORM_TEXTFIELD_REQUIRED": "Completați acest câmp.",
   "GROUP_HEADER_TEXT": "Antet de grup",
   "ICON_ARIA_TYPE_IMAGE": "Imagine",

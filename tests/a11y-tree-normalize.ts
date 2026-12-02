@@ -108,7 +108,7 @@ export function normalizeAX(nodes: AXNode[], rootId: string): unknown[] {
 /** Explicit DOM-only allowances unwrap one inert generic node, preserving all children.
  * This is applied only to paths listed by a fixture's a11yDiff; it is not a global normalization.
  */
-export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[], ui5FormHosts: string[] = [], ui5FocusScaffolding: string[] = []) {
+export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[], ui5FormHosts: string[] = [], ui5FocusScaffolding: string[] = [], selectFormHost = false) {
   const values: Record<string, any> = { ours: structuredClone(ours), ui5: structuredClone(ui5) }
   const forms = new Set(ui5FormHosts)
   const focus = new Set(ui5FocusScaffolding)
@@ -137,7 +137,9 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
       continue
     }
     const disabled = props.disabled === true
-    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => ["button", "textbox", "spinbutton", "checkbox", "radio"].includes(child.role)) : []
+    const selectHost = selectFormHost && path === "/ui5/ax/0"
+    const controlRoles = selectHost ? ["combobox"] : ["button", "textbox", "spinbutton", "checkbox", "radio"]
+    const ownedControl = Array.isArray(node?.children) ? node.children.filter((child: { role: string }) => controlRoles.includes(child.role)) : []
     // A form-associated host repeats its native control's disabled state and
     // carries implicit invalid=false. ListItemTemplate.js also sets tabindex=-1
     // on the selection host, which duplicates its inner control's focusability.
@@ -365,7 +367,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -469,6 +471,116 @@ function reconcileNumericInputMessage(ours: any, ui5: any, { state, message }: N
   ui5.ax[0].properties.describedby[0].text = complete
   ui5.ax[1].name = complete
   ui5.snapshot[1].text = complete
+}
+
+function reconcileSelectField(ours: any, ui5: any, id: string) {
+  const [react] = ours.ax, [native] = ui5.ax
+  expect(react.role).toBe("combobox")
+  expect(native.role).toBe("combobox")
+  expect(native.properties.invalid).toBeUndefined()
+  const invalid = id === "select-negative"
+  expect(react.properties.invalid).toBe(invalid ? "true" : "false")
+  delete react.properties.invalid
+  if (invalid) {
+    expect(ours.snapshot[0]?.states).toEqual(["[invalid]"])
+    expect(ui5.snapshot[0]?.states).toEqual([])
+    expect(react.description).toBe("Value State Error Invalid entry")
+    ours.snapshot[0].states = []
+  }
+  if (id === "select-disabled") {
+    expect(react.properties.disabled).toBe(true)
+    expect(native.properties.disabled).toBe(true)
+    expect(react.properties.focusable).toBeUndefined()
+    expect(native.properties.focusable).toBe(true)
+    delete native.properties.focusable
+  }
+  if (/^select-a11y-name-ref(?:-rtl)?$/.test(id)) {
+    expect(react.properties.labelledby).toEqual([{ text: "Country", valid: true }])
+    expect(native.properties.labelledby).toBeUndefined()
+    expect(react.name).toBe("Country")
+    expect(native.name).toBe("Country")
+    native.properties.labelledby = react.properties.labelledby
+  }
+  if (/^select-a11y-description-ref(?:-rtl)?$/.test(id)) {
+    const description = "Choose an office location"
+    expect(react.description).toBe(description)
+    expect(native.description).toBe(description)
+    // A truly hidden reference still contributes its computed accessible
+    // description, but Chromium omits its text from relatedNodes' AX subtree.
+    expect(react.properties.describedby).toEqual([{ text: "", valid: true }])
+    expect(native.properties.describedby).toEqual([{ text: description, valid: true }])
+    expect(ui5.ax[1]).toEqual({ role: "StaticText", name: description, properties: {}, children: [] })
+    expect(ui5.snapshot[1]).toEqual({ role: "text", states: [], text: description, children: [] })
+    react.properties.describedby = native.properties.describedby
+    ui5.ax.splice(1, 1)
+    ui5.snapshot.splice(1, 1)
+  }
+}
+
+function reconcileSelectPhoneDialog(ours: any, ui5: any, id: string) {
+  const [react] = ours.ax, [native] = ui5.ax
+  for (const dialog of [react, native]) {
+    expect(dialog.role).toBe("dialog")
+    expect(dialog.properties.modal).toBe(true)
+  }
+  expect(react.properties.focusable).toBe(true)
+  expect(native.properties.focusable).toBeUndefined()
+  delete react.properties.focusable
+
+  const guard = { role: "generic", name: "", properties: { focusable: true }, children: [] }
+  const [initial, header, content, footer, final, polite, assertive] = native.children
+  expect(native.children).toHaveLength(7)
+  expect(initial).toEqual(guard)
+  expect(final).toEqual(guard)
+  expect(assertive).toEqual({ role: "alert", name: "", properties: { atomic: true, live: "assertive", relevant: "additions text" }, children: [] })
+  const [reactHeader, reactContent, reactFooter, reactPolite] = react.children
+  expect(react.children).toHaveLength(4)
+  const unwrap = (nodes: any[]): any[] => nodes.flatMap(node =>
+    node.role === "generic" && node.name === "" && node.description === undefined && node.value === undefined && Object.keys(node.properties).length === 0
+      ? unwrap(node.children) : [node],
+  )
+  for (const region of [header, content, footer, reactHeader, reactContent, reactFooter]) {
+    expect(region.role).toBe("region")
+    region.children = unwrap(region.children)
+  }
+  // ListTemplate's empty sentinels are not the focusable options. Radix
+  // implements the modal's focus trap without those SAP DOM sentinels.
+  const [listStart, nativeList, listEnd] = content.children
+  expect(content.children).toHaveLength(3)
+  expect(listStart).toEqual(guard)
+  expect(listEnd).toEqual(guard)
+  expect(nativeList.role).toBe("listbox")
+  content.children = [nativeList]
+  expect(footer.children).toHaveLength(1)
+  const [buttonHost] = footer.children
+  const [cancel] = buttonHost.children
+  expect(buttonHost).toEqual({ role: "generic", name: "", properties: { invalid: "false" }, children: [cancel] })
+  expect(cancel).toMatchObject({ role: "button", name: "Cancel" })
+  cancel.children = unwrap(cancel.children)
+  footer.children = [cancel]
+  expect(polite.properties).toEqual(reactPolite.properties)
+  native.children = [header, content, footer, polite]
+
+  const [reactSnapshot] = ours.snapshot, [nativeSnapshot] = ui5.snapshot
+  expect(reactSnapshot.role).toBe("dialog")
+  expect(nativeSnapshot.role).toBe("dialog")
+  const idle = nativeSnapshot.children.at(-1)
+  expect(idle).toEqual({ role: "alert", states: [], children: [] })
+  nativeSnapshot.children.pop()
+  if (id.startsWith("select-a11y-phone-")) {
+    const disabledOption = (list: any) => list.children.find((node: any) => node.role === "option" && node.name === "Australia")
+    const reactOption = disabledOption(reactContent.children[0]), sapOption = disabledOption(nativeList)
+    // Option/ListItemBase keeps the actual disabled state on the native
+    // custom element, without exposing aria-disabled on its option part.
+    expect(reactOption.properties.disabled).toBe(true)
+    expect(sapOption.properties.disabled).toBeUndefined()
+    sapOption.properties.disabled = true
+    const reactOptionSnapshot = disabledOption(reactSnapshot.children[1].children[0])
+    const sapOptionSnapshot = disabledOption(nativeSnapshot.children[1].children[0])
+    expect(reactOptionSnapshot.states).toEqual(["[disabled]"])
+    expect(sapOptionSnapshot.states).toEqual([])
+    sapOptionSnapshot.states = ["[disabled]"]
+  }
 }
 
 /** WCR MessageBox/index.js passes the title and text references to the UI5
@@ -872,7 +984,8 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
   let differences: string[], allowanceError: string | undefined
   let compared: { ours: typeof a; ui5: typeof b } | undefined
   try {
-    const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding)
+    const selectFormHost = allowed?.selectFieldParity && /^webcomponents\/(?:ltr|rtl)\/select-a11y-(?:name(?:-ref)?|description(?:-ref)?)(?:-rtl)?$/.test(key)
+    const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding, selectFormHost)
     let native = allowed?.tableLoadingOverlay ? relocateTableLoadingOverlay(adjusted.ui5, allowed.tableLoadingOverlay) : adjusted.ui5
     if (allowed?.tableLoadingOverlay && id === "table-loading") reconcileTableLoadingChannels(adjusted.ours, native)
     if (allowed?.calendarHeaderBug) native = correctCalendarHeaderBugs(adjusted.ours, native, allowed.calendarHeaderBug)
@@ -920,6 +1033,18 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.numericInputMessage) {
       if (id !== "numeric-input-information") throw new Error("Nested value-state slot allowance is specific to numeric-input-information")
       reconcileNumericInputMessage(adjusted.ours, native, allowed.numericInputMessage)
+    }
+    if (allowed?.selectFieldParity) {
+      if (!/^select(?:-(?:critical|disabled|information|negative|positive|a11y-(?:groups|name(?:-ref)?|description(?:-ref)?)(?:-rtl)?))?$/.test(id)) {
+        throw new Error("Select form-host/ref allowance applies only to the closed paired Select fixtures")
+      }
+      reconcileSelectField(adjusted.ours, native, id)
+    }
+    if (allowed?.selectPhoneParity) {
+      if (!/^phone\/ltr\/select-(?:phone(?:-negative)?|a11y-phone-(?:custom|label|name(?:-ref(?:-rtl)?)?|unnamed))$/.test(key)) {
+        throw new Error("Select phone allowance applies only to the paired phone dialog fixtures")
+      }
+      reconcileSelectPhoneDialog(adjusted.ours, native, id)
     }
     if (allowed?.disabledDatePickerIcon) {
       if (!/^webcomponents\/(?:ltr|rtl)\/date-(?:(?:range|time)-)?picker-disabled$/.test(key)) {

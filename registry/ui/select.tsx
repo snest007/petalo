@@ -20,7 +20,7 @@ import { ResponsivePopover, ResponsivePopoverContent } from "@/components/ui/res
 import { slimArrowDown } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
-import { useValueStateTexts, valueStateIcons, type ValueState } from "@/components/ui/input"
+import { valueStateIcons, type ValueState } from "@/components/ui/input"
 
 // Fiori keyboard model for a closed Select (ui5-select): Up/Down/Home/End change the selection
 // in place without opening; Alt+Down, Alt+Up, F4, Space and Enter open the list.
@@ -32,7 +32,9 @@ type SelectContextValue = {
   register: (value: string, node: HTMLElement | null, disabled: boolean) => (() => void) | undefined
   count: number
   groupCount: number
-  texts: SelectTexts
+  texts: Required<SelectTexts>
+  positiveMessage?: string
+  positionInGroup: (value: string) => number | undefined
   registerGroup: (id: string, node: HTMLElement | null) => void
   announce: (value: string | undefined, open: boolean) => void
   step: (current: string | undefined, key: "ArrowUp" | "ArrowDown" | "Home" | "End") => string | undefined
@@ -85,16 +87,49 @@ function useInheritedDirection(owner: React.RefObject<HTMLElement | null>, expli
   return explicit ?? direction
 }
 
-type SelectTexts = { negativeType: string; criticalType: string; informationType: string; roleDescription: string; optionsInGroups: (options: number, groups: number) => string; itemPosition: (position: number, count: number) => string }
-const defaultSelectTexts: SelectTexts = {
+type SelectTexts = {
+  negativeType: string
+  criticalType: string
+  informationType: string
+  roleDescription: string
+  optionsInGroups: (options: number, groups: number) => string
+  itemPosition: (position: number, count: number) => string
+  positiveType?: string
+  negative?: string
+  critical?: string
+  positive?: string
+  information?: string
+  groupHeader?: string
+  phoneHeaderRegion?: string
+  phoneContentRegion?: string
+  phoneFooterRegion?: string
+  valueMissing?: string
+}
+const defaultSelectTexts = {
   negativeType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
   criticalType: "Value State Warning", // UI5 VALUE_STATE_TYPE_WARNING
+  positiveType: "Value State Success", // UI5 VALUE_STATE_TYPE_SUCCESS
   informationType: "Value State Information", // UI5 VALUE_STATE_TYPE_INFORMATION
+  negative: "Invalid entry", // UI5 VALUE_STATE_ERROR
+  critical: "Warning issued", // UI5 VALUE_STATE_WARNING
+  positive: "Entry successfully validated", // UI5 VALUE_STATE_SUCCESS
+  information: "Informative entry", // UI5 VALUE_STATE_INFORMATION
   roleDescription: "Listbox", // UI5 SELECT_ROLE_DESCRIPTION
-  optionsInGroups: (options, groups) => `${options} results are available in ${groups} groups`, // UI5 SELECT_OPTIONS_IN_GROUPS {0}, {1}
-  itemPosition: (position, count) => `List item ${position} of ${count}`, // UI5 LIST_ITEM_POSITION {0}, {1}
-}
-const defaultSelectTextsKeys = { negativeType: "VALUE_STATE_TYPE_ERROR", criticalType: "VALUE_STATE_TYPE_WARNING", informationType: "VALUE_STATE_TYPE_INFORMATION", roleDescription: "SELECT_ROLE_DESCRIPTION", optionsInGroups: "SELECT_OPTIONS_IN_GROUPS", itemPosition: "LIST_ITEM_POSITION" } as const
+  optionsInGroups: (options: number, groups: number) => `${options} results are available in ${groups} groups`, // UI5 SELECT_OPTIONS_IN_GROUPS {0}, {1}
+  itemPosition: (position: number, count: number) => `List item ${position} of ${count}`, // UI5 LIST_ITEM_POSITION {0}, {1}
+  groupHeader: "Group Header", // UI5 LIST_ITEM_GROUP_HEADER
+  phoneHeaderRegion: "Header", // UI5 DIALOG_HEADER_ARIA_LABEL
+  phoneContentRegion: "Content", // UI5 DIALOG_CONTENT_ARIA_LABEL
+  phoneFooterRegion: "Footer", // UI5 DIALOG_FOOTER_ARIA_LABEL
+  valueMissing: "Please select an item in the list.", // UI5 FORM_SELECTABLE_REQUIRED
+} satisfies Required<SelectTexts>
+const defaultSelectTextsKeys = {
+  negativeType: "VALUE_STATE_TYPE_ERROR", criticalType: "VALUE_STATE_TYPE_WARNING", positiveType: "VALUE_STATE_TYPE_SUCCESS", informationType: "VALUE_STATE_TYPE_INFORMATION",
+  negative: "VALUE_STATE_ERROR", critical: "VALUE_STATE_WARNING", positive: "VALUE_STATE_SUCCESS", information: "VALUE_STATE_INFORMATION",
+  roleDescription: "SELECT_ROLE_DESCRIPTION", optionsInGroups: "SELECT_OPTIONS_IN_GROUPS", itemPosition: "LIST_ITEM_POSITION",
+  groupHeader: "LIST_ITEM_GROUP_HEADER", phoneHeaderRegion: "DIALOG_HEADER_ARIA_LABEL", phoneContentRegion: "DIALOG_CONTENT_ARIA_LABEL",
+  phoneFooterRegion: "DIALOG_FOOTER_ARIA_LABEL", valueMissing: "FORM_SELECTABLE_REQUIRED",
+} as const
 
 type SelectProps = React.ComponentProps<typeof SelectPrimitive.Root> & {
   texts?: Partial<SelectTexts>
@@ -104,7 +139,7 @@ type SelectProps = React.ComponentProps<typeof SelectPrimitive.Root> & {
 
 function Select({ value: valueProp, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, dir, texts, locale: localeProp, ...props }: SelectProps) {
   const { locale, localized } = useFioriLocale(localeProp)
-  const typeTexts = useFioriTexts(defaultSelectTexts, defaultSelectTextsKeys, texts, localeProp)
+  const typeTexts = useFioriTexts<Required<SelectTexts>>(defaultSelectTexts, defaultSelectTextsKeys, texts, localeProp)
   const itemPositionText = React.useRef<SelectTexts["itemPosition"] | undefined>(undefined)
   const pendingItemAnnouncement = React.useRef(false)
   const phone = useIsPhone()
@@ -112,6 +147,7 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
   const [phoneState, setPhoneState] = React.useState<{ valueState: ValueState; message: React.ReactNode; accessibleName?: string }>({ valueState: "none", message: null })
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
   const value = valueProp ?? uncontrolledValue
+  const validationMarker = React.useRef<HTMLSpanElement>(null)
   const changeTarget = React.useRef<HTMLDivElement>(null)
   const direction = useInheritedDirection(changeTarget, dir)
   const setValue = React.useCallback(
@@ -187,6 +223,14 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
   }, [typeTexts.itemPosition])
   const previousOpen = React.useRef(false)
   React.useLayoutEffect(() => {
+    // Select.js/formValidityMessage uses the Select-specific localized error.
+    // Radix places its own form select after Root's children.
+    const control = validationMarker.current?.previousElementSibling
+    if (!(control instanceof HTMLSelectElement) || !control.required || control.getAttribute("aria-hidden") !== "true") return
+    control.setCustomValidity(value ? "" : typeTexts.valueMissing)
+    return () => control.setCustomValidity("")
+  }, [props.required, props.form, value, revision, typeTexts.valueMissing])
+  React.useLayoutEffect(() => {
     if (!open) { previousOpen.current = false; return }
     if (!previousOpen.current && items.current.get(value ?? "")?.node.isConnected) {
       previousOpen.current = true
@@ -209,7 +253,15 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
         pendingItemAnnouncement.current = !event.altKey && !event.ctrlKey && !event.metaKey && ((["ArrowDown", "ArrowUp"].includes(event.key) && !event.shiftKey) || (event.key.length === 1 && event.key !== " "))
       },
       onItemFocus(value) { if (pendingItemAnnouncement.current) { pendingItemAnnouncement.current = false; announce(value, true) } },
-      register, registerGroup, count: items.current.size, groupCount: groups.current.size, texts: typeTexts, announce,
+      register, registerGroup, count: items.current.size, groupCount: groups.current.size, texts: typeTexts, positiveMessage: texts?.positive, announce,
+      positionInGroup(value) {
+        // Select.js/_applyGroupAriaPositions records the flat count/position
+        // only on options that belong to an OptionGroup.
+        const item = items.current.get(value)?.node
+        if (!item?.closest('[data-slot="select-group"]')) return undefined
+        const ordered = [...items.current.values()].sort((a, b) => a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+        return ordered.findIndex(({ node }) => node === item) + 1
+      },
       step(current, key) {
         const ordered = [...items.current.entries()]
           .filter(([, i]) => !i.disabled)
@@ -223,13 +275,14 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
         return i <= 0 ? ordered[0] : ordered[i - 1]
       },
     }),
-    [register, registerGroup, revision, typeTexts, announce, locale, localized]
+    [register, registerGroup, revision, typeTexts, texts?.positive, announce, locale, localized]
   )
 
   return (
     <SelectContext.Provider value={ctx}>
       <SelectOpenContext.Provider value={{ open, setOpen, value, setValue, changeTarget, phone, phoneState, setPhoneState, phoneListId, direction, locale, localized }}>
         <SelectPrimitive.Root dir={direction} data-slot="select" value={value} onValueChange={setValue} open={!phone && open} onOpenChange={setOpen} {...props} />
+        {props.required && <span ref={validationMarker} hidden />}
       </SelectOpenContext.Provider>
       {/* Select.js:itemSelectionAnnounce uses Polite; Popup routes its region inside
           the dialog while open so modal accessibility scoping preserves it. */}
@@ -262,7 +315,8 @@ function SelectGroup({ ref, ...props }: React.ComponentProps<typeof SelectPrimit
     if (typeof ref === "function") ref(node)
     else if (ref) ref.current = node
   }, [register, id, ref])
-  return <SelectPrimitive.Group data-slot="select-group" {...props} ref={setRef} />
+  // OptionGroupTemplate.js names the group and adds its localized role description.
+  return <SelectPrimitive.Group data-slot="select-group" aria-roledescription={ctx?.texts.groupHeader ?? defaultSelectTexts.groupHeader} {...props} ref={setRef} />
 }
 
 function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
@@ -306,12 +360,8 @@ function SelectTrigger({
 }: SelectTriggerProps) {
   const items = React.useContext(SelectContext)
   const state = React.useContext(SelectOpenContext)
-  const valueStateTexts = useValueStateTexts()
   const typeTexts = items?.texts ?? defaultSelectTexts
-  // Select.hasValueStateText excludes Positive from the popup; its unused
-  // VALUE_STATE_TYPE_SUCCESS native getter remains a documented audit gap.
-  const stateTypes = { negative: texts?.negativeType ?? typeTexts.negativeType, critical: texts?.criticalType ?? typeTexts.criticalType, positive: "Value State Success", information: texts?.informationType ?? typeTexts.informationType }
-  const stateType = valueState === "none" ? "" : valueStateTypeText?.[valueState] ?? stateTypes[valueState]
+  const stateType = valueState === "none" ? "" : valueStateTypeText?.[valueState] ?? texts?.[`${valueState}Type`] ?? typeTexts[`${valueState}Type`]
 
   const typed = React.useRef("")
   const typingTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -321,9 +371,28 @@ function SelectTrigger({
   const messageId = React.useId()
   const descriptionId = React.useId()
   const groupCountId = React.useId()
+  const messageTextRef = React.useRef<HTMLDivElement>(null)
+  const [customMessageText, setCustomMessageText] = React.useState("")
   const hasState = valueState !== "none"
-  const message = valueStateMessage === undefined && hasState ? valueStateTexts[valueState] : valueStateMessage
+  // SelectTemplate.js always links the state description. Select.js
+  // hasValueStateText excludes Positive from the default popup and body text.
+  const defaultMessage = valueState === "none" ? undefined : valueState === "positive"
+    ? texts?.positive ?? items?.positiveMessage
+    : texts?.[valueState] ?? typeTexts[valueState]
+  const message = valueStateMessage === undefined ? defaultMessage : valueStateMessage
   const showMessage = hasState && message != null && !readOnly && !disabled
+  const describedMessage = typeof message === "string" || typeof message === "number" ? String(message) : message != null ? customMessageText : ""
+  const stateDescription = [stateType, describedMessage].filter(Boolean).join(" ")
+
+  React.useLayoutEffect(() => {
+    const content = messageTextRef.current
+    if (!content || typeof message === "string") return
+    const update = () => setCustomMessageText(content.textContent?.trim() ?? "")
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(content, { childList: true, characterData: true, subtree: true })
+    return () => observer.disconnect()
+  }, [message])
 
   React.useLayoutEffect(() => {
     const trigger = state?.changeTarget.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')
@@ -363,7 +432,7 @@ function SelectTrigger({
         disabled={disabled || readOnly}
         aria-readonly={readOnly || undefined}
         aria-invalid={valueState === "negative" || undefined}
-        aria-describedby={cn(descriptionRefs, description && descriptionId, showMessage && messageId, items?.groupCount && groupCountId) || undefined}
+        aria-describedby={cn(stateDescription && messageId, description && descriptionId, descriptionRefs, items?.groupCount && groupCountId) || undefined}
         aria-roledescription={roleDescription ?? texts?.roleDescription ?? typeTexts.roleDescription}
         className={cn(
           "flex min-w-0 flex-1 cursor-[inherit] items-stretch border-0 bg-transparent p-0 text-start text-inherit outline-none [font:inherit]",
@@ -451,16 +520,17 @@ function SelectTrigger({
         )}
         </SelectTriggerHost>
       </SelectPrimitive.Trigger>
-      {description && <span hidden id={descriptionId}>{description}</span>}
-      {!!items?.groupCount && <span hidden id={groupCountId} data-slot="select-group-count">{(texts?.optionsInGroups ?? typeTexts.optionsInGroups)(items.count, items.groupCount)}</span>}
-      {showMessage && (
+      {stateDescription && <span className="sr-only" id={messageId}>{stateDescription}</span>}
+      {description && <span className="sr-only" id={descriptionId}>{description}</span>}
+      {!!items?.groupCount && <span className="sr-only" id={groupCountId} data-slot="select-group-count">{(texts?.optionsInGroups ?? typeTexts.optionsInGroups)(items.count, items.groupCount)}</span>}
+      {hasState && message != null && (
         <div
-          id={messageId}
+          ref={messageTextRef}
           role="status"
           data-popover=""
           data-sap-ui-fastnavgroup-container="true"
           data-value-state={valueState}
-          className="fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem] group-focus-within/field:block group-data-open/field:hidden"
+          className={cn("fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem]", showMessage && !state?.phone && "group-focus-within/field:block group-data-open/field:hidden")}
         >
           <Icon icon={valueStateIcons[valueState]} />
           {message}
@@ -508,6 +578,7 @@ function SelectContent({
   const dialogNamePrefix = dialogNamePrefixProp ?? t("SELECT_POPOVER_ACCESSIBLE_NAME_PREFIX", "Select:") // UI5 SELECT_POPOVER_ACCESSIBLE_NAME_PREFIX
   const emptyText = noDataText ?? (state?.localized || hasProvider ? t("LIST_NO_DATA", "No data") : undefined) // OpenUI5 sap/m LIST_NO_DATA; E5 opt-in empty-list extension.
   const cancelText = cancelTextProp ?? t("SELECT_DIALOG_CANCEL_BUTTON", "Cancel") // UI5 SELECT_DIALOG_CANCEL_BUTTON
+  const typeTexts = items?.texts ?? defaultSelectTexts
 
   const [draft, setDraft] = React.useState(state?.value)
   const phoneList = React.useRef<HTMLDivElement>(null)
@@ -553,6 +624,7 @@ function SelectContent({
   // closed keyboard navigation; the real phone list lives in a stretch Dialog.
   return <>{desktop}<ResponsivePopover dir={state.direction} open={state.open} onOpenChange={(open) => !open && closePhone(true)}>
     <ResponsivePopoverContent {...props} ref={ref} className={className} aria-label={props["aria-label"] ?? dialogLabel ?? `${dialogNamePrefix} ${state.phoneState.accessibleName || dialogTitle}`} headerText={dialogTitle} phoneField phoneClassName="fiori-select-phone"
+      phoneRegionLabels={{ header: typeTexts.phoneHeaderRegion, content: typeTexts.phoneContentRegion, footer: typeTexts.phoneFooterRegion }}
       onKeyDownCapture={(event) => { props.onKeyDownCapture?.(event); if (!event.defaultPrevented) items?.prepareItemFocus(event) }}
       // SelectPopoverTemplate.js uses Title's default H2 accessibility level.
       phoneHeader={<div className="fiori-responsive-popover__rows"><div className="fiori-responsive-popover__row"><Title wrappingType="None" className="w-full">{dialogTitle}</Title></div>
@@ -615,6 +687,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
+      aria-hidden="true"
       className={cn(
         "flex h-(--fiori-list-item-base-height) items-center px-4 font-(family-name:--sapFontBoldFamily) text-(length:--sapFontSize)",
         "border-b border-(--sapList_GroupHeaderBorderColor) bg-(--sapList_GroupHeaderBackground) text-(--sapList_GroupHeaderTextColor)",
@@ -627,6 +700,8 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
 
 function SelectItem({ className, children, value, disabled = false, asChild, ref: consumerRef, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   const ctx = React.useContext(SelectContext)
+  const groupPosition = ctx?.positionInGroup(value)
+  const groupPositionProps = groupPosition ? { "aria-posinset": groupPosition, "aria-setsize": ctx?.count } : undefined
   const phoneItems = React.useContext(PhoneSelectItems)
   const ref = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -657,7 +732,7 @@ function SelectItem({ className, children, value, disabled = false, asChild, ref
     }
   }, [ref, customRef])
   if (phoneItems) {
-    const phoneProps: React.ComponentProps<"div"> & { "data-slot": string; "data-value": string; "data-text-value"?: string; "data-state": string } = { ...props, ref: phoneRef, id: props.id ?? custom?.props.id ?? generatedId, "data-slot": "select-item", "data-value": value, "data-text-value": props.textValue, role: "option", "aria-selected": phoneItems.value === value, "aria-checked": undefined, "aria-pressed": undefined, "aria-disabled": disabled || undefined,
+    const phoneProps: React.ComponentProps<"div"> & { "data-slot": string; "data-value": string; "data-text-value"?: string; "data-state": string } = { ...props, ...groupPositionProps, ref: phoneRef, id: props.id ?? custom?.props.id ?? generatedId, "data-slot": "select-item", "data-value": value, "data-text-value": props.textValue, role: "option", "aria-selected": phoneItems.value === value, "aria-checked": undefined, "aria-pressed": undefined, "aria-disabled": disabled || undefined,
     tabIndex: !disabled && phoneItems.value === value ? 0 : -1, "data-state": phoneItems.value === value ? "checked" : "unchecked",
     onFocus: (event) => { custom?.props.onFocus?.(event); props.onFocus?.(event); if (!event.defaultPrevented) ctx?.onItemFocus(value) },
     className: cn("fiori-list-item", custom?.props.className, className), onMouseDown: (event) => { custom?.props.onMouseDown?.(event); props.onMouseDown?.(event); event.preventDefault() },
@@ -684,6 +759,7 @@ function SelectItem({ className, children, value, disabled = false, asChild, ref
       disabled={disabled}
       className={cn("fiori-list-item", className)}
       {...props}
+      {...groupPositionProps}
       onFocus={(event) => { props.onFocus?.(event); if (!event.defaultPrevented) ctx?.onItemFocus(value) }}
     >
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>

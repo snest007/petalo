@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Формуляр",
   "FORM_GROUP_ACCESSIBLE_NAME": "Группа {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Доступные значения",
+  "FORM_SELECTABLE_REQUIRED": "Выберите позицию в списке.",
   "FORM_TEXTFIELD_REQUIRED": "Заполните это поле.",
   "GROUP_HEADER_TEXT": "Заголовок группы",
   "ICON_ARIA_TYPE_IMAGE": "Изображение",

@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "טופס",
   "FORM_GROUP_ACCESSIBLE_NAME": "קבוצה {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "ערכים זמינים",
+  "FORM_SELECTABLE_REQUIRED": "בחר פריט מהרשימה.",
   "FORM_TEXTFIELD_REQUIRED": "מלא שדה זה.",
   "GROUP_HEADER_TEXT": "כותרת קבוצה",
   "ICON_ARIA_TYPE_IMAGE": "תמונה",

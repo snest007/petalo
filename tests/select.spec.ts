@@ -154,8 +154,13 @@ test.describe("select: phone accessibility ownership", () => {
           expect(await current.getByRole("heading", { name: "All Items", exact: true }).ariaSnapshot()).toContain("[level=2]")
           await current.keyboard.press("Escape")
           await expect(dialog).toHaveCount(0)
+          // UI5 Dialog completes its native close asynchronously. Its layer
+          // can intercept the next click until focus has returned to Select.
+          if (native) await expect(holder.locator("ui5-dialog[open]")).toHaveCount(0)
+          await expect(holder.getByRole("combobox")).toBeFocused()
           if (suffix !== "unnamed") {
             await holder.locator("#select-a11y-phone-update-name").click()
+            await expect(holder.locator("#select-a11y-phone-name")).toHaveText("Billing country")
             await expect(holder.getByRole("combobox")).toHaveAccessibleName("Billing country")
             await holder.getByRole("combobox").click()
             await expect(current.getByRole("dialog", { name: "Select: Billing country", exact: true })).toBeVisible()
@@ -222,6 +227,134 @@ for (const locale of ["en-US", "de-DE", "zh-CN", "ar-EG"]) {
       await expect(trigger).toHaveAttribute("aria-roledescription", descriptions.role)
       await expect(trigger).toHaveAccessibleDescription(descriptions.groups)
       await expect(ours.locator(`[data-fixture="${id}"] [data-slot="select-group-count"]`)).toHaveText(descriptions.groups)
+      if (locale !== "en-US") {
+        for (const [page, field] of [[ours, trigger], [native, native.getByRole("combobox")]] as const) {
+          await field.focus()
+          await expect(field).toBeFocused()
+          await page.keyboard.press("F4")
+        }
+        const item = (page: typeof ours) => page.getByRole("option", { name: "Alpha", exact: true })
+        for (const key of ["aria-posinset", "aria-setsize"]) {
+          const expected = await item(native).getAttribute(key)
+          expect(expected).toBeTruthy()
+          await expect(item(ours)).toHaveAttribute(key, expected!)
+        }
+      }
     } finally { await native.close(); await ours.close() }
   })
 }
+
+for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
+  test(`Select matches native success, group names and required validation (${locale})`, async ({ page, browser }) => {
+    const native = await browser.newPage()
+    const query = `locale=${locale}&dir=${locale === "ar-EG" ? "rtl" : "ltr"}&only=select-l10n-${locale}`
+    try {
+      await Promise.all([page.goto(`/index.html?fixtures&${query}&select-required&select-value-state=positive`), native.goto(`/ui5.html?${query}&select-required&select-value-state=positive`)])
+      await Promise.all([page, native].map(current => current.waitForSelector("html[data-ready=true]")))
+      const nativeField = native.locator("ui5-select")
+      const required = await nativeField.evaluate((field: HTMLElement & { formValidityMessage?: string }) => field.formValidityMessage)
+      expect(required).toBeTruthy()
+      const control = page.locator('form select[name="country"]')
+      await expect(control).toHaveJSProperty("validationMessage", required)
+      const field = page.getByRole("combobox")
+      const nativeTrigger = native.getByRole("combobox")
+      // Select.get valueStateText exposes the localized Positive type alone.
+      const nativeState = await nativeField.evaluate((field: HTMLElement & { valueStateText: string }) => field.valueStateText.trim())
+      await expect(field).toHaveAccessibleDescription(new RegExp(nativeState))
+      await field.focus()
+      await expect(page.getByRole("status")).toHaveCount(0)
+      for (const [current, trigger] of [[page, field], [native, nativeTrigger]] as const) {
+        await trigger.focus()
+        await expect(trigger).toBeFocused()
+        await current.keyboard.press("F4")
+        await expect(current.getByRole("group", { name: "First", exact: true })).toBeVisible()
+      }
+      const group = page.getByRole("group", { name: "First", exact: true })
+      const expectedRole = await native.getByRole("group", { name: "First", exact: true }).getAttribute("aria-roledescription")
+      expect(expectedRole).toBeTruthy()
+      await expect(group).toHaveAttribute("aria-roledescription", expectedRole!)
+      const option = group.getByRole("option", { name: "Alpha", exact: true })
+      await expect(option).toHaveAttribute("aria-posinset", "2")
+      await expect(option).toHaveAttribute("aria-setsize", "4")
+      await option.click()
+      await expect(control).toHaveValue("Alpha")
+      await expect(control).toHaveJSProperty("validationMessage", "")
+    } finally { await native.close() }
+  })
+}
+
+test("Select preserves caller overrides for required validation, success type and group role", async ({ page }) => {
+  await page.goto("/index.html?fixtures&locale=de-DE&only=select-l10n-de-DE&select-required&select-value-state=positive&select-text-overrides")
+  await page.waitForSelector("html[data-ready=true]")
+  await expect(page.locator('form select[name="country"]')).toHaveJSProperty("validationMessage", "Please choose your office.")
+  const field = page.getByRole("combobox")
+  await expect(field).toHaveAccessibleDescription(/Selection accepted Office confirmed/)
+  await field.focus()
+  await expect(field).toBeFocused()
+  await page.keyboard.press("F4")
+  await expect(page.getByRole("group", { name: "First", exact: true })).toHaveAttribute("aria-roledescription", "Region")
+})
+
+for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
+  test(`Select localizes state types and text and retains external description references (${locale})`, async ({ page, browser }) => {
+    const native = await browser.newPage()
+    try {
+      for (const state of ["negative", "critical", "information"]) {
+        const query = `locale=${locale}&only=select-l10n-${locale}&select-value-state=${state}`
+        await Promise.all([page.goto(`/index.html?fixtures&${query}&select-description-ref`), native.goto(`/ui5.html?${query}`)])
+        await Promise.all([page, native].map(current => current.waitForSelector("html[data-ready=true]")))
+        const expected = await native.locator("ui5-select").evaluate((field: HTMLElement & { valueStateText: string; _groupCountText: string }) => ({ valueState: field.valueStateText.trim(), groups: field._groupCountText }))
+        await expect(page.getByRole("combobox")).toHaveAccessibleDescription(`${expected.valueState} Choose an office location ${expected.groups}`)
+      }
+    } finally { await native.close() }
+  })
+}
+
+test.describe("Select localized phone dialog", () => {
+  const phone = { viewport: { width: 375, height: 667 }, hasTouch: true }
+  test.use(phone)
+
+  for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
+    test(`Select phone localizes its dialog regions and controls (${locale})`, async ({ page, browser }) => {
+      const native = await browser.newPage(phone)
+      const query = `fixtures-phone&only=select-a11y-phone-name&interactive&locale=${locale}`
+      try {
+        await Promise.all([page.goto(`/index.html?${query}`), native.goto(`/ui5.html?${query}`)])
+        await Promise.all([page, native].map(current => current.waitForSelector("html[data-ready=true]")))
+        for (const current of [page, native]) await current.getByRole("combobox").click()
+        const dialog = native.getByRole("dialog")
+        const nativeParts = await dialog.getByRole("region").evaluateAll(nodes => nodes.map(node => node.getAttribute("aria-label")))
+        const name = await dialog.getAttribute("aria-label")
+        // SelectPopoverTemplate supplies the strings to the Title and Button
+        // hosts. The semantic heading and button project them through slots.
+        const nativeField = native.locator("ui5-select")
+        const visibleTitle = (await nativeField.locator("ui5-title").textContent())?.trim()
+        const cancel = (await nativeField.locator("ui5-button.ui5-responsive-popover-close-btn").textContent())?.trim()
+        expect(name).toBeTruthy()
+        expect(visibleTitle).toBeTruthy()
+        expect(cancel).toBeTruthy()
+        await expect(nativeField.getByRole("heading", { name: visibleTitle, exact: true })).toBeVisible()
+        await expect(nativeField.getByRole("button", { name: cancel, exact: true })).toBeVisible()
+        expect(nativeParts).toHaveLength(3)
+        const ours = page.getByRole("dialog", { name: name!, exact: true })
+        for (const name of nativeParts) await expect(ours.getByRole("region", { name: name!, exact: true })).toHaveCount(1)
+        await expect(ours.getByRole("heading", { name: visibleTitle, exact: true })).toBeVisible()
+        await ours.getByRole("button", { name: cancel, exact: true }).click()
+        await expect(ours).toHaveCount(0)
+        await expect(page.getByRole("combobox")).toBeFocused()
+      } finally { await native.close() }
+    })
+  }
+
+  test("Select phone keeps explicit region, title, prefix and cancel text overrides", async ({ page }) => {
+    await page.goto("/index.html?fixtures-phone&only=select-a11y-phone-name&interactive&locale=de-DE&select-region-overrides")
+    await page.waitForSelector("html[data-ready=true]")
+    await page.getByRole("combobox").click()
+    const dialog = page.getByRole("dialog", { name: "Choose: Shipping country" })
+    await expect(dialog.getByRole("region", { name: "Choices title" }).getByRole("heading")).toHaveText("Delivery choices")
+    await expect(dialog.getByRole("region", { name: "Choices", exact: true }).getByRole("listbox", { name: "Shipping country" })).toBeVisible()
+    await dialog.getByRole("region", { name: "Choice actions" }).getByRole("button", { name: "Exit" }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByRole("combobox")).toBeFocused()
+  })
+})

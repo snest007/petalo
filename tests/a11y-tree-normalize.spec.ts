@@ -156,6 +156,20 @@ test("exact List form hosts retain the inner radio and checkbox channels", () =>
   }
 })
 
+test("only the Select form-host allowance unwraps its implicit combobox validity", () => {
+  const combo = { role: "combobox", name: "Country", properties: { focusable: true }, children: [] }
+  const wrapper = { role: "generic", name: "", properties: { invalid: "false" }, children: [combo] }
+  const ours = { ax: [combo] }
+  const formHost = ["/ui5/ax/0"]
+  expect(() => applyAllowedWrappers(ours, { ax: [wrapper] }, [], formHost)).toThrow(/state-free generic wrapper/)
+  expect(applyAllowedWrappers(ours, { ax: [wrapper] }, [], formHost, [], true).ui5).toEqual(ours)
+  for (const changed of [
+    { ...wrapper, properties: { invalid: "true" } },
+    { ...wrapper, properties: { invalid: "false", focused: true } },
+    { ...wrapper, name: "A second accessible label" },
+  ]) expect(() => applyAllowedWrappers(ours, { ax: [changed] }, [], formHost, [], true)).toThrow(/state-free generic wrapper/)
+})
+
 test("exact Tree snapshot relocation keeps all nodes in the validated owned group", () => {
   const child = { role: "treeitem", name: "Reports", states: ["[level=2]"], children: [] }
   const group = { role: "group", states: [], children: [child] }

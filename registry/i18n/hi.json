@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "फ़ॉर्म",
   "FORM_GROUP_ACCESSIBLE_NAME": "समूह {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "उपलब्ध मान",
+  "FORM_SELECTABLE_REQUIRED": "कृपया सूची में किसी आइटम का चयन करें.",
   "FORM_TEXTFIELD_REQUIRED": "कृपया इस फ़ील्ड को भरें.",
   "GROUP_HEADER_TEXT": "समूह शीर्षलेख",
   "ICON_ARIA_TYPE_IMAGE": "छवि",

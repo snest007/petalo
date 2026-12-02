@@ -150,6 +150,45 @@ async function verifyDateFieldPhonePage(ours: Page, reference: Page, id: string,
 
 test.afterEach(() => writeComparisonReport())
 
+async function openSelectForCapture(page: Page, id: string, native: boolean) {
+  const fixture = page.locator(`[data-fixture="${id}"]`)
+  const trigger = fixture.getByRole("combobox")
+  const optionsCount = id.startsWith("select-a11y-phone-") ? 3 : 4
+  const name = optionsCount === 4 ? "Country" : id === "select-a11y-phone-unnamed" ? "All Items" : "Shipping country"
+  const dialog = page.getByRole("dialog", { name: `Select: ${name}`, exact: true })
+
+  // The checked-in fixture opens via a private toggle by default, which does
+  // not focus SAP's Select. Select.js/itemSelectionAnnounce requires focus.
+  // Pause the clock before a real click so both snapshots see the same
+  // unexpired live region. Virtual time advances the reference's render queue.
+  await page.clock.install({ time: treeBaselineDate })
+  await page.clock.pauseAt(new Date(treeBaselineDate.getTime() + 1000))
+  await trigger.click()
+  await page.clock.runFor(600)
+  // UI5's List and Option elements are assigned slots outside the inner
+  // section's DOM subtree, although they belong to the dialog in AX.
+  const optionOwner = native ? fixture : dialog
+  await expect(optionOwner.getByRole("option", { name: "Germany", exact: true })).toBeFocused()
+  await expect(optionOwner.getByRole("listbox", { name, exact: true })).toBeVisible()
+  const message = dialog.locator(native ? ".ui5-invisiblemessage-polite" : '[data-slot="select-announcement"]')
+  await expect(message).toHaveText(`Germany List item 3 of ${optionsCount}`)
+  if (native) {
+    // The native block layer leaves its combobox and boot alerts in the body
+    // tree. The React modal hides the background, as verified below.
+    await expect(trigger).toHaveAttribute("aria-expanded", "true")
+    await expect(trigger).toHaveAttribute("tabindex", "-1")
+    expect((await page.locator("body").ariaSnapshot()).split("\n").slice(0, 2)).toEqual(["- alert", "- alert"])
+    if (optionsCount === 3) await expect(fixture.locator("ui5-option[disabled]")).toHaveJSProperty("disabled", true)
+  } else {
+    await expect(trigger).toHaveCount(0)
+    const hiddenTrigger = fixture.locator('[data-slot="select-trigger"]')
+    await expect(hiddenTrigger).toHaveAttribute("aria-expanded", "true")
+    await expect(hiddenTrigger).toHaveAttribute("tabindex", "-1")
+    await expect(hiddenTrigger).toHaveAttribute("aria-controls", (await dialog.getByRole("listbox").getAttribute("id"))!)
+  }
+  return message
+}
+
 test("phone fixture definitions agree with both runtime pages", async ({ browser }) => {
   const ours = await browser.newPage(options), reference = await browser.newPage(options)
   try {
@@ -169,6 +208,8 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
   const ours = await browser.newPage(options), reference = await browser.newPage(options)
   const readers = [diagnostics(ours), diagnostics(reference)]
   let stage = "React readiness"
+  const select = /^select-(?:phone(?:-negative)?|a11y-phone-)/.test(id)
+  const selectMessages = []
   try {
     for (const [index, page] of [ours, reference].entries()) {
       await page.clock.setFixedTime(treeBaselineDate)
@@ -177,9 +218,10 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
       const isTimeView = id === "date-time-picker-phone-time"
       const kind = id === "time-picker-inputs" ? "time-picker" : id === "search-scopes" ? "search" : "shellbar-search"
       const fixture = isSecondary ? `${kind}-phone${kind === "time-picker" ? "" : "-scopes"}` : id
-      await page.goto(`/${index ? "ui5" : "index"}.html?${query}&only=${fixture}${isSecondary || isTimeView ? "&interactive" : ""}`)
+      await page.goto(`/${index ? "ui5" : "index"}.html?${query}&only=${fixture}${isSecondary || isTimeView || select ? "&interactive" : ""}`)
       await page.waitForSelector("html[data-ready=true]", { timeout: 30_000 })
       await expect(page.locator(`[data-fixture="${fixture}"]`)).toHaveCount(1)
+      if (select) selectMessages.push(await openSelectForCapture(page, id, !!index))
       if (isTimeView) {
         // d1b-popups.tsx's document-wide timeView MutationObserver clicks on
         // every child mutation. SegmentedButton's correctly repeated announcement
@@ -231,8 +273,13 @@ for (const id of [...ids, ...secondary].filter((id) => !process.env.E4_A11Y_CASE
     }
     // Compare the active dialog on both sides. In the date-picker body captures,
     // SAP's page alert and Petalo's dialog occupy the first semantic positions.
-    const selector = dateField ? '[role="dialog"]:visible' : id.startsWith("input-suggestions-phone") ? '[role="dialog"]' : "body"
-    const differences = await compareCase(ours, reference, id, `phone/ltr/${id}`, allowed[id], selector)
+    const selector = dateField || select ? '[role="dialog"]:visible' : id.startsWith("input-suggestions-phone") ? '[role="dialog"]' : "body"
+    const selectAllowance = { ignore: [], selectPhoneParity: true as const, reason: "Select PopupTemplate and ListTemplate add empty focus sentinels and the idle assertive alert. The disabled Option keeps its disabled property and skips focus, but ListItemBaseTemplate lacks aria-disabled on its native option." }
+    const differences = await compareCase(ours, reference, id, `phone/ltr/${id}`, select ? selectAllowance : allowed[id], selector)
+    if (select) {
+      await Promise.all([ours, reference].map(page => page.clock.runFor(3000)))
+      for (const message of selectMessages) await expect(message).toHaveText("")
+    }
     expect(differences.length, `${differences.length} difference lines; full capture: test-results/a11y-tree-report.json\n${differences.slice(0, 20).join("\n")}`).toBe(0)
   } catch (error) {
     if (stage !== "tree comparison") recordComparison(`phone/ltr/${id}`, {

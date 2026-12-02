@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Veidlapa",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupa {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Pieejamās vērtības",
+  "FORM_SELECTABLE_REQUIRED": "Lūdzu, atlasiet kādu elementu sarakstā.",
   "FORM_TEXTFIELD_REQUIRED": "Lūdzu, aizpildiet šo lauku.",
   "GROUP_HEADER_TEXT": "Grupas galvene",
   "ICON_ARIA_TYPE_IMAGE": "Attēls",

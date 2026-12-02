@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Формуляр",
   "FORM_GROUP_ACCESSIBLE_NAME": "Топ {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Қолжетімді мәндер",
+  "FORM_SELECTABLE_REQUIRED": "Тізімдегі тармақты таңдаңыз.",
   "FORM_TEXTFIELD_REQUIRED": "Осы өрісті толтырыңыз.",
   "GROUP_HEADER_TEXT": "Топ тақырыбы",
   "ICON_ARIA_TYPE_IMAGE": "Кескін",

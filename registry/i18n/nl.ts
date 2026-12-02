@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formulier",
   "FORM_GROUP_ACCESSIBLE_NAME": "Groep {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Beschikbare waarden",
+  "FORM_SELECTABLE_REQUIRED": "Selecteer een element in de lijst.",
   "FORM_TEXTFIELD_REQUIRED": "Vul dit veld in.",
   "GROUP_HEADER_TEXT": "Groepskop",
   "ICON_ARIA_TYPE_IMAGE": "Afbeelding",
