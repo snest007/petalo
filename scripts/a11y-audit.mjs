@@ -117,7 +117,7 @@ for (const [member, attribute] of [["accessibleName", "aria-label"], ["accessibl
 }
 for (const component of ["Slider", "RangeSlider"]) {
   verify(component, "accessibleName", "aria-label prefixes the names on the owned slider targets",
-    "tests/slider.spec.ts: handle is a slider with aria values; range then handles in tab order; paired LTR/RTL fixtures")
+    "tests/slider.spec.ts verifies handle names and range tab order in LTR and RTL")
 }
 for (const [member, attribute] of [["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"]]) {
   verify("RatingIndicator", member, `${attribute} on the owned slider`,
@@ -317,17 +317,17 @@ for (const [owner, key, equivalent] of [
   ["numeric-input", "NUMBERINPUT_RANGEUNDERFLOW", "NumericInput.texts.belowMinimum"],
   ["numeric-input", "NUMBERINPUT_RANGEOVERFLOW", "NumericInput.texts.aboveMaximum"],
 ]) verifiedTexts[`${owner}.${key}`] = { equivalent, proof: h8NativeProof, status: "ok" }
-for (const [key, field] of [
-  ["RANGE_SLIDER_ARIA_DESCRIPTION", "rangeDescription"],
-  ["RANGE_SLIDER_END_HANDLE_DESCRIPTION", "endHandleDescription"],
-  ["RANGE_SLIDER_START_HANDLE_DESCRIPTION", "startHandleDescription"],
-  ["SLIDER_ARIA_DESCRIPTION", "handleDescription"],
-  ["SLIDER_TOOLTIP_INPUT_DESCRIPTION", "tooltipInputDescription"],
-  ["SLIDER_TOOLTIP_INPUT_LABEL", "tooltipInputLabel"],
+for (const [key, equivalent] of [
+  ["RANGE_SLIDER_ARIA_DESCRIPTION", "RangeSlider.texts.rangeDescription"],
+  ["RANGE_SLIDER_END_HANDLE_DESCRIPTION", "RangeSlider.texts.endHandleDescription"],
+  ["RANGE_SLIDER_START_HANDLE_DESCRIPTION", "RangeSlider.texts.startHandleDescription"],
+  ["SLIDER_ARIA_DESCRIPTION", "Slider.texts.handleDescription"],
+  ["SLIDER_TOOLTIP_INPUT_DESCRIPTION", "Slider and RangeSlider texts.tooltipInputDescription"],
+  ["SLIDER_TOOLTIP_INPUT_LABEL", "Slider and RangeSlider texts.tooltipInputLabel"],
 ]) verifiedTexts[`slider.${key}`] = {
-  equivalent: `Slider.texts.${field}; RangeSlider shares the tooltip and endpoint texts`,
+  equivalent,
   status: "ok",
-  proof: "tests/slider.spec.ts: direct names, range endpoints, and paired localized editable tooltip",
+  proof: "tests/slider.spec.ts compares direct names, range endpoints and localized editable tooltips with UI5",
 }
 for (const [key, field] of [
   ["RATING_INDICATOR_TOOLTIP_TEXT", "tooltip"],
@@ -336,7 +336,7 @@ for (const [key, field] of [
 ]) verifiedTexts[`rating-indicator.${key}`] = {
   equivalent: `RatingIndicator.texts.${field}`,
   status: "ok",
-  proof: "tests/rating-indicator.spec.ts: paired localized required text, tooltip and keyboard; LocalizedTextOverrides story",
+  proof: "tests/rating-indicator.spec.ts compares localized required text, tooltip and keyboard. LocalizedTextOverrides verifies consumer text.",
 }
 for (const [key, field] of [
   ["NUMBERINPUT_PATTERN_MISSMATCH", "invalidFormat"],
