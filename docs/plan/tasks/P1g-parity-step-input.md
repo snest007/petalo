@@ -18,6 +18,13 @@ behavior, limits and step controls. Scope Petalo changes to StepInput.
   `tests/i18n-audit-baseline.json`, `docs/plan/a11y-audit.md` and
   `docs/plan/i18n-audit.md`. Regenerate locale packs for verified keys.
   Remove only these components' fixed markers in `tests-storybook/known-issues.ts`.
+- `docs/src/fixture-types.ts` and `tests/a11y-tree-normalize.ts` may declare
+  and verify the exact StepInput-only accessibility comparison for the
+  existing public spinbutton and named controls against the native textbox
+  and step icons. Limit the comparison to the paired StepInput fixtures.
+- In `scripts/a11y-audit.mjs` and `scripts/i18n-audit.mjs`, register the
+  StepInput-specific native proof and inherited keys whose render paths
+  StepInput leaves disabled. Preserve other owners' records and proofs.
 - Require zero owned gaps except documented absent native features and exact
   source-backed differences. Run tier 2 and respect the verification and
   return budget. Independent review is required before integration.
