@@ -60,6 +60,8 @@ type FixtureA11yDiff = {
   segmentedButtonRef?: true
   /** The native Input resolves the custom-host Label association into text. */
   labelControlRef?: true
+  /** Exact Form shadow name-reference representation and grouped edit mode bug. */
+  formParity?: "edit" | "name-refs"
   /** Avatar initials already present in the native and React image names. */
   listAvatarInitials?: true
   /** The upload row supplies a filename to UI5’s unnamed hideValue progressbar. */

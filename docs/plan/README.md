@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1c–P1f, P1i, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1g StepInput](returns/done/P1g.md) and [P1h Select](returns/done/P1h.md) are complete. P1c–P1f and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
+| P (accessibility and localization parity) | P1c–P1f, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c–P1f are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X5 Select](returns/done/X5.md), [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
@@ -126,7 +126,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
 - [x] [P1g StepInput](tasks/done/P1g-parity-step-input.md) — L
 - [x] [P1h Select](tasks/done/P1h-parity-select.md) — L
-- [ ] [P1i Form](tasks/P1i-parity-form.md) — M
+- [x] [P1i Form](tasks/done/P1i-parity-form.md) — M
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)

@@ -41,6 +41,17 @@ const verified = Object.fromEntries([
 const verify = (component, member, equivalent, proof) => {
   verified[`${component}.${member}`] = { equivalent, proof, status: "fixed in E4" }
 }
+const formNamesProof = "tests/form.spec.ts: explicit names and external references reach the native owning elements"
+for (const [component, element] of [["Form", "form or region"], ["FormGroup", "edit form or display definition list"]]) {
+  for (const [member, channel] of [["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"]]) {
+    verified[`${component}.${member}`] = { equivalent: `${channel} on the owned ${element}`, status: "ok", proof: formNamesProof }
+  }
+}
+verified["Form.accessibleMode"] = {
+  equivalent: "display definition list or labelled edit form groups with native field focus",
+  status: "ok",
+  proof: "tests/form.spec.ts: paired required label focus and Tab order in LTR and RTL",
+}
 for (const [member, equivalent] of [
   ["accessibleName", "aria-label on inner ul"],
   ["accessibleNameRef", "aria-labelledby on inner ul"],
@@ -315,6 +326,13 @@ for (const [key, field] of [
   ["NUMBERINPUT_RANGEOVERFLOW", "aboveMaximum"],
 ]) verifiedTexts[`step-input.${key}`] = { equivalent: `StepInput.texts.${field}`, status: "ok",
   proof: "tests/step-input.spec.ts: StepInput matches native localized step buttons, validation and focus messages" }
+for (const [key, field] of [["FORM_ACCESSIBLE_NAME", "formName"], ["FORM_GROUP_ACCESSIBLE_NAME", "groupName"]]) {
+  verifiedTexts[`form.${key}`] = {
+    equivalent: `Form.texts.${field}`,
+    status: "ok",
+    proof: "tests/form.spec.ts: localized fallback names match UI5 and text overrides win",
+  }
+}
 for (const key of ["NUMBERINPUT_DEC_ICON_TITLE", "NUMBERINPUT_INC_ICON_TITLE"]) {
   verifiedTexts[`numeric-input.${key}`] = {
     equivalent: "NumericInputTemplate guards both buttons with private _showStepButtons, which only StepInput enables.",

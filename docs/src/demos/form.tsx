@@ -56,6 +56,7 @@ export default defineDemo({
         { name: "Form.labelSpan", type: "string", description: "Responsive label column spans.", defaultValue: "S12 M4 L4 XL4" },
         { name: "Form.accessibleMode", type: "display | edit", description: "Definition-list or editable-form semantics.", defaultValue: "display" },
         { name: "Form.headerText", type: "string", description: "Form title." },
+        { name: "Form.texts", type: "Partial<FormTexts>", description: "Override fallback names for the form and unnamed groups." },
         { name: "FormGroup.headerText", type: "string", description: "Group title." },
       ],
     },

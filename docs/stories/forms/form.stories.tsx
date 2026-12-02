@@ -29,19 +29,19 @@ import { fioriMeta, docsLink } from "../_lib/meta"
 import { ArgTypes, Controls, DocsContext, DocsStory, Primary, Title } from "@storybook/addon-docs/blocks"
 import { Button } from "@/components/ui/button"
 
-type Args = FormProps & { grouped?: boolean; allFieldTypes?: boolean }
+type Args = FormProps & { grouped?: boolean; allFieldTypes?: boolean; unnamedGroups?: boolean }
 const base = fioriMeta({ name: "form", component: Form })
 const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
   [
-    "accessibleName",
+    "texts.formName",
     "FORM_ACCESSIBLE_NAME",
     "Form"
   ],
   [
-    "FormGroup.accessibleName",
+    "texts.groupName",
     "FORM_GROUP_ACCESSIBLE_NAME",
     "Group {0}"
   ]
@@ -79,12 +79,12 @@ const meta = {
   ],
   "source": "ui5-apidoc"
 }
-  const accessibility = ["accessibleName or native aria-label/aria-labelledby names the form root when headerText is absent. Headers name their own form or region; FormGroup accessibleName names groups.", "Form does not add keyboard stops. Each edit FormItem keeps a Label htmlFor association or an explicitly named control; display mode uses definition-list semantics."]
+  const accessibility = ["Set accessibleName, aria-label or aria-labelledby on the form or group to supply an explicit name. The group name goes on its edit form or display definition list.", "Form does not add keyboard stops. Each edit FormItem keeps a Label htmlFor association or an explicitly named control; display mode uses definition-list semantics."]
   return <main><Title /><p>Fiori form (ui5-form): responsive label/field layout with columns per size range, labelSpan / emptySpan, groups, display (definition list) and edit modes.</p>
     <section aria-label="Install component" className="mb-6"><div className="flex items-center gap-3"><pre><code>npx shadcn add @petalo/form</code></pre><Button aria-label="Copy install command" onClick={async () => { await navigator.clipboard.writeText("npx shadcn add @petalo/form"); setCopied(true) }}>{copied ? "Copied" : "Copy"}</Button></div><span role="status" className="sr-only">{copied ? "Install command copied" : ""}</span></section>
     <section aria-label="Usage guidance"><p>{usage.summary}</p><h2>When to use</h2><ul>{usage.useWhen.map((text) => <li key={text}>{text}</li>)}</ul><h2>Don't use</h2><ul>{usage.avoidWhen.map((entry) => <li key={entry.when}>{entry.when}{" "}{entry.use?.map((alternative, index) => <React.Fragment key={alternative}>{index > 0 && ", "}<a href={docsLink(alternative)} target="_top">{alternative}</a></React.Fragment>)}</li>)}</ul></section>
     <section aria-label="Accessibility"><h2>Accessibility</h2><ul>{accessibility.map((note) => <li key={note}>{note}</li>)}</ul></section>
-    <section aria-label="Localization"><h2>Localization</h2><p>Supply translated field labels and group headings in your application.</p></section>
+    <section aria-label="Localization"><h2>Localization</h2><p>Supply translated field labels and group headings in your application. Form texts can override the fallback names for an untitled form and its unnamed groups.</p></section>
     <section aria-label="Localization text keys"><h2>Localization text keys</h2><table><thead><tr><th>Prop / key</th><th>UI5 key or source</th><th>English component default</th></tr></thead><tbody>{textKeys.map(([prop, key, value]) => <tr key={prop}><td><code>{prop}</code></td><td>{key}</td><td>{value}</td></tr>)}</tbody></table></section>
     <h2>Playground</h2><div data-fiori-primary><Primary /></div><div data-fiori-controls><Controls /></div><h2>Props</h2><ArgTypes /><h2>Variants and examples</h2>{variants.map((story) => <DocsStory key={story.id} of={story.moduleExport} __forceInitialArgs={false} />)}
   </main>
@@ -92,7 +92,7 @@ const meta = {
   args: { headerText: "Supplier", layout: "S1 M1 L1 XL1", labelSpan: "S12 M4 L4 XL4", emptySpan: "S0 M0 L0 XL0", accessibleMode: "display", itemSpacing: "normal", headerLevel: "H2", grouped: false, allFieldTypes: false },
   argTypes: { ...base.argTypes, headerText: { control: "text" }, headerLevel: { control: "select", options: ["H1", "H2", "H3", "H4", "H5", "H6"], description: "Sample context headings preserve the document outline before the chosen form header level." }, layout: { control: "select", options: ["S1 M1 L1 XL1", "S1 M2 L2 XL2", "S1 M3 L3 XL3"] }, labelSpan: { control: "select", options: ["S12 M4 L4 XL4", "S12 M12 L12 XL12", "S12 M6 L6 XL6"] }, emptySpan: { control: "text" }, accessibleMode: { control: "inline-radio", options: ["display", "edit"] }, itemSpacing: { control: "select", options: ["normal", "large"] }, accessibleName: { control: "text" }, grouped: { control: "boolean", description: "Show Address, Contact and Purchasing groups." }, allFieldTypes: { control: "boolean", description: "Compose all supported field families in an editable supplier form." }, header: { control: false } },
   render: function SupplierForm(args: Args) {
-    const { grouped, allFieldTypes, ...props } = args
+    const { grouped, allFieldTypes, unnamedGroups, ...props } = args
     const id = React.useId()
     const edit = args.accessibleMode === "edit"
     const fieldId = (label: string) => `${id}-${label.toLowerCase().replace(/\s+/g, "-")}`
@@ -104,8 +104,15 @@ const meta = {
     const [tagValue, setTagValue] = React.useState("")
     const [regions, setRegions] = React.useState(["Europe", "Americas"])
     const groups = [{ title: "Address", items: [["Company", "Northwind Traders"], ["Street", "Market Street 12"], ["City", "Berlin"]] }, { title: "Contact", items: [["Phone", "+49 30 123456"], ["Email", "purchasing@example.com"]] }, { title: "Purchasing", items: [["Buyer", "Alex Morgan"], ["Payment terms", "Net 30 days"]] }]
-    const item = (label: string, value: string) => <FormItem key={label} label={<Label showColon htmlFor={edit ? fieldId(label) : undefined}>{label}</Label>}>{edit ? <Input id={fieldId(label)} defaultValue={value} /> : <Text>{value}</Text>}</FormItem>
-    if (!allFieldTypes) return withContext(<Form {...props}>{grouped ? groups.map((group) => <FormGroup key={group.title} headerText={group.title}>{group.items.map(([label, value]) => item(label, value))}</FormGroup>) : groups.flatMap((group) => group.items).map(([label, value]) => item(label, value))}</Form>)
+    const item = (label: string, value: string) => {
+      const required = edit && label === "Company"
+      return (
+        <FormItem key={label} label={<Label showColon required={required} htmlFor={edit ? fieldId(label) : undefined}>{label}</Label>}>
+          {edit ? <Input id={fieldId(label)} required={required} defaultValue={value} /> : <Text>{value}</Text>}
+        </FormItem>
+      )
+    }
+    if (!allFieldTypes) return withContext(<Form {...props}>{grouped ? groups.map((group) => <FormGroup key={group.title} headerText={unnamedGroups ? undefined : group.title}>{group.items.map(([label, value]) => item(label, value))}</FormGroup>) : groups.flatMap((group) => group.items).map(([label, value]) => item(label, value))}</Form>)
     const label = (text: string, field?: string) => <Label showColon htmlFor={field ? `${id}-${field}` : undefined}>{text}</Label>
     return withContext(<Form {...props} accessibleMode="edit">
       <FormGroup headerText="Supplier details">
@@ -154,5 +161,7 @@ export const LargeSpacing: Story = { args: { labelSpan: "S12 M6 L6 XL6", itemSpa
 export const WithoutHeader: Story = { args: { headerText: "", accessibleName: "Supplier contact details" } }
 export const EmptySpan: Story = { args: { emptySpan: "S0 M2 L2 XL2" } }
 export const EveryFieldType: Story = { args: { allFieldTypes: true, layout: "S1 M2 L3 XL3", labelSpan: "S12 M12 L12 XL12", accessibleMode: "edit" }, parameters: { docs: { story: { inline: false, height: "1400px" } } } }
-export const CustomTexts: Story = { args: { headerText: "", accessibleName: "Approved supplier profile" } }
+export const CustomTexts: Story = {
+  args: { headerText: "", grouped: true, unnamedGroups: true, texts: { formName: "Supplier profile" } },
+}
 export const RTL: Story = { globals: { dir: "rtl" }, args: { grouped: true, accessibleMode: "edit", layout: "S1 M2 L2 XL2" } }

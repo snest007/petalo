@@ -3,7 +3,7 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
-import { useFioriLocale } from "@/lib/fiori-locale"
+import { useFioriTexts } from "@/lib/fiori-locale"
 
 import { cn } from "@/lib/utils"
 import { Title, type TitleLevel } from "@/components/ui/title"
@@ -52,11 +52,22 @@ function groupColSpan(cols: number, groups: number, index: number, group: { colu
   return index === 0 ? 1 + (delta - groups) + 1 : 2
 }
 
+type FormTexts = {
+  formName: string
+  groupName: (position: number) => string
+}
+
+const defaultFormTexts: FormTexts = {
+  formName: "Form", // UI5 FORM_ACCESSIBLE_NAME
+  groupName: (position) => `Group ${position}`, // UI5 FORM_GROUP_ACCESSIBLE_NAME
+}
+const formTextKeys = { formName: "FORM_ACCESSIBLE_NAME", groupName: "FORM_GROUP_ACCESSIBLE_NAME" } as const
+
 type FormContextValue = { mode: "display" | "edit"; itemSpacing: "normal" | "large" }
 const FormContext = React.createContext<FormContextValue>({ mode: "display", itemSpacing: "normal" })
 
 /**
- * @accessibility accessibleName or native aria-label/aria-labelledby names the form root when headerText is absent. Headers name their own form or region; FormGroup accessibleName names groups.
+ * @accessibility accessibleName or aria-label supplies the form or region name. aria-labelledby refers to external labels and takes precedence. A built-in header names the root by default; name a custom header with aria-labelledby.
  * @accessibility Form does not add keyboard stops. Each edit FormItem keeps a Label htmlFor association or an explicitly named control; display mode uses definition-list semantics.
  */
 type FormProps = Omit<React.ComponentProps<"div">, "title"> & {
@@ -77,6 +88,8 @@ type FormProps = Omit<React.ComponentProps<"div">, "title"> & {
   accessibleMode?: "display" | "edit"
   /** Default accessible name when there is no header. */
   accessibleName?: string
+  /** Overrides the fallback form and unnamed-group labels. */
+  texts?: Partial<FormTexts>
 }
 
 function isGroup(child: React.ReactNode): child is React.ReactElement<FormGroupProps> {
@@ -93,12 +106,17 @@ function Form({
   itemSpacing = "normal",
   accessibleMode = "display",
   accessibleName,
+  texts,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-description": ariaDescription,
+  "aria-describedby": ariaDescribedBy,
   className,
   style,
   children,
   ...props
 }: FormProps) {
-  const { t } = useFioriLocale()
+  const resolvedTexts = useFioriTexts(defaultFormTexts, formTextKeys, texts)
   const id = React.useId()
   const columns = parseSpans(layout, { S: 1, M: 1, L: 2, XL: 3 })
   const labels = parseSpans(labelSpan, { S: 12, M: 4, L: 4, XL: 4 })
@@ -107,6 +125,17 @@ function Form({
   const groups = items.filter(isGroup)
   const hasGroups = groups.length > 0
   const hasHeader = !!header || !!headerText
+  // Form.js effectiveAccessibleName[Ref]: an explicit reference or name wins
+  // over the built-in title; a custom header supplies its own name.
+  // An explicit wrapper role also owns the caller's native ARIA attributes.
+  const wrapperSemantics = props.role !== undefined ? {
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-description": ariaDescription,
+    "aria-describedby": ariaDescribedBy,
+  } : undefined
+  const name = (wrapperSemantics ? undefined : ariaLabel) ?? accessibleName
+  const labelledBy = (!wrapperSemantics && ariaLabelledBy) || (!name && headerText && !header ? `${id}-header` : undefined)
   const ctx = React.useMemo(() => ({ mode: accessibleMode, itemSpacing }), [accessibleMode, itemSpacing])
 
   const vars: Record<string, string | number> = {}
@@ -137,14 +166,17 @@ function Form({
         className={cn("fiori-form", className)}
         style={{ ...vars, ...style } as React.CSSProperties}
         {...props}
+        {...wrapperSemantics}
         // UI5 Form.js/setFastNavGroup: FormGroups own navigation; only an ungrouped Form marks its root.
         data-sap-ui-fastnavgroup={hasGroups ? undefined : "true"}
       >
         <div
           className="fiori-form__root"
           role={hasGroups ? "region" : "form"}
-          aria-label={hasHeader && !accessibleName ? undefined : (accessibleName ?? t("FORM_ACCESSIBLE_NAME", "Form"))}
-          aria-labelledby={!accessibleName && headerText && !header ? `${id}-header` : undefined}
+          aria-label={name ?? (!hasHeader && !labelledBy ? resolvedTexts.formName : undefined)}
+          aria-labelledby={labelledBy}
+          aria-description={wrapperSemantics ? undefined : ariaDescription}
+          aria-describedby={wrapperSemantics ? undefined : ariaDescribedBy}
         >
           {hasHeader && (
             <div className="fiori-form__header">
@@ -158,19 +190,39 @@ function Form({
           <div className="fiori-form__layout">
             {hasGroups ? (
               groups.map((g, index) => {
-                const { headerText: groupHeader, headerLevel: groupLevel = "H3", accessibleName: groupName, children: groupItems, className: groupClass, columnSpan: _c, colSpan: _s, ...groupProps } = g.props
+                const {
+                  headerText: groupHeader, headerLevel: groupLevel = "H3", accessibleName: groupName,
+                  children: groupItems, className: groupClass, role: groupRole, columnSpan: _c, colSpan: _s,
+                  "aria-label": groupAriaLabel, "aria-labelledby": groupAriaLabelledBy,
+                  "aria-description": groupDescription, "aria-describedby": groupDescribedBy,
+                  ...groupProps
+                } = g.props
                 const headerId = `${id}-group-${index}`
-                const name = groupName ?? (groupHeader ? undefined : t("FORM_GROUP_ACCESSIBLE_NAME", `Group ${index + 1}`, index + 1))
-                const labelledBy = !groupName && groupHeader ? headerId : undefined
                 const edit = accessibleMode === "edit"
+                const wrapperOwnsAria = !edit && groupRole !== undefined
+                const name = (wrapperOwnsAria ? undefined : groupAriaLabel) ?? groupName
+                const labelledBy = (!wrapperOwnsAria && groupAriaLabelledBy) || (!name && groupHeader ? headerId : undefined)
+                // FormTemplate.js groupedItemsLayout names the group in Edit
+                // mode and its definition list in Display mode.
+                const groupSemantics = {
+                  "aria-label": name ?? (!labelledBy ? resolvedTexts.groupName(index + 1) : undefined),
+                  "aria-labelledby": labelledBy,
+                  "aria-description": wrapperOwnsAria ? undefined : groupDescription,
+                  "aria-describedby": wrapperOwnsAria ? undefined : groupDescribedBy,
+                }
+                const wrapperSemantics = wrapperOwnsAria ? {
+                  "aria-label": groupAriaLabel,
+                  "aria-labelledby": groupAriaLabelledBy,
+                  "aria-description": groupDescription,
+                  "aria-describedby": groupDescribedBy,
+                } : undefined
                 return (
                   <div key={g.key ?? index} className="fiori-form__column" style={spanVars(spanOf(g))}>
                     <div
                       data-slot="form-group" data-sap-ui-fastnavgroup="true"
                       className={cn("fiori-form__group", groupClass)}
-                      role={edit ? "form" : undefined}
-                      aria-label={edit ? name : undefined}
-                      aria-labelledby={edit ? labelledBy : undefined}
+                      role={groupRole ?? (edit ? "form" : undefined)}
+                      {...(edit ? groupSemantics : wrapperSemantics)}
                       {...groupProps}
                     >
                       {groupHeader && (
@@ -180,7 +232,7 @@ function Form({
                           </Title>
                         </div>
                       )}
-                      <ListTag className="fiori-form__group-layout" aria-label={edit ? undefined : name} aria-labelledby={edit ? undefined : labelledBy}>
+                      <ListTag className="fiori-form__group-layout" {...(!edit ? groupSemantics : undefined)}>
                         {groupItems}
                       </ListTag>
                     </div>
@@ -207,7 +259,7 @@ type FormGroupProps = React.ComponentProps<"div"> & {
   columnSpan?: number
   /** Columns per range, e.g. "S1 M2 L3 XL4". */
   colSpan?: string
-  /** Accessible name; defaults to the header text or "Group <n>". */
+  /** Accessible name on the edit form or display definition list. aria-labelledby names the same element through external labels. Defaults to the header or "Group <n>". */
   accessibleName?: string
 }
 
@@ -241,4 +293,4 @@ function FormItem({ label, className, children, ...props }: FormItemProps) {
   )
 }
 
-export { Form, FormGroup, FormItem, type FormProps, type FormGroupProps, type FormItemProps }
+export { Form, FormGroup, FormItem, type FormProps, type FormGroupProps, type FormItemProps, type FormTexts }
