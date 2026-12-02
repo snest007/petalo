@@ -210,8 +210,13 @@ function Handle({
       aria-describedby={[props["aria-describedby"], editableTooltip ? sharedTooltipDescriptionId ?? descriptionId : undefined].filter(Boolean).join(" ") || undefined}
     >
       <Icon icon={directionArrows} className="fiori-slider__handle-icon" />
-      {!editableTooltip && showTooltip && <span className="fiori-slider__tooltip" aria-hidden>{tooltip}</span>}
     </div>
+    {/* SliderTemplate.js renders the visible tooltip next to the handle, so its text is outside role=slider. */}
+    {!editableTooltip && showTooltip && (
+      <span className="fiori-slider__tooltip" style={{ insetInlineStart: `clamp(0%, ${position}%, 100%)` }}>
+        {tooltip}
+      </span>
+    )}
     {editableTooltip && <>
       {/* SliderTemplate/RangeSliderTemplate own the description beside the handles; the input is a sibling, never inside role=slider. */}
       {!sharedTooltipDescriptionId && <span id={descriptionId} className="sr-only">{tooltipInputDescription}</span>}

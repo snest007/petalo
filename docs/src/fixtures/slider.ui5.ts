@@ -9,8 +9,8 @@ import set from "./slider"
 
 const num = (n?: number) => (n === undefined ? undefined : String(n))
 
-export default defineUi5(set, ({ range, value, min, max, step, showTickmarks, labelInterval, disabled, editableTooltip, tooltipFixture }) => {
-  const common = { "editable-tooltip": editableTooltip, "show-tooltip": editableTooltip, min: num(min), max: num(max), step: num(step), "show-tickmarks": showTickmarks, "label-interval": num(labelInterval), disabled }
+export default defineUi5(set, ({ range, value, min, max, step, showTickmarks, labelInterval, disabled, editableTooltip, showTooltip, tooltipFixture }) => {
+  const common = { "editable-tooltip": editableTooltip, "show-tooltip": showTooltip ?? editableTooltip, min: num(min), max: num(max), step: num(step), "show-tickmarks": showTickmarks, "label-interval": num(labelInterval), disabled }
   const el = range
     ? h("ui5-range-slider", { ...common, "start-value": String(range[0]), "end-value": String(range[1]), "accessible-name": tooltipFixture ? undefined : "Price" })
     : h("ui5-slider", { ...common, value: num(value), "accessible-name": "Value" })

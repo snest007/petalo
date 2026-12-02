@@ -1,7 +1,8 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
-
-import { readFileSync } from "node:fs"
+import pixelmatch from "pixelmatch"
+import { PNG } from "pngjs"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/slider`)
@@ -171,5 +172,46 @@ for (const [locale, dir, pack, entered] of [
       await expect(start).toBeFocused()
       if (!native) expect((await new AxeBuilder({ page }).include(`[data-fixture="${fixture}"]`).analyze()).violations).toEqual([])
     }
+  })
+}
+
+
+const displayTooltipAxes = [
+  ...["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"].flatMap(theme =>
+    ["cozy", "compact"].map(density => ({ theme, density, dir: "ltr" }))),
+  { theme: "sap_horizon", density: "cozy", dir: "rtl" },
+]
+
+for (const { theme, density, dir } of displayTooltipAxes) {
+  test(`slider: open display tooltip matches UI5 pixels and text (${theme} ${density} ${dir})`, async ({ page }, testInfo) => {
+    const fixture = "slider-display-tooltip"
+    const query = `only=${fixture}&theme=${theme}&density=${density}&dir=${dir}`
+    const images: PNG[] = []
+    mkdirSync(testInfo.outputDir, { recursive: true })
+    for (const native of [true, false]) {
+      await page.goto(`/${native ? "ui5.html?" : "index.html?fixtures&"}${query}`)
+      await page.waitForSelector("html[data-ready=true]")
+      await page.mouse.move(0, 0)
+      const owner = page.locator(`[data-fixture="${fixture}"]`)
+      const handle = owner.getByRole("slider", { name: "Value Slider handle" })
+      const tooltip = owner.locator(native ? ".ui5-slider-tooltip-value" : ".fiori-slider__tooltip")
+      await handle.focus()
+      await expect(handle).toBeFocused()
+      await expect(tooltip).toBeVisible()
+      await expect(owner).toMatchAriaSnapshot('- slider "Value Slider handle"\n- text: "40"')
+      const shot = await owner.screenshot({ animations: "disabled" })
+      writeFileSync(testInfo.outputPath(native ? "sap.png" : "react.png"), shot)
+      images.push(PNG.sync.read(shot))
+      await handle.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight")
+      await expect(handle).toHaveAttribute("aria-valuenow", "41")
+      await expect(owner).toMatchAriaSnapshot('- slider "Value Slider handle"\n- text: "41"')
+    }
+    const [sap, react] = images
+    expect([react.width, react.height]).toEqual([sap.width, sap.height])
+    const diff = new PNG({ width: react.width, height: react.height })
+    const ratio = pixelmatch(react.data, sap.data, diff.data, react.width, react.height, { threshold: 0.1 }) / (react.width * react.height)
+    writeFileSync(testInfo.outputPath("diff.png"), PNG.sync.write(diff))
+    writeFileSync(testInfo.outputPath("report.json"), JSON.stringify({ ratio, width: react.width, height: react.height }) + "\n")
+    expect(ratio).toBeLessThanOrEqual(0.02)
   })
 }
