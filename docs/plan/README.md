@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1c–P1e, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1f Slider and RatingIndicator](returns/done/P1f.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c–P1e are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
+| P (accessibility and localization parity) | P1c–P1e, P1eb, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1f Slider and RatingIndicator](returns/done/P1f.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c and P1d remain open. P1e [returned](returns/P1e.md) with four VariantManagement dialogs to reconcile in P1eb. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X5 Select](returns/done/X5.md), [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
@@ -122,7 +122,8 @@ Register Wave H components under the P group for their demo category. Apply
 - [x] [P1b2 NumericInput compact RTL warning pixels](tasks/done/P1b2-numeric-input-compact-rtl-warning.md) — S (follow-up on `codex/P1b`, closed with P1b)
 - [ ] [P1c Button and ToggleButton](tasks/P1c-parity-button-toggle-button.md) — L (coordinate P2, P5 and P6)
 - [ ] [P1d Input and Textarea](tasks/P1d-parity-input-textarea.md) — L
-- [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L
+- [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L, [return](returns/P1e.md)
+- [ ] [P1eb Choice controls in VariantManagement](tasks/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership)
 - [x] [P1f Slider and RatingIndicator](tasks/done/P1f-parity-slider-rating-indicator.md) — L
 - [x] [P1g StepInput](tasks/done/P1g-parity-step-input.md) — L
 - [x] [P1h Select](tasks/done/P1h-parity-select.md) — L
