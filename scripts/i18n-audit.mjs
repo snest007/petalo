@@ -296,6 +296,9 @@ function resolveKey(name, key, seen = new Set()) {
   if (seen.size > 1 && owner.contextualRows.has(key)) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
+  // ColorPickerTemplate uses noneditable sliders, and its React port imports
+  // only Slider's pointer helpers. The editable input owns this error type.
+  if (name === 'slider' && seen.size > 1 && key === 'VALUE_STATE_TYPE_ERROR') return undefined
   // Other pickers import DatePicker's state and date utilities without rendering its field.
   if (name === 'date-picker' && seen.size > 1 && /^(?:VALUE_STATE_TYPE_|DIALOG_(?:HEADER|CONTENT|FOOTER)_ARIA_LABEL$)/.test(key)) return undefined
   if (Object.hasOwn(customAnnouncementFallback, key) && (seen.size === 1 || name === 'table' && [...seen][0] === 'data-table')) {
