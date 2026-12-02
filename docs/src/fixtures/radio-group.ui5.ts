@@ -7,7 +7,8 @@ import set from "./radio-group"
 export default defineUi5(set, ({ checked, text, disabled, readOnly, valueState, nameRef, requiredGroup }) => {
   // UI5 RadioButtonGroup.js groups named native radios without creating a DOM
   // group. Supply the consumer's ARIA group to compare the same context.
-  const group = h("div", { role: "radiogroup", "aria-label": "Group", "aria-required": String(!!requiredGroup), tabindex: disabled ? "-1" : "0", style: "display:flex;flex-direction:column;align-items:flex-start" })
+  // Its wrapper must stay out of Tab order; the native radios own roving focus.
+  const group = h("div", { role: "radiogroup", "aria-label": "Group", "aria-required": String(!!requiredGroup), tabindex: "-1", style: "display:flex;flex-direction:column;align-items:flex-start" })
   group.append(h("ui5-radio-button", {
     checked,
     text,
