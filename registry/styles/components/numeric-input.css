@@ -8,11 +8,21 @@
 }
 .fiori-numeric-input-host .fiori-numeric-input .fiori-step-input__field:not(:has(input:focus-visible))::after { content: none; }
 .fiori-numeric-input__message {
+  --fiori-numeric-input-popup-anchor-inset: 0px;
   position: absolute;
-  inset-inline-start: 0;
-  top: 100%;
+  /* InputPopoverTemplate.js anchors to the inner Input host, inside the
+     NumericInput.css.js border and above the outer host's bottom margin. */
+  inset-inline-start: var(--fiori-numeric-input-popup-anchor-inset);
+  inset-block-start: calc(100% - var(--fiori-input-margin-top-bottom) + var(--fiori-numeric-input-popup-anchor-inset));
+  margin-block-start: var(--fiori-numeric-input-input-margin-top);
   z-index: 50;
   display: none;
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-numeric-input__message {
+  --fiori-numeric-input-popup-anchor-inset: calc(2 * var(--sapElement_BorderWidth));
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-numeric-input__message[data-value-state="information"] {
+  --fiori-numeric-input-popup-anchor-inset: var(--fiori-input-information-border-width);
 }
 .fiori-numeric-input-host:focus-within .fiori-numeric-input__message { display: flex; }
 

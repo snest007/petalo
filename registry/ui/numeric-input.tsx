@@ -85,6 +85,7 @@ function NumericInput({
   const resolved = useFioriTexts(defaults, keys, texts, localeProp)
   const messages = useValueStateTexts(texts)
   const descriptionId = React.useId()
+  const messageId = React.useId()
   const fieldRef = React.useRef<HTMLInputElement>(null)
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const [state, setState] = React.useState(defaultValueState)
@@ -245,12 +246,14 @@ function NumericInput({
       </div>
       {name && <input type="hidden" name={name} form={form} disabled={disabled} value={String(value)} />}
       {hasState && effectiveState !== "positive" && interactive && message && (
-        <div data-slot="numeric-input-message" data-value-state={effectiveState} data-popover=""
-          data-sap-ui-fastnavgroup-container="true" role="status"
+        // InputPopoverTemplate.js supplies the header that names PopupTemplate's
+        // section. Keep the previous status message's polite, atomic updates.
+        <section data-slot="numeric-input-message" data-value-state={effectiveState} data-popover=""
+          data-sap-ui-fastnavgroup-container="true" aria-labelledby={messageId} aria-live="polite" aria-atomic="true"
           className={cn("fiori-value-state-message fiori-numeric-input__message", classNames?.message)}>
           <Icon icon={valueStateIcons[effectiveState]} data-slot="numeric-input-message-icon" className={classNames?.messageIcon} />
-          {message}
-        </div>
+          <span id={messageId}>{message}</span>
+        </section>
       )}
     </div>
   )

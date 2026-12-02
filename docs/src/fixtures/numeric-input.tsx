@@ -1,5 +1,15 @@
 import { NumericInput, type NumericInputProps } from "@/components/ui/numeric-input"
+import { FioriLocaleProvider, type FioriTexts } from "@/lib/fiori-locale"
 import { defineFixtures, FIELD_WIDTH } from "../fixture-types"
+
+export const numericInputPopupQuery = "numericInputPopup"
+export const numericInputPopupFrame = { width: FIELD_WIDTH, paddingBlockEnd: "3rem" }
+const popupTextPacks = import.meta.glob<FioriTexts>("../../../registry/i18n/{de,zh-CN,ar}.json", { eager: true, import: "default" })
+
+function popupTextPack(locale: string) {
+  const language = locale === "zh-CN" ? locale : new Intl.Locale(locale).language
+  return popupTextPacks[`../../../registry/i18n/${language}.json`]
+}
 
 type Props = Pick<NumericInputProps, "value" | "min" | "max" | "step" | "precision" | "disabled" | "readOnly" | "required" | "valueState" | "valueStateMessage"> & {
   rtl?: boolean; styled?: boolean
@@ -122,8 +132,14 @@ export default defineFixtures<Props>({
     { id: "numeric-input-rtl", props: { value: -1234.5, precision: 2, rtl: true } },
     { id: "numeric-input-customise", props: { value: 25, styled: true } },
   ],
-  react: ({ rtl, styled, ...props }) => <div dir={rtl ? "rtl" : undefined} style={{ width: FIELD_WIDTH }}>
-    <NumericInput {...(styled ? { role: "spinbutton", tabIndex: 7, "aria-invalid": true } : {})} {...props} aria-label="Order quantity" dir={rtl ? "rtl" : undefined} className="w-full"
+  react: ({ rtl, styled, ...props }) => {
+    const query = new URLSearchParams(location.search)
+    const popup = query.has(numericInputPopupQuery)
+    const locale = popup ? query.get("locale") : null
+    const input = <NumericInput {...(styled ? { role: "spinbutton", tabIndex: 7, "aria-invalid": true } : {})} {...props} aria-label="Order quantity" dir={rtl ? "rtl" : undefined} className="w-full"
       classNames={styled ? { field: "quantity-field", input: "quantity-input" } : undefined} />
-  </div>,
+    return <div dir={rtl ? "rtl" : undefined} style={popup ? numericInputPopupFrame : { width: FIELD_WIDTH }}>
+      {locale ? <FioriLocaleProvider locale={locale} texts={popupTextPack(locale)}>{input}</FioriLocaleProvider> : input}
+    </div>
+  },
 })
