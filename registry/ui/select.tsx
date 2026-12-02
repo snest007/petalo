@@ -803,7 +803,7 @@ function SelectItem({ className, children, value, disabled = false, asChild, ref
       {...groupPositionProps}
       onFocus={(event) => { props.onFocus?.(event); if (!event.defaultPrevented) ctx?.onItemFocus(value) }}
     >
-      <SelectPrimitive.ItemText data-slot="select-item-text">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText data-select-part="item-text">{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }
