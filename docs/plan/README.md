@@ -123,7 +123,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1c Button and ToggleButton](tasks/P1c-parity-button-toggle-button.md) — L (coordinate P2, P5 and P6)
 - [ ] [P1d Input and Textarea](tasks/P1d-parity-input-textarea.md) — L
 - [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L
-- [ ] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
+- [x] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
 - [x] [P1g StepInput](tasks/done/P1g-parity-step-input.md) — L
 - [x] [P1h Select](tasks/done/P1h-parity-select.md) — L
 - [ ] [P1i Form](tasks/P1i-parity-form.md) — M
