@@ -192,14 +192,14 @@ function Form({
               groups.map((g, index) => {
                 const {
                   headerText: groupHeader, headerLevel: groupLevel = "H3", accessibleName: groupName,
-                  children: groupItems, className: groupClass, columnSpan: _c, colSpan: _s,
+                  children: groupItems, className: groupClass, role: groupRole, columnSpan: _c, colSpan: _s,
                   "aria-label": groupAriaLabel, "aria-labelledby": groupAriaLabelledBy,
                   "aria-description": groupDescription, "aria-describedby": groupDescribedBy,
                   ...groupProps
                 } = g.props
                 const headerId = `${id}-group-${index}`
                 const edit = accessibleMode === "edit"
-                const wrapperOwnsAria = !edit && groupProps.role !== undefined
+                const wrapperOwnsAria = !edit && groupRole !== undefined
                 const name = (wrapperOwnsAria ? undefined : groupAriaLabel) ?? groupName
                 const labelledBy = (!wrapperOwnsAria && groupAriaLabelledBy) || (!name && groupHeader ? headerId : undefined)
                 // FormTemplate.js groupedItemsLayout names the group in Edit
@@ -221,7 +221,7 @@ function Form({
                     <div
                       data-slot="form-group" data-sap-ui-fastnavgroup="true"
                       className={cn("fiori-form__group", groupClass)}
-                      role={edit ? "form" : undefined}
+                      role={groupRole ?? (edit ? "form" : undefined)}
                       {...(edit ? groupSemantics : wrapperSemantics)}
                       {...groupProps}
                     >
