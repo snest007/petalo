@@ -367,7 +367,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; formParity?: "edit" | "name-refs"; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -583,22 +583,22 @@ function reconcileSelectPhoneDialog(ours: any, ui5: any, id: string) {
   }
 }
 
-type StepAX = { role: string; name: string; description?: string; value?: string | number; properties: Record<string, unknown>; children: StepAX[] }
-type StepCapture = { ax: StepAX[]; snapshot: SnapshotNode[] }
+type ComparedAXNode = { role: string; name: string; description?: string; value?: string | number; properties: Record<string, unknown>; children: ComparedAXNode[] }
+type ComparedCapture = { ax: ComparedAXNode[]; snapshot: SnapshotNode[] }
 
 /** StepInputTemplate delegates to NumericInputTemplate's two clickable Icons
  * and Input type=Text. Keep the stronger existing React roles and assert
  * their precise numeric and button semantics before comparing shared channels. */
-function reconcileStepInput(ours: StepCapture, ui5: StepCapture, id: string) {
+function reconcileStepInput(ours: ComparedCapture, ui5: ComparedCapture, id: string) {
   const readOnly = id === "step-input-readonly"
   const disabled = id === "step-input-disabled"
   const formState = { invalid: "false", ...(disabled ? { disabled: true } : {}) }
-  const unwrap = (node: StepAX, properties = {}) => {
+  const unwrap = (node: ComparedAXNode, properties = {}) => {
     const { children, ...host } = node
     expect(host).toEqual({ role: "generic", name: "", properties })
     return children
   }
-  const only = (nodes: StepAX[]) => {
+  const only = (nodes: ComparedAXNode[]) => {
     expect(nodes).toHaveLength(1)
     return nodes[0]
   }
@@ -833,6 +833,76 @@ function reconcileLabelControlRef(ours: any, ui5: any) {
   expect(actual.properties.labelledby).toEqual([{ text: name, valid: true }])
   expect(native.properties.labelledby).toBeUndefined()
   native.properties.labelledby = actual.properties.labelledby
+}
+
+/** Form.js:effectiveAccessibleName and FormGroup.js:getEffectiveAccessibleName
+ * turn external IDs into aria-label text in the native owning tree. Assert the
+ * exact affected owners and retain the valid React references in the comparison. */
+function reconcileFormNameRefs(ours: ComparedCapture, ui5: ComparedCapture) {
+  const [actual] = ours.ax
+  const [native] = ui5.ax
+  for (const [a, b, role, name] of [
+    [actual, native, "region", "Vendor record"],
+    [actual.children[2], native.children[2], "DescriptionList", "Warehouse"],
+  ] as const) {
+    for (const node of [a, b]) expect(node).toMatchObject({ role, name })
+    expect(a.properties.labelledby).toEqual([{ text: name, valid: true }])
+    expect(b.properties.labelledby).toBeUndefined()
+    b.properties.labelledby = a.properties.labelledby
+  }
+}
+
+/** Form.js:setItemsState reaches direct items but leaves items inside
+ * FormGroups in Display. FormItemTemplate consequently emits dt/dd even under
+ * the Edit wrapper. Verify their exact label/field content and keep the normal
+ * edit semantics. Input.js also resolves the custom label to aria-label. */
+function reconcileGroupedFormEdit(ours: ComparedCapture, ui5: ComparedCapture) {
+  const [actual] = ours.ax
+  const [native] = ui5.ax
+  const [actualSnapshot] = ours.snapshot
+  const [nativeSnapshot] = ui5.snapshot
+  const groups = [{ name: "Address", labels: ["Name", "Street", "City"] }, { name: "Contact", labels: ["Phone", "Email"] }]
+  for (const [groupIndex, { name, labels }] of groups.entries()) {
+    const [a, b, aSnapshot, bSnapshot] = [actual, native, actualSnapshot, nativeSnapshot]
+      .map((root) => root.children[groupIndex + 1]) as [ComparedAXNode, ComparedAXNode, SnapshotNode, SnapshotNode]
+    for (const group of [a, b, aSnapshot, bSnapshot]) {
+      expect(group).toMatchObject({ role: "form", name })
+      expect(group.children).toHaveLength(1 + labels.length * 2)
+    }
+    for (const [index, label] of labels.entries()) {
+      const labelIndex = index * 2 + 1
+      const term = b.children[labelIndex]
+      const definition = b.children[labelIndex + 1]
+      expect(term).toEqual({
+        role: "term", name: label, properties: {},
+        children: [{ role: "LabelText", name: "", properties: {}, children: [{ role: "StaticText", name: label, properties: {}, children: [] }] }],
+      })
+      expect(definition).toMatchObject({ role: "definition", name: "", properties: {} })
+      expect(definition.description).toBeUndefined()
+      expect(definition.value).toBeUndefined()
+      const [nativeField] = definition.children[0].children
+      const [actualField] = a.children[labelIndex + 1].children[0].children
+      for (const field of [actualField, nativeField]) {
+        expect(field).toMatchObject({ role: "textbox", name: label, properties: { focusable: true, required: label === "Name" } })
+      }
+      expect(actualField.properties.labelledby).toEqual([{ text: label, valid: true }])
+      expect(nativeField.properties.labelledby).toBeUndefined()
+      nativeField.properties.labelledby = actualField.properties.labelledby
+      term.role = "generic"
+      term.name = ""
+      definition.role = "generic"
+
+      const nativeTerm = bSnapshot.children[labelIndex]
+      const nativeDefinition = bSnapshot.children[labelIndex + 1]
+      expect(nativeTerm).toEqual({ role: "term", states: [], text: label, children: [] })
+      expect(nativeDefinition).toEqual({
+        role: "definition", states: [],
+        children: [expect.objectContaining({ role: "textbox", name: label })],
+      })
+      nativeTerm.role = "text"
+      bSnapshot.children[labelIndex + 1] = nativeDefinition.children[0]
+    }
+  }
 }
 
 /** Popup.js allocates two empty global announcement outlets on phone. Input uses
@@ -1240,6 +1310,11 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.labelControlRef) {
       if (id !== "label-custom-host") throw new Error("Label reference allowance requires the paired custom-host fixture")
       reconcileLabelControlRef(adjusted.ours, native)
+    }
+    if (allowed?.formParity) {
+      if (id !== `form-${allowed.formParity}`) throw new Error("Form parity allowance is specific to the paired edit and name-reference fixtures")
+      if (allowed.formParity === "edit") reconcileGroupedFormEdit(adjusted.ours, native)
+      else reconcileFormNameRefs(adjusted.ours, native)
     }
     if (allowed?.inputSuggestionBanner) {
       if (id !== "input-suggestions-state") throw new Error("Validation header allowance is specific to input-suggestions-state")

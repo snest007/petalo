@@ -1555,8 +1555,8 @@ Owner: P1i
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| FORM_ACCESSIBLE_NAME | Form | form: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/Form.js:369 (effectiveAccessibleName) | ui5 |
-| FORM_GROUP_ACCESSIBLE_NAME | Group {0} | form: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:319 (English definition) | ui5 |
+| FORM_ACCESSIBLE_NAME | Form | form: texts/labels.formName | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/Form.js:369 (effectiveAccessibleName) | ui5 |
+| FORM_GROUP_ACCESSIBLE_NAME | Group {0} | form: texts/labels.groupName | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:319 (English definition) | ui5 |
 
 ## hero-banner
 
