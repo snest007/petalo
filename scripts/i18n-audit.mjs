@@ -463,6 +463,7 @@ for (const [component, reason] of [
   ['button-badge', 'ButtonBadgeTemplate hides the Tag state icon.'],
   ['split-button', 'SplitButtonTemplate only renders decorative Button icons.'],
   ['numeric-input', 'NumericInputTemplate hides private step icons; InputPopoverTemplate uses a decorative state icon.'],
+  ['step-input', 'NumericInputTemplate renders plain step icons; InputPopoverTemplate uses a decorative state icon. Icon.js:_getAriaTypeDescription supplies metadata, not a DOM name.'],
   ['calendar', 'CalendarHeaderTemplate.js renders both arrows in Icon.js default Decorative mode. Icon.js:_getAriaTypeDescription reaches these keys only in Image or Interactive mode.'],
 ]) unrendered(component, ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], reason)
 unrendered('date-picker', ['ICON_ARIA_TYPE_IMAGE'],
@@ -546,15 +547,17 @@ unrendered('split-button', ['BUSY_INDICATOR_TITLE', 'BUTTON_ROLE_DESCRIPTION', '
   'SplitButtonTemplate renders plain inner buttons without loading, badge, associated label or CustomAnnouncement metadata.')
 unrendered('numeric-input', ['VALUE_STATE_SUCCESS'], 'Input.hasValueStateMessage excludes Positive from the default message; the VALUE_STATE_TYPE_SUCCESS description remains.')
 unrendered('numeric-input', ['NUMBERINPUT_DEC_ICON_TITLE', 'NUMBERINPUT_INC_ICON_TITLE'], 'NumericInputTemplate guards these titles with private _showStepButtons; StepInput enables that flag and owns the visible controls.')
-unrendered('numeric-input', [
-  'INPUT_AVALIABLE_VALUES', 'INPUT_CLEAR_ICON_ACC_NAME', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_CANCEL_BUTTON',
-  'INPUT_SUGGESTIONS_COLLAPSED', 'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT',
-  'INPUT_SUGGESTIONS_OK_BUTTON', 'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE',
-], 'NumericInputTemplate does not enable clear or suggestion features on its inner Input.')
-unrendered('numeric-input', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION', 'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
-  'InputPopoverTemplate does not make the NumericInput value-state popover resizable.')
-unrendered('numeric-input', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
-  'NumericInputTemplate forwards a slot element to the inner Input; Input.valueStateLinks inspects element children, not assigned nodes of that slot.')
+for (const component of ['numeric-input', 'step-input']) {
+  unrendered(component, [
+    'INPUT_AVALIABLE_VALUES', 'INPUT_CLEAR_ICON_ACC_NAME', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_CANCEL_BUTTON',
+    'INPUT_SUGGESTIONS_COLLAPSED', 'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT',
+    'INPUT_SUGGESTIONS_OK_BUTTON', 'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE',
+  ], 'NumericInputTemplate does not enable clear or suggestion features on its inner Input.')
+  unrendered(component, ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION', 'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+    'InputPopoverTemplate does not make the NumericInput value-state popover resizable.')
+  unrendered(component, ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+    'NumericInputTemplate forwards a slot element to the inner Input; Input.valueStateLinks inspects element children, not assigned nodes of that slot.')
+}
 
 for (const [card, keys] of [
   ['H3 grouping and aggregates', ['GROUP', 'GROUPED', 'UNGROUP']],

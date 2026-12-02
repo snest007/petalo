@@ -11,7 +11,7 @@ import { formatNumber, numberSymbols, parseNumber } from "@/lib/fiori-numbers"
 import { add, less } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
-import { useValueStateTexts, valueStateIcons, type ValueState } from "@/components/ui/input"
+import { valueStateDefaultText, valueStateIcons, type InputTexts, type ValueState } from "@/components/ui/input"
 
 // UI5 NumericInputTemplate.js / generated/themes/NumericInput.css.js paints pointer focus too.
 // AGENTS rule 5 requires keyboard origin, including focus in a newly mounted popup.
@@ -63,12 +63,16 @@ type StepInputProps = Omit<
   wrapperClassName?: string
 }
 
-type StepInputTexts = {
+type StepInputTexts = Partial<InputTexts> & {
   decrement: string
   increment: string
   invalidFormat: (precision: number) => string
   belowMinimum: (minimum: number) => string
   aboveMaximum: (maximum: number) => string
+  negativeType?: string
+  criticalType?: string
+  positiveType?: string
+  informationType?: string
 }
 
 const INITIAL_WAIT = 500
@@ -100,6 +104,7 @@ function StepInput({
   texts,
   disabled,
   readOnly,
+  dir,
   id,
   onKeyDown,
   onFocus,
@@ -107,17 +112,22 @@ function StepInput({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: StepInputProps) {
-  const valueStateTexts = useValueStateTexts()
-
-  const { locale, localized, hasProvider } = useFioriLocale(localeProp)
+  const { locale, dir: localeDir, localized } = useFioriLocale(localeProp)
   const resolvedTexts = useFioriTexts(defaultStepInputTexts, defaultStepInputTextsKeys, texts, localeProp)
   const decrementLabel = decrementLabelProp ?? resolvedTexts.decrement
   const incrementLabel = incrementLabelProp ?? resolvedTexts.increment
 
   // UI5 2.28.1 NumericInput.formatter/_formatNumber uses locale NumberFormat with decimals=valuePrecision.
-  // Retain the registry's pre-E5 toFixed display when no locale was opted into (E5 compatibility).
-  const format = React.useCallback((n: number) => localized ? formatNumber(n, locale, { minFractionDigits: valuePrecision, maxFractionDigits: valuePrecision }) : n.toFixed(valuePrecision), [valuePrecision, locale, localized])
-  const parseValue = React.useCallback((s: string) => localized ? parseNumber(s, locale) : parse(s), [locale, localized])
+  // Retain the pre-E5 ungrouped English presentation when no locale is opted in.
+  const format = React.useCallback((n: number) => formatNumber(n, localized ? locale : "en-US", {
+    useGrouping: localized,
+    minFractionDigits: valuePrecision,
+    maxFractionDigits: valuePrecision,
+  }), [valuePrecision, locale, localized])
+  const { decimal, group } = numberSymbols(localized ? locale : "en-US")
+  const typedDecimal = localized ? new Intl.NumberFormat(locale).formatToParts(1.1).find(part => part.type === "decimal")?.value : undefined
+  // NumericInput.js:_onInputChange strips group separators before parsing.
+  const parseValue = React.useCallback((s: string) => localized ? parseNumber(s.replaceAll(group, ""), locale) : parse(s), [group, locale, localized])
   const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
   const value = valueProp ?? uncontrolled
   const [text, setText] = React.useState(() => format(value))
@@ -147,11 +157,10 @@ function StepInput({
       onValueChange?.(v)
     }
   }
+  const fractionLength = (display: string) => (typedDecimal ? display.replaceAll(typedDecimal, decimal) : display).split(decimal)[1]?.length ?? 0
   const validate = (v: number, display: string) => {
     const inRange = (min === undefined || v >= min) && (max === undefined || v <= max)
-    const decimal = localized ? numberSymbols(locale).decimal : "."
-    const decimals = display.includes(decimal) ? display.split(decimal)[1].length : 0
-    const precisionOk = (valuePrecision === 0 && !display.includes(decimal)) || decimals === valuePrecision
+    const precisionOk = fractionLength(display) === valuePrecision
     const ok = inRange && precisionOk
     if (ok === invalid) onValidityChange?.(ok)
     setInvalid(!ok)
@@ -177,11 +186,14 @@ function StepInput({
   modifyRef.current = modify
 
   const commit = () => {
+    if (!interactive) return
     const raw = inputRef.current?.value ?? text
     const parsed = raw === "" ? (min ?? 0) : parseValue(raw)
-    const next = Number.isNaN(parsed) ? (min ?? 0) : parsed
-    const display = raw === "" || Number.isNaN(parsed) ? format(next) : raw
-    // Like UI5, a value with the wrong precision is kept as typed (and flagged), not reformatted.
+    const next = Number.isFinite(parsed) ? parsed : (min ?? 0)
+    const draft = raw === "" || !Number.isFinite(parsed) ? format(next) : raw
+    // NumericInput.js:_displayValue keeps invalid precision and fractional input.
+    // Format valid localized integers so the locale's grouping and sign marks are restored.
+    const display = localized && Number.isInteger(next) && fractionLength(draft) === valuePrecision ? format(next) : draft
     setValue(next, display)
     validate(next, display)
   }
@@ -223,18 +235,31 @@ function StepInput({
 
   const effectiveState: ValueState = invalid ? "negative" : valueState
   const autoId = React.useId()
-  const messageId = `${id ?? autoId}-vsm`
+  const descriptionId = `${id ?? autoId}-vsm`
+  const messageRef = React.useRef<HTMLDivElement>(null)
+  const [richMessageText, setRichMessageText] = React.useState("")
+  const messageId = `${descriptionId}-content`
   const hasState = effectiveState !== "none"
-  const decimal = localized ? numberSymbols(locale).decimal : "."
-  const decimalLength = text.includes(decimal) ? text.split(decimal)[1].length : 0
-  // NumericInput.formValidityMessage/_isValueWithCorrectPrecision checks precision before bounds, except zero.
-  const validationText = value !== 0 && decimalLength !== valuePrecision ? resolvedTexts.invalidFormat(valuePrecision)
+  // StepInput.js:formValidityMessage checks precision before bounds, except zero.
+  const validationText = value !== 0 && fractionLength(text) !== valuePrecision ? resolvedTexts.invalidFormat(valuePrecision)
     : min !== undefined && value < min ? resolvedTexts.belowMinimum(min)
       : max !== undefined && value > max ? resolvedTexts.aboveMaximum(max) : ""
-  React.useLayoutEffect(() => { inputRef.current?.setCustomValidity(localized || hasProvider || texts ? validationText : "") }, [validationText, localized, hasProvider, texts])
-  // Native NumericInput constraint messages are independent of its standard value-state popup text.
-  const message = valueStateMessage === undefined && hasState ? valueStateTexts[effectiveState] : valueStateMessage
+  React.useLayoutEffect(() => { inputRef.current?.setCustomValidity(validationText) }, [validationText])
+  // Input.js:ariaValueStateHiddenText keeps the type and message linked while
+  // the popup is closed. StepInput retains its existing translated success message.
+  const message = valueStateMessage === undefined && hasState ? resolvedTexts[effectiveState] : valueStateMessage
   const showMessage = hasState && message != null && !readOnly && !disabled
+  const messageText = typeof message === "string" || typeof message === "number" ? String(message) : showMessage ? richMessageText : ""
+  const stateDescription = hasState ? [resolvedTexts[`${effectiveState}Type`], messageText].filter(Boolean).join(" ") : ""
+  React.useLayoutEffect(() => {
+    const node = messageRef.current
+    if (!node || typeof message === "string" || typeof message === "number") return
+    const update = () => setRichMessageText(node.textContent ?? "")
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(node, { childList: true, characterData: true, subtree: true })
+    return () => observer.disconnect()
+  }, [message, showMessage])
 
   const button = (dir: -1 | 1) => {
     const off = dir < 0 ? decDisabled : incDisabled
@@ -270,7 +295,7 @@ function StepInput({
   }
 
   return (
-    <div data-slot="step-input" className={cn("fiori-step-input-host group/field", wrapperClassName)}>
+    <div data-slot="step-input" dir={dir ?? (localized ? localeDir : undefined)} className={cn("fiori-step-input-host group/field", wrapperClassName)}>
       <div
         data-value-state={hasState ? effectiveState : undefined}
         data-disabled={disabled ? "" : undefined}
@@ -309,7 +334,8 @@ function StepInput({
           aria-valuemin={min}
           aria-valuemax={max}
           aria-invalid={effectiveState === "negative" || undefined}
-          aria-describedby={cn(ariaDescribedBy, showMessage && messageId) || undefined}
+          aria-readonly={readOnly || undefined}
+          aria-describedby={cn(ariaDescribedBy, stateDescription && descriptionId) || undefined}
           disabled={disabled}
           readOnly={readOnly}
           value={text}
@@ -326,10 +352,10 @@ function StepInput({
           }}
           onKeyDown={(e) => {
             onKeyDown?.(e)
-            if (e.defaultPrevented || !interactive) return
+            if (e.defaultPrevented || e.nativeEvent.isComposing || !interactive) return
             const { key, shiftKey: shift, ctrlKey: ctrl, altKey: alt, metaKey: meta } = e
             const plain = !shift && !ctrl && !alt && !meta
-            if (key === "Enter") return commit()
+            if (key === "Enter" && plain) return commit()
             let handled = true
             if (key === "ArrowUp" && plain) modify(step)
             else if (key === "ArrowDown" && plain) modify(-step)
@@ -347,26 +373,28 @@ function StepInput({
             if (key.length === 1 && !ctrl && !meta) {
               const el = e.currentTarget
               const typed = el.value.slice(0, el.selectionStart ?? 0) + key + el.value.slice(el.selectionEnd ?? 0)
-              if (!NUMBER.test(typed)) e.preventDefault()
+              if (!Number.isFinite(parseValue(typed)) && !["-", decimal, typedDecimal].includes(typed)) e.preventDefault()
             }
           }}
           {...props}
         />
+        {stateDescription && <span id={descriptionId} className="sr-only">{stateDescription}</span>}
       </div>
       {!readOnly && button(1)}
       </div>
       {showMessage && (
-        <div
-          id={messageId}
-          role="status"
+        <section
+          aria-labelledby={messageId}
+          aria-live="polite"
+          aria-atomic="true"
           data-popover=""
           data-sap-ui-fastnavgroup-container="true"
           data-value-state={effectiveState}
-          className="fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem] group-focus-within/field:block"
+          className="fiori-value-state-message fiori-step-input__message max-w-[22rem]"
         >
           <Icon icon={valueStateIcons[effectiveState]} />
-          {message}
-        </div>
+          <div id={messageId} ref={messageRef}>{message}</div>
+        </section>
       )}
     </div>
   )
@@ -378,11 +406,21 @@ function parse(s: string) {
 
 export { StepInput, type StepInputProps, type StepInputTexts }
 
-const defaultStepInputTexts: StepInputTexts = {
+const defaultStepInputTexts: Required<StepInputTexts> = {
+  ...valueStateDefaultText,
   decrement: "Decrease", // UI5 NUMBERINPUT_DEC_ICON_TITLE
   increment: "Increase", // UI5 NUMBERINPUT_INC_ICON_TITLE
   invalidFormat: precision => `This format is not supported. Enter a number with ${precision} decimal places.`, // UI5 NUMBERINPUT_PATTERN_MISSMATCH
   belowMinimum: minimum => `Enter a number higher than the minimum value of  ${minimum}.`, // UI5 NUMBERINPUT_RANGEUNDERFLOW
   aboveMaximum: maximum => `Enter a number lower than the maximum value of  ${maximum}.`, // UI5 NUMBERINPUT_RANGEOVERFLOW
+  negativeType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
+  criticalType: "Value State Warning", // UI5 VALUE_STATE_TYPE_WARNING
+  positiveType: "Value State Success", // UI5 VALUE_STATE_TYPE_SUCCESS
+  informationType: "Value State Information", // UI5 VALUE_STATE_TYPE_INFORMATION
 }
-const defaultStepInputTextsKeys = { decrement: "NUMBERINPUT_DEC_ICON_TITLE", increment: "NUMBERINPUT_INC_ICON_TITLE", invalidFormat: "NUMBERINPUT_PATTERN_MISSMATCH", belowMinimum: "NUMBERINPUT_RANGEUNDERFLOW", aboveMaximum: "NUMBERINPUT_RANGEOVERFLOW" } as const
+const defaultStepInputTextsKeys = {
+  decrement: "NUMBERINPUT_DEC_ICON_TITLE", increment: "NUMBERINPUT_INC_ICON_TITLE", invalidFormat: "NUMBERINPUT_PATTERN_MISSMATCH",
+  belowMinimum: "NUMBERINPUT_RANGEUNDERFLOW", aboveMaximum: "NUMBERINPUT_RANGEOVERFLOW",
+  negative: "VALUE_STATE_ERROR", critical: "VALUE_STATE_WARNING", positive: "VALUE_STATE_SUCCESS", information: "VALUE_STATE_INFORMATION",
+  negativeType: "VALUE_STATE_TYPE_ERROR", criticalType: "VALUE_STATE_TYPE_WARNING", positiveType: "VALUE_STATE_TYPE_SUCCESS", informationType: "VALUE_STATE_TYPE_INFORMATION",
+} as const

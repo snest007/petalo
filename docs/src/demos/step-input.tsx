@@ -10,8 +10,8 @@ function StepInputDemo() {
   return (
     <>
       <div className="grid max-w-md grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
-        <Label htmlFor="si-qty" showColon>Quantity (0–10)</Label>
-        <StepInput id="si-qty" value={qty} onValueChange={setQty} min={0} max={10} />
+        <Label id="si-qty-name" htmlFor="si-qty" showColon>Quantity (0–10)</Label>
+        <StepInput id="si-qty" aria-labelledby="si-qty-name" value={qty} onValueChange={setQty} min={0} max={10} />
         <Label htmlFor="si-price" showColon>Price</Label>
         <StepInput id="si-price" defaultValue={9.99} step={0.5} valuePrecision={2} min={0} />
         <Label htmlFor="si-ro" showColon>Read only</Label>

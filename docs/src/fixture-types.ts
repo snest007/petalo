@@ -82,6 +82,8 @@ type FixtureA11yDiff = {
   splitButtonMenu?: { item: string; opener: string; dialog: string; activeHint: string }
   /** NumericInputTemplate's nested value-state slot loses its supplied text in the native description. */
   numericInputMessage?: { state: string; message: string }
+  /** P1g's exact native NumericInput textbox and step-icon geometry in the tree. */
+  stepInputParity?: true
   /** TableSelectionMulti's native header tooltip and form-host default validity. */
   tableSelectionHosts?: true
   /** The single-select header adds clipped text for axe at the native Selection label. */
