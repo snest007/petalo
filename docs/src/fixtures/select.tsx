@@ -61,6 +61,12 @@ export default defineFixtures<Props>({
   ] satisfies import("../fixture-types").FixtureCase<Props>[]).filter(fixture => !fixture.id.includes("-l10n-") || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
   react: ({ options, selected, valueState, disabled, groups, channel, rtl, locale }) => {
     const query = new URLSearchParams(location.search)
+    // Neutral classes exercise the same fixture paired to SAP.
+    const classNames = query.has("select-customise")
+      ? { root: "select-proof-root", trigger: "select-proof-trigger", valueContainer: "select-proof-value",
+          icon: "select-proof-icon", content: "select-proof-content", viewport: "select-proof-viewport",
+          group: "select-proof-group", item: "select-proof-item" }
+      : undefined
     const requiredForm = query.has("select-required")
     const requestedState = states.find(candidate => candidate === query.get("select-value-state"))
     const state = valueState ?? requestedState
@@ -75,7 +81,7 @@ export default defineFixtures<Props>({
     const field: React.ReactNode = <>
       {channel && <span hidden id={targetId}>{channel.startsWith("name") ? "Country" : "Choose an office location"}</span>}
       {stateDescription && <span hidden id={targetId}>Choose an office location</span>}
-      <Select defaultValue={requiredForm ? undefined : selected} required={requiredForm} name={requiredForm ? "country" : undefined} disabled={disabled}
+      <Select defaultValue={requiredForm ? undefined : selected} required={requiredForm} name={requiredForm ? "country" : undefined} disabled={disabled} classNames={classNames}
         texts={query.has("select-text-overrides") ? { valueMissing: "Please choose your office.", positiveType: "Selection accepted", positive: "Office confirmed", groupHeader: "Region" } : undefined}>
         <SelectTrigger wrapperClassName="w-(--w)" valueState={state} disabled={disabled} {...attributes}><SelectValue /></SelectTrigger>
         <SelectContent>{options.filter(option => !groups?.some(group => group.options.includes(option))).map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}{groups?.map(group => <SelectGroup key={group.label}><SelectLabel>{group.label}</SelectLabel>{group.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectGroup>)}</SelectContent>

@@ -1,4 +1,81 @@
 import { expect, test } from "@playwright/test"
+import pixelmatch from "pixelmatch"
+import { PNG } from "pngjs"
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`neutral Select styling preserves the native field and owned option semantics (${dir})`, async ({ page, browser }) => {
+    const query = `only=select-a11y-groups&dir=${dir}`
+    const native = await browser.newPage()
+    try {
+      await Promise.all([page.goto(`/index.html?fixtures&select-customise&${query}`), native.goto(`/ui5.html?${query}`)])
+      await Promise.all([page, native].map(owner => owner.waitForSelector("html[data-ready=true]")))
+      const fixture = '[data-fixture="select-a11y-groups"]'
+      const field = page.locator(fixture)
+      const trigger = field.getByRole("combobox", { name: "Select" })
+      const nativeTrigger = native.locator(fixture).getByRole("combobox", { name: "Select" })
+      for (const field of [trigger, nativeTrigger]) {
+        await expect(field).toHaveCSS("direction", dir)
+        await expect(field).toHaveAccessibleDescription("3 results are available in 2 groups")
+      }
+      await expect(trigger).toHaveText("Germany")
+      await expect(nativeTrigger).toHaveText("Germany")
+      const [ours, sap] = await Promise.all([page, native].map(async owner =>
+        PNG.sync.read(await owner.locator(fixture).screenshot({ animations: "disabled", caret: "hide" }))))
+      expect([ours.width, ours.height]).toEqual([sap.width, sap.height])
+      expect(pixelmatch(ours.data, sap.data, null, sap.width, sap.height, { threshold: 0.1 }) / (sap.width * sap.height)).toBeLessThanOrEqual(0.02)
+      await expect(field.locator('[data-slot="select-trigger-wrapper"]')).toHaveClass(/\bselect-proof-root\b/)
+      await expect(trigger).toHaveClass(/\bselect-proof-trigger\b/)
+      await expect(trigger.locator('[data-slot="select-value-container"]')).toHaveClass(/\bselect-proof-value\b/)
+      await expect(trigger.locator('[data-slot="select-icon"]')).toHaveClass(/\bselect-proof-icon\b/)
+      await trigger.press("F4")
+      const dialog = page.getByRole("dialog", { name: "Select: Select" })
+      const list = dialog.getByRole("listbox")
+      await expect(list).toHaveClass(/\bselect-proof-content\b/)
+      await expect(list.locator('[data-slot="select-viewport"]')).toHaveClass(/\bselect-proof-viewport\b/)
+      await expect(list.getByRole("group", { name: "Region 1" })).toHaveClass(/\bselect-proof-group\b/)
+      const selected = list.getByRole("option", { name: "Germany" })
+      await expect(selected).toBeFocused()
+      await expect(selected).toHaveClass(/\bselect-proof-item\b/)
+      await expect(selected).toHaveAttribute("aria-selected", "true")
+      await expect(selected).toHaveAttribute("aria-posinset", "1")
+      await expect(selected).toHaveAttribute("aria-setsize", "3")
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+    } finally {
+      await native.context().close()
+    }
+  })
+
+  test(`Select phone compound classes keep dialog names, selection and focus (${dir})`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width: 375, height: 667 }, hasTouch: true, isMobile: true })
+    try {
+      await page.goto(`/index.html?fixtures-phone&only=select-a11y-phone-name&interactive&select-customise&dir=${dir}`)
+      await page.waitForSelector("html[data-ready=true]")
+      const field = page.locator("#select-a11y-phone-field")
+      await field.click()
+      const dialog = page.getByRole("dialog", { name: "Select: Shipping country" })
+      const list = dialog.getByRole("listbox", { name: "Shipping country" })
+      await expect(dialog).toHaveAttribute("aria-modal", "true")
+      await expect(dialog).toHaveClass(/\bselect-proof-dialog\b/)
+      await expect(dialog.locator('[data-slot="select-phone-header"]')).toHaveClass(/\bselect-proof-header\b/)
+      await expect(dialog.getByRole("heading", { name: "All Items" })).toHaveClass(/\bselect-proof-title\b/)
+      await expect(dialog.getByRole("button", { name: "Cancel" })).toHaveClass(/\bselect-proof-cancel\b/)
+      await expect(list).toHaveClass(/\bselect-proof-list\b/)
+      await expect(list).toHaveAttribute("id", (await field.getAttribute("aria-controls"))!)
+      const option = list.getByRole("option", { name: "Germany" })
+      await expect(option).toHaveClass(/\bselect-proof-item\b/)
+      await expect(option).toBeFocused()
+      await expect(option).toHaveAttribute("aria-selected", "true")
+      await expect(list.getByRole("option", { name: "Australia" })).toHaveAttribute("aria-disabled", "true")
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+      await expect(field).toBeFocused()
+    } finally {
+      await page.context().close()
+    }
+  })
+}
 
 test("Select opens on completed primary click and preserves keyboard opening", async ({ page }) => {
   await page.goto("/index.html?fixtures&only=select")
