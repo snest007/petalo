@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useArgs } from "storybook/preview-api"
-import { fn } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import { NumericInput, type NumericInputProps } from "@/components/ui/numeric-input"
 import { fioriMeta } from "../_lib/meta"
 
@@ -30,6 +30,16 @@ export const Negative: Story = { args: { valueState: "negative" } }
 export const Critical: Story = { args: { valueState: "critical" } }
 export const Positive: Story = { args: { valueState: "positive" } }
 export const Information: Story = { args: { valueState: "information" } }
+export const FocusedValueState: Story = {
+  args: { valueState: "negative" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const textbox = canvas.getByRole("textbox", { name: "Quantity" })
+    await userEvent.tab()
+    await expect(textbox).toHaveFocus()
+    await expect(canvas.getByRole("region", { name: "Invalid entry" })).toBeVisible()
+  },
+}
 export const Disabled: Story = { args: { disabled: true } }
 export const ReadOnly: Story = { args: { readOnly: true } }
 export const Required: Story = { args: { required: true } }
