@@ -9,6 +9,7 @@
 .fiori-numeric-input-host .fiori-numeric-input .fiori-step-input__field:not(:has(input:focus-visible))::after { content: none; }
 .fiori-numeric-input__message {
   --fiori-numeric-input-popup-anchor-inset: 0px;
+  --fiori-numeric-input-popup-border-width: 0px;
   position: absolute;
   /* InputPopoverTemplate.js anchors to the inner Input host, inside the
      NumericInput.css.js border and above the outer host's bottom margin. */
@@ -20,11 +21,18 @@
 }
 :is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-numeric-input__message {
   --fiori-numeric-input-popup-anchor-inset: calc(2 * var(--sapElement_BorderWidth));
+  --fiori-numeric-input-popup-border-width: var(--sapField_BorderWidth);
 }
 :is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-numeric-input__message[data-value-state="information"] {
   --fiori-numeric-input-popup-anchor-inset: var(--fiori-input-information-border-width);
 }
 .fiori-numeric-input-host:focus-within .fiori-numeric-input__message { display: flex; }
+.fiori-numeric-input__message > [data-slot="numeric-input-message-icon"] {
+  /* ValueStateMessage.css.js uses physical left from the borderless Popover,
+     while Petalo paints the high-contrast header border on the positioned box. */
+  inset-inline-start: auto;
+  left: calc(var(--fiori-input-value-state-icon-offset) - var(--fiori-numeric-input-popup-border-width));
+}
 
 .fiori-numeric-input__description {
   position: absolute;

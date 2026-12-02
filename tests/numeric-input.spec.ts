@@ -137,6 +137,11 @@ for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_
               expect([oursBox.width, oursBox.height, oursBox.y]).toEqual([nativeBox.width, nativeBox.height, nativeBox.y])
               // Popover.js rounds the physical x coordinate after applying RTL alignment.
               expect(Math.round(oursBox.x)).toBe(nativeBox.x)
+              // ValueStateMessage.css.js keeps the icon in the left padding
+              // of the message, even when the popup anchors from the right.
+              const oursIcon = (await ours.popup.locator('[data-slot="numeric-input-message-icon"]').boundingBox())!
+              const nativeIcon = (await native.cell.locator('ui5-popover .ui5-input-value-state-message-icon').boundingBox())!
+              expect(oursIcon.x - oursBox.x).toBe(nativeIcon.x - nativeBox.x)
               await expect(ours.field).toHaveAccessibleDescription(description)
               // NumericInputTemplate forwards a nested slot. Input.js reads its
               // empty textContent for the description, while the popup paints its
