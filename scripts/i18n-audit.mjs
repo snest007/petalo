@@ -296,6 +296,9 @@ function resolveKey(name, key, seen = new Set()) {
   if (seen.size > 1 && owner.contextualRows.has(key)) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
+  // ColorPickerTemplate uses noneditable sliders, and its React port imports
+  // only Slider's pointer helpers. The editable input owns this error type.
+  if (name === 'slider' && seen.size > 1 && key === 'VALUE_STATE_TYPE_ERROR') return undefined
   // Other pickers import DatePicker's state and date utilities without rendering its field.
   if (name === 'date-picker' && seen.size > 1 && /^(?:VALUE_STATE_TYPE_|DIALOG_(?:HEADER|CONTENT|FOOTER)_ARIA_LABEL$)/.test(key)) return undefined
   if (Object.hasOwn(customAnnouncementFallback, key) && (seen.size === 1 || name === 'table' && [...seen][0] === 'data-table')) {
@@ -559,6 +562,21 @@ for (const component of ['numeric-input', 'step-input']) {
     'NumericInputTemplate forwards a slot element to the inner Input; Input.valueStateLinks inspects element children, not assigned nodes of that slot.')
 }
 
+unrendered('rating-indicator', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'RatingIndicatorTemplate places every star icon in its aria-hidden list. The slider supplies the accessible rating.')
+unrendered('slider', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'SliderHandleTemplate and InputPopoverTemplate render decorative directional and value-state icons.')
+unrendered('slider', ['INPUT_AVALIABLE_VALUES', 'INPUT_CLEAR_ICON_ACC_NAME', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_CANCEL_BUTTON',
+  'INPUT_SUGGESTIONS_COLLAPSED', 'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT',
+  'INPUT_SUGGESTIONS_OK_BUTTON', 'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'SliderTooltipTemplate fixes its inner Input to Number and enables neither clear nor suggestions.')
+unrendered('slider', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'SliderTooltipTemplate has no resize handle, and InputPopoverTemplate does not enable resizing.')
+unrendered('slider', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'SliderTooltipTemplate supplies no custom value-state message or link children to its inner Input.')
+unrendered('slider', ['VALUE_STATE_TYPE_INFORMATION', 'VALUE_STATE_TYPE_SUCCESS', 'VALUE_STATE_TYPE_WARNING'],
+  'Slider._onTooltipChange and RangeSlider._onTooltipChange produce only Negative or None.')
 for (const [card, keys] of [
   ['H3 grouping and aggregates', ['GROUP', 'GROUPED', 'UNGROUP']],
   ['H5 overlay', ['INVALID_TABLE']],

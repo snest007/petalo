@@ -5,7 +5,7 @@ import "@ui5/webcomponents-icons/dist/unfavorite.js"
 import { defineUi5, h } from "../fixture-types"
 import set from "./rating-indicator"
 
-export default defineUi5(set, ({ value, max, size, readOnly, displayOnly, disabled }) =>
+export default defineUi5(set, ({ value, max, size, readOnly, displayOnly, disabled, required }) =>
   h("ui5-rating-indicator", {
     value: String(value),
     max: max ? String(max) : undefined,
@@ -13,6 +13,7 @@ export default defineUi5(set, ({ value, max, size, readOnly, displayOnly, disabl
     readonly: readOnly,
     "display-only": displayOnly,
     disabled,
+    required,
     "accessible-name": "Rating",
   })
 )

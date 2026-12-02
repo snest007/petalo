@@ -17,18 +17,45 @@ type Props = {
   labelInterval?: number
   disabled?: boolean
   editableTooltip?: boolean
+  showTooltip?: boolean
   tooltipFixture?: boolean
 }
 
 // Localized cases own their provider and filtering; shared fixture routing stays unchanged.
 const renderFixture: import("../fixture-types").FixtureSet<Props>["react"] = ({ range, value, tooltipFixture, ...p }) => (
     <div style={{ width: "20rem", ...(tooltipFixture ? { paddingBlockStart: "6rem" } : {}) }}>
-      {range ? <RangeSlider value={range} aria-label={tooltipFixture ? undefined : "Range"} {...p} /> : <Slider value={value} aria-label="Value" {...p} />}
+      {range ? <RangeSlider defaultValue={range} aria-label={tooltipFixture ? undefined : "Price"} {...p} /> : <Slider defaultValue={value} aria-label="Value" {...p} />}
     </div>
   )
 
 export default defineFixtures<Props>({
   name: "slider",
+  a11yDiffGroups: [
+    {
+      "cases": ["slider-0", "slider-40", "slider-100", "slider-disabled", "slider-display-tooltip", "slider-range", "slider-range-disabled", "slider-l10n-de-DE", "slider-l10n-zh-CN", "slider-l10n-ar-EG"],
+      "diff": {
+        "ignore": [
+          "/ours/ax/0/children/0/children/0",
+          "/ui5/ax/0/children/0/children/0/children/0/children/1",
+          "/ui5/ax/0/children/0/children/0/children/0",
+          "/ui5/ax/0/children/0/children/0"
+        ],
+        "reason": "SliderScaleTemplate.js uses a shadow scale and an inert progress hover area. Unwrap only unnamed, state-free layout wrappers and the empty hover node."
+      }
+    },
+    {
+      "cases": ["slider-tickmarks", "slider-labels", "slider-range-tickmarks"],
+      "diff": {
+        "ignore": [
+          "/ours/ax/0/children/0/children/0",
+          "/ui5/ax/0/children/0/children/0/children/0/children/2",
+          "/ui5/ax/0/children/0/children/0/children/0",
+          "/ui5/ax/0/children/0/children/0"
+        ],
+        "reason": "SliderScaleTemplate.js inserts tickmarks before the progress hover area. Unwrap only the scale layout and empty hover node, retaining every tick and visible label."
+      }
+    }
+  ],
   a11yDiff: {
     "slider-editable-range": {
       "ignore": [
@@ -49,10 +76,15 @@ export default defineFixtures<Props>({
     { id: "slider-tickmarks", props: { value: 3, min: 0, max: 10, showTickmarks: true } },
     { id: "slider-labels", props: { value: 6, min: 0, max: 10, showTickmarks: true, labelInterval: 2 } },
     { id: "slider-disabled", props: { value: 30, disabled: true } },
+    { id: "slider-display-tooltip", props: { value: 40, showTooltip: true, tooltipFixture: true } },
     { id: "slider-editable-range", props: { range: [0.5, 1.5], min: 0, max: 2, step: 0.1, editableTooltip: true, tooltipFixture: true } },
     { id: "slider-range", props: { range: [20, 70] } },
     { id: "slider-range-tickmarks", props: { range: [2, 6], min: 0, max: 10, showTickmarks: true, labelInterval: 5 } },
     { id: "slider-range-disabled", props: { range: [10, 50], disabled: true } },
   ] satisfies import("../fixture-types").FixtureCase<Props>[]).filter(fixture => !fixture.id.includes("-l10n-") || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
-  react: (props) => props.locale ? <FioriLocaleProvider locale={props.locale} texts={props.locale === "de-DE" ? de : props.locale === "zh-CN" ? zh : ar}>{renderFixture(props)}</FioriLocaleProvider> : renderFixture(props),
+  react: (props) => {
+    const locale = props.locale ?? (props.tooltipFixture ? readPageOptions().locale : undefined)
+    const texts = locale === "de-DE" ? de : locale === "zh-CN" ? zh : locale === "ar-EG" ? ar : undefined
+    return locale ? <FioriLocaleProvider locale={locale} texts={texts}>{renderFixture(props)}</FioriLocaleProvider> : renderFixture(props)
+  },
 })

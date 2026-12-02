@@ -1,4 +1,8 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import pixelmatch from "pixelmatch"
+import { PNG } from "pngjs"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/slider`)
@@ -122,3 +126,92 @@ test("slider: RTL mirrors horizontal keyboard navigation", async ({ page }) => {
   await page.keyboard.press("ArrowRight")
   await expect(range).toHaveAttribute("aria-valuetext", "From 20 to 60")
 })
+
+
+for (const [locale, dir, pack, entered] of [
+  ["de-DE", "ltr", "de", "1,25"],
+  ["zh-CN", "ltr", "zh-CN", "1.25"],
+  ["ar-EG", "rtl", "ar", "١٫٢٥"],
+] as const) {
+  test(`slider: ${locale} range names, editable tooltip validation and focus match UI5`, async ({ page }) => {
+    const translations: Record<string, string> = JSON.parse(readFileSync(`registry/i18n/${pack}.json`, "utf8"))
+    for (const native of [true, false]) {
+      const side = native ? "ui5.html" : "index.html?fixtures"
+      const separator = native ? "?" : "&"
+      const fixture = "slider-editable-range"
+      await page.goto(`/${side}${separator}only=${fixture}&locale=${locale}&dir=${dir}`)
+      await page.waitForSelector("html[data-ready=true]")
+      const owner = page.locator(`[data-fixture="${fixture}"]`)
+      const range = owner.locator(native ? '[part="progress"][role="slider"]' : '.fiori-slider__progress[role="slider"]')
+      const start = owner.locator(native ? 'ui5-slider-handle[handle-type="Start"]' : '[data-handle="start"]')
+      const end = owner.locator(native ? 'ui5-slider-handle[handle-type="End"]' : '[data-handle="end"]')
+      await expect(range).toHaveAccessibleName(translations.RANGE_SLIDER_ARIA_DESCRIPTION)
+      await expect(range).toHaveAttribute("aria-valuetext", "From 0.5 to 1.5")
+      await expect(range).toHaveAttribute("aria-valuenow", "1")
+      await expect(start).toHaveAccessibleName(dir === "rtl" ? translations.RANGE_SLIDER_END_HANDLE_DESCRIPTION : translations.RANGE_SLIDER_START_HANDLE_DESCRIPTION)
+      await expect(end).toHaveAccessibleName(dir === "rtl" ? translations.RANGE_SLIDER_START_HANDLE_DESCRIPTION : translations.RANGE_SLIDER_END_HANDLE_DESCRIPTION)
+      await expect(start).toHaveAccessibleDescription(translations.SLIDER_TOOLTIP_INPUT_DESCRIPTION)
+      await expect(end).toHaveAccessibleDescription(translations.SLIDER_TOOLTIP_INPUT_DESCRIPTION)
+      await start.focus()
+      await expect(start).toBeFocused()
+      if (native) await expect(owner.locator("ui5-slider-tooltip[data-sap-ui-start-value]")).toBeVisible()
+      await start.press("F2")
+      const input = owner.locator(native ? "ui5-slider-tooltip[data-sap-ui-start-value] input" : '[data-handle-tooltip="start"] input')
+      await expect(input).toBeFocused()
+      await expect(input).toHaveAccessibleName(translations.SLIDER_TOOLTIP_INPUT_LABEL)
+      await input.fill("3")
+      await input.press("Enter")
+      await expect(input).toHaveAttribute("aria-invalid", "true")
+      await expect(input).toHaveAccessibleDescription(`${translations.VALUE_STATE_TYPE_ERROR} ${translations.VALUE_STATE_ERROR}`)
+      await expect(start).toHaveAttribute("aria-valuenow", "0.5")
+      await input.fill(native ? "1.25" : entered)
+      await input.press("Enter")
+      await expect(start).toHaveAttribute("aria-valuenow", "1.25")
+      await expect(input).not.toHaveAttribute("aria-invalid", "true")
+      await input.press("F2")
+      await expect(start).toBeFocused()
+      if (!native) expect((await new AxeBuilder({ page }).include(`[data-fixture="${fixture}"]`).analyze()).violations).toEqual([])
+    }
+  })
+}
+
+
+const displayTooltipAxes = [
+  ...["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"].flatMap(theme =>
+    ["cozy", "compact"].map(density => ({ theme, density, dir: "ltr" }))),
+  { theme: "sap_horizon", density: "cozy", dir: "rtl" },
+]
+
+for (const { theme, density, dir } of displayTooltipAxes) {
+  test(`slider: open display tooltip matches UI5 pixels and text (${theme} ${density} ${dir})`, async ({ page }, testInfo) => {
+    const fixture = "slider-display-tooltip"
+    const query = `only=${fixture}&theme=${theme}&density=${density}&dir=${dir}`
+    const images: PNG[] = []
+    mkdirSync(testInfo.outputDir, { recursive: true })
+    for (const native of [true, false]) {
+      await page.goto(`/${native ? "ui5.html?" : "index.html?fixtures&"}${query}`)
+      await page.waitForSelector("html[data-ready=true]")
+      await page.mouse.move(0, 0)
+      const owner = page.locator(`[data-fixture="${fixture}"]`)
+      const handle = owner.getByRole("slider", { name: "Value Slider handle" })
+      const tooltip = owner.locator(native ? ".ui5-slider-tooltip-value" : ".fiori-slider__tooltip")
+      await handle.focus()
+      await expect(handle).toBeFocused()
+      await expect(tooltip).toBeVisible()
+      await expect(owner).toMatchAriaSnapshot('- slider "Value Slider handle"\n- text: "40"')
+      const shot = await owner.screenshot({ animations: "disabled" })
+      writeFileSync(testInfo.outputPath(native ? "sap.png" : "react.png"), shot)
+      images.push(PNG.sync.read(shot))
+      await handle.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight")
+      await expect(handle).toHaveAttribute("aria-valuenow", "41")
+      await expect(owner).toMatchAriaSnapshot('- slider "Value Slider handle"\n- text: "41"')
+    }
+    const [sap, react] = images
+    expect([react.width, react.height]).toEqual([sap.width, sap.height])
+    const diff = new PNG({ width: react.width, height: react.height })
+    const ratio = pixelmatch(react.data, sap.data, diff.data, react.width, react.height, { threshold: 0.1 }) / (react.width * react.height)
+    writeFileSync(testInfo.outputPath("diff.png"), PNG.sync.write(diff))
+    writeFileSync(testInfo.outputPath("report.json"), JSON.stringify({ ratio, width: react.width, height: react.height }) + "\n")
+    expect(ratio).toBeLessThanOrEqual(0.02)
+  })
+}

@@ -226,20 +226,20 @@
       "unverified": 7
     },
     "slider": {
-      "accessibleMembers": 2,
-      "texts": 8,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 10,
-      "unverified": 10
+      "gap": 0,
+      "unverified": 0
     },
     "rating-indicator": {
-      "accessibleMembers": 2,
-      "texts": 3,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 5,
-      "unverified": 5
+      "gap": 0,
+      "unverified": 0
     },
     "responsive-popover": {
       "accessibleMembers": 5,

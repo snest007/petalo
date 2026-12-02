@@ -125,7 +125,8 @@ function Scale({
     <div ref={scaleRef} className="fiori-slider__scale" data-slot="slider-scale">
       <div className="fiori-slider__track">
         {ticks.length > 0 && (
-          <div className="fiori-slider__tickmarks" aria-hidden>
+          // SliderScaleTemplate.js exposes visible tick labels beside the slider handle.
+          <div className="fiori-slider__tickmarks">
             {ticks.map((t) => (
               <div key={t.value} className="fiori-slider__tickmark" data-in-range={t.inRange ? "" : undefined} style={{ insetInlineStart: `${t.position}%` }}>
                 {t.showLabel && <span className="fiori-slider__tickmark-label">{t.label}</span>}
@@ -140,10 +141,27 @@ function Scale({
   )
 }
 
-type HandleProps = React.ComponentProps<"div"> & { position: number; active?: boolean; tooltip?: string; showTooltip?: boolean; editableTooltip?: boolean; onTooltipCommit?: (value: number) => boolean | void; locale?: string; tooltipInputLabel?: string; tooltipInputDescription?: string; sharedTooltipDescriptionId?: string }
+type HandleProps = React.ComponentProps<"div"> & {
+  position: number
+  active?: boolean
+  tooltip?: string
+  showTooltip?: boolean
+  editableTooltip?: boolean
+  onTooltipCommit?: (value: number) => boolean | void
+  locale?: string
+  tooltipInputLabel: string
+  tooltipInputDescription?: string
+  sharedTooltipDescriptionId?: string
+  tooltipErrorType: string
+  tooltipErrorMessage: string
+}
 
-function Handle({ position, active, tooltip, showTooltip, editableTooltip, onTooltipCommit, locale: localeProp, tooltipInputLabel, tooltipInputDescription, sharedTooltipDescriptionId, className, onKeyDown, ref: externalRef, ...props }: HandleProps) {
-  const { locale, t, localized } = useFioriLocale(localeProp)
+function Handle({
+  position, active, tooltip, showTooltip, editableTooltip, onTooltipCommit, locale: localeProp,
+  tooltipInputLabel, tooltipInputDescription, sharedTooltipDescriptionId, tooltipErrorType, tooltipErrorMessage,
+  className, onKeyDown, ref: externalRef, ...props
+}: HandleProps) {
+  const { locale, localized } = useFioriLocale(localeProp)
   const [editing, setEditing] = React.useState(false)
   const [draft, setDraft] = React.useState(tooltip ?? "")
   const [invalid, setInvalid] = React.useState(false)
@@ -151,6 +169,7 @@ function Handle({ position, active, tooltip, showTooltip, editableTooltip, onToo
   const input = React.useRef<HTMLInputElement>(null)
   const skipBlurCommit = React.useRef(false)
   const descriptionId = React.useId()
+  const errorTypeId = React.useId()
   const displayedValue = editing ? draft : tooltip ?? ""
   const numericDraft = localized ? parseNumber(displayedValue, locale) : parseFloat(displayedValue)
   // InputTemplate.js exposes the native number input's numeric value. While a localized
@@ -191,31 +210,62 @@ function Handle({ position, active, tooltip, showTooltip, editableTooltip, onToo
       aria-describedby={[props["aria-describedby"], editableTooltip ? sharedTooltipDescriptionId ?? descriptionId : undefined].filter(Boolean).join(" ") || undefined}
     >
       <Icon icon={directionArrows} className="fiori-slider__handle-icon" />
-      {!editableTooltip && showTooltip && <span className="fiori-slider__tooltip" aria-hidden>{tooltip}</span>}
     </div>
+    {/* SliderTemplate.js renders the visible tooltip next to the handle, so its text is outside role=slider. */}
+    {!editableTooltip && showTooltip && (
+      <span className="fiori-slider__tooltip" style={{ insetInlineStart: `clamp(0%, ${position}%, 100%)` }}>
+        {tooltip}
+      </span>
+    )}
     {editableTooltip && <>
       {/* SliderTemplate/RangeSliderTemplate own the description beside the handles; the input is a sibling, never inside role=slider. */}
-      {!sharedTooltipDescriptionId && <span id={descriptionId} className="sr-only">{tooltipInputDescription ?? t("SLIDER_TOOLTIP_INPUT_DESCRIPTION", "Press F2 to enter a value")}</span>}
+      {!sharedTooltipDescriptionId && <span id={descriptionId} className="sr-only">{tooltipInputDescription}</span>}
       {/* SliderTooltipTemplate.js uses Input type=Number (spinbutton). Localized text editing preserves that numeric role while accepting non-Latin digits and decimal separators. */}
+      {/* Input.js:ariaValueStateHiddenText prefixes the linked negative message with its type. */}
+      {invalid && <span id={errorTypeId} hidden>{tooltipErrorType}</span>}
       <span className="fiori-slider__tooltip fiori-slider__tooltip--editable" data-editing={editing ? "" : undefined} data-handle-tooltip={props["data-handle" as keyof typeof props] as string | undefined} style={{ insetInlineStart: `clamp(0%, ${position}%, 100%)` }} onPointerDown={event => event.stopPropagation()}>
-        <Input ref={input} type={localized ? "text" : "number"} step={localized ? undefined : "any"} role={localized ? "spinbutton" : undefined} aria-valuenow={localized ? Number.isFinite(accessibleValue) ? accessibleValue : 0 : undefined} aria-valuetext={localized && !Number.isFinite(numericDraft) ? displayedValue : undefined} value={displayedValue} tabIndex={-1} aria-label={tooltipInputLabel ?? t("SLIDER_TOOLTIP_INPUT_LABEL", "Current Value")} valueState={invalid ? "negative" : "none"} onFocus={() => { if (!editing) { setDraft(tooltip ?? ""); setInvalid(false); setEditing(true) } }} onChange={(event) => { setDraft(event.target.value); setInvalid(false) }} onBlur={() => {
-          // SliderTooltip._onInputFocusOut commits; RangeSlider._areInputValuesSwapped suppresses the old input's blur after swapping.
-          if (!skipBlurCommit.current) commitInput()
-          skipBlurCommit.current = false
-          setDraft(tooltip ?? ""); setInvalid(false); setEditing(false)
-        }} onKeyDown={(event) => {
-          if (event.key === "Enter") { event.preventDefault(); commitInput() }
-          // SliderTooltipTemplate.js uses Input type=Number; Input.nativeInputAttributes
-          // sets step="any". Chromium's native ArrowUp/Down change its draft by one,
-          // preserving fractional values; they do not use the parent slider's step.
-          else if (localized && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
-            event.preventDefault()
-            setDraft(formatNumber((Number.isFinite(numericDraft) ? numericDraft : 0) + (event.key === "ArrowUp" ? 1 : -1), locale, { useGrouping: false }))
+        <Input
+          ref={input}
+          type={localized ? "text" : "number"}
+          step={localized ? undefined : "any"}
+          role={localized ? "spinbutton" : undefined}
+          aria-valuenow={localized ? Number.isFinite(accessibleValue) ? accessibleValue : 0 : undefined}
+          aria-valuetext={localized && !Number.isFinite(numericDraft) ? displayedValue : undefined}
+          value={displayedValue}
+          tabIndex={-1}
+          aria-label={tooltipInputLabel}
+          valueState={invalid ? "negative" : "none"}
+          valueStateMessage={invalid ? tooltipErrorMessage : undefined}
+          aria-describedby={invalid ? errorTypeId : undefined}
+          onFocus={() => {
+            if (!editing) {
+              setDraft(tooltip ?? "")
+              setInvalid(false)
+              setEditing(true)
+            }
+          }}
+          onChange={(event) => { setDraft(event.target.value); setInvalid(false) }}
+          onBlur={() => {
+            // SliderTooltip._onInputFocusOut commits; RangeSlider._areInputValuesSwapped suppresses the old input's blur after swapping.
+            if (!skipBlurCommit.current) commitInput()
+            skipBlurCommit.current = false
+            setDraft(tooltip ?? "")
             setInvalid(false)
-          }
-          // Slider._onTooltipKeydown / RangeSlider._onTooltipKeydown return focus on F2.
-          else if (event.key === "F2") { event.preventDefault(); root.current?.focus() }
-        }} />
+            setEditing(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") { event.preventDefault(); commitInput() }
+            // SliderTooltipTemplate uses Input type=Number and Input.nativeInputAttributes
+            // uses step="any". Chromium increments this draft by one even for fractional values.
+            else if (localized && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+              event.preventDefault()
+              setDraft(formatNumber((Number.isFinite(numericDraft) ? numericDraft : 0) + (event.key === "ArrowUp" ? 1 : -1), locale, { useGrouping: false }))
+              setInvalid(false)
+            }
+            // Slider._onTooltipKeydown / RangeSlider._onTooltipKeydown return focus on F2.
+            else if (event.key === "F2") { event.preventDefault(); root.current?.focus() }
+          }}
+        />
       </span>
     </>}
   </>
@@ -287,7 +337,7 @@ function Slider({
   ...props
 }: SliderProps) {
   const { locale, localized } = useFioriLocale(localeProp)
-  const resolvedTexts = useFioriTexts(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
+  const resolvedTexts = useFioriTexts<Required<SliderTexts>>(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
   const tooltipInputLabel = tooltipInputLabelProp ?? resolvedTexts.tooltipInputLabel
   const tooltipInputDescription = tooltipInputDescriptionProp ?? resolvedTexts.tooltipInputDescription
   const handleDescription = handleDescriptionProp ?? resolvedTexts.handleDescription
@@ -344,7 +394,11 @@ function Slider({
         <Scale
           scaleRef={scaleRef}
           ticks={ticks}
-          progress={<div className="fiori-slider__progress" style={{ insetInlineStart: 0, width: `${pos}%` }} />}
+          progress={
+            // SliderScaleTemplate.js keeps its single-value progress out of the tab order.
+            <div className="fiori-slider__progress" tabIndex={-1} aria-disabled={disabled || undefined}
+              style={{ insetInlineStart: 0, width: `${pos}%` }} />
+          }
         >
           <Handle
             ref={handleRef}
@@ -355,6 +409,8 @@ function Slider({
             locale={localized ? locale : undefined}
             editableTooltip={editableTooltip}
             tooltipInputLabel={tooltipInputLabel}
+            tooltipErrorType={resolvedTexts.tooltipErrorType}
+            tooltipErrorMessage={resolvedTexts.tooltipErrorMessage}
             tooltipInputDescription={tooltipInputDescription}
             onTooltipCommit={(next) => { update(next); onValueCommit?.(next) }}
             tabIndex={disabled ? -1 : 0}
@@ -396,6 +452,7 @@ type RangeSliderProps = SliderBaseProps & {
   defaultValue?: [number, number]
   onValueChange?: (value: [number, number]) => void
   onValueCommit?: (value: [number, number]) => void
+  /** UI5 accessibleName, prefixed to the name of the range and both slider handles. */
   "aria-label"?: string
   /** Handle descriptions appended to the accessible name (UI5 "Minimum" / "Maximum"). */
   startHandleDescription?: string
@@ -432,7 +489,7 @@ function RangeSlider({
   ...props
 }: RangeSliderProps) {
   const { locale, localized } = useFioriLocale(localeProp)
-  const resolvedTexts = useFioriTexts(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
+  const resolvedTexts = useFioriTexts<Required<SliderTexts>>(defaultSliderTexts, defaultSliderTextsKeys, texts, localeProp)
   const tooltipInputLabel = tooltipInputLabelProp ?? resolvedTexts.tooltipInputLabel
   const tooltipDescriptionId = React.useId()
   const tooltipInputDescription = tooltipInputDescriptionProp ?? resolvedTexts.tooltipInputDescription
@@ -442,22 +499,21 @@ function RangeSlider({
 
   const [value, setValue, valueRef] = useControllable<[number, number]>(valueProp, defaultValue, onValueChange)
   const [scaleRef, width] = useWidth<HTMLDivElement>()
-  const [editableRtl, setEditableRtl] = React.useState(false)
+  const [rtl, setRtl] = React.useState(false)
   React.useLayoutEffect(() => {
     const scale = scaleRef.current
-    if (!editableTooltip || !scale) return
-    const update = () => setEditableRtl(isRtl(scale))
+    if (!scale) return
+    const update = () => setRtl(isRtl(scale))
     update()
     const observer = new MutationObserver(update)
     for (let ancestor: HTMLElement | null = scale; ancestor; ancestor = ancestor.parentElement) {
       observer.observe(ancestor, { attributes: true, attributeFilter: ["dir", "style", "class"] })
     }
     return () => observer.disconnect()
-  }, [editableTooltip, scaleRef])
-  // RangeSlider.js/_ariaHandlesText swaps the endpoint names in RTL.
-  const reversedHandleNames = editableTooltip && editableRtl
-  const startName = reversedHandleNames ? endHandleDescription : startHandleDescription
-  const endName = reversedHandleNames ? startHandleDescription : endHandleDescription
+  }, [scaleRef])
+  // RangeSlider.js:_ariaHandlesText describes the endpoints in reading order.
+  const startName = rtl ? endHandleDescription : startHandleDescription
+  const endName = rtl ? startHandleDescription : endHandleDescription
   const startRef = React.useRef<HTMLDivElement>(null)
   const endRef = React.useRef<HTMLDivElement>(null)
   const progressRef = React.useRef<HTMLDivElement>(null)
@@ -618,6 +674,8 @@ function RangeSlider({
               locale={localized ? locale : undefined}
               editableTooltip={editableTooltip}
               tooltipInputLabel={tooltipInputLabel}
+              tooltipErrorType={resolvedTexts.tooltipErrorType}
+              tooltipErrorMessage={resolvedTexts.tooltipErrorMessage}
               sharedTooltipDescriptionId={tooltipDescriptionId}
               onTooltipCommit={(next) => {
                 const nextHandle = setEnd(i, next, false)
@@ -651,14 +709,34 @@ function RangeSlider({
 export { Slider, RangeSlider, sliderValueAt, isSliderHandlePressed, type SliderProps, type RangeSliderProps }
 
 /** Native Slider/RangeSlider and SliderTooltip texts. Existing scalar props keep precedence. */
-type SliderTexts = { handleDescription: string; rangeDescription: string; startHandleDescription: string; endHandleDescription: string; tooltipInputLabel: string; tooltipInputDescription: string }
-const defaultSliderTexts: SliderTexts = {
+type SliderTexts = {
+  handleDescription: string
+  rangeDescription: string
+  startHandleDescription: string
+  endHandleDescription: string
+  tooltipInputLabel: string
+  tooltipInputDescription: string
+  tooltipErrorType?: string
+  tooltipErrorMessage?: string
+}
+const defaultSliderTexts: Required<SliderTexts> = {
   handleDescription: "Slider handle", // UI5 SLIDER_ARIA_DESCRIPTION
   rangeDescription: "Range", // UI5 RANGE_SLIDER_ARIA_DESCRIPTION
   startHandleDescription: "Minimum", // UI5 RANGE_SLIDER_START_HANDLE_DESCRIPTION
   endHandleDescription: "Maximum", // UI5 RANGE_SLIDER_END_HANDLE_DESCRIPTION
   tooltipInputLabel: "Current Value", // UI5 SLIDER_TOOLTIP_INPUT_LABEL
   tooltipInputDescription: "Press F2 to enter a value", // UI5 SLIDER_TOOLTIP_INPUT_DESCRIPTION
+  tooltipErrorType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
+  tooltipErrorMessage: "Invalid entry", // UI5 VALUE_STATE_ERROR
 }
-const defaultSliderTextsKeys = { handleDescription: "SLIDER_ARIA_DESCRIPTION", rangeDescription: "RANGE_SLIDER_ARIA_DESCRIPTION", startHandleDescription: "RANGE_SLIDER_START_HANDLE_DESCRIPTION", endHandleDescription: "RANGE_SLIDER_END_HANDLE_DESCRIPTION", tooltipInputLabel: "SLIDER_TOOLTIP_INPUT_LABEL", tooltipInputDescription: "SLIDER_TOOLTIP_INPUT_DESCRIPTION" } as const
+const defaultSliderTextsKeys = {
+  handleDescription: "SLIDER_ARIA_DESCRIPTION",
+  rangeDescription: "RANGE_SLIDER_ARIA_DESCRIPTION",
+  startHandleDescription: "RANGE_SLIDER_START_HANDLE_DESCRIPTION",
+  endHandleDescription: "RANGE_SLIDER_END_HANDLE_DESCRIPTION",
+  tooltipInputLabel: "SLIDER_TOOLTIP_INPUT_LABEL",
+  tooltipInputDescription: "SLIDER_TOOLTIP_INPUT_DESCRIPTION",
+  tooltipErrorType: "VALUE_STATE_TYPE_ERROR",
+  tooltipErrorMessage: "VALUE_STATE_ERROR",
+} as const
 export type { SliderTexts }
