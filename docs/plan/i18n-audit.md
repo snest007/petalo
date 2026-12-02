@@ -2440,11 +2440,11 @@ Owner: P1f
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ICON_ARIA_TYPE_IMAGE | Image | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@ui5/webcomponents/dist/Icon.js:254 (_getAriaTypeDescription) | ui5 |
-| ICON_ARIA_TYPE_INTERACTIVE | Button | No implemented provider/override text owner | gap | owner-review | Retained native/imported/helper or OpenUI5-family key without translated owner. Native references below identify the expression/definition; audit status alone does not establish a rendered feature blocker. | node_modules/@ui5/webcomponents/dist/Icon.js:252 (_getAriaTypeDescription) | ui5 |
-| RATING_INDICATOR_ARIA_DESCRIPTION | Required | rating-indicator: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:258 (_ariaDescription) | ui5 |
-| RATING_INDICATOR_TEXT | Rating Indicator | rating-indicator: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:249 (_ariaRoleDescription) | ui5 |
-| RATING_INDICATOR_TOOLTIP_TEXT | Rating | rating-indicator: owning t() text expression | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:246 (defaultTooltip) | ui5 |
+| ICON_ARIA_TYPE_IMAGE | Image | RatingIndicatorTemplate places every star icon in its aria-hidden, noninteractive list; the owning slider supplies the rating. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:254 (_getAriaTypeDescription) | ui5 |
+| ICON_ARIA_TYPE_INTERACTIVE | Button | RatingIndicatorTemplate places every star icon in its aria-hidden, noninteractive list; the owning slider supplies the rating. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:252 (_getAriaTypeDescription) | ui5 |
+| RATING_INDICATOR_ARIA_DESCRIPTION | Required | rating-indicator: texts/labels.required | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:258 (_ariaDescription) | ui5 |
+| RATING_INDICATOR_TEXT | Rating Indicator | rating-indicator: texts/labels.roleDescription | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:249 (_ariaRoleDescription) | ui5 |
+| RATING_INDICATOR_TOOLTIP_TEXT | Rating | rating-indicator: texts/labels.tooltip | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/RatingIndicator.js:246 (defaultTooltip) | ui5 |
 
 ## responsive-popover
 

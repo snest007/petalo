@@ -559,6 +559,8 @@ for (const component of ['numeric-input', 'step-input']) {
     'NumericInputTemplate forwards a slot element to the inner Input; Input.valueStateLinks inspects element children, not assigned nodes of that slot.')
 }
 
+unrendered('rating-indicator', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'RatingIndicatorTemplate places every star icon in its aria-hidden, noninteractive list; the owning slider supplies the rating.')
 unrendered('slider', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
   'SliderHandleTemplate and InputPopoverTemplate render decorative directional and value-state icons.')
 unrendered('slider', ['INPUT_AVALIABLE_VALUES', 'INPUT_CLEAR_ICON_ACC_NAME', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_CANCEL_BUTTON',

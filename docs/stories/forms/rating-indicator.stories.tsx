@@ -1,7 +1,7 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useArgs } from "storybook/preview-api"
-import { fn } from "storybook/test"
+import { expect, fn, within } from "storybook/test"
 import { RatingIndicator, type RatingIndicatorProps } from "@/components/ui/rating-indicator"
 import { fioriMeta } from "../_lib/meta"
 import { DocsPage } from "../_lib/DocsPage"
@@ -12,12 +12,17 @@ const meta = {
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
   [
-    "roleDescription",
+    "texts.tooltip",
+    "RATING_INDICATOR_TOOLTIP_TEXT",
+    "Rating"
+  ],
+  [
+    "texts.roleDescription",
     "RATING_INDICATOR_TEXT",
     "Rating Indicator"
   ],
   [
-    "requiredText",
+    "texts.required",
     "RATING_INDICATOR_ARIA_DESCRIPTION",
     "Required"
   ]
@@ -46,4 +51,17 @@ export const ReadOnly: Story = { args: { readOnly: true } }
 export const DisplayOnly: Story = { args: { value: 3.5, displayOnly: true } }
 export const Required: Story = { args: { required: true } }
 export const CustomTexts: Story = { args: { required: true, roleDescription: "Product evaluation", requiredText: "A rating is required before submitting your review." } }
+export const LocalizedTextOverrides: Story = {
+  globals: { locale: "de" },
+  args: {
+    required: true,
+    texts: { roleDescription: "Product evaluation", required: "A rating is required", tooltip: "Your evaluation" },
+  },
+  play: async ({ canvasElement }) => {
+    const rating = within(canvasElement).getByRole("slider")
+    await expect(rating).toHaveAccessibleDescription("A rating is required")
+    await expect(rating).toHaveAttribute("aria-roledescription", "Product evaluation")
+    await expect(rating).toHaveAttribute("title", "Your evaluation")
+  },
+}
 export const RTL: Story = { globals: { dir: "rtl" } }

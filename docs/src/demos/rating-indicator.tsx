@@ -9,9 +9,9 @@ function RatingIndicatorDemo() {
   const [value, setValue] = React.useState(3)
   return (
     <div className="grid max-w-md grid-cols-[auto_1fr] items-center gap-x-4">
-      <Label showColon>Your rating</Label>
+      <Label id="rating-indicator-demo-name" showColon>Your rating</Label>
       <div className="flex items-center gap-4">
-        <RatingIndicator id="rating-indicator-demo" value={value} onValueChange={setValue} aria-label="Your rating" />
+        <RatingIndicator id="rating-indicator-demo" value={value} onValueChange={setValue} aria-labelledby="rating-indicator-demo-name" />
         <span id="rating-indicator-demo-value" className="text-(--sapContent_LabelColor)">{value}</span>
       </div>
       <Label showColon>Read only</Label>

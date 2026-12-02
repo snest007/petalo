@@ -3,13 +3,30 @@
 // Modified by petalo: ported to React. SPDX-License-Identifier: Apache-2.0
 
 import * as React from "react"
-import { useFioriLocale } from "@/lib/fiori-locale"
+import { useFioriLocale, useFioriTexts } from "@/lib/fiori-locale"
 import { formatNumber } from "@/lib/fiori-numbers"
 
 import type { FioriIconData } from "@/lib/fiori-icons"
 import { favorite, unfavorite } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
+
+type RatingIndicatorTexts = {
+  tooltip: string
+  roleDescription: string
+  required: string
+}
+
+const defaultRatingIndicatorTexts: RatingIndicatorTexts = {
+  tooltip: "Rating", // UI5 RATING_INDICATOR_TOOLTIP_TEXT
+  roleDescription: "Rating Indicator", // UI5 RATING_INDICATOR_TEXT
+  required: "Required", // UI5 RATING_INDICATOR_ARIA_DESCRIPTION
+}
+const ratingIndicatorTextKeys = {
+  tooltip: "RATING_INDICATOR_TOOLTIP_TEXT",
+  roleDescription: "RATING_INDICATOR_TEXT",
+  required: "RATING_INDICATOR_ARIA_DESCRIPTION",
+} as const
 
 /**
  * @accessibility Native aria-label and aria-labelledby name the root slider. roleDescription overrides aria-roledescription and requiredText overrides the required aria-description.
@@ -34,6 +51,12 @@ type RatingIndicatorProps = Omit<React.ComponentProps<"div">, "defaultValue" | "
   roleDescription?: string
   /** aria-description when required (default "Required"). */
   requiredText?: string
+  /** Native accessibleName on the owning slider. */
+  "aria-label"?: string
+  /** Native accessibleNameRef on the owning slider. */
+  "aria-labelledby"?: string
+  /** UI5 text overrides. Existing title, roleDescription and requiredText props take precedence. */
+  texts?: Partial<RatingIndicatorTexts>
   locale?: string
   /** RatingIndicatorTemplate's value/max text, with localized numbers. */
   valueText?: (value: string, maximum: string) => string
@@ -59,16 +82,18 @@ function RatingIndicator({
   requiredText: requiredTextProp,
   title: titleProp,
   locale: localeProp,
+  texts,
   valueText = (value, maximum) => `${value} of ${maximum}`,
   className,
   onKeyDown,
   onClick,
   ...props
 }: RatingIndicatorProps) {
-  const { t, locale, localized } = useFioriLocale(localeProp)
-  const roleDescription = roleDescriptionProp ?? t("RATING_INDICATOR_TEXT", "Rating Indicator") // UI5 RATING_INDICATOR_TEXT
-  const requiredText = requiredTextProp ?? t("RATING_INDICATOR_ARIA_DESCRIPTION", "Required") // UI5 RATING_INDICATOR_ARIA_DESCRIPTION
-  const title = titleProp ?? t("RATING_INDICATOR_TOOLTIP_TEXT", "Rating") // UI5 RATING_INDICATOR_TOOLTIP_TEXT
+  const { locale, localized } = useFioriLocale(localeProp)
+  const resolvedTexts = useFioriTexts(defaultRatingIndicatorTexts, ratingIndicatorTextKeys, texts, localeProp)
+  const roleDescription = roleDescriptionProp ?? resolvedTexts.roleDescription
+  const requiredText = requiredTextProp ?? resolvedTexts.required
+  const title = titleProp ?? resolvedTexts.tooltip
 
   const [inner, setInner] = React.useState(defaultValue)
   const value = valueProp ?? inner
@@ -113,11 +138,16 @@ function RatingIndicator({
       onKeyDown={(e) => {
         onKeyDown?.(e)
         if (e.defaultPrevented) return
+        const k = e.key
+        const modified = e.altKey || e.ctrlKey || e.metaKey || e.shiftKey
         if (inactive) {
-          if (e.key === " ") e.preventDefault()
+          if (k === " " && !modified) e.preventDefault()
           return
         }
-        const k = e.key
+        const digit = /^[0-9]$/.test(k)
+        // RatingIndicator.js:_onkeydown uses physical arrows in both directions.
+        // Keys.js rejects modifiers for movement keys; digits use their own path.
+        if (modified && !digit) return
         let next: number | undefined
         if (k === "ArrowDown" || k === "ArrowLeft") next = value > 0 ? Math.round(value - 1) : value
         else if (k === "ArrowUp" || k === "ArrowRight") next = value < max ? Math.round(value + 1) : value
@@ -126,7 +156,7 @@ function RatingIndicator({
           next = p > max ? 0 : p
         } else if (k === "Home") next = 0
         else if (k === "End") next = max
-        else if (/^[0-9]$/.test(k)) next = Math.min(Number(k), max)
+        else if (digit) next = Math.min(Number(k), max)
         if (next === undefined) return
         e.preventDefault()
         set(next)
@@ -168,4 +198,4 @@ function RatingIndicator({
   )
 }
 
-export { RatingIndicator, type RatingIndicatorProps }
+export { RatingIndicator, type RatingIndicatorProps, type RatingIndicatorTexts }

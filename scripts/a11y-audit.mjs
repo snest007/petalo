@@ -119,6 +119,10 @@ for (const component of ["Slider", "RangeSlider"]) {
   verify(component, "accessibleName", "aria-label prefixes the names on the owned slider targets",
     "tests/slider.spec.ts: handle is a slider with aria values; range then handles in tab order; paired LTR/RTL fixtures")
 }
+for (const [member, attribute] of [["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"]]) {
+  verify("RatingIndicator", member, `${attribute} on the owned slider`,
+    "tests/rating-indicator.spec.ts: direct and external names reach the owned slider")
+}
 const h1Source = "node_modules/@ui5/webcomponents-react/dist/components/AnalyticalTable"
 const h1Proof = "tests/a11y-tree-customizations.spec.ts: AnalyticalTable protects custom cell semantics and preserves native grid naming"
 const h1Members = [
@@ -324,6 +328,15 @@ for (const [key, field] of [
   equivalent: `Slider.texts.${field}; RangeSlider shares the tooltip and endpoint texts`,
   status: "ok",
   proof: "tests/slider.spec.ts: direct names, range endpoints, and paired localized editable tooltip",
+}
+for (const [key, field] of [
+  ["RATING_INDICATOR_TOOLTIP_TEXT", "tooltip"],
+  ["RATING_INDICATOR_TEXT", "roleDescription"],
+  ["RATING_INDICATOR_ARIA_DESCRIPTION", "required"],
+]) verifiedTexts[`rating-indicator.${key}`] = {
+  equivalent: `RatingIndicator.texts.${field}`,
+  status: "ok",
+  proof: "tests/rating-indicator.spec.ts: paired localized required text, tooltip and keyboard; LocalizedTextOverrides story",
 }
 for (const [key, field] of [
   ["NUMBERINPUT_PATTERN_MISSMATCH", "invalidFormat"],
