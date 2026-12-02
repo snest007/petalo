@@ -7,7 +7,8 @@ SplitButton and ButtonBadge's zero gaps. P1 owns exactly those four components.
 
 ## Scope
 
-- The four components' owned files and their retained evidence.
+- The owned files and evidence for `segmented-button`, `label`,
+  `split-button` and `button-badge`.
 - `tests/a11y-tree-baseline.json` and `tests/a11y-audit-baseline.json` retain the
   original P1 proof and removals. `docs/plan/a11y-audit.md` retains the Label audit.
 - Shared proof changes already made on this branch are limited to
