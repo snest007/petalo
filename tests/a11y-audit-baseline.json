@@ -266,12 +266,12 @@
       "unverified": 0
     },
     "step-input": {
-      "accessibleMembers": 2,
-      "texts": 3,
+      "accessibleMembers": 0,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 5,
-      "unverified": 5
+      "gap": 0,
+      "unverified": 0
     },
     "switch": {
       "accessibleMembers": 2,

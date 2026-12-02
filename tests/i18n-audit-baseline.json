@@ -1488,7 +1488,7 @@
   },
   "step-input": {
     "owner": "P1g",
-    "gapCount": 25,
+    "gapCount": 0,
     "okKeys": [
       "NUMBERINPUT_DEC_ICON_TITLE",
       "NUMBERINPUT_INC_ICON_TITLE",
@@ -1498,6 +1498,10 @@
       "VALUE_STATE_ERROR",
       "VALUE_STATE_INFORMATION",
       "VALUE_STATE_SUCCESS",
+      "VALUE_STATE_TYPE_ERROR",
+      "VALUE_STATE_TYPE_INFORMATION",
+      "VALUE_STATE_TYPE_SUCCESS",
+      "VALUE_STATE_TYPE_WARNING",
       "VALUE_STATE_WARNING"
     ]
   },

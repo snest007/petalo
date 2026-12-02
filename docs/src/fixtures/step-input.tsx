@@ -22,13 +22,27 @@ const states = ["negative", "critical", "positive", "information"] as const
 
 // Localized cases own their provider and filtering; shared fixture routing stays unchanged.
 const renderFixture: import("../fixture-types").FixtureSet<Props>["react"] = ({ value, ...p }) => (
-    <StepInput wrapperClassName="w-(--w)" defaultValue={value} valueStateMessage={null} aria-label="Quantity" {...p} />
+    <StepInput wrapperClassName="w-(--w)" defaultValue={value} aria-label="Quantity" {...p} />
   )
 
 export default defineFixtures<Props>({
   name: "step-input",
+  a11yDiffGroups: [
+    {
+      "cases": [
+        "step-input", "step-input-precision", "step-input-min", "step-input-max",
+        "step-input-negative", "step-input-critical", "step-input-positive",
+        "step-input-information", "step-input-disabled", "step-input-readonly"
+      ],
+      "diff": {
+        "ignore": [],
+        "stepInputParity": true,
+        "reason": "NumericInputTemplate uses an Input type=Text and two named Icon hosts without a button role or bounds-state ARIA. Preserve the public Petalo spinbutton, its bounds, and its operable buttons. StepInput also retains its translated success text; Input.hasValueStateMessage excludes the native Positive body."
+      }
+    }
+  ],
   cases: ([
-    ...["de-DE", "zh-CN", "ar-EG"].map(locale => ({ id: `step-input-l10n-${locale}`, props: { locale, value: 1.5, step: 0.1, valuePrecision: 1 } })),
+    ...["de-DE", "zh-CN", "ar-EG"].map(locale => ({ id: `step-input-l10n-${locale}`, props: { locale, value: 1.5, min: 0, max: 10, step: 0.1, valuePrecision: 1 } })),
     { id: "step-input", props: { value: 5 } },
     { id: "step-input-precision", props: { value: 2.5, step: 0.25, valuePrecision: 2 } },
     { id: "step-input-min", props: { value: 0, min: 0, max: 10 } },

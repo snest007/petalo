@@ -367,7 +367,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -581,6 +581,105 @@ function reconcileSelectPhoneDialog(ours: any, ui5: any, id: string) {
     expect(sapOptionSnapshot.states).toEqual([])
     sapOptionSnapshot.states = ["[disabled]"]
   }
+}
+
+type StepAX = { role: string; name: string; description?: string; value?: string | number; properties: Record<string, unknown>; children: StepAX[] }
+type StepCapture = { ax: StepAX[]; snapshot: SnapshotNode[] }
+
+/** StepInputTemplate delegates to NumericInputTemplate's two clickable Icons
+ * and Input type=Text. Keep the stronger existing React roles and assert
+ * their precise numeric and button semantics before comparing shared channels. */
+function reconcileStepInput(ours: StepCapture, ui5: StepCapture, id: string) {
+  const readOnly = id === "step-input-readonly"
+  const disabled = id === "step-input-disabled"
+  const formState = { invalid: "false", ...(disabled ? { disabled: true } : {}) }
+  const unwrap = (node: StepAX, properties = {}) => {
+    const { children, ...host } = node
+    expect(host).toEqual({ role: "generic", name: "", properties })
+    return children
+  }
+  const only = (nodes: StepAX[]) => {
+    expect(nodes).toHaveLength(1)
+    return nodes[0]
+  }
+  const reactParts = unwrap(only(unwrap(only(ours.ax))))
+  const nativeHostParts = unwrap(only(unwrap(only(ui5.ax), formState)), formState)
+  const inertPopupHost = !readOnly && !disabled
+  expect(nativeHostParts).toHaveLength(inertPopupHost ? 2 : 1)
+  if (inertPopupHost) expect(unwrap(nativeHostParts[1])).toEqual([])
+  const nativeRoot = nativeHostParts[0]
+  const nativeParts = unwrap(nativeRoot)
+  const fieldIndex = readOnly ? 0 : 1
+  expect(reactParts).toHaveLength(readOnly ? 1 : 3)
+  expect(nativeParts).toHaveLength(readOnly ? 1 : 3)
+  const [reactField, ...reactDescription] = unwrap(reactParts[fieldIndex])
+  const nativeInputParts = unwrap(only(unwrap(nativeParts[fieldIndex], formState)))
+  if (inertPopupHost) expect(unwrap(nativeInputParts.shift()!)).toEqual([])
+  const [nativeField, ...nativeDescription] = nativeInputParts
+
+  if (!readOnly) for (const [index, name, atLimit] of [
+    [0, "Decrease", id === "step-input-min"],
+    [2, "Increase", id === "step-input-max"],
+  ] as const) {
+    const [reactHost, nativeHost] = [reactParts[index], nativeParts[index]]
+    for (const node of [reactHost, nativeHost]) {
+      const { children, ...host } = node
+      expect(children).toHaveLength(1)
+      expect(host).toEqual({ role: "generic", name: "", description: name, properties: {} })
+    }
+    expect(only(nativeHost.children)).toEqual({
+      role: "generic", name: "", children: [],
+      properties: { focusable: true, ...(disabled ? { disabled: true } : {}) },
+    })
+    expect(only(reactHost.children)).toEqual({
+      role: "button", name, children: [],
+      properties: { invalid: "false", ...(disabled ? {} : { focusable: true }), ...(disabled || atLimit ? { disabled: true } : {}) },
+    })
+    expect(index === 0 ? ours.snapshot[0] : ours.snapshot.at(-1)).toEqual({
+      role: "button", name, states: disabled || atLimit ? ["[disabled]"] : [], children: [],
+    })
+  }
+
+  expect(reactField.role).toBe("spinbutton")
+  expect(nativeField.role).toBe("textbox")
+  expect(nativeField.properties.multiline).toBe(false)
+  expect(nativeField.properties.readonly).toBe(readOnly)
+  expect(reactField.properties.valuetext).toBe(nativeField.value)
+  expect(reactField.value).toBe(Number(nativeField.value))
+  expect(reactField.properties.valuemin).toBe(0)
+  expect(reactField.properties.valuemax).toBe(/^step-input-(min|max)$/.test(id) ? 10 : 0)
+  const { valuemin: _min, valuemax: _max, valuetext: _value, ...reactProperties } = reactField.properties
+  const { multiline: _multiline, readonly: _readonly, ...nativeProperties } = nativeField.properties
+  expect(reactProperties.readonly).toBeUndefined()
+  reactField.properties = reactProperties
+  nativeField.properties = nativeProperties
+  reactField.role = "textbox"
+  reactField.value = nativeField.value
+
+  const reactText = reactDescription.flatMap(node => unwrap(node))
+  ours.snapshot = readOnly ? ours.snapshot : ours.snapshot.slice(1, -1)
+  expect(ours.snapshot[0].role).toBe("spinbutton")
+  expect(ui5.snapshot[0].role).toBe("textbox")
+  expect(ui5.snapshot.some(node => node.role === "button")).toBe(false)
+  ours.snapshot[0].role = "textbox"
+  if (id === "step-input-positive") {
+    const type = "Value State Success", full = type + " Entry successfully validated"
+    for (const [field, node, snapshot, expected] of [
+      [reactField, only(reactText), ours.snapshot[1], full],
+      [nativeField, only(nativeDescription), ui5.snapshot[1], type],
+    ] as const) {
+      expect(field.description).toBe(expected)
+      expect(field.properties.describedby).toEqual([{ text: expected, valid: true }])
+      expect(node).toEqual({ role: "StaticText", name: expected, properties: {}, children: [] })
+      expect(snapshot).toEqual({ role: "text", states: [], text: expected, children: [] })
+    }
+    nativeField.description = full
+    nativeField.properties.describedby = [{ text: full, valid: true }]
+    nativeDescription[0].name = full
+    ui5.snapshot[1].text = full
+  }
+  ours.ax = [reactField, ...reactText]
+  ui5.ax = [nativeField, ...nativeDescription]
 }
 
 /** WCR MessageBox/index.js passes the title and text references to the UI5
@@ -1029,6 +1128,12 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
         throw new Error("Detail-cell allowance applies only to the paired AnalyticalTable detail states")
       }
       reconcileAnalyticalTableDetails(adjusted.ours, native, allowed.analyticalTableDetailRows)
+    }
+    if (allowed?.stepInputParity) {
+      if (!/^webcomponents\/(?:ltr|rtl)\/step-input(?:-(?:precision|min|max|negative|critical|positive|information|disabled|readonly))?$/.test(key)) {
+        throw new Error("StepInput allowance is specific to the paired closed fixtures")
+      }
+      reconcileStepInput(adjusted.ours, native, id)
     }
     if (allowed?.numericInputMessage) {
       if (id !== "numeric-input-information") throw new Error("Nested value-state slot allowance is specific to numeric-input-information")

@@ -8,6 +8,7 @@ import set from "./step-input"
 
 export default defineUi5(set, ({ value, min, max, step, valuePrecision, valueState, disabled, readOnly }) => {
   const el = h("ui5-step-input", {
+    "accessible-name": "Quantity",
     value: value?.toString(),
     min: min?.toString(),
     max: max?.toString(),

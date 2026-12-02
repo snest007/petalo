@@ -111,6 +111,10 @@ for (const [component, member, equivalent] of [
   ["NumericInput", "accessibleName", "aria-label on the native textbox"],
   ["NumericInput", "accessibleNameRef", "aria-labelledby on the native textbox"],
 ]) verified[`${component}.${member}`] = { equivalent, proof: h8NativeProof, status: "ok" }
+for (const [member, attribute] of [["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"]]) {
+  verified[`StepInput.${member}`] = { equivalent: `${attribute} on the owned spinbutton input`, status: "ok",
+    proof: "tests/step-input.spec.ts: StepInput resolves the direct label and an external name reference on the actual field" }
+}
 const h1Source = "node_modules/@ui5/webcomponents-react/dist/components/AnalyticalTable"
 const h1Proof = "tests/a11y-tree-customizations.spec.ts: AnalyticalTable protects custom cell semantics and preserves native grid naming"
 const h1Members = [
@@ -305,6 +309,12 @@ for (const [owner, key, equivalent] of [
   ["numeric-input", "NUMBERINPUT_RANGEUNDERFLOW", "NumericInput.texts.belowMinimum"],
   ["numeric-input", "NUMBERINPUT_RANGEOVERFLOW", "NumericInput.texts.aboveMaximum"],
 ]) verifiedTexts[`${owner}.${key}`] = { equivalent, proof: h8NativeProof, status: "ok" }
+for (const [key, field] of [
+  ["NUMBERINPUT_PATTERN_MISSMATCH", "invalidFormat"],
+  ["NUMBERINPUT_RANGEUNDERFLOW", "belowMinimum"],
+  ["NUMBERINPUT_RANGEOVERFLOW", "aboveMaximum"],
+]) verifiedTexts[`step-input.${key}`] = { equivalent: `StepInput.texts.${field}`, status: "ok",
+  proof: "tests/step-input.spec.ts: StepInput matches native localized step buttons, validation and focus messages" }
 for (const key of ["NUMBERINPUT_DEC_ICON_TITLE", "NUMBERINPUT_INC_ICON_TITLE"]) {
   verifiedTexts[`numeric-input.${key}`] = {
     equivalent: "NumericInputTemplate guards both buttons with private _showStepButtons, which only StepInput enables.",

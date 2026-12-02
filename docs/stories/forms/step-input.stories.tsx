@@ -11,6 +11,10 @@ const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
+  ["texts.negativeType", "VALUE_STATE_TYPE_ERROR", "Value State Error"],
+  ["texts.criticalType", "VALUE_STATE_TYPE_WARNING", "Value State Warning"],
+  ["texts.positiveType", "VALUE_STATE_TYPE_SUCCESS", "Value State Success"],
+  ["texts.informationType", "VALUE_STATE_TYPE_INFORMATION", "Value State Information"],
   [
     "valueStateMessage (negative)",
     "VALUE_STATE_ERROR",
@@ -66,7 +70,13 @@ export const Maximum: Story = { args: { value: 10 } }
 export const Disabled: Story = { args: { disabled: true } }
 export const ReadOnly: Story = { args: { readOnly: true } }
 export const Required: Story = { args: { required: true } }
-export const CustomTexts: Story = { args: { decrementLabel: "Remove one unit", incrementLabel: "Add one unit", valueState: "critical", valueStateMessage: "Review the requested quantity." } }
+export const CustomTexts: Story = { args: {
+  decrementLabel: "Remove one unit",
+  incrementLabel: "Add one unit",
+  valueState: "critical",
+  texts: { criticalType: "Quantity warning" },
+  valueStateMessage: "Review the requested quantity.",
+} }
 export const RTL: Story = { globals: { dir: "rtl" } }
 
 export const German: Story = { globals: { locale: "de" }, args: { value: 1.5, step: 0.1, valuePrecision: 1 } }
