@@ -117,7 +117,7 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 Register Wave H components under the P group for their demo category. Apply
 [new-component acceptance](../../AGENTS.md#definition-of-done-every-card) to any proposed baseline entry.
 
-- [ ] [P1 SegmentedButton, Label, SplitButton and ButtonBadge](tasks/P1-parity-actions-fields.md) — closeout (after E4, E5)
+- [x] [P1 SegmentedButton, Label, SplitButton and ButtonBadge](tasks/P1-parity-actions-fields.md) — closeout (after E4, E5)
 - [ ] [P1b NumericInput focused value-state popup](tasks/P1b-numeric-input-popup.md) — M (after P1)
 - [ ] [P1c Button and ToggleButton](tasks/P1c-parity-button-toggle-button.md) — L (coordinate P2, P5 and P6)
 - [ ] [P1d Input and Textarea](tasks/P1d-parity-input-textarea.md) — L
