@@ -11,7 +11,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | P (accessibility and localization parity) | P1c–P1g, P1i, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md) and [P1h Select](returns/done/P1h.md) are complete. P1c–P1g and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | X5 and remaining candidates | [X5 Select](tasks/X5-select-extension.md) follows P1h. [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
-| E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) investigates the remaining Linux shard 1 failures. |
+| E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 
 The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
