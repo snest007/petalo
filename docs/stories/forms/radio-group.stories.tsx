@@ -11,6 +11,7 @@ const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
+  ["texts.valueMissing", "FORM_SELECTABLE_REQUIRED2", "Please select one of these options."],
   [
     "RadioGroupItem.valueStateText (negative)",
     "VALUE_STATE_ERROR",
@@ -72,3 +73,8 @@ export const NegativeUnselected: Story = { args: { valueState: "negative", value
 export const CriticalUnselected: Story = { args: { valueState: "critical", value: "" } }
 export const PositiveUnselected: Story = { args: { valueState: "positive", value: "" } }
 export const InformationUnselected: Story = { args: { valueState: "information", value: "" } }
+
+export const RequiredForm: Story = {
+  args: { value: "", name: "delivery", required: true, texts: { valueMissing: "Choose a delivery method to continue." } },
+  decorators: [(Story) => <form><Story /></form>],
+}

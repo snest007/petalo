@@ -108,13 +108,14 @@ export function normalizeAX(nodes: AXNode[], rootId: string): unknown[] {
 /** Explicit DOM-only allowances unwrap one inert generic node, preserving all children.
  * This is applied only to paths listed by a fixture's a11yDiff; it is not a global normalization.
  */
-export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[], ui5FormHosts: string[] = [], ui5FocusScaffolding: string[] = [], selectFormHost = false) {
+export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[], ui5FormHosts: string[] = [], ui5FocusScaffolding: string[] = [], selectFormHost = false, choiceLabels: string[] = []) {
   const values: Record<string, any> = { ours: structuredClone(ours), ui5: structuredClone(ui5) }
   const forms = new Set(ui5FormHosts)
   const focus = new Set(ui5FocusScaffolding)
   if ([...focus].some(path => !path.startsWith("/ui5/ax/"))) throw new Error("Focus scaffolding allowances must name exact UI5 AX paths")
   if ([...forms].some(path => !path.startsWith("/ui5/ax/"))) throw new Error("Form host allowances must name an exact UI5 AX path")
-  const wrappers = [...paths.filter(path => /^\/(ours|ui5)\/ax\//.test(path)), ...forms, ...focus].map(path => path.slice(1).split("/"))
+  const labels = new Set(choiceLabels)
+  const wrappers = [...paths.filter(path => /^\/(ours|ui5)\/ax\//.test(path)), ...forms, ...focus, ...labels].map(path => path.slice(1).split("/"))
   wrappers.sort((a, b) => b.length - a.length || b.join("/").localeCompare(a.join("/"), "en", { numeric: true }))
   for (const parts of wrappers) {
     let parent: any = values
@@ -125,6 +126,15 @@ export function applyAllowedWrappers(ours: unknown, ui5: unknown, paths: string[
     const index = Number(parts.at(-1)), node = parent?.[index]
     const props = node?.properties ?? {}
     const path = "/" + parts.join("/")
+    // LabelTemplate.js wraps the slotted text in an internal HTML label.
+    // Preserve the complete text node and the control's labelledby relation.
+    if (labels.has(path)) {
+      if (!path.startsWith("/ui5/ax/") || !Array.isArray(parent) || node?.role !== "LabelText" || node.name !== ""
+        || Object.keys(props).length || node.description !== undefined || node.value !== undefined
+        || node.children?.length !== 1 || node.children[0].role !== "StaticText") throw new Error(`Unexpected UI5 choice label: ${path}`)
+      parent.splice(index, 1, ...node.children)
+      continue
+    }
     const form = forms.has(path)
     if (focus.has(path)) {
       const focusOnly = JSON.stringify(props) === '{"focusable":true}'
@@ -367,7 +377,8 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; formParity?: "edit" | "name-refs"; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type ChoiceAllowance = { labels?: string[]; nameRef?: string; invalid?: { ax: string; snapshot?: string }; disabledRadio?: string; switchReadOnly?: true }
+type Allowed = { choice?: ChoiceAllowance; dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; formParity?: "edit" | "name-refs"; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -1134,6 +1145,55 @@ export function diffCapturedTrees(
   return pairedWrapperDifferences(ours, ui5) ?? raw
 }
 
+function reconcileChoiceControl(ours: any, native: any, id: string, choice: ChoiceAllowance) {
+  const nodeAt = (tree: any, path: string) => path.slice(1).split("/").reduce((node, part) => node?.[part], tree)
+  if (choice.nameRef) {
+    expect(id).toMatch(/^(checkbox|radio-group|switch)-name-ref$/)
+    const a = nodeAt(ours, choice.nameRef), b = nodeAt(native, choice.nameRef)
+    // AccessibilityTextsHelper.js resolves the external reference before
+    // setting the UI5 shadow host's aria-label.
+    expect(a.name).toBe(b.name)
+    expect(a.name).toBeTruthy()
+    expect(a.properties.labelledby).toEqual([{ text: b.name, valid: true }])
+    expect(b.properties.labelledby).toBeUndefined()
+    delete a.properties.labelledby
+  }
+  if (choice.invalid) {
+    expect(id).toMatch(/^(checkbox|radio-group)-negative(?:-checked)?$/)
+    const a = nodeAt(ours, choice.invalid.ax), b = nodeAt(native, choice.invalid.ax)
+    // The pinned templates expose the negative description but omit aria-invalid.
+    expect(a.properties.invalid).toBe("true")
+    expect(b.properties.invalid).toBeUndefined()
+    expect(a.description).toBeTruthy()
+    expect(a.description).toBe(b.description)
+    delete a.properties.invalid
+    if (choice.invalid.snapshot) {
+      const snapshot = nodeAt(ours, choice.invalid.snapshot)
+      expect(snapshot.states.at(-1)).toBe("[invalid]")
+      snapshot.states.pop()
+    }
+  }
+  if (choice.disabledRadio) {
+    expect(id).toMatch(/^radio-group-(disabled(?:-checked)?|required-form)$/)
+    const a = nodeAt(ours, choice.disabledRadio), b = nodeAt(native, choice.disabledRadio)
+    // RadioButton.js/effectiveTabIndex gives the disabled div tabindex=-1.
+    // Chromium reports it focusable; the actual disabled button cannot receive focus.
+    expect(a).toMatchObject({ role: "radio", properties: { disabled: true } })
+    expect(b).toMatchObject({ role: "radio", properties: { disabled: true, focusable: true } })
+    expect(a.properties.focusable).toBeUndefined()
+    delete b.properties.focusable
+  }
+  if (choice.switchReadOnly) {
+    expect(id).toMatch(/^switch-(?:text-)?readonly(?:-checked)?$/)
+    const [a] = ours.ax, [b] = native.ax
+    expect(a.description).toBe("Read Only")
+    expect(b.description).toBe("READ ONLY")
+    // Switch.css.js uppercases its visually hidden description. Match the
+    // localized source text while preserving the live describedby relationship.
+    b.description = "Read Only"
+  }
+}
+
 export async function compareCase(ours: Page, reference: Page, id: string, key: string, allowed?: Allowed, selector = `[data-fixture="${id}"]`, matrix?: { ours: AXNode[]; reference: AXNode[] }) {
   let a: Awaited<ReturnType<typeof captureAX>>, b: Awaited<ReturnType<typeof captureAX>>
   try {
@@ -1154,7 +1214,11 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
   let compared: { ours: typeof a; ui5: typeof b } | undefined
   try {
     const selectFormHost = allowed?.selectFieldParity && /^webcomponents\/(?:ltr|rtl)\/select-a11y-(?:name(?:-ref)?|description(?:-ref)?)(?:-rtl)?$/.test(key)
-    const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding, selectFormHost)
+    if (allowed?.choice && !/^webcomponents\/(?:ltr|rtl)\/(?:checkbox|radio-group|switch)(?:$|-)/.test(key)) {
+      throw new Error("Choice control allowances apply only to native Checkbox, RadioGroup and Switch fixtures")
+    }
+    const adjusted = applyAllowedWrappers(a, b, allowed?.ignore ?? [], allowed?.ui5FormHosts, allowed?.ui5FocusScaffolding, selectFormHost, allowed?.choice?.labels)
+    if (allowed?.choice) reconcileChoiceControl(adjusted.ours, adjusted.ui5, id, allowed.choice)
     let native = allowed?.tableLoadingOverlay ? relocateTableLoadingOverlay(adjusted.ui5, allowed.tableLoadingOverlay) : adjusted.ui5
     if (allowed?.tableLoadingOverlay && id === "table-loading") reconcileTableLoadingChannels(adjusted.ours, native)
     if (allowed?.calendarHeaderBug) native = correctCalendarHeaderBugs(adjusted.ours, native, allowed.calendarHeaderBug)

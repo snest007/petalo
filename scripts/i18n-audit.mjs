@@ -295,6 +295,8 @@ function resolveKey(name, key, seen = new Set()) {
   // the item-context selection controls or custom-content announcements.
   if (seen.size > 1 && owner.contextualRows.has(key)) return undefined
   // The new texts are enabled by the Input suggestion slot, which other callers do not mount.
+  // Standalone checkbox validity is only reached by a required form control.
+  if (name === 'checkbox' && seen.size > 1 && key === 'FORM_CHECKABLE_REQUIRED') return undefined
   if (name === 'input' && seen.size > 1 && !['VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION'].includes(key)) return undefined
   // ColorPickerTemplate uses noneditable sliders, and its React port imports
   // only Slider's pointer helpers. The editable input owns this error type.
@@ -469,6 +471,16 @@ for (const [component, reason] of [
   ['step-input', 'NumericInputTemplate renders plain step icons; InputPopoverTemplate uses a decorative state icon. Icon.js:_getAriaTypeDescription supplies metadata, not a DOM name.'],
   ['calendar', 'CalendarHeaderTemplate.js renders both arrows in Icon.js default Decorative mode. Icon.js:_getAriaTypeDescription reaches these keys only in Image or Interactive mode.'],
 ]) unrendered(component, ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], reason)
+unrendered('checkbox', ['CHECKBOX_CHECKED', 'CHECKBOX_NOT_CHECKED', 'CHECKBOX_ARIA_TYPE'],
+  'CheckBox.js/accessibilityInfo supplies metadata to UI5 CustomAnnouncement. Standalone CheckBoxTemplate.js exposes the role and checked state directly; Petalo List and Table own translated composite announcements.')
+unrendered('checkbox', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'CheckBoxTemplate.js renders its mark with aria-hidden. Icon.js/_getAriaTypeDescription supplies metadata outside that decorative channel.')
+unrendered('switch', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'SwitchTemplate.js creates track icons in the default Decorative mode. Icon.js/_getAriaTypeDescription uses these keys for Image and Interactive modes.')
+unrendered('checkbox', ['LABEL_COLON'],
+  'CheckBoxTemplate.js supplies text and required to its Label without showColon. Label.js defaults showColon to false.')
+unrendered('radio-group', ['LABEL_COLON'],
+  'RadioButtonTemplate.js supplies text to its Label without showColon. Label.js defaults showColon to false.')
 unrendered('date-picker', ['ICON_ARIA_TYPE_IMAGE'],
   'DatePicker.js:_iconMode uses Decorative on desktop and Interactive on touch. DatePickerPopoverTemplate.js renders a decorative value-state icon.')
 unrendered('date-picker', ['ICON_ARIA_TYPE_INTERACTIVE'],

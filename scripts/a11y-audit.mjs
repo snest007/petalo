@@ -38,6 +38,14 @@ const verified = Object.fromEntries([
   ["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"],
   ["accessibleDescription", "aria-description"], ["accessibleDescriptionRef", "aria-describedby"],
 ].map(([member, equivalent]) => [`${component}.${member}`, { equivalent: `${equivalent} on the ${element}`, status, proof }])))
+for (const [component, owner] of [["CheckBox", "checkbox"], ["RadioButton", "radio-group"], ["Switch", "switch"]]) {
+  for (const [member, equivalent] of [["accessibleName", "aria-label"], ["accessibleNameRef", "aria-labelledby"]]) {
+    verified[`${component}.${member}`] = {
+      equivalent: `${equivalent} on the owned choice button`, status: "ok",
+      proof: `tests/${owner}.spec.ts: explicit and referenced names reach the owning control`,
+    }
+  }
+}
 const verify = (component, member, equivalent, proof) => {
   verified[`${component}.${member}`] = { equivalent, proof, status: "fixed in E4" }
 }
@@ -172,6 +180,27 @@ const verifiedTexts = {
   "segmented-button.LIST_ITEM_SELECTED": { equivalent: "SegmentedButton.texts.selected", proof: "tests/segmented-button.spec.ts: selection announces assertively and deselection does not announce", status: "fixed in E4" },
   "segmented-button.SEGMENTEDBUTTON_ARIA_DESCRIBEDBY": { equivalent: "SegmentedButton.texts.itemDescription / SegmentedButtonItem.texts.itemDescription", proof: "tests/segmented-button.spec.ts: item description and description-ref reach the UI5 owning element", status: "fixed in E4" },
   "label.LABEL_COLON": { equivalent: "Label.texts.colon and locale provider", proof: "tests/label.spec.ts: the localized colon remains visible and aria-hidden in de-DE, zh-CN and ar-EG on both references", status: "ok" },
+}
+for (const [owner, component, key, equivalent, test] of [
+  ["checkbox", "Checkbox", "FORM_CHECKABLE_REQUIRED", "texts.valueMissing on the native form input", "native required validity and state description"],
+  ["checkbox", "Checkbox", "VALUE_STATE_ERROR", "valueStateText or texts.negative", "paired AX trees and native required validity and state description"],
+  ["checkbox", "Checkbox", "VALUE_STATE_WARNING", "valueStateText or texts.critical", "native required validity and state description"],
+  ["checkbox", "Checkbox", "VALUE_STATE_SUCCESS", "valueStateText or texts.positive", "paired AX trees and native required validity and state description"],
+  ["radio-group", "RadioGroup", "FORM_SELECTABLE_REQUIRED2", "texts.valueMissing on named form inputs", "native required validity, roving selection and state description"],
+  ["radio-group", "RadioGroup", "VALUE_STATE_ERROR", "RadioGroupItem.valueStateText or texts.negative", "paired AX trees and Space and Enter select the focused radio"],
+  ["radio-group", "RadioGroup", "VALUE_STATE_WARNING", "RadioGroupItem.valueStateText or texts.critical", "paired AX trees"],
+  ["radio-group", "RadioGroup", "VALUE_STATE_SUCCESS", "RadioGroupItem.valueStateText or texts.positive", "paired AX trees"],
+  ["radio-group", "RadioGroup", "VALUE_STATE_INFORMATION", "RadioGroupItem.valueStateText or texts.information", "native required validity, roving selection and state description"],
+  ["switch", "Switch", "FORM_CHECKABLE_REQUIRED", "texts.valueMissing on the native form input", "native required validity and readonly description"],
+  ["switch", "Switch", "ACC_STATE_READONLY", "readOnlyText or texts.readOnly in the owned description", "native required validity and readonly description"],
+  ["switch", "Switch", "SWITCH_ON", "texts.on for duplicate state-announcement detection", "suppresses only the localized duplicate track labels"],
+  ["switch", "Switch", "SWITCH_OFF", "texts.off for duplicate state-announcement detection", "suppresses only the localized duplicate track labels"],
+]) verifiedTexts[`${owner}.${key}`] = { equivalent: `${component} ${equivalent}`, status: "ok", proof: `tests/${owner}.spec.ts: ${test}` }
+for (const key of ["CHECKBOX_ARIA_TYPE", "CHECKBOX_CHECKED", "CHECKBOX_NOT_CHECKED"]) {
+  verifiedTexts[`checkbox.${key}`] = {
+    equivalent: "CheckBox.js/accessibilityInfo is composite CustomAnnouncement metadata. The standalone checkbox exposes the native role and checked state.",
+    status: "ok", proof: "tests/checkbox.spec.ts: role, name, Space and Enter toggle; mixed state proof",
+  }
 }
 for (const [key, equivalent, proof] of [
   ["LIST_ROLE_DESCRIPTION", "listDescription", "List list-custom / list-types preserves UI5 descriptions and custom content semantics; List texts overrides keep owned selection, group and focus descriptions"],

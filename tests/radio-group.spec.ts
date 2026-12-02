@@ -74,10 +74,13 @@ test("radio group: Space and Enter select the focused radio", async ({ page }) =
 test("radio group: read-only can't change selection", async ({ page }) => {
   const group = page.getByRole("radiogroup", { name: "Plan" })
   await expect(group).toHaveAttribute("aria-readonly", "true")
-  await group.getByRole("radio", { name: "Free" }).click()
+  const free = group.getByRole("radio", { name: "Free" })
+  await expect(free).toHaveAttribute("aria-disabled", "true")
+  await free.dispatchEvent("click")
   await expect(group.getByRole("radio", { name: "Pro" })).toHaveAttribute("aria-checked", "true")
   await group.getByRole("radio", { name: "Pro" }).focus()
   await page.keyboard.press("ArrowLeft")
+  await expect(free).toBeFocused()
   await expect(group.getByRole("radio", { name: "Pro" })).toHaveAttribute("aria-checked", "true")
   await expect(group.getByRole("radio", { name: "Free" })).toHaveAttribute("aria-checked", "false")
 })
@@ -97,3 +100,46 @@ test("radio-group: RTL mirrors horizontal keyboard navigation", async ({ page })
   await expect(first).toBeFocused()
   await expect(first).toHaveAttribute("aria-checked", "true")
 })
+
+test("radio group: explicit and referenced names reach the owning radio", async ({ page }) => {
+  for (const [id, name] of [["radio-group", "Radio"], ["radio-group-name-ref", "Radio from reference"]]) {
+    await page.goto(`/index.html?fixtures&only=${id}`)
+    await page.waitForSelector("html[data-ready=true]")
+    await expect(page.locator(`[data-fixture="${id}"]`).getByRole("radio")).toHaveAccessibleName(name)
+  }
+})
+
+for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
+  test(`radio group: ${locale} native required validity, roving selection and state description`, async ({ page, context }) => {
+    const native = await context.newPage()
+    const dir = locale === "ar-EG" ? "rtl" : "ltr"
+    const fixture = "radio-group-required-form"
+    const query = `?fixtures&only=${fixture}&locale=${locale}&dir=${dir}`
+    await Promise.all([page.goto(`/index.html${query}`), native.goto(`/ui5.html${query}`)])
+    await Promise.all([page.waitForSelector("html[data-ready=true]"), native.waitForSelector("html[data-ready=true]")])
+    const checkedData = (form: HTMLElement) => new FormData(form as HTMLFormElement).get("delivery")
+    const reactForm = page.locator(`[data-fixture="${fixture}"] form`)
+    const nativeForm = native.locator(`[data-fixture="${fixture}"] form`)
+    const required = await nativeForm.locator("ui5-radio-button").first().evaluate(el => (el as HTMLElement & { formValidityMessage: string }).formValidityMessage)
+    await expect(reactForm.getByRole("radiogroup")).toHaveAttribute("aria-required", "true")
+    await expect(reactForm.locator("input").first()).toHaveJSProperty("validationMessage", required)
+    for (const form of [reactForm, nativeForm]) {
+      const initial = form.getByRole("radio", { name: "Radio", exact: true })
+      const courier = form.getByRole("radio", { name: "Courier" })
+      await initial.focus()
+      await expect(initial).toBeFocused()
+      await initial.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight")
+      await expect(courier).toBeFocused()
+      await expect(courier).toHaveAttribute("aria-checked", "true")
+      expect(await form.evaluate(checkedData)).toBe("c")
+    }
+    await expect(reactForm.locator("input").first()).toHaveJSProperty("validationMessage", "")
+
+    const state = query.replace(fixture, "radio-group-information")
+    await Promise.all([page.goto(`/index.html${state}`), native.goto(`/ui5.html${state}`)])
+    await Promise.all([page.waitForSelector("html[data-ready=true]"), native.waitForSelector("html[data-ready=true]")])
+    const message = await native.locator("ui5-radio-button .ui5-hidden-text").textContent()
+    expect(message).toBeTruthy()
+    await expect(page.locator('[data-fixture="radio-group-information"]').getByRole("radio")).toHaveAccessibleDescription(message!)
+  })
+}

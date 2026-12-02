@@ -35,6 +35,8 @@ export type FixtureSet<P = any> = {
 type FixtureA11yDiff = {
   ignore: string[]
   reason: string
+  /** Exact Chromium representations of UI5 CheckBox, RadioButton and Switch channels. */
+  choice?: { labels?: string[]; nameRef?: string; invalid?: { ax: string; snapshot?: string }; disabledRadio?: string; switchReadOnly?: true }
   /** Zero-based AnalyticalTable body rows whose WCR detail regions lack the required gridcell role. */
   analyticalTableDetailRows?: number[]
   /** The pinned WCR disabled-selection plugin leaves an inactive header instruction. */

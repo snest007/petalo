@@ -11,6 +11,7 @@ const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
+  ["texts.valueMissing", "FORM_CHECKABLE_REQUIRED", "Please tick this box if you want to proceed."],
   [
     "valueStateText (negative)",
     "VALUE_STATE_ERROR",
@@ -29,7 +30,7 @@ const meta = {
   [
     "valueStateText (information)",
     "VALUE_STATE_INFORMATION",
-    "Informative entry"
+    "No default announcement"
   ]
 ] as const
   return <><DocsPage /><section aria-label="Localization text keys" className="sbdocs-content"><h2>Localization text keys</h2><p>Override these public text props in your application; CustomTexts demonstrates the supported API. Existing label props remain available.</p><table><thead><tr><th>Prop / key</th><th>UI5 key or source</th><th>English component default</th></tr></thead><tbody>{textKeys.map(([prop, key, value]) => <tr key={prop}><td><code>{prop}</code></td><td>{key}</td><td>{value}</td></tr>)}</tbody></table></section></>
@@ -65,5 +66,5 @@ export const ReadOnlyChecked: Story = { args: { readOnly: true, checked: true } 
 export const CriticalIndeterminate: Story = { args: { checked: "indeterminate", valueState: "critical" } }
 export const LongText: Story = { args: { text: "I confirm that the purchase meets the department's procurement and approval requirements." }, decorators: [(Story) => <div className="max-w-xs"><Story /></div>] }
 export const Truncated: Story = { args: { text: "I confirm that the purchase meets the department's procurement and approval requirements.", truncate: true }, decorators: [(Story) => <div className="max-w-xs"><Story /></div>] }
-export const CustomTexts: Story = { args: { valueState: "critical", valueStateText: "Confirm the terms before submitting this purchase." } }
+export const CustomTexts: Story = { decorators: [(Story) => <form><Story /></form>], args: { required: true, texts: { valueMissing: "Confirm purchasing terms to continue." }, valueState: "critical", valueStateText: "Confirm the terms before submitting this purchase." } }
 export const RTL: Story = { globals: { dir: "rtl" } }

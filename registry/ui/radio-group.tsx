@@ -4,9 +4,16 @@
 
 import * as React from "react"
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
+import { useFioriTexts } from "@/lib/fiori-locale"
 
 import { cn } from "@/lib/utils"
-import { useValueStateTexts, type ValueState } from "@/components/ui/input"
+import { useValueStateTexts, type InputTexts, type ValueState } from "@/components/ui/input"
+
+const radioGroupTextDefaults = {
+  valueMissing: "Please select one of these options.", // FORM_SELECTABLE_REQUIRED2
+}
+const radioGroupTextKeys = { valueMissing: "FORM_SELECTABLE_REQUIRED2" }
+type RadioGroupTexts = typeof radioGroupTextDefaults & InputTexts
 
 // UI5 getEffectiveDir/ItemNavigation follows the nearest DOM direction. Radix otherwise
 // writes dir=ltr even when its owner is RTL; observe ancestors to retain live inheritance.
@@ -26,8 +33,8 @@ function useInheritedDirection(owner: React.RefObject<HTMLElement | null>, expli
   return explicit ?? direction
 }
 
-type GroupContextValue = { readOnly?: boolean; valueState: ValueState }
-const RadioGroupContext = React.createContext<GroupContextValue>({ valueState: "none" })
+type GroupContextValue = { readOnly?: boolean; valueState: ValueState; loop: boolean; texts?: Partial<InputTexts> }
+const RadioGroupContext = React.createContext<GroupContextValue>({ valueState: "none", loop: true })
 
 /**
  * @accessibility Name the radiogroup with aria-label or aria-labelledby; each RadioGroupItem is named by text or its native aria-label.
@@ -38,20 +45,43 @@ type RadioGroupProps = React.ComponentProps<typeof RadioGroupPrimitive.Root> & {
   readOnly?: boolean
   /** Default value state for every item; an item's own `valueState` wins. */
   valueState?: ValueState
+  /** Overrides the native required-selection message. */
+  texts?: Partial<RadioGroupTexts>
 }
 
 // Mirrors a group of ui5-radio-button sharing a `name`: one tab stop (the checked item, or the first),
 // arrow keys move focus AND selection (wrapping, skipping disabled items), Space/Enter select.
-function RadioGroup({ className, readOnly, valueState = "none", orientation, dir, ref, ...props }: RadioGroupProps) {
+function RadioGroup({ className, readOnly, valueState = "none", texts: textsProp, orientation, dir, loop = true, ref, ...props }: RadioGroupProps) {
   const owner = React.useRef<HTMLDivElement>(null)
   React.useImperativeHandle(ref, () => owner.current!, [])
   const direction = useInheritedDirection(owner, dir)
-  const ctx = React.useMemo(() => ({ readOnly, valueState }), [readOnly, valueState])
+  const texts = useFioriTexts(radioGroupTextDefaults, radioGroupTextKeys, textsProp)
+  const ctx = React.useMemo(() => ({ readOnly, valueState, loop, texts: textsProp }), [readOnly, valueState, loop, textsProp])
+  React.useLayoutEffect(() => {
+    const group = owner.current
+    if (!group) return
+    // Radix RadioGroupItemBubbleInput dispatches click after updating checked.
+    // RadioButton.js/formValidityMessage applies to the group of named inputs.
+    const isGroupInput = (input: EventTarget | null): input is HTMLInputElement =>
+      input instanceof HTMLInputElement && input.type === "radio" && input.getAttribute("aria-hidden") === "true"
+      && input.previousElementSibling?.matches('[data-slot="radio-group-item"]') === true
+      && input.closest('[data-slot="radio-group"]') === group
+    const update = () => {
+      for (const input of group.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+        if (isGroupInput(input)) input.setCustomValidity(input.validity.valueMissing ? texts.valueMissing : "")
+      }
+    }
+    const onClick = (event: MouseEvent) => { if (isGroupInput(event.target)) update() }
+    update()
+    group.addEventListener("click", onClick, true)
+    return () => group.removeEventListener("click", onClick, true)
+  })
   return (
     <RadioGroupContext.Provider value={ctx}>
       <RadioGroupPrimitive.Root
         ref={owner}
         dir={direction}
+        loop={loop}
         data-slot="radio-group"
         data-orientation={orientation ?? "vertical"}
         // Fiori navigates with both arrow axes regardless of layout, so no `orientation` for Radix.
@@ -83,15 +113,17 @@ function RadioGroupItem({
   disabled,
   onClick,
   onKeyDown,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: RadioGroupItemProps) {
-  const valueStateTexts = useValueStateTexts()
-
   const group = React.useContext(RadioGroupContext)
+  const valueStateTexts = useValueStateTexts(group.texts)
   const readOnly = itemReadOnly ?? group.readOnly
   const valueState = itemState ?? group.valueState
   const hasState = valueState !== "none"
+  const labelId = React.useId()
   const descId = React.useId()
   return (
     <RadioGroupPrimitive.Item
@@ -100,7 +132,11 @@ function RadioGroupItem({
       data-value-state={hasState ? valueState : undefined}
       data-readonly={readOnly ? "" : undefined}
       disabled={disabled}
+      // RadioButton.js/effectiveAriaDisabled announces readonly radios as disabled but keeps their roving focus.
+      aria-disabled={readOnly || undefined}
       aria-invalid={valueState === "negative" || undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy ?? (!ariaLabel && text ? labelId : undefined)}
       aria-describedby={cn(ariaDescribedBy, hasState && descId) || undefined}
       className={cn("fiori-radio", className)}
       onClick={(e) => {
@@ -127,11 +163,12 @@ function RadioGroupItem({
           return
         }
         e.preventDefault()
-        const group = e.currentTarget.closest('[data-slot="radio-group"]')
-        const items = [...(group?.querySelectorAll<HTMLButtonElement>('[data-slot="radio-group-item"]') ?? [])].filter(
-          (i) => !i.disabled && i.closest('[data-slot="radio-group"]') === group
+        const groupRoot = e.currentTarget.closest('[data-slot="radio-group"]')
+        const items = [...(groupRoot?.querySelectorAll<HTMLButtonElement>('[data-slot="radio-group-item"]') ?? [])].filter(
+          (i) => !i.disabled && i.closest('[data-slot="radio-group"]') === groupRoot
         )
-        const next = items[(items.indexOf(e.currentTarget) + step + items.length) % items.length]
+        const index = items.indexOf(e.currentTarget) + step
+        const next = items[group.loop ? (index + items.length) % items.length : index]
         if (!next || next === e.currentTarget) return
         next.focus()
         if (!next.hasAttribute("data-readonly")) next.click()
@@ -145,13 +182,13 @@ function RadioGroupItem({
         </svg>
       </span>
       {text && (
-        <span className="fiori-radio__label">
+        <span id={labelId} className="fiori-radio__label">
           <span className="fiori-radio__label-text">{text}</span>
         </span>
       )}
-      {/* hidden: referenced by aria-describedby, kept out of the accessible name */}
+      {/* RadioButtonTemplate.js uses clipped, referenced validation text. */}
       {hasState && (
-        <span id={descId} hidden>
+        <span id={descId} className="sr-only text-[0]">
           {valueStateText ?? valueStateTexts[valueState as Exclude<ValueState, "none">]}
         </span>
       )}
@@ -159,4 +196,4 @@ function RadioGroupItem({
   )
 }
 
-export { RadioGroup, RadioGroupItem, type RadioGroupProps, type RadioGroupItemProps }
+export { RadioGroup, RadioGroupItem, type RadioGroupProps, type RadioGroupItemProps, type RadioGroupTexts }
