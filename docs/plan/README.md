@@ -11,7 +11,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | P (accessibility and localization parity) | P1c–P1g, P1i, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md) and [P1h Select](returns/done/P1h.md) are complete. P1c–P1g and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
-| E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
+| E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) investigates the remaining Linux shard 1 failures. |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 
 The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
@@ -312,6 +312,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E13 Diagnose Linux CI accessibility failures](tasks/done/E13-linux-ci-accessibility-reproduction.md) — S (after H14 publication), [findings](returns/done/E13.md)
 - [x] [E13b Resolve AnalyticalTable scan timeouts](tasks/done/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch), [verification](returns/done/E13b.md)
 - [x] [E14 WCR fixture ownership and merge candidate preparation](tasks/done/E14-workflow-tooling.md) — S (after P2a2)
+- [ ] [E15 Diagnose Linux shard 1 readiness and scan failures](tasks/E15-linux-shard-1-readiness.md) — S (after E13b, local verification)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 
