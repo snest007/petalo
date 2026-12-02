@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Biểu mẫu",
   "FORM_GROUP_ACCESSIBLE_NAME": "Nhóm {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Giá trị có sẵn",
+  "FORM_SELECTABLE_REQUIRED": "Vui lòng chọn một mục trong danh sách.",
   "FORM_TEXTFIELD_REQUIRED": "Vui lòng điền vào trường này.",
   "GROUP_HEADER_TEXT": "Tiêu đề nhóm",
   "ICON_ARIA_TYPE_IMAGE": "Hình ảnh",

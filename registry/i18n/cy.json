@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "Ffurf",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grŵp {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Gwerthoedd sydd ar gael",
+  "FORM_SELECTABLE_REQUIRED": "Dewiswch eitem yn y rhestr.",
   "FORM_TEXTFIELD_REQUIRED": "Llenwch y maes hwn.",
   "GROUP_HEADER_TEXT": "Pennyn Grŵp",
   "ICON_ARIA_TYPE_IMAGE": "Delwedd",

@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "Formulário",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupo {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Valores disponíveis",
+  "FORM_SELECTABLE_REQUIRED": "Selecione um item na lista.",
   "FORM_TEXTFIELD_REQUIRED": "Preencha este campo.",
   "GROUP_HEADER_TEXT": "Cabeçalho do grupo",
   "ICON_ARIA_TYPE_IMAGE": "Imagem",

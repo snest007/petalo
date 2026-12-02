@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "서식",
   "FORM_GROUP_ACCESSIBLE_NAME": "그룹 {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "사용 가능한 값",
+  "FORM_SELECTABLE_REQUIRED": "리스트에서 항목을 선택하십시오.",
   "FORM_TEXTFIELD_REQUIRED": "이 필드를 입력하십시오.",
   "GROUP_HEADER_TEXT": "그룹 헤더",
   "ICON_ARIA_TYPE_IMAGE": "이미지",

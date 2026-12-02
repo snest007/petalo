@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "Borang",
   "FORM_GROUP_ACCESSIBLE_NAME": "Kumpulan {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Nilai Tersedia",
+  "FORM_SELECTABLE_REQUIRED": "Sila pilih item dalam senarai.",
   "FORM_TEXTFIELD_REQUIRED": "Sila isikan medan ini.",
   "GROUP_HEADER_TEXT": "Pengepala Kumpulan",
   "ICON_ARIA_TYPE_IMAGE": "Imej",

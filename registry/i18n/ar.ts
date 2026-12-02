@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "النموذج",
   "FORM_GROUP_ACCESSIBLE_NAME": "المجموعة {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "القيم المتوفرة",
+  "FORM_SELECTABLE_REQUIRED": "يرجى تحديد بند في القائمة.",
   "FORM_TEXTFIELD_REQUIRED": "يرجى ملء هذا الحقل.",
   "GROUP_HEADER_TEXT": "مقدمة المجموعة",
   "ICON_ARIA_TYPE_IMAGE": "الصورة",

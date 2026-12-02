@@ -14,136 +14,42 @@ const grouped = { options: ["Standalone"], groups: [{ label: "First", options: [
 
 export default defineFixtures<Props>({
   name: "select",
-  a11yDiff: {
-    "select": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+  a11yDiffGroups: [
+    {
+      "cases": ["select", "select-disabled"],
+      "diff": {
+        "ignore": ["/ours/ax/0", "/ours/ax/0/children/0/children/0", "/ui5/ax/0"],
+        "selectFieldParity": true,
+        "reason": "SelectTemplate.js uses a tabindex=-1 div for a disabled combobox and describes Negative without aria-invalid. Petalo keeps its native disabled button and conveys the invalid state along with the same error description. The rendering wrappers have no state or semantics."
+      }
     },
-    "select-a11y-description": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+    {
+      "cases": ["select-a11y-groups", "select-a11y-groups-rtl", "select-critical", "select-information", "select-negative", "select-positive"],
+      "diff": {
+        "ignore": ["/ours/ax/0", "/ours/ax/0/children/0/children/0", "/ours/ax/0/children/1", "/ui5/ax/0"],
+        "selectFieldParity": true,
+        "reason": "The clipped React description has an inert generic parent. SelectTemplate.js uses a clipped text node and describes Negative without aria-invalid. Petalo keeps the invalid state along with the same error description."
+      }
     },
-    "select-a11y-description-ref": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+    {
+      "cases": ["select-a11y-name", "select-a11y-name-rtl", "select-a11y-name-ref", "select-a11y-name-ref-rtl", "select-a11y-description-ref", "select-a11y-description-ref-rtl"],
+      "diff": {
+        "ignore": ["/ours/ax/0", "/ours/ax/0/children/0/children/0", "/ui5/ax/0/children/0"],
+        "ui5FormHosts": ["/ui5/ax/0"],
+        "selectFieldParity": true,
+        "reason": "Select.js resolves referenced names and descriptions through the form-associated custom host before SelectTemplate.js emits aria-label and a clipped description copy. React retains the original native IDREFs. Verify the exact target and matched computed text."
+      }
     },
-    "select-a11y-description-ref-rtl": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-description-rtl": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-groups": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-groups-rtl": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-name": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-name-ref": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-name-ref-rtl": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-a11y-name-rtl": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0/children/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-critical": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-disabled": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-information": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-negative": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
-    },
-    "select-positive": {
-      "ignore": [
-        "/ours/ax/0",
-        "/ours/ax/0/children/0/children/0",
-        "/ui5/ax/0"
-      ],
-      "reason": "React/DOM difference in select: these exact current-capture paths are unnamed, description-free, value-free generic wrappers with no properties. Unwrap only these wrappers and compare every descendant role, name, description, state and order."
+    {
+      "cases": ["select-a11y-description", "select-a11y-description-rtl"],
+      "diff": {
+        "ignore": ["/ours/ax/0", "/ours/ax/0/children/0/children/0", "/ours/ax/0/children/1", "/ui5/ax/0/children/0"],
+        "ui5FormHosts": ["/ui5/ax/0"],
+        "selectFieldParity": true,
+        "reason": "SelectTemplate.js renders the resolved direct description as clipped text. React's equivalent is inside one inert generic wrapper. The form-associated SAP host retains only implicit invalid=false."
+      }
     }
-  },
+  ],
   cases: ([
     ...(["name", "name-ref", "description", "description-ref"] as const).flatMap((channel) => [false, true].map((rtl) => ({ id: `select-a11y-${channel}${rtl ? "-rtl" : ""}`, props: { options: ["Germany", "France"], selected: "Germany", channel, rtl } }))),
     { id: "select-a11y-groups", props: { options: ["Germany", "France", "China"], selected: "Germany", groups: [{ label: "Region 1", options: ["Germany", "France"] }, { label: "Region 2", options: ["China"] }] } },
@@ -154,21 +60,29 @@ export default defineFixtures<Props>({
     { id: "select-disabled", props: { options: ["Germany", "France"], selected: "Germany", disabled: true } },
   ] satisfies import("../fixture-types").FixtureCase<Props>[]).filter(fixture => !fixture.id.includes("-l10n-") || ("locale" in fixture.props && fixture.props.locale === readPageOptions().locale)),
   react: ({ options, selected, valueState, disabled, groups, channel, rtl, locale }) => {
+    const query = new URLSearchParams(location.search)
+    const requiredForm = query.has("select-required")
+    const requestedState = states.find(candidate => candidate === query.get("select-value-state"))
+    const state = valueState ?? requestedState
     const targetId = `select-a11y-${channel}${rtl ? "-rtl" : ""}-description-target`
+    const stateDescription = state && query.has("select-description-ref") ? targetId : undefined
     const attributes = {
       "aria-label": channel === "name" ? "Country" : channel === "name-ref" ? undefined : "Select",
       "aria-labelledby": channel === "name-ref" ? targetId : undefined,
       "aria-description": channel === "description" ? "Choose an office location" : undefined,
-      "aria-describedby": channel === "description-ref" ? targetId : undefined,
+      "aria-describedby": channel === "description-ref" ? targetId : stateDescription,
     }
     const field: React.ReactNode = <>
       {channel && <span hidden id={targetId}>{channel.startsWith("name") ? "Country" : "Choose an office location"}</span>}
-      <Select defaultValue={selected} disabled={disabled}>
-        <SelectTrigger wrapperClassName="w-(--w)" valueState={valueState} valueStateMessage={null} disabled={disabled} {...attributes}><SelectValue /></SelectTrigger>
+      {stateDescription && <span hidden id={targetId}>Choose an office location</span>}
+      <Select defaultValue={requiredForm ? undefined : selected} required={requiredForm} name={requiredForm ? "country" : undefined} disabled={disabled}
+        texts={query.has("select-text-overrides") ? { valueMissing: "Please choose your office.", positiveType: "Selection accepted", positive: "Office confirmed", groupHeader: "Region" } : undefined}>
+        <SelectTrigger wrapperClassName="w-(--w)" valueState={state} disabled={disabled} {...attributes}><SelectValue /></SelectTrigger>
         <SelectContent>{options.filter(option => !groups?.some(group => group.options.includes(option))).map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}{groups?.map(group => <SelectGroup key={group.label}><SelectLabel>{group.label}</SelectLabel>{group.options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectGroup>)}</SelectContent>
       </Select>
     </>
-    const content = rtl ? <span dir="rtl">{field}</span> : field
+    const wrapped = requiredForm ? <form>{field}</form> : field
+    const content = rtl ? <span dir="rtl">{wrapped}</span> : wrapped
     return locale ? <FioriLocaleProvider locale={locale} texts={locale === "de-DE" ? de : locale === "zh-CN" ? zh : ar}>{content}</FioriLocaleProvider> : content
   },
 })

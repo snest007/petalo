@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "แบบฟอร์ม",
   "FORM_GROUP_ACCESSIBLE_NAME": "กลุ่ม ''{0}''",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "ค่าที่มีอยู่",
+  "FORM_SELECTABLE_REQUIRED": "กรุณาเลือกรายการในลิสต์",
   "FORM_TEXTFIELD_REQUIRED": "กรุณาเติมข้อมูลในฟิลด์นี้",
   "GROUP_HEADER_TEXT": "ส่วนหัวของกลุ่ม",
   "ICON_ARIA_TYPE_IMAGE": "รูปภาพ",

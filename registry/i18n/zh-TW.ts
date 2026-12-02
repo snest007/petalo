@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "表單",
   "FORM_GROUP_ACCESSIBLE_NAME": "群組 {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "可用值",
+  "FORM_SELECTABLE_REQUIRED": "請在清單中選擇項目。",
   "FORM_TEXTFIELD_REQUIRED": "請填寫此欄位。",
   "GROUP_HEADER_TEXT": "群組表頭",
   "ICON_ARIA_TYPE_IMAGE": "圖像",

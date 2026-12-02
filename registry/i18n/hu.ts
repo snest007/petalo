@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Űrlap",
   "FORM_GROUP_ACCESSIBLE_NAME": "{0} csoport",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Elérhető értékek",
+  "FORM_SELECTABLE_REQUIRED": "Válasszon egy elemet a listából.",
   "FORM_TEXTFIELD_REQUIRED": "Töltse ki ezt a mezőt.",
   "GROUP_HEADER_TEXT": "Csoportfejléc",
   "ICON_ARIA_TYPE_IMAGE": "Kép",

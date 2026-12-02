@@ -204,6 +204,7 @@
   "FORM_ACCESSIBLE_NAME": "Форма",
   "FORM_GROUP_ACCESSIBLE_NAME": "Група {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Доступні значення",
+  "FORM_SELECTABLE_REQUIRED": "Виберіть позицію у списку.",
   "FORM_TEXTFIELD_REQUIRED": "Заповніть це поле.",
   "GROUP_HEADER_TEXT": "Заголовок групи",
   "ICON_ARIA_TYPE_IMAGE": "Зображення",

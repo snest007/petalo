@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Form",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grup {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Kullanılabilir değerler",
+  "FORM_SELECTABLE_REQUIRED": "Listeden bir öğe seçin.",
   "FORM_TEXTFIELD_REQUIRED": "Bu alanı doldurun.",
   "GROUP_HEADER_TEXT": "Grup başlığı",
   "ICON_ARIA_TYPE_IMAGE": "Resim",

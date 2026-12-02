@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Modulo",
   "FORM_GROUP_ACCESSIBLE_NAME": "Gruppo {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Valori disponibili",
+  "FORM_SELECTABLE_REQUIRED": "Selezionare una voce dall''elenco.",
   "FORM_TEXTFIELD_REQUIRED": "Compilare il campo.",
   "GROUP_HEADER_TEXT": "Testata gruppo",
   "ICON_ARIA_TYPE_IMAGE": "Immagine",

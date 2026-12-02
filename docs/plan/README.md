@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1c–P1i, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md) and [P1b2](returns/done/P1b2.md) are complete. [P1h Select](tasks/P1h-parity-select.md) is in verification. P1c–P1g and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
+| P (accessibility and localization parity) | P1c–P1g, P1i, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md) and [P1h Select](returns/done/P1h.md) are complete. P1c–P1g and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
@@ -125,7 +125,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L
 - [ ] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
 - [ ] [P1g StepInput](tasks/P1g-parity-step-input.md) — L
-- [ ] [P1h Select](tasks/P1h-parity-select.md) — L
+- [x] [P1h Select](tasks/done/P1h-parity-select.md) — L
 - [ ] [P1i Form](tasks/P1i-parity-form.md) — M
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)

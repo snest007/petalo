@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Form",
   "FORM_GROUP_ACCESSIBLE_NAME": "Group {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Available Values",
+  "FORM_SELECTABLE_REQUIRED": "Please select an item in the list.",
   "FORM_TEXTFIELD_REQUIRED": "Please fill in this field.",
   "GROUP_HEADER_TEXT": "Group Header",
   "ICON_ARIA_TYPE_IMAGE": "Image",

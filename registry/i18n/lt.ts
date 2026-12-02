@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Forma",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grupė {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Prieinamos reikšmės",
+  "FORM_SELECTABLE_REQUIRED": "Pasirinkite sąrašo elementą.",
   "FORM_TEXTFIELD_REQUIRED": "Užpildykite šį lauką.",
   "GROUP_HEADER_TEXT": "Grupės antraštė",
   "ICON_ARIA_TYPE_IMAGE": "Atvaizdas",

@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formular",
   "FORM_GROUP_ACCESSIBLE_NAME": "Gruppe {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Tilgjengelige verdier",
+  "FORM_SELECTABLE_REQUIRED": "Velg et element i listen.",
   "FORM_TEXTFIELD_REQUIRED": "Fyll ut dette feltet.",
   "GROUP_HEADER_TEXT": "Gruppetopp",
   "ICON_ARIA_TYPE_IMAGE": "Bilde",

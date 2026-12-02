@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Φόρμα",
   "FORM_GROUP_ACCESSIBLE_NAME": "Ομάδα {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Διαθέσιμες Τιμές",
+  "FORM_SELECTABLE_REQUIRED": "Επιλέξτε ένα στοιχείο στη λίστα.",
   "FORM_TEXTFIELD_REQUIRED": "Συμπληρώστε αυτό το πεδίο.",
   "GROUP_HEADER_TEXT": "Κεφαλίδα Ομάδας",
   "ICON_ARIA_TYPE_IMAGE": "Εικόνα",

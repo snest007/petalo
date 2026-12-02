@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formulir",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grup {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Nilai yang Tersedia",
+  "FORM_SELECTABLE_REQUIRED": "Harap pilih satu item dalam daftar.",
   "FORM_TEXTFIELD_REQUIRED": "Harap isi bidang ini.",
   "GROUP_HEADER_TEXT": "Header Grup",
   "ICON_ARIA_TYPE_IMAGE": "Gambar",

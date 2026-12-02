@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formulari",
   "FORM_GROUP_ACCESSIBLE_NAME": "Grup {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Valors disponibles",
+  "FORM_SELECTABLE_REQUIRED": "Seleccioneu un article de la llista.",
   "FORM_TEXTFIELD_REQUIRED": "Empleneu aquest camp.",
   "GROUP_HEADER_TEXT": "Capçalera de grup",
   "ICON_ARIA_TYPE_IMAGE": "Imatge",

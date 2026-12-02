@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Lomake",
   "FORM_GROUP_ACCESSIBLE_NAME": "Ryhmä {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Käytettävissä olevat arvot",
+  "FORM_SELECTABLE_REQUIRED": "Valitse elementti luettelosta.",
   "FORM_TEXTFIELD_REQUIRED": "Täytä tämä kenttä.",
   "GROUP_HEADER_TEXT": "Ryhmän otsikko",
   "ICON_ARIA_TYPE_IMAGE": "Kuva",

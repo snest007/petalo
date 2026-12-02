@@ -207,6 +207,7 @@ const texts = {
   "FORM_ACCESSIBLE_NAME": "Formulár",
   "FORM_GROUP_ACCESSIBLE_NAME": "Skupina {0}",
   "FORM_SELECTABLE_AVALIABLE_VALUES": "Dostupné hodnoty",
+  "FORM_SELECTABLE_REQUIRED": "Vyberte položku v zozname.",
   "FORM_TEXTFIELD_REQUIRED": "Vyplňte toto pole.",
   "GROUP_HEADER_TEXT": "Hlavička skupiny",
   "ICON_ARIA_TYPE_IMAGE": "Obrázok",
