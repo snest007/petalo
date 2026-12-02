@@ -1,4 +1,7 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+
+import { readFileSync } from "node:fs"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/slider`)
@@ -122,3 +125,51 @@ test("slider: RTL mirrors horizontal keyboard navigation", async ({ page }) => {
   await page.keyboard.press("ArrowRight")
   await expect(range).toHaveAttribute("aria-valuetext", "From 20 to 60")
 })
+
+
+for (const [locale, dir, pack, entered] of [
+  ["de-DE", "ltr", "de", "1,25"],
+  ["zh-CN", "ltr", "zh-CN", "1.25"],
+  ["ar-EG", "rtl", "ar", "١٫٢٥"],
+] as const) {
+  test(`slider: ${locale} range names, editable tooltip validation and focus match UI5`, async ({ page }) => {
+    const translations: Record<string, string> = JSON.parse(readFileSync(`registry/i18n/${pack}.json`, "utf8"))
+    for (const native of [true, false]) {
+      const side = native ? "ui5.html" : "index.html?fixtures"
+      const separator = native ? "?" : "&"
+      const fixture = "slider-editable-range"
+      await page.goto(`/${side}${separator}only=${fixture}&locale=${locale}&dir=${dir}`)
+      await page.waitForSelector("html[data-ready=true]")
+      const owner = page.locator(`[data-fixture="${fixture}"]`)
+      const range = owner.locator(native ? '[part="progress"][role="slider"]' : '.fiori-slider__progress[role="slider"]')
+      const start = owner.locator(native ? 'ui5-slider-handle[handle-type="Start"]' : '[data-handle="start"]')
+      const end = owner.locator(native ? 'ui5-slider-handle[handle-type="End"]' : '[data-handle="end"]')
+      await expect(range).toHaveAccessibleName(translations.RANGE_SLIDER_ARIA_DESCRIPTION)
+      await expect(range).toHaveAttribute("aria-valuetext", "From 0.5 to 1.5")
+      await expect(range).toHaveAttribute("aria-valuenow", "1")
+      await expect(start).toHaveAccessibleName(dir === "rtl" ? translations.RANGE_SLIDER_END_HANDLE_DESCRIPTION : translations.RANGE_SLIDER_START_HANDLE_DESCRIPTION)
+      await expect(end).toHaveAccessibleName(dir === "rtl" ? translations.RANGE_SLIDER_START_HANDLE_DESCRIPTION : translations.RANGE_SLIDER_END_HANDLE_DESCRIPTION)
+      await expect(start).toHaveAccessibleDescription(translations.SLIDER_TOOLTIP_INPUT_DESCRIPTION)
+      await expect(end).toHaveAccessibleDescription(translations.SLIDER_TOOLTIP_INPUT_DESCRIPTION)
+      await start.focus()
+      await expect(start).toBeFocused()
+      if (native) await expect(owner.locator("ui5-slider-tooltip[data-sap-ui-start-value]")).toBeVisible()
+      await start.press("F2")
+      const input = owner.locator(native ? "ui5-slider-tooltip[data-sap-ui-start-value] input" : '[data-handle-tooltip="start"] input')
+      await expect(input).toBeFocused()
+      await expect(input).toHaveAccessibleName(translations.SLIDER_TOOLTIP_INPUT_LABEL)
+      await input.fill("3")
+      await input.press("Enter")
+      await expect(input).toHaveAttribute("aria-invalid", "true")
+      await expect(input).toHaveAccessibleDescription(`${translations.VALUE_STATE_TYPE_ERROR} ${translations.VALUE_STATE_ERROR}`)
+      await expect(start).toHaveAttribute("aria-valuenow", "0.5")
+      await input.fill(native ? "1.25" : entered)
+      await input.press("Enter")
+      await expect(start).toHaveAttribute("aria-valuenow", "1.25")
+      await expect(input).not.toHaveAttribute("aria-invalid", "true")
+      await input.press("F2")
+      await expect(start).toBeFocused()
+      if (!native) expect((await new AxeBuilder({ page }).include(`[data-fixture="${fixture}"]`).analyze()).violations).toEqual([])
+    }
+  })
+}

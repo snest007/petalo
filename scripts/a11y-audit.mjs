@@ -115,6 +115,10 @@ for (const [member, attribute] of [["accessibleName", "aria-label"], ["accessibl
   verified[`StepInput.${member}`] = { equivalent: `${attribute} on the owned spinbutton input`, status: "ok",
     proof: "tests/step-input.spec.ts: StepInput resolves the direct label and an external name reference on the actual field" }
 }
+for (const component of ["Slider", "RangeSlider"]) {
+  verify(component, "accessibleName", "aria-label prefixes the names on the owned slider targets",
+    "tests/slider.spec.ts: handle is a slider with aria values; range then handles in tab order; paired LTR/RTL fixtures")
+}
 const h1Source = "node_modules/@ui5/webcomponents-react/dist/components/AnalyticalTable"
 const h1Proof = "tests/a11y-tree-customizations.spec.ts: AnalyticalTable protects custom cell semantics and preserves native grid naming"
 const h1Members = [
@@ -309,6 +313,18 @@ for (const [owner, key, equivalent] of [
   ["numeric-input", "NUMBERINPUT_RANGEUNDERFLOW", "NumericInput.texts.belowMinimum"],
   ["numeric-input", "NUMBERINPUT_RANGEOVERFLOW", "NumericInput.texts.aboveMaximum"],
 ]) verifiedTexts[`${owner}.${key}`] = { equivalent, proof: h8NativeProof, status: "ok" }
+for (const [key, field] of [
+  ["RANGE_SLIDER_ARIA_DESCRIPTION", "rangeDescription"],
+  ["RANGE_SLIDER_END_HANDLE_DESCRIPTION", "endHandleDescription"],
+  ["RANGE_SLIDER_START_HANDLE_DESCRIPTION", "startHandleDescription"],
+  ["SLIDER_ARIA_DESCRIPTION", "handleDescription"],
+  ["SLIDER_TOOLTIP_INPUT_DESCRIPTION", "tooltipInputDescription"],
+  ["SLIDER_TOOLTIP_INPUT_LABEL", "tooltipInputLabel"],
+]) verifiedTexts[`slider.${key}`] = {
+  equivalent: `Slider.texts.${field}; RangeSlider shares the tooltip and endpoint texts`,
+  status: "ok",
+  proof: "tests/slider.spec.ts: direct names, range endpoints, and paired localized editable tooltip",
+}
 for (const [key, field] of [
   ["NUMBERINPUT_PATTERN_MISSMATCH", "invalidFormat"],
   ["NUMBERINPUT_RANGEUNDERFLOW", "belowMinimum"],

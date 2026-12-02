@@ -559,6 +559,19 @@ for (const component of ['numeric-input', 'step-input']) {
     'NumericInputTemplate forwards a slot element to the inner Input; Input.valueStateLinks inspects element children, not assigned nodes of that slot.')
 }
 
+unrendered('slider', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'],
+  'SliderHandleTemplate and InputPopoverTemplate render decorative directional and value-state icons.')
+unrendered('slider', ['INPUT_AVALIABLE_VALUES', 'INPUT_CLEAR_ICON_ACC_NAME', 'INPUT_SUGGESTIONS', 'INPUT_SUGGESTIONS_CANCEL_BUTTON',
+  'INPUT_SUGGESTIONS_COLLAPSED', 'INPUT_SUGGESTIONS_EXPANDED', 'INPUT_SUGGESTIONS_MORE_HITS', 'INPUT_SUGGESTIONS_NO_HIT',
+  'INPUT_SUGGESTIONS_OK_BUTTON', 'INPUT_SUGGESTIONS_ONE_HIT', 'INPUT_SUGGESTIONS_TITLE'],
+  'SliderTooltipTemplate fixes its inner Input to Number and enables neither clear nor suggestions.')
+unrendered('slider', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
+  'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
+  'SliderTooltipTemplate has no resize handle, and InputPopoverTemplate does not enable resizing.')
+unrendered('slider', ['VALUE_STATE_LINK', 'VALUE_STATE_LINKS', 'VALUE_STATE_LINKS_MAC', 'VALUE_STATE_LINK_MAC'],
+  'SliderTooltipTemplate supplies no custom value-state message or link children to its inner Input.')
+unrendered('slider', ['VALUE_STATE_TYPE_INFORMATION', 'VALUE_STATE_TYPE_SUCCESS', 'VALUE_STATE_TYPE_WARNING'],
+  'Slider._onTooltipChange and RangeSlider._onTooltipChange produce only Negative or None.')
 for (const [card, keys] of [
   ['H3 grouping and aggregates', ['GROUP', 'GROUPED', 'UNGROUP']],
   ['H5 overlay', ['INVALID_TABLE']],
