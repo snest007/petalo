@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1b–P1i, P2, P4–P6 | [P1](returns/done/P1.md) is complete. [P1b NumericInput](tasks/P1b-numeric-input-popup.md) follows. P1c–P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
+| P (accessibility and localization parity) | P1b, P1b2, P1c–P1i, P2, P4–P6 | [P1](returns/done/P1.md) is complete. [P1b2](tasks/P1b2-numeric-input-compact-rtl-warning.md) closes the two returned [P1b](tasks/P1b-numeric-input-popup.md) warning cells. [P1h Select](tasks/P1h-parity-select.md) runs in parallel. P1c–P1g and P1i are queued. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | — | Complete through [E14](returns/done/E14.md). |
@@ -119,6 +119,7 @@ Register Wave H components under the P group for their demo category. Apply
 
 - [x] [P1 SegmentedButton, Label, SplitButton and ButtonBadge](tasks/done/P1-parity-actions-fields.md) — closeout (after E4, E5)
 - [ ] [P1b NumericInput focused value-state popup](tasks/P1b-numeric-input-popup.md) — M (after P1)
+- [ ] [P1b2 NumericInput compact RTL warning pixels](tasks/P1b2-numeric-input-compact-rtl-warning.md) — S (follow-up on `codex/P1b`, closes with P1b)
 - [ ] [P1c Button and ToggleButton](tasks/P1c-parity-button-toggle-button.md) — L (coordinate P2, P5 and P6)
 - [ ] [P1d Input and Textarea](tasks/P1d-parity-input-textarea.md) — L
 - [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L
