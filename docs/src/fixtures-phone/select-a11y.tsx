@@ -17,6 +17,10 @@ function PhoneSelect({ channel, custom, rtl }: SelectPhoneA11y) {
 }
 
 function PhoneSelectFixture({ channel, custom, rtl, customTexts }: SelectPhoneA11y & { customTexts: boolean }) {
+  const classNames = new URLSearchParams(location.search).has("select-customise")
+    ? { root: "select-proof-root", phoneDialog: "select-proof-dialog", phoneHeader: "select-proof-header",
+        phoneTitle: "select-proof-title", phoneCancel: "select-proof-cancel", phoneList: "select-proof-list", item: "select-proof-item" }
+    : undefined
   const [name, setName] = React.useState("Shipping country")
   const [value, setValue] = React.useState("Germany")
   const [open, setOpen] = React.useState(!new URLSearchParams(location.search).has("interactive"))
@@ -28,7 +32,7 @@ function PhoneSelectFixture({ channel, custom, rtl, customTexts }: SelectPhoneA1
   return <div ref={holder} id="select-a11y-phone-demo" dir={rtl ? "rtl" : undefined} style={{ width: "375px", height: "667px", overflow: "hidden" }}>
     {channel === "label" ? <label htmlFor="select-a11y-phone-field" id="select-a11y-phone-name">{name}</label> : <span hidden id="select-a11y-phone-name">{name}</span>}
     <button id="select-a11y-phone-update-name" onClick={() => setName("Billing country")}>Update field name</button>
-    <Select value={value} onValueChange={(next) => { setValue(next); record(`change:${next}`) }} open={open} onOpenChange={setOpen}
+    <Select value={value} onValueChange={(next) => { setValue(next); record(`change:${next}`) }} open={open} onOpenChange={setOpen} classNames={classNames}
       texts={customTexts ? { phoneHeaderRegion: "Choices title", phoneContentRegion: "Choices", phoneFooterRegion: "Choice actions" } : undefined}>
       <SelectTrigger id="select-a11y-phone-field" aria-label={channel === "name" ? name : channel === "name-ref" ? "Ignored direct name" : undefined} aria-labelledby={channel === "name-ref" ? "select-a11y-phone-name" : undefined}><SelectValue /></SelectTrigger>
       <SelectContent dialogTitle={customTexts ? "Delivery choices" : undefined} dialogNamePrefix={customTexts ? "Choose:" : undefined} cancelText={customTexts ? "Exit" : undefined}>{["Argentina", "Australia", "Germany"].map((text) => <SelectItem key={text} value={text} disabled={text === "Australia"} asChild={custom} onClick={() => custom && record(`outer:${text}`)}>

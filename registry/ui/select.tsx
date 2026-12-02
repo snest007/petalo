@@ -22,9 +22,35 @@ import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
 import { valueStateIcons, type ValueState } from "@/components/ui/input"
 
+const selectSlots = [
+  "root", "trigger", "valueContainer", "icon", "message", "messageIcon",
+  "desktopDialog", "content", "viewport", "scrollUp", "scrollDown",
+  "phoneDialog", "phoneHeader", "phoneTitle", "phoneMessage", "phoneCancel", "phoneList",
+  "item", "group", "label", "separator", "empty",
+] as const
+
+type SelectSlot = typeof selectSlots[number]
+type SelectClassNames = Partial<Record<SelectSlot, string>>
+
+// Installed browser projects do not require Node types.
+declare const process: { env: { NODE_ENV?: string } }
+
+function resolveSelectClasses(classes?: SelectClassNames): SelectClassNames {
+  const result: SelectClassNames = {}
+  if (!classes) return result
+  for (const key of Object.keys(classes) as SelectSlot[]) {
+    const value = classes[key]
+    if (selectSlots.includes(key) && (typeof value === "string" || value === undefined)) result[key] = value
+    else if (process.env.NODE_ENV !== "production") console.warn(`Select: ignored unsupported classNames.${key}`)
+  }
+  return result
+}
+
 // Fiori keyboard model for a closed Select (ui5-select): Up/Down/Home/End change the selection
 // in place without opening; Alt+Down, Alt+Up, F4, Space and Enter open the list.
 type SelectContextValue = {
+  rootClassName?: string
+  classes: SelectClassNames
   search: (current: string | undefined, text: string) => string | undefined
   setItemPositionText: (text: SelectTexts["itemPosition"] | undefined) => void
   prepareItemFocus: (event: React.KeyboardEvent) => void
@@ -54,11 +80,12 @@ function SelectTriggerHost({ asChild, onKeyDown, aliasKeyDown, ...props }: React
     else onKeyDown?.(event)
   }} />
 }
-function SelectContentHost({ asChild, onKeyDown, aliasKeyDown, popupDialog, popupLabel, ...props }: React.ComponentProps<"div"> & {
+function SelectContentHost({ asChild, onKeyDown, aliasKeyDown, popupDialog, popupLabel, popupClassName, ...props }: React.ComponentProps<"div"> & {
   asChild?: boolean
   aliasKeyDown?: React.KeyboardEventHandler<HTMLDivElement>
   popupDialog?: boolean
   popupLabel?: string
+  popupClassName?: string
 }) {
   const Host = asChild ? Slot.Root : "div"
   const content = <Host {...props} onKeyDown={(event) => {
@@ -66,7 +93,7 @@ function SelectContentHost({ asChild, onKeyDown, aliasKeyDown, popupDialog, popu
     else onKeyDown?.(event)
   }} />
   // UI5 SelectPopoverTemplate.js: ListBox inside PopupTemplate.js dialog/aria-modal.
-  return popupDialog ? <div role="dialog" aria-modal="true" aria-label={popupLabel} className="flex min-h-0 flex-1 flex-col max-h-full">{content}</div> : content
+  return popupDialog ? <div data-slot="select-desktop-dialog" role="dialog" aria-modal="true" aria-label={popupLabel} className={cn("flex min-h-0 flex-1 flex-col max-h-full", popupClassName)}>{content}</div> : content
 }
 
 // UI5 getEffectiveDir/ItemNavigation follows the nearest DOM direction. Radix otherwise
@@ -132,12 +159,17 @@ const defaultSelectTextsKeys = {
 } as const
 
 type SelectProps = React.ComponentProps<typeof SelectPrimitive.Root> & {
+  /** Applies to the SelectTrigger field wrapper. */
+  className?: string
+  /** Experimental classes for Select-owned parts, including the portalled picker. */
+  classNames?: SelectClassNames
   texts?: Partial<SelectTexts>
   /** BCP 47 locale used for text and typeahead. */
   locale?: string
 }
 
-function Select({ value: valueProp, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, dir, texts, locale: localeProp, ...props }: SelectProps) {
+function Select({ value: valueProp, defaultValue, onValueChange, open: openProp, defaultOpen, onOpenChange, dir, texts, locale: localeProp, className, classNames, ...props }: SelectProps) {
+  const classes = React.useMemo(() => resolveSelectClasses(classNames), [classNames])
   const { locale, localized } = useFioriLocale(localeProp)
   const typeTexts = useFioriTexts<Required<SelectTexts>>(defaultSelectTexts, defaultSelectTextsKeys, texts, localeProp)
   const itemPositionText = React.useRef<SelectTexts["itemPosition"] | undefined>(undefined)
@@ -240,6 +272,8 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
   }, [open, value, revision, announce])
   const ctx = React.useMemo<SelectContextValue>(
     () => ({
+      rootClassName: className,
+      classes,
       search(current, text) {
         const ordered = [...items.current.entries()].filter(([, item]) => !item.disabled)
           .sort(([, a], [, b]) => a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
@@ -275,7 +309,7 @@ function Select({ value: valueProp, defaultValue, onValueChange, open: openProp,
         return i <= 0 ? ordered[0] : ordered[i - 1]
       },
     }),
-    [register, registerGroup, revision, typeTexts, texts?.positive, announce, locale, localized]
+    [register, registerGroup, revision, typeTexts, texts?.positive, announce, locale, localized, className, classes]
   )
 
   return (
@@ -306,7 +340,7 @@ const SelectOpenContext = React.createContext<{
   setPhoneState: React.Dispatch<React.SetStateAction<{ valueState: ValueState; message: React.ReactNode; accessibleName?: string }>>
 } | null>(null)
 
-function SelectGroup({ ref, ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
+function SelectGroup({ ref, className, ...props }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   const ctx = React.useContext(SelectContext)
   const id = React.useId()
   const register = ctx?.registerGroup
@@ -316,7 +350,8 @@ function SelectGroup({ ref, ...props }: React.ComponentProps<typeof SelectPrimit
     else if (ref) ref.current = node
   }, [register, id, ref])
   // OptionGroupTemplate.js names the group and adds its localized role description.
-  return <SelectPrimitive.Group data-slot="select-group" aria-roledescription={ctx?.texts.groupHeader ?? defaultSelectTexts.groupHeader} {...props} ref={setRef} />
+  const groupClass = ctx?.classes.group
+  return <SelectPrimitive.Group data-slot="select-group" aria-roledescription={ctx?.texts.groupHeader ?? defaultSelectTexts.groupHeader} {...props} className={groupClass ? cn(groupClass, className) : className} ref={setRef} />
 }
 
 function SelectValue(props: React.ComponentProps<typeof SelectPrimitive.Value>) {
@@ -424,7 +459,7 @@ function SelectTrigger({
       data-open={state?.open ? "" : undefined}
       data-icons=""
       style={{ "--fiori-field-icons": 1 } as React.CSSProperties}
-      className={cn("fiori-field fiori-select group/field my-(--fiori-input-margin-top-bottom)", wrapperClassName)}
+      className={cn("fiori-field fiori-select group/field my-(--fiori-input-margin-top-bottom)", items?.classes.root, items?.rootClassName, wrapperClassName)}
     >
       <SelectPrimitive.Trigger
         data-slot="select-trigger"
@@ -438,7 +473,7 @@ function SelectTrigger({
           "flex min-w-0 flex-1 cursor-[inherit] items-stretch border-0 bg-transparent p-0 text-start text-inherit outline-none [font:inherit]",
           "rounded-(--fiori-input-border-radius) [background:var(--fiori-select-bottom-border-gradient)]",
           "group-data-[value-state]/field:[background:none] group-data-readonly/field:[background:none] group-hover/field:[background:none]",
-          className
+          items?.classes.trigger, className
         )}
         onKeyDown={(e) => {
           onKeyDown?.(e)
@@ -510,10 +545,10 @@ function SelectTrigger({
         asChild
       >
         <SelectTriggerHost asChild={asChild} aliasKeyDown={onKeyDown}>
-        <span className="fiori-select__value">{children}</span>
+        <span data-slot="select-value-container" className={cn("fiori-select__value", items?.classes.valueContainer)}>{children}</span>
         {!readOnly && (
           <SelectPrimitive.Icon asChild>
-            <span className="fiori-field__icon">
+            <span data-slot="select-icon" className={cn("fiori-field__icon", items?.classes.icon)}>
               <Icon icon={slimArrowDown} />
             </span>
           </SelectPrimitive.Icon>
@@ -525,14 +560,15 @@ function SelectTrigger({
       {!!items?.groupCount && <span className="sr-only" id={groupCountId} data-slot="select-group-count">{(texts?.optionsInGroups ?? typeTexts.optionsInGroups)(items.count, items.groupCount)}</span>}
       {hasState && message != null && (
         <div
+          data-slot="select-value-state-message"
           ref={messageTextRef}
           role="status"
           data-popover=""
           data-sap-ui-fastnavgroup-container="true"
           data-value-state={valueState}
-          className={cn("fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem]", showMessage && !state?.phone && "group-focus-within/field:block group-data-open/field:hidden")}
+          className={cn("fiori-value-state-message absolute start-0 top-full z-50 mt-1 hidden max-w-[22rem]", showMessage && !state?.phone && "group-focus-within/field:block group-data-open/field:hidden", items?.classes.message)}
         >
-          <Icon icon={valueStateIcons[valueState]} />
+          <Icon icon={valueStateIcons[valueState]} data-select-part="message-icon" className={items?.classes.messageIcon} />
           {message}
         </div>
       )}
@@ -579,6 +615,10 @@ function SelectContent({
   const emptyText = noDataText ?? (state?.localized || hasProvider ? t("LIST_NO_DATA", "No data") : undefined) // OpenUI5 sap/m LIST_NO_DATA; E5 opt-in empty-list extension.
   const cancelText = cancelTextProp ?? t("SELECT_DIALOG_CANCEL_BUTTON", "Cancel") // UI5 SELECT_DIALOG_CANCEL_BUTTON
   const typeTexts = items?.texts ?? defaultSelectTexts
+  const classes = items?.classes
+  const listChildren = React.Children.count(children) === 0 && emptyText
+    ? <div data-slot="select-no-data" className={classes?.empty}>{emptyText}</div>
+    : children
 
   const [draft, setDraft] = React.useState(state?.value)
   const phoneList = React.useRef<HTMLDivElement>(null)
@@ -600,19 +640,19 @@ function SelectContent({
         className={cn(
           "fiori-popover relative z-50 max-h-(--radix-select-content-available-height) min-w-[6.25rem] origin-(--radix-select-content-transform-origin)",
           position === "popper" && "w-(--radix-select-trigger-width)",
-          className
+          classes?.content, className
         )}
         {...props} ref={state?.phone ? undefined : ref} onCloseAutoFocus={state?.phone ? undefined : onCloseAutoFocus} onEscapeKeyDown={state?.phone ? undefined : onEscapeKeyDown} data-sap-ui-fastnavgroup-container="true"
         onKeyDownCapture={(event) => { props.onKeyDownCapture?.(event); if (!event.defaultPrevented) items?.prepareItemFocus(event) }}
         onKeyDown={onKeyDown}
         asChild
       >
-        <SelectContentHost asChild={asChild} aliasKeyDown={onKeyDown} popupDialog={!state?.phone} popupLabel={state?.phone ? undefined : dialogLabel ?? (state?.phoneState.accessibleName ? `${dialogNamePrefix} ${state.phoneState.accessibleName}` : dialogTitle)}>
-        <SelectPrimitive.ScrollUpButton className="flex h-6 cursor-default items-center justify-center text-(--sapContent_IconColor)">
+        <SelectContentHost asChild={asChild} aliasKeyDown={onKeyDown} popupDialog={!state?.phone} popupClassName={classes?.desktopDialog} popupLabel={state?.phone ? undefined : dialogLabel ?? (state?.phoneState.accessibleName ? `${dialogNamePrefix} ${state.phoneState.accessibleName}` : dialogTitle)}>
+        <SelectPrimitive.ScrollUpButton data-slot="select-scroll-up" className={cn("flex h-6 cursor-default items-center justify-center text-(--sapContent_IconColor)", classes?.scrollUp)}>
           <Icon icon={slimArrowDown} className="rotate-180" />
         </SelectPrimitive.ScrollUpButton>
-        <SelectPrimitive.Viewport data-sap-ui-fastnavgroup="true">{React.Children.count(children) === 0 && emptyText ? <div data-slot="select-no-data">{emptyText}</div> : children}</SelectPrimitive.Viewport>
-        <SelectPrimitive.ScrollDownButton className="flex h-6 cursor-default items-center justify-center text-(--sapContent_IconColor)">
+        <SelectPrimitive.Viewport data-slot="select-viewport" data-sap-ui-fastnavgroup="true" className={classes?.viewport}>{listChildren}</SelectPrimitive.Viewport>
+        <SelectPrimitive.ScrollDownButton data-slot="select-scroll-down" className={cn("flex h-6 cursor-default items-center justify-center text-(--sapContent_IconColor)", classes?.scrollDown)}>
           <Icon icon={slimArrowDown} />
         </SelectPrimitive.ScrollDownButton>
         </SelectContentHost>
@@ -623,15 +663,15 @@ function SelectContent({
   // Keep Radix's hidden item collection for SelectValue, form integration and
   // closed keyboard navigation; the real phone list lives in a stretch Dialog.
   return <>{desktop}<ResponsivePopover dir={state.direction} open={state.open} onOpenChange={(open) => !open && closePhone(true)}>
-    <ResponsivePopoverContent {...props} ref={ref} className={className} aria-label={props["aria-label"] ?? dialogLabel ?? `${dialogNamePrefix} ${state.phoneState.accessibleName || dialogTitle}`} headerText={dialogTitle} phoneField phoneClassName="fiori-select-phone"
+    <ResponsivePopoverContent {...props} ref={ref} data-select-part="phone-dialog" className={classes?.phoneDialog ? cn(classes.phoneDialog, className) : className} aria-label={props["aria-label"] ?? dialogLabel ?? `${dialogNamePrefix} ${state.phoneState.accessibleName || dialogTitle}`} headerText={dialogTitle} phoneField phoneClassName="fiori-select-phone"
       phoneRegionLabels={{ header: typeTexts.phoneHeaderRegion, content: typeTexts.phoneContentRegion, footer: typeTexts.phoneFooterRegion }}
       onKeyDownCapture={(event) => { props.onKeyDownCapture?.(event); if (!event.defaultPrevented) items?.prepareItemFocus(event) }}
       // SelectPopoverTemplate.js uses Title's default H2 accessibility level.
-      phoneHeader={<div className="fiori-responsive-popover__rows"><div className="fiori-responsive-popover__row"><Title wrappingType="None" className="w-full">{dialogTitle}</Title></div>
+      phoneHeader={<div data-slot="select-phone-header" className={cn("fiori-responsive-popover__rows", classes?.phoneHeader)}><div className="fiori-responsive-popover__row"><Title data-select-part="phone-title" wrappingType="None" className={cn("w-full", classes?.phoneTitle)}>{dialogTitle}</Title></div>
         {state.phoneState.valueState !== "none" && state.phoneState.valueState !== "positive" && state.phoneState.message != null &&
-          <div data-value-state={state.phoneState.valueState} className="fiori-value-state-message fiori-select-phone__message">{state.phoneState.message}</div>}
+          <div data-slot="select-phone-message" data-value-state={state.phoneState.valueState} className={cn("fiori-value-state-message fiori-select-phone__message", classes?.phoneMessage)}>{state.phoneState.message}</div>}
       </div>}
-      phoneFooter={<Button variant="transparent" onClick={() => closePhone()}>{cancelText}</Button>}
+      phoneFooter={<Button data-select-part="phone-cancel" className={classes?.phoneCancel} variant="transparent" onClick={() => closePhone()}>{cancelText}</Button>}
       onOpenAutoFocus={(event) => { onOpenAutoFocus?.(event); if (event.defaultPrevented) return; event.preventDefault(); phoneList.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus() }}
       onCloseAutoFocus={(event) => { onCloseAutoFocus?.(event); if (event.defaultPrevented) return; event.preventDefault(); state.changeTarget.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus() }}
       onEscapeKeyDown={(event) => { onEscapeKeyDown?.(event); if (!event.defaultPrevented) closePhone(true) }}
@@ -677,13 +717,14 @@ function SelectContent({
         }
       }}>
       <PhoneSelectItems.Provider value={{ value: draft, select: (value, close = true) => { setDraft(value); if (close) closePhone(false, value) } }}>
-        <div ref={phoneList} id={state.phoneListId} role="listbox" aria-label={state.phoneState.accessibleName || dialogTitle} data-slot="select-phone-list" data-sap-ui-fastnavgroup="true">{React.Children.count(children) === 0 && emptyText ? <div data-slot="select-no-data">{emptyText}</div> : children}</div>
+        <div ref={phoneList} id={state.phoneListId} role="listbox" aria-label={state.phoneState.accessibleName || dialogTitle} data-slot="select-phone-list" className={classes?.phoneList} data-sap-ui-fastnavgroup="true">{listChildren}</div>
       </PhoneSelectItems.Provider>
     </ResponsivePopoverContent>
   </ResponsivePopover></>
 }
 
 function SelectLabel({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Label>) {
+  const classes = React.useContext(SelectContext)?.classes
   return (
     <SelectPrimitive.Label
       data-slot="select-label"
@@ -691,7 +732,7 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
       className={cn(
         "flex h-(--fiori-list-item-base-height) items-center px-4 font-(family-name:--sapFontBoldFamily) text-(length:--sapFontSize)",
         "border-b border-(--sapList_GroupHeaderBorderColor) bg-(--sapList_GroupHeaderBackground) text-(--sapList_GroupHeaderTextColor)",
-        className
+        classes?.label, className
       )}
       {...props}
     />
@@ -735,7 +776,7 @@ function SelectItem({ className, children, value, disabled = false, asChild, ref
     const phoneProps: React.ComponentProps<"div"> & { "data-slot": string; "data-value": string; "data-text-value"?: string; "data-state": string } = { ...props, ...groupPositionProps, ref: phoneRef, id: props.id ?? custom?.props.id ?? generatedId, "data-slot": "select-item", "data-value": value, "data-text-value": props.textValue, role: "option", "aria-selected": phoneItems.value === value, "aria-checked": undefined, "aria-pressed": undefined, "aria-disabled": disabled || undefined,
     tabIndex: !disabled && phoneItems.value === value ? 0 : -1, "data-state": phoneItems.value === value ? "checked" : "unchecked",
     onFocus: (event) => { custom?.props.onFocus?.(event); props.onFocus?.(event); if (!event.defaultPrevented) ctx?.onItemFocus(value) },
-    className: cn("fiori-list-item", custom?.props.className, className), onMouseDown: (event) => { custom?.props.onMouseDown?.(event); props.onMouseDown?.(event); event.preventDefault() },
+    className: cn("fiori-list-item", ctx?.classes.item, custom?.props.className, className), onMouseDown: (event) => { custom?.props.onMouseDown?.(event); props.onMouseDown?.(event); event.preventDefault() },
     onClick: (event) => { custom?.props.onClick?.(event); props.onClick?.(event); if (!event.defaultPrevented && !disabled) phoneItems.select(value) }, onKeyDown: (event) => {
       custom?.props.onKeyDown?.(event); props.onKeyDown?.(event)
       if (event.defaultPrevented || disabled || event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -757,18 +798,19 @@ function SelectItem({ className, children, value, disabled = false, asChild, ref
       asChild={asChild}
       value={value}
       disabled={disabled}
-      className={cn("fiori-list-item", className)}
+      className={cn("fiori-list-item", ctx?.classes.item, className)}
       {...props}
       {...groupPositionProps}
       onFocus={(event) => { props.onFocus?.(event); if (!event.defaultPrevented) ctx?.onItemFocus(value) }}
     >
-      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText data-select-part="item-text">{children}</SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
   )
 }
 
 function SelectSeparator({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Separator>) {
-  return <SelectPrimitive.Separator data-slot="select-separator" className={cn("h-px bg-(--sapList_BorderColor)", className)} {...props} />
+  const classes = React.useContext(SelectContext)?.classes
+  return <SelectPrimitive.Separator data-slot="select-separator" className={cn("h-px bg-(--sapList_BorderColor)", classes?.separator, className)} {...props} />
 }
 
-export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, type SelectProps, type SelectTexts }
+export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue, type SelectClassNames, type SelectProps, type SelectSlot, type SelectTexts }

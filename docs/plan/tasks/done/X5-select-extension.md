@@ -1,7 +1,7 @@
 # X5 — Select extension contract
 
-Implement full T1 for `select` after [P1h](../returns/done/P1h.md) under the
-[approved extension contract](../../extension-contract.md). Start from
+Implement full T1 for `select` after [P1h](../../returns/done/P1h.md) under the
+[approved extension contract](../../../extension-contract.md). Start from
 `b3906ff` on `codex/X5` in `.worktrees/X5`.
 
 ## Scope
@@ -22,7 +22,9 @@ Implement full T1 for `select` after [P1h](../returns/done/P1h.md) under the
   Add T2 or T3 only for a consumer with a demonstrated fork boundary.
 - Own `select` source, registry item, docs, tests, Storybook and paired
   desktop/phone fixtures, `docs/spikes/select-extension/installed.mjs`,
-  and `docs/plan/returns/X5.md`.
+  and `docs/plan/returns/X5.md`. Register Select's new root styling proof in
+  `tests/a11y-tree-customizations.spec.ts` and its row in
+  `docs/plan/a11y-audit.md`.
 
 ## Acceptance
 

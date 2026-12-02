@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Label } from "@/components/ui/label"
 import { fioriMeta } from "../_lib/meta"
 import { fioriArgTypes } from "../_lib/argTypes"
+import { ShipmentSelectExample } from "../../src/demos/select"
 
 type Args = React.ComponentProps<typeof Select> & Pick<React.ComponentProps<typeof SelectTrigger>, "readOnly" | "valueState" | "valueStateMessage" | "valueStateTypeText" | "texts"> & Pick<React.ComponentProps<typeof SelectContent>, "dialogTitle" | "cancelText" | "dialogNamePrefix"> & { placeholder?: string }
 const base = fioriMeta({ name: "select", component: Select })
@@ -67,3 +68,4 @@ export const AccessibleRoleDescription: Story = { render: () => <Select defaultV
 export const RTLAccessibleRoleDescription: Story = { ...AccessibleRoleDescription, globals: { dir: "rtl" } }
 export const ReferencedFieldName: Story = { render: () => <><span id="select-shipping-name">Shipping country</span><Select defaultValue="de"><SelectTrigger aria-labelledby="select-shipping-name"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="de">Germany</SelectItem><SelectItem value="fr" asChild><div role="menuitem" aria-selected={false} tabIndex={9}>France</div></SelectItem></SelectContent></Select></> }
 export const RTLReferencedFieldName: Story = { ...ReferencedFieldName, globals: { dir: "rtl" } }
+export const Customise: Story = { render: () => <ShipmentSelectExample /> }

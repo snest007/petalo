@@ -420,6 +420,7 @@ const customizationProofs = {
   "SegmentedButtonItem.className": "segmented-button",
   "SegmentedButtonItem.icon": "segmented-button",
   "Select.children": "select",
+  "Select.className": "select",
   "SelectContent.children": "select",
   "SelectContent.className": "select",
   "SelectGroup.asChild": "select",
