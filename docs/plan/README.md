@@ -158,7 +158,7 @@ scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P
 
 - [ ] **X4 Numeric controls** — M, after P1f and P1g; apply the inventory tiers to `slider`, `step-input`, `rating-indicator`, preserving defaults and validating owned parts, locale and installed consumers.
 
-- [ ] [X5 Select](tasks/X5-select-extension.md) — M (after P1h)
+- [x] [X5 Select](tasks/X5-select-extension.md) — M (after P1h)
 
 - [ ] **X6 Form** — S, after P1i; apply the inventory tiers to `form`, preserving defaults and validating owned parts, locale and installed consumers.
 
