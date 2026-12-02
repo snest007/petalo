@@ -12,6 +12,7 @@ SAP's official implementation.
 > trademarks of SAP SE, used here only to describe the design language this project follows.
 
 Browse the [component docs and floorplans](https://snest007.github.io/petalo/).
+See the [registry changelog](CHANGELOG.md) for release details and experimental APIs.
 
 ## Why petalo
 
