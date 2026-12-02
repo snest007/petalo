@@ -3,7 +3,7 @@
 Split from P1 with owner approval on 2026-12-02. Own `step-input`
 and `docs/plan/returns/P1g.md`. Start from local main after E4 and E5.
 
-Start after P1b. UI5 StepInput delegates to NumericInput and uses NUMBERINPUT
+UI5 StepInput delegates to NumericInput and uses NUMBERINPUT
 keys. Review the rendered and announced numeric channels, invalid draft
 behavior, limits and step controls. Scope Petalo changes to StepInput.
 

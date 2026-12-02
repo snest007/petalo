@@ -451,11 +451,11 @@
     },
     "label": {
       "accessibleMembers": 0,
-      "texts": 1,
+      "texts": 0,
       "announcements": 0,
       "customizations": 0,
-      "gap": 1,
-      "unverified": 1
+      "gap": 0,
+      "unverified": 0
     },
     "message-strip": {
       "accessibleMembers": 0,

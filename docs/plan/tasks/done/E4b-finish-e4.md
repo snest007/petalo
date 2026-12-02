@@ -36,7 +36,7 @@ failure**. Remove the P1/P3 handoff text that the fourth attempt wrote for these
 
 `docs/src/fixtures/label.tsx`, `docs/src/fixtures/label.ui5.ts`, `tests-storybook/known-issues.ts` (E4's classifier
 only), `tests-storybook/known-issues.spec.ts` or `tests-storybook/html-context.spec.ts` (the negative case only),
-`docs/plan/tasks/P1-parity-actions-fields.md` / `P3-parity-data.md` (remove the two handoff notes), `docs/plan/returns/done/E4.md`,
+`docs/plan/tasks/done/P1-parity-actions-fields.md` / `P3-parity-data.md` (remove the two handoff notes), `docs/plan/returns/done/E4.md`,
 `docs/plan/README.md`, plus whatever the main merge requires. Nothing else.
 
 ## Budget (hard)

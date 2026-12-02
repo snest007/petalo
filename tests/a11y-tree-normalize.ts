@@ -365,7 +365,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
-type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -586,6 +586,41 @@ export function reconcileListNameRef(ours: any, ui5: any, { role, name }: NonNul
   expect(actual.properties.labelledby).toEqual([{ text: name, valid: true }])
   expect(native.properties.labelledby).toBeUndefined()
   for (const capture of [ours, ui5]) expect(capture.snapshot[0]).toMatchObject({ role, name })
+  native.properties.labelledby = actual.properties.labelledby
+}
+
+/** SegmentedButton.js and SegmentedButtonItem.js flatten referenced text in
+ * ariaLabelText/ariaDescriptionText before their shadow templates render it.
+ * Keep the React IDREFs and verify that the native text matches their result. */
+export function reconcileSegmentedButtonRef(ours: any, ui5: any, id: string) {
+  const fixture = /^segmented-button-a11y-(root|item)-(name|description)-ref$/.exec(id)
+  if (!fixture) throw new Error("Expected an owned SegmentedButton reference fixture")
+  const item = fixture[1] === "item"
+  const name = fixture[2] === "name"
+  const role = item ? "option" : "listbox"
+  const channel = name ? "labelledby" : "describedby"
+  const text = name ? "Cartography" : `Choose a map layer${item ? " Press SPACE or ENTER to select an item" : ""}`
+  const [actual, native] = [ours, ui5].map(capture => item ? capture.ax[0].children[0] : capture.ax[0])
+  for (const node of [actual, native]) expect(node).toMatchObject({ role, [name ? "name" : "description"]: text })
+  const refs = [{ text: name ? text : "", valid: true }]
+  if (!name && item) refs.push({ text: "", valid: true })
+  expect(actual.properties[channel]).toEqual(refs)
+  expect(native.properties[channel]).toBeUndefined()
+  native.properties[channel] = actual.properties[channel]
+}
+
+/** Input.js:_updateAssociatedLabelsTexts flattens the associated Label into
+ * the shadow textbox's name. The React textbox keeps its native association. */
+function reconcileLabelControlRef(ours: any, ui5: any) {
+  const name = "Company name"
+  const [actual, native] = [ours, ui5].map(capture => {
+    const [label, field] = capture.ax
+    expect(label).toMatchObject({ role: "LabelText", children: [{ role: "StaticText", name }] })
+    expect(field).toMatchObject({ role: "textbox", name, properties: { required: true } })
+    return field
+  })
+  expect(actual.properties.labelledby).toEqual([{ text: name, valid: true }])
+  expect(native.properties.labelledby).toBeUndefined()
   native.properties.labelledby = actual.properties.labelledby
 }
 
@@ -970,6 +1005,11 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     if (allowed?.listNameRef) {
       if (!/^(list-a11y-name-ref|tree-a11y-name-ref(?:-rtl)?)$/.test(id)) throw new Error("Name reference allowance is specific to the paired List and Tree name-reference fixtures")
       reconcileListNameRef(adjusted.ours, native, allowed.listNameRef)
+    }
+    if (allowed?.segmentedButtonRef) reconcileSegmentedButtonRef(adjusted.ours, native, id)
+    if (allowed?.labelControlRef) {
+      if (id !== "label-custom-host") throw new Error("Label reference allowance requires the paired custom-host fixture")
+      reconcileLabelControlRef(adjusted.ours, native)
     }
     if (allowed?.inputSuggestionBanner) {
       if (id !== "input-suggestions-state") throw new Error("Validation header allowance is specific to input-suggestions-state")

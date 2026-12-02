@@ -1,7 +1,7 @@
 # P1 — Close out SegmentedButton, Label, SplitButton and ButtonBadge
 
 Continue on `codex/P1` in `.worktrees/P1`. Merge local main with the approved
-[P1 split](../decisions.md#2026-12-02--split-the-p1-parity-work-by-component-group)
+[P1 split](../../decisions.md#2026-12-02--split-the-p1-parity-work-by-component-group)
 before final checks. Keep the SegmentedButton and Label commits and verify
 SplitButton and ButtonBadge's zero gaps. P1 owns exactly those four components.
 

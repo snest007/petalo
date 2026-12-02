@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process"
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import { applyAllowedWrappers, captureAX, correctCalendarHeaderBugs, diffTree, normalizeAX, normalizeSnapshot, relocateTableLoadingOverlay, type AXNode } from "./a11y-tree-normalize"
+import { applyAllowedWrappers, captureAX, correctCalendarHeaderBugs, diffTree, normalizeAX, normalizeSnapshot, reconcileSegmentedButtonRef, relocateTableLoadingOverlay, type AXNode } from "./a11y-tree-normalize"
 import { writeMatrixCoverage } from "./a11y-tree-coverage"
 
 test("normalize only whitespace in quoted accessible names", () => {
@@ -70,6 +70,26 @@ test("an allowed wrapper name never hides descendant role, name or state", () =>
   ])
   expect(() => diffTree(ours, reference, ["/0"])).toThrow("cannot suppress a subtree")
   for (const path of ["/snapshot", "/ax"]) expect(() => diffTree({ snapshot: ours, ax: ours }, { snapshot: reference, ax: reference }, [path])).toThrow("cannot suppress a subtree")
+})
+
+test("SegmentedButton's flattened description preserves each valid IDREF and the option state", () => {
+  const id = "segmented-button-a11y-item-description-ref"
+  const option = { role: "option", description: "Choose a map layer Press SPACE or ENTER to select an item", properties: { selected: true }, children: [] }
+  const actualOption = { ...option, properties: { ...option.properties, describedby: [{ text: "", valid: true }, { text: "", valid: true }] } }
+  const ours = { ax: [{ role: "listbox", children: [actualOption] }] }
+  const native = { ax: [{ role: "listbox", children: [structuredClone(option)] }] }
+  const matched = structuredClone(native)
+  reconcileSegmentedButtonRef(ours, matched, id)
+  expect(diffTree(ours, matched)).toEqual([])
+  matched.ax[0].children[0].properties.selected = false
+  expect(diffTree(ours, matched)).toEqual(["/ax/0/children/0/properties/selected: ours true; UI5 false"])
+  expect(() => reconcileSegmentedButtonRef(ours, native, "segmented-button-a11y-item-description")).toThrow()
+  const changedDescription = structuredClone(native)
+  changedDescription.ax[0].children[0].description = "Different description"
+  expect(() => reconcileSegmentedButtonRef(ours, changedDescription, id)).toThrow()
+  const brokenRef = structuredClone(ours)
+  brokenRef.ax[0].children[0].properties.describedby[1].valid = false
+  expect(() => reconcileSegmentedButtonRef(brokenRef, native, id)).toThrow()
 })
 
 test("capture the descriptions and numeric states ariaSnapshot does not serialize", async ({ page }) => {
