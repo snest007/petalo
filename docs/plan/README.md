@@ -126,7 +126,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1f Slider and RatingIndicator](tasks/P1f-parity-slider-rating-indicator.md) — L
 - [x] [P1g StepInput](tasks/done/P1g-parity-step-input.md) — L
 - [x] [P1h Select](tasks/done/P1h-parity-select.md) — L
-- [ ] [P1i Form](tasks/P1i-parity-form.md) — M
+- [x] [P1i Form](tasks/P1i-parity-form.md) — M
 - [x] [P2a Calendar and DatePicker](tasks/done/P2a-parity-calendar-date-pickers.md) — L, [acceptance](returns/done/P2a.md)
 - [x] [P2a2 DateRangePicker and DateTimePicker](tasks/done/P2a2-parity-range-datetime-pickers.md) — L (after P2a; unblocks H6)
 - [ ] [P2 Value pickers, tokens and time](tasks/P2-parity-value-pickers.md) — L (after E4, E5)
