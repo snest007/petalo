@@ -4764,22 +4764,6 @@
     {
       "matrix": "openui5/ltr",
       "caseId": "variant-management-roles-open",
-      "path": "/ax/0/children/0/children/1",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "90a3a1d2fe47039c2c23534e31536d43d7a0d44eadc19644e7c9a28ffaa1a241"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-roles-open",
-      "path": "/ax/0/children/0/children/2",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "9f10242cbf629361f336a740ae78427eea2ef4e607dfb25a767d413417eca5f8"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-roles-open",
       "path": "/ax/0/children/0/children/3",
       "kind": "extra-node",
       "owner": "P6",
@@ -5104,30 +5088,6 @@
       "kind": "extra-node",
       "owner": "P6",
       "fingerprint": "7d96cdb03bbd4a8c0a60b786a480f4f466f96e627cd0dc8c3e5f773394acce98"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-contexts",
-      "path": "/ax/0/children/3",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "745483d77264349b9685821314617d078aef81938abf5fde65354a25fcbf47ae"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-contexts",
-      "path": "/ax/0/children/4",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "8d7f5b1517e67dd816708687e84169867d38691cec6361197b36642594d653bd"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-contexts",
-      "path": "/ax/0/children/5",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "2b6e4ce22b4488540199dff611aad34405b68f48e4fc966a9f7e83bcc0f02d06"
     },
     {
       "matrix": "openui5/ltr",
@@ -5468,30 +5428,6 @@
     {
       "matrix": "openui5/ltr",
       "caseId": "variant-management-save-duplicate",
-      "path": "/ax/0/children/3",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "745483d77264349b9685821314617d078aef81938abf5fde65354a25fcbf47ae"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-duplicate",
-      "path": "/ax/0/children/4",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "c02b44906cc908b9a61ed7b638af7c4a03703ab447ce868e6ac7c15821313491"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-duplicate",
-      "path": "/ax/0/children/5",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "1f132b6fc46db5d5e1b1b5a77d54e62789a4782c30db42f020e29b020026d1dd"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-duplicate",
       "path": "/ax/0/children/6",
       "kind": "extra-node",
       "owner": "P6",
@@ -5824,30 +5760,6 @@
       "kind": "extra-node",
       "owner": "P6",
       "fingerprint": "7d96cdb03bbd4a8c0a60b786a480f4f466f96e627cd0dc8c3e5f773394acce98"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-options",
-      "path": "/ax/0/children/3",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "745483d77264349b9685821314617d078aef81938abf5fde65354a25fcbf47ae"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-options",
-      "path": "/ax/0/children/4",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "c02b44906cc908b9a61ed7b638af7c4a03703ab447ce868e6ac7c15821313491"
-    },
-    {
-      "matrix": "openui5/ltr",
-      "caseId": "variant-management-save-options",
-      "path": "/ax/0/children/5",
-      "kind": "extra-node",
-      "owner": "P6",
-      "fingerprint": "1f132b6fc46db5d5e1b1b5a77d54e62789a4782c30db42f020e29b020026d1dd"
     },
     {
       "matrix": "openui5/ltr",
