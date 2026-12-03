@@ -1,5 +1,8 @@
 # P1e — Choice controls parity
 
+Returned from `codex/P1e` at `ca04d3fc`. The implementation stays in
+`.worktrees/P1e`. See [P1eb](../tasks/P1eb-choice-controls-variant-management.md) for the follow-up.
+
 ## Implementation
 
 - **Checkbox.** `CheckBoxTemplate.js` and `CheckBox.js:ariaLabelledBy` give the inline label its own reference. The React checkbox keeps explicit names and description references on its button, preserves the mixed state and Space/Enter activation, and exposes the same clipped validation text. `CheckBox.js:valueStateText` has no default Information message. An explicit `valueStateText` still works in that state.
