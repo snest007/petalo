@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test"
+import { build } from "vite"
+import { aliases } from "../vite.aliases"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/radio-group`)
@@ -143,3 +145,112 @@ for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
     await expect(page.locator('[data-fixture="radio-group-information"]').getByRole("radio")).toHaveAccessibleDescription(message!)
   })
 }
+
+test("radio group: late first option validates on external and enclosing native form submission", async ({ page, context }) => {
+  const result = await build({
+    configFile: false, publicDir: false, logLevel: "silent", resolve: { alias: aliases },
+    define: { "process.env.NODE_ENV": JSON.stringify("production") },
+    build: { write: false, lib: {
+      entry: "tests/radio-group-form.tsx", formats: ["iife"], name: "RadioGroupFormFixture",
+    } },
+  })
+  const output = Array.isArray(result) ? result[0] : result
+  if (!("output" in output)) throw new Error("Expected a RadioGroup form fixture bundle")
+  const chunk = output.output.find(file => file.type === "chunk")
+  if (!chunk || chunk.type !== "chunk") throw new Error("Missing RadioGroup form fixture script")
+
+  const native = await context.newPage()
+  await native.goto("/ui5.html?only=radio-group-required-form&locale=de-DE")
+  await native.waitForSelector("html[data-ready=true]")
+  const localizedMessage = await native.locator("ui5-radio-button").first().evaluate(
+    element => (element as HTMLElement & { formValidityMessage: string }).formValidityMessage,
+  )
+  expect(localizedMessage).toBeTruthy()
+  await page.route("**/radio-group-form.html*", route => route.fulfill({
+    contentType: "text/html; charset=utf-8",
+    body: `<!doctype html><div id="app"></div><script>${chunk.code.replaceAll("</script", "<\\/script")}</script>`,
+  }))
+  for (const external of [false, true]) {
+    await page.goto(`/radio-group-form.html${external ? "?external" : ""}`)
+    const form = page.locator("#delivery-form")
+    const group = page.getByRole("radiogroup", { name: "Delivery" })
+    const input = group.locator('input[type="radio"][value="standard"]')
+    const radio = group.getByRole("radio", { name: "Standard" })
+    const submit = form.getByRole("button", { name: "Submit" })
+    const message = external ? "Choose a delivery option." : localizedMessage
+    const formValue = () => form.evaluate(node => new FormData(node as HTMLFormElement).get("delivery"))
+    await form.evaluate(node => {
+      node.ownerDocument.addEventListener("invalid", event => {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement) || input.form !== node) return
+        node.setAttribute("data-invalid", JSON.stringify([input.validity.valueMissing, input.validationMessage]))
+      }, true)
+      node.addEventListener("submit", event => {
+        event.preventDefault()
+        node.setAttribute("data-submitted", String(new FormData(node as HTMLFormElement).get("delivery")))
+      })
+    })
+    await expect(radio).toHaveCount(0)
+    await group.getByRole("button", { name: "Load choices" }).click()
+    await expect(radio).toBeVisible()
+    await submit.click()
+    await expect(form).toHaveAttribute("data-invalid", JSON.stringify([true, message]))
+    await expect(form).not.toHaveAttribute("data-submitted")
+    expect(await formValue()).toBeNull()
+    await expect(input).toBeFocused()
+
+    await radio.focus()
+    await expect(radio).toBeFocused()
+    await radio.press("Space")
+    await expect(radio).toHaveAttribute("aria-checked", "true")
+    await expect(input).toHaveJSProperty("validationMessage", "")
+    expect(await formValue()).toBe("standard")
+    await submit.click()
+    await expect(form).toHaveAttribute("data-submitted", "standard")
+
+    await form.getByRole("button", { name: "Reset" }).click()
+    await expect(radio).toHaveAttribute("aria-checked", "false")
+    await expect(input).toHaveJSProperty("validationMessage", message)
+    expect(await formValue()).toBeNull()
+
+    await group.getByRole("button", { name: "Add express" }).click()
+    const express = group.getByRole("radio", { name: "Express" })
+    await express.focus()
+    await expect(express).toBeFocused()
+    await express.press("Enter")
+    await expect(express).toHaveAttribute("aria-checked", "true")
+    await expect(input).toHaveJSProperty("validationMessage", "")
+    expect(await formValue()).toBe("express")
+
+    await group.getByRole("button", { name: "Remove express" }).click()
+    await expect(express).toHaveCount(0)
+    await form.evaluate(node => {
+      node.removeAttribute("data-invalid")
+      node.removeAttribute("data-submitted")
+    })
+    await submit.click()
+    await expect(form).toHaveAttribute("data-invalid", JSON.stringify([true, message]))
+    await expect(form).not.toHaveAttribute("data-submitted")
+    await expect(input).toBeFocused()
+    expect(await formValue()).toBeNull()
+  }
+})
+
+test("radio-group: Shift+Enter matches UI5 without toggling", async ({ page, context }) => {
+  const native = await context.newPage()
+  const fixture = "radio-group-required-form"
+  const query = `?fixtures&only=${fixture}`
+  await Promise.all([page.goto(`/index.html${query}`), native.goto(`/ui5.html${query}`)])
+  for (const tab of [native, page]) {
+    await tab.waitForSelector("html[data-ready=true]")
+    const control = tab.locator(`[data-fixture="${fixture}"]`).getByRole("radio").first()
+    await control.focus()
+    await expect(control).toBeFocused()
+    await expect(control).toHaveAttribute("aria-checked", "false")
+    await tab.keyboard.press("Shift+Enter")
+    await expect(control).toHaveAttribute("aria-checked", "false", { timeout: 800 })
+    await expect(control).toBeFocused()
+    await tab.keyboard.press("Space")
+    await expect(control).toHaveAttribute("aria-checked", "true")
+  }
+})

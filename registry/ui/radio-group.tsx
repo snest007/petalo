@@ -72,9 +72,21 @@ function RadioGroup({ className, readOnly, valueState = "none", texts: textsProp
       }
     }
     const onClick = (event: MouseEvent) => { if (isGroupInput(event.target)) update() }
+    // RadioButton.js/syncGroup and InputElementsFormSupport.js/setFormValidity
+    // refresh the required message as options join or leave the group.
+    const observer = new MutationObserver(update)
+    observer.observe(group, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["required", "disabled", "name", "form"],
+    })
     update()
     group.addEventListener("click", onClick, true)
-    return () => group.removeEventListener("click", onClick, true)
+    return () => {
+      observer.disconnect()
+      group.removeEventListener("click", onClick, true)
+    }
   })
   return (
     <RadioGroupContext.Provider value={ctx}>
@@ -146,13 +158,13 @@ function RadioGroupItem({
       onKeyDown={(e) => {
         onKeyDown?.(e)
         if (e.defaultPrevented) return
-        // Fiori: Enter selects too (Radix only reacts to Space).
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+        // RadioButton.js/_onkeydown uses Keys.js/isEnter, which excludes modifiers.
         if (e.key === "Enter" && !readOnly && !disabled) {
           e.preventDefault()
           e.currentTarget.click()
           return
         }
-        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         // ui5-radio-button moves focus AND selection on every arrow press, wrapping and skipping
         // disabled items (read-only ones get focus only). Radix only selects while the key is held,
         // so we take over arrows (preventDefault also stops Radix's roving focus handler).

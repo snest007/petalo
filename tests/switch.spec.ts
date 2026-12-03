@@ -85,3 +85,27 @@ test("switch: suppresses only the localized duplicate track labels", async ({ pa
     await expect(switchControl).toHaveAccessibleName("Switch")
   }
 })
+
+test("switch: Escape during held Space matches UI5 without toggling", async ({ page, context }) => {
+  const native = await context.newPage()
+  const fixture = "switch-required-form"
+  const query = `?fixtures&only=${fixture}`
+  await Promise.all([page.goto(`/index.html${query}`), native.goto(`/ui5.html${query}`)])
+  for (const tab of [native, page]) {
+    await tab.waitForSelector("html[data-ready=true]")
+    const control = tab.locator(`[data-fixture="${fixture}"]`).getByRole("switch").first()
+    await control.focus()
+    await expect(control).toBeFocused()
+    await expect(control).toHaveAttribute("aria-checked", "false")
+    await tab.keyboard.down("Space")
+    await expect(control).toHaveAttribute("aria-checked", "false")
+    await tab.keyboard.press("Escape")
+    await tab.keyboard.up("Space")
+    await expect(control).toHaveAttribute("aria-checked", "false", { timeout: 800 })
+    await expect(control).toBeFocused()
+    await tab.keyboard.press("Space")
+    await expect(control).toHaveAttribute("aria-checked", "true")
+    await tab.keyboard.press("Enter")
+    await expect(control).toHaveAttribute("aria-checked", "false")
+  }
+})

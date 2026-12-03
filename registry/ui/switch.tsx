@@ -71,6 +71,8 @@ function Switch({
   texts: textsProp,
   onClick,
   onCheckedChange,
+  onKeyDown,
+  onKeyUp,
   ref,
   "aria-describedby": ariaDescribedBy,
   ...props
@@ -79,6 +81,7 @@ function Switch({
   const readOnlyText = readOnlyTextProp ?? texts.readOnly
 
   const changeTarget = React.useRef<HTMLButtonElement>(null)
+  const cancelSpace = React.useRef(false)
   React.useImperativeHandle(ref, () => changeTarget.current!, [])
   React.useLayoutEffect(() => {
     // Radix SwitchBubbleInput follows the trigger and emits a click after synchronizing checked.
@@ -107,6 +110,21 @@ function Switch({
       aria-readonly={readOnly || undefined}
       aria-describedby={cn(ariaDescribedBy, readOnly && descId) || undefined}
       className={cn("fiori-switch", className)}
+      onKeyDown={(e) => {
+        onKeyDown?.(e)
+        if (e.key === " " && !e.repeat) cancelSpace.current = false
+        // Switch.js/_onkeydown and _onkeyup cancel a held Space on Escape.
+        if (e.key === "Escape" && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          cancelSpace.current = true
+        }
+      }}
+      onKeyUp={(e) => {
+        onKeyUp?.(e)
+        if (e.key === " " && cancelSpace.current) {
+          cancelSpace.current = false
+          e.preventDefault()
+        }
+      }}
       onClick={(e) => {
         onClick?.(e)
         if (readOnly) e.preventDefault() // vetoes Radix's toggle

@@ -97,7 +97,8 @@ function Checkbox({
       }}
       onKeyDown={(e) => {
         onKeyDown?.(e)
-        // Fiori: Enter toggles too (Radix only reacts to Space).
+        // CheckBox.js/_onkeydown uses Keys.js/isEnter, which excludes modifiers.
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         if (!e.defaultPrevented && e.key === "Enter" && !readOnly && !disabled) {
           e.preventDefault()
           e.currentTarget.click()

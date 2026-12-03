@@ -94,3 +94,24 @@ for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
     await expect(page.locator('[data-fixture="checkbox-critical-checked"]').getByRole("checkbox")).toHaveAccessibleDescription(message!)
   })
 }
+
+test("checkbox: Shift+Enter matches UI5 without toggling", async ({ page, context }) => {
+  const native = await context.newPage()
+  const fixture = "checkbox-required-form"
+  const query = `?fixtures&only=${fixture}`
+  await Promise.all([page.goto(`/index.html${query}`), native.goto(`/ui5.html${query}`)])
+  for (const tab of [native, page]) {
+    await tab.waitForSelector("html[data-ready=true]")
+    const control = tab.locator(`[data-fixture="${fixture}"]`).getByRole("checkbox").first()
+    await control.focus()
+    await expect(control).toBeFocused()
+    await expect(control).toHaveAttribute("aria-checked", "false")
+    await tab.keyboard.press("Shift+Enter")
+    await expect(control).toHaveAttribute("aria-checked", "false", { timeout: 800 })
+    await expect(control).toBeFocused()
+    await tab.keyboard.press("Space")
+    await expect(control).toHaveAttribute("aria-checked", "true")
+    await tab.keyboard.press("Enter")
+    await expect(control).toHaveAttribute("aria-checked", "false")
+  }
+})
