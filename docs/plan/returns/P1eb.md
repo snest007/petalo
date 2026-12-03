@@ -15,15 +15,18 @@ The helper verifies the implicit button validity default and the native
 checkmark glyph as part of the expected source shapes. Other accessibility
 channels and the remaining P6 comparisons keep their existing checks.
 
-The candidate retains the P6 baseline pending independent ownership review.
-The before capture reproduces all 11 changed fingerprints. The paired dialog
-pixels pass the existing thresholds in all four themes and both densities.
+The before capture reproduces all 11 changed fingerprints. The P6 reviewer
+approved their removal in `f0da7e9e`. The author applied that verified patch as
+`cf0023fc`, with the remaining 12,900 records unchanged in value and order.
+The paired dialog pixels pass the existing thresholds in all four themes and
+both densities.
 The raw before/after trees, manifests and logs are indexed in
 `.worktrees/P1e/.integration/P1eb/REPORT.md`.
 
 The branch merges local main at `e2b622a6` and uses its Input implementation.
-The P1db return and E15 remain open. P1e and P1eb await independent review and
-the final verification gate.
+The P1db return and E15 remain open. The author gate is complete. P1e and P1eb
+remain unchecked pending the card-level independent review. The P6 review
+covered the four dialog fixtures and the 11 existing records.
 
 ## Checkpoint checks
 
@@ -34,3 +37,21 @@ the final verification gate.
   failure is the 11 exact stale P6 records awaiting ownership review. Morning Horizon
   and High Contrast Black RadioGroup interaction checks passed. The paired pixel
   reports match the before run across all 32 dialog cells.
+
+## Final author verification
+
+Browser checks used headless Chromium with zero retries. Main and Storybook
+ran once each in sequence, followed by smoke. Remote CI ran zero times.
+
+| Check | Passed | Failed | Flaky | Skipped | Full log |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Scoped behavior, pixels and OpenUI5 tree | 233 | 0 | 0 | 0 | `test-results/summary-2026-12-03T03-45-44-473Z-91629.log` |
+| Full Main | 2,336 | 0 | 0 | 0 | `test-results/summary-2026-12-03T03-56-20-379Z-95972.log` |
+| Full Storybook | 4,817 | 0 | 0 | 0 | `test-results/summary-2026-12-03T04-11-49-081Z-7530.log` |
+| Main smoke | 13 | 0 | 0 | 0 | `test-results/summary-2026-12-03T04-28-20-319Z-22036.log` |
+| Storybook smoke | 35 | 0 | 0 | 0 | `test-results/summary-2026-12-03T04-29-55-981Z-22394.log` |
+
+All 1,416 full accessibility captures passed with zero capture, allowance or
+ratchet errors. The 20 OpenUI5 captures and their residual comparison lines
+match the scoped run. The smoke docs route rendered without console errors.
+The verified code tree is `cf0023fc5f9cf49976bd47b09075df8ebfcf7c6c`.
