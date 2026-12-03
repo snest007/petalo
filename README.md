@@ -14,6 +14,14 @@ SAP's official implementation.
 Browse the [component docs and floorplans](https://snest007.github.io/petalo/).
 See the [registry changelog](CHANGELOG.md) for release details and experimental APIs.
 
+## Petalo UI and Petalo Kit
+
+Petalo UI provides the React components and floorplans for workbenches and portals.
+Use [Petalo Kit](https://github.com/snest007/petalo-kit#purchase-order-demo) to surface Fiori cards inside
+Agent conversations. Its purchase-order demo shows a masked IBAN, a proposed delivery-date change and
+a human confirmation before SAP CAP applies the update.
+[Demo and replay instructions](https://github.com/snest007/petalo-kit/blob/main/examples/cap-purchase-order/demo/phase2-t8.md)
+
 ## Why petalo
 
 [UI5 Web Components](https://github.com/UI5/webcomponents) are SAP's official, framework-independent Fiori
