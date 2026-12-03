@@ -1,0 +1,13 @@
+{
+  "name": "@petalo/fiori-css",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "files": ["dist", "NOTICE"],
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": "./dist/full.css",
+    "./full.css": "./dist/full.css",
+    "./card.css": "./dist/card.css",
+    "./tailwind.css": "./dist/fiori-tailwind.css"
+  }
+}

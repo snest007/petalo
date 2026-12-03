@@ -13,10 +13,15 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
 | A–D, F–G | — | Complete. E9 was cancelled. |
+| Kit Phase 2 | — | [T6 shared assets](returns/done/T6.md) accepted for local integration. M1 is on hold. |
 
 The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
 Returned cards keep their branch and worktree. Use [return notes](returns/) for evidence and [handoffs](handoff/) for
 candidate patches owned by another card. Run [`plan-check`](../../scripts/plan-check.mjs) after editing the backlog.
+
+## Petalo Kit Phase 2
+
+- [x] [T6 shared Horizon assets](tasks/done/T6-shared-horizon-assets.md) — CSS and SVG packages, Registry compatibility and two-repo proof.
 
 ## Milestone checklist (reviewer, at the end of a wave or when the owner asks to publish)
 

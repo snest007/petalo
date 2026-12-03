@@ -1,6 +1,6 @@
 // Concatenates registry/styles/components/*.css into registry/styles/fiori-components.css (one file
 // to ship and import). Each component owns its own source file, so parallel work never collides.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 
 const dir = "registry/styles/components"
 // Shared building blocks first so component files can override them.
@@ -23,5 +23,13 @@ const out = `/*
 ${ordered.map((f) => indent(readFileSync(`${dir}/${f}`, "utf8"))).join("\n\n")}
 }
 `
-writeFileSync("registry/styles/fiori-components.css", out)
+const dist = "packages/fiori-css/dist"
+mkdirSync(dist, { recursive: true })
+writeFileSync(`${dist}/fiori-components.css`, out)
+writeFileSync(`${dist}/full.css`, `@layer theme, base, components, utilities;
+@import "./fiori.css" layer(theme);
+@import "./fiori-components.css";
+`)
+// Keep the Registry item independently copy-installable.
+copyFileSync(`${dist}/fiori-components.css`, "registry/styles/fiori-components.css")
 console.log(`fiori-components.css written (${ordered.length} files)`)
