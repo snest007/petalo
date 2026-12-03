@@ -75,6 +75,7 @@ The full report, replay consumers and logs are preserved under
 `/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1dc/.integration/P1dc-review/`.
 See `REPORT.md`, `reset-probe.log` and `reset-supplement.log`.
 
-Reset-related state has returned twice. Under [the review workflow](../INTEGRATION.md#4a-not-done--write-the-follow-up-card),
-leave the next Input follow-up pending the owner’s decision on the reset and
-consumer-event contract. P1ec proceeds on current local `main`.
+Reset-related state returned twice. The owner approved the
+[reset and consumer-event contract](../decisions.md#2026-12-03--make-a-successful-native-reset-the-input-edit-boundary).
+[P1dd](../tasks/P1dd-input-reset-edit-boundary.md) is queued for separate
+scheduling. P1ec proceeds on current local `main`.

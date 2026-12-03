@@ -3,6 +3,25 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-03 — Make a successful native reset the Input edit boundary
+
+The owner approved these rules after the [P1dc independent review](returns/P1dc.md#independent-review-and-return):
+
+- Escape uses the actual post-reset field value as its new revert point,
+  including when focus stays in Input throughout the reset.
+- When Clear is enabled, its visibility and Tab stop follow the live field
+  value, including when Clear was hidden during reset and enabled again.
+  An empty field has no Clear Tab stop.
+- Reset emits only its reset notification. The first real edit after it, by
+  typing or keyboard Clear, calls `onChange` and `onValueChange` exactly once
+  each, including when the edit repeats the previous edit and ordinary React
+  input tracking suppresses the change callback.
+
+The ordinary Reset button cases passed in P1dc; independent composition probes
+found that Clear, the confirmation value and edit callbacks could still carry
+state across a reset. [P1dd](tasks/P1dd-input-reset-edit-boundary.md) covers the
+three acceptance paths and is queued for separate scheduling.
+
 ## 2026-12-02 — Split the P1 parity work by component group
 
 The owner approved closing P1 with SegmentedButton, Label, SplitButton and
