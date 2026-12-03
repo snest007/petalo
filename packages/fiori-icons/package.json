@@ -1,0 +1,14 @@
+{
+  "name": "@petalo/fiori-icons",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": ["dist", "NOTICE"],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

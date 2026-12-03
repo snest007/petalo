@@ -178,6 +178,14 @@ pnpm check             # regenerate, typecheck, build registry + site, run all t
 Upgrading SAP's packages: bump `@sap-theming/theming-base-content` / `@ui5/webcomponents*`, then run `pnpm check`.
 The visual tests will show any component whose reference changed.
 
+### Shared Horizon assets
+
+Run `pnpm shared:pack` to build local tarballs in `.integration/shared/`.
+The [CSS package](packages/fiori-css/README.md) has full and card entry points.
+The [icons package](packages/fiori-icons/README.md) has named SVG exports.
+Registry installs continue to copy the generated files into the consumer.
+Both tarballs include their Apache-2.0 license and SAP attribution.
+
 Adding a component: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contributing

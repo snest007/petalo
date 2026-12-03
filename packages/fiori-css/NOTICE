@@ -1,0 +1,13 @@
+Petalo Fiori CSS
+Copyright 2026 snest007
+
+Horizon theme values are derived from @sap-theming/theming-base-content
+11.36.5. Component parameters and styling are derived from SAP UI5 Web
+Components 2.28.1 and UI5 Web Components for React 2.28.2. OpenUI5 1.154.0
+(sap.ui.core, sap.m, sap.ui.fl, sap.ui.layout, sap.ui.mdc and
+themelib_sap_horizon) is used as a development reference for component styles.
+
+These works are copyright SAP SE or an SAP affiliate company and UI5
+contributors, under the Apache License, Version 2.0. Petalo adapts the
+values, selectors, parameters and styles for regular DOM and CSS cascade
+layers. SAP 72 font files are excluded. SAP and Fiori are trademarks of SAP SE.
