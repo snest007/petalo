@@ -10,6 +10,7 @@
 
 :root,
 [data-theme="sap_horizon"] {
+  --sapBrandColor: #0070f2;
   --sapHighlightColor: #0064d9;
   --sapBaseColor: #fff;
   --sapShellColor: #fff;
@@ -2593,6 +2594,7 @@
 }
 
 [data-theme="sap_horizon_hcb"] {
+  --sapBrandColor: #795100;
   --sapHighlightColor: #795100;
   --sapBaseColor: #000;
   --sapShellColor: #000;
@@ -3790,6 +3792,7 @@
 }
 
 [data-theme="sap_horizon_hcw"] {
+  --sapBrandColor: #e97624;
   --sapHighlightColor: #e97624;
   --sapBackgroundColor: #fff;
   --sapTextColor: #000;

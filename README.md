@@ -14,6 +14,12 @@ SAP's official implementation.
 Browse the [component docs and floorplans](https://snest007.github.io/petalo/).
 See the [registry changelog](CHANGELOG.md) for release details and experimental APIs.
 
+## Petalo UI and Petalo Kit
+
+Petalo UI provides the React components and floorplans for workbenches and portals.
+Petalo Kit is a private companion project for Fiori cards in agent conversations. Its purchase-order
+example masks bank details and lets the user review a delivery-date change before SAP CAP applies it.
+
 ## Why petalo
 
 [UI5 Web Components](https://github.com/UI5/webcomponents) are SAP's official, framework-independent Fiori
@@ -177,6 +183,14 @@ pnpm check             # regenerate, typecheck, build registry + site, run all t
 
 Upgrading SAP's packages: bump `@sap-theming/theming-base-content` / `@ui5/webcomponents*`, then run `pnpm check`.
 The visual tests will show any component whose reference changed.
+
+### Shared Horizon assets
+
+Run `pnpm shared:pack` to build local tarballs in `.integration/shared/`.
+The [CSS package](packages/fiori-css/README.md) has full and card entry points.
+The [icons package](packages/fiori-icons/README.md) has named SVG exports.
+Registry installs continue to copy the generated files into the consumer.
+Both tarballs include their Apache-2.0 license and SAP attribution.
 
 Adding a component: see [CONTRIBUTING.md](CONTRIBUTING.md).
 

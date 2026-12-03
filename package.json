@@ -13,6 +13,7 @@
   "packageManager": "pnpm@10.26.2",
   "scripts": {
     "tokens": "node scripts/generate-tokens.mjs",
+    "shared:pack": "pnpm tokens && pnpm icons && pnpm css && pnpm --dir packages/fiori-css pack --pack-destination ../../.integration/shared && pnpm --dir packages/fiori-icons pack --pack-destination ../../.integration/shared",
     "icons": "node scripts/generate-icons.mjs",
     "illustrations": "node scripts/generate-illustrations.mjs",
     "generate": "pnpm tokens && pnpm icons && pnpm illustrations && node scripts/generate-week-data.mjs && pnpm css",
