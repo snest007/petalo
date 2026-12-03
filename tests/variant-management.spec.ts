@@ -587,3 +587,69 @@ test("variant-management: assigned-view options preserve OpenUI5 names, position
     }
   } finally { await reference.close() }
 })
+
+for (const { fixture, title: dialogName, choices } of [
+  { fixture: "roles-open", title: "Select Roles", choices: ["Sales Team", "Administrators"] },
+  { fixture: "save-contexts", title: "Save View", choices: ["Set as Default", "Apply Automatically", "Sales Team", "Administrators"] },
+  { fixture: "save-duplicate", title: "Save View", choices: ["Set as Default", "Public", "Apply Automatically"] },
+  { fixture: "save-options", title: "Save View", choices: ["Set as Default", "Public", "Apply Automatically"] },
+]) {
+  test(`variant-management: ${fixture} choice names, labels, selection and tab order match OpenUI5`, async ({ page, browser }) => {
+    const reference = await browser.newPage()
+    const fixtureId = `variant-management-${fixture}`
+    const selector = `[data-fixture="${fixtureId}"]`
+    try {
+      const urls = [
+        [page, `/index.html?fixtures-sapui5&only=${fixtureId}`],
+        [reference, `http://localhost:${Number(process.env.SAPUI5_PORT ?? 4174)}/index.html?only=${fixtureId}`],
+      ] as const
+      for (const [current, url] of urls) {
+        await current.goto(url)
+        await current.waitForSelector("html[data-ready=true]", { timeout: 60_000 })
+        if (current === reference) expect(await current.evaluate(() => (window as any).sap.ui.version)).toBe("1.154.0")
+
+        const dialog = current.locator(selector).getByRole("dialog", { name: dialogName, exact: true })
+        const checkboxes = dialog.getByRole("checkbox")
+        await expect(checkboxes).toHaveCount(choices.length)
+        if (fixture === "save-contexts") {
+          const group = dialog.getByRole("group", { name: "Select Roles", exact: true })
+          await expect(group.getByRole("checkbox")).toHaveCount(2)
+        }
+        // The visual fixtures blur the real initial focus to freeze pixels.
+        // Reset that starting point, then use actual Tab and Space events.
+        const roles = fixture === "roles-open"
+        const start = roles ? checkboxes.first() : dialog.getByRole("textbox")
+        await start.focus()
+        await expect(start).toBeFocused()
+
+        for (const [index, name] of choices.entries()) {
+          const control = checkboxes.nth(index)
+          await expect(control).toHaveAccessibleName(name)
+          expect(await control.evaluate((element) => {
+            const ids = element.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
+            return ids.map((id) => {
+              const target = document.getElementById(id)
+              return { text: target?.textContent?.trim(), inline: element.contains(target) }
+            })
+          })).toEqual([{ text: name, inline: true }])
+          const checked = roles && index === 0
+          await expect(control).toHaveAttribute("aria-checked", String(checked))
+          if (!roles || index !== 0) await current.keyboard.press("Tab")
+          await expect(control).toBeFocused()
+          await current.keyboard.press("Space")
+          await expect(control).toHaveAttribute("aria-checked", String(!checked))
+          await expect(control).toBeFocused()
+          await current.keyboard.press("Space")
+          await expect(control).toHaveAttribute("aria-checked", String(checked))
+          await expect(control).toBeFocused()
+        }
+
+        const end = dialog.getByRole("button", { name: "Save", exact: true })
+        await current.keyboard.press("Tab")
+        await expect(end).toBeFocused()
+        await current.keyboard.press("Shift+Tab")
+        await expect(checkboxes.last()).toBeFocused()
+      }
+    } finally { await reference.close() }
+  })
+}

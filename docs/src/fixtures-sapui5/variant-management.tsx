@@ -43,6 +43,14 @@ function Fixture({ state, modified, error }: Props) {
 
 export default defineFixtures<Props>({
   name: "variant-management",
+  a11yDiffGroups: [{
+    "cases": ["variant-management-roles-open", "variant-management-save-contexts", "variant-management-save-duplicate", "variant-management-save-options"],
+    "diff": {
+      "ignore": [],
+      "variantManagementChoices": true,
+      "reason": "Pair the real CheckBoxRenderer label, state and focus host under VariantManagement's Dialog content and Grid cells."
+    }
+  }],
   cases: [
     { id: "variant-management-trigger", props: { state: "trigger" } },
     { id: "variant-management-modified", props: { state: "trigger", modified: true } },

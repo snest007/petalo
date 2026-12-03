@@ -1,6 +1,7 @@
 import { reconcileNavigationMenuFixture } from "./navigation-menu-a11y"
 import { reconcileSelectDialogFixture, type SelectDialogFixtureShape } from "./select-dialog-a11y"
 import { reconcileDynamicDateRangeEditor } from "./dynamic-date-range-a11y"
+import { pairVariantManagementChoices } from "./variant-management-choices-a11y"
 import { reconcileUserSettingsDialog } from "./user-settings-dialog-a11y"
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { expect, type Page } from "@playwright/test"
@@ -378,7 +379,7 @@ export function correctCalendarHeaderBugs(ours: any, reference: any, declaration
 type SplitButtonMenu = { item: string; opener: string; dialog: string; activeHint: string }
 type DateTimePickerList = { ax: string; snapshot: string; name: string }
 type ChoiceAllowance = { labels?: string[]; nameRef?: string; invalid?: { ax: string; snapshot?: string }; disabledRadio?: string; switchReadOnly?: true }
-type Allowed = { choice?: ChoiceAllowance; dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; formParity?: "edit" | "name-refs"; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
+type Allowed = { choice?: ChoiceAllowance; variantManagementChoices?: true; dateTimePickerLists?: DateTimePickerList[]; navigationMenu?: true; dynamicDateRangeEditor?: true; analyticalTableDetailRows?: number[]; analyticalTableDisabledSelection?: true; analyticalTableHeaderText?: number; analyticalTableBusyRow?: true; selectDialogShape?: SelectDialogFixtureShape; pinnedPopupShell?: { kind: "dialog" | "popover" | "settings-dialog"; name: string }; numericInputMessage?: { state: string; message: string }; stepInputParity?: true; ui5FormHosts?: string[]; ui5FocusScaffolding?: string[]; disabledDatePickerIcon?: true; selectFieldParity?: true; selectPhoneParity?: true; messageBoxNameRef?: true; listNameRef?: { role: "list" | "tree"; name: string }; segmentedButtonRef?: true; labelControlRef?: true; formParity?: "edit" | "name-refs"; listAvatarInitials?: true; uploadProgressName?: true; inputPhoneAlerts?: true; datePickerPhonePoliteAlert?: true; inputSuggestionBanner?: { ax: string; snapshot: string }; splitButtonMenu?: SplitButtonMenu; ignore: string[]; reason: string; tableSelectionHosts?: true; tableSingleHeaderText?: true; tableLoadingOverlay?: TableLoadingOverlayRelocation; calendarHeaderBug?: CalendarHeaderBug }
 /** As with the in-place SplitButton/Menu fixture, the closed reference is
  * painted inside its cell without opening a modal surface. Verify PopupTemplate's
  * owning host, closed block layer and both exact focus guards, then compare all
@@ -1388,6 +1389,10 @@ export async function compareCase(ours: Page, reference: Page, id: string, key: 
     const legacy = existsSync("tests/a11y-tree-baseline.json") && readTreeBaseline().entries.some((entry) =>
       entry.matrix === `${engine}/${direction}` && entry.caseId === casePath.join("/") && !entry.path.startsWith("/wrappers/"))
     differences = diffCapturedTrees(adjusted.ours, native, adjusted.leaves, legacy)
+    if (allowed?.variantManagementChoices) {
+      if (key !== `openui5/ltr/${id}`) throw new Error("VariantManagement choices require the pinned OpenUI5 dialogs")
+      differences = pairVariantManagementChoices(adjusted.ours, native, id, differences)
+    }
     if (allowed && differences.length) compared = { ours: adjusted.ours, ui5: native }
   } catch (error) {
     // A stale or invalid allowance is a case failure, never a reason to lose the

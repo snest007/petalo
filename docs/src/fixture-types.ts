@@ -37,6 +37,8 @@ type FixtureA11yDiff = {
   reason: string
   /** Exact Chromium representations of UI5 CheckBox, RadioButton and Switch channels. */
   choice?: { labels?: string[]; nameRef?: string; invalid?: { ax: string; snapshot?: string }; disabledRadio?: string; switchReadOnly?: true }
+  /** Pair the actual nested OpenUI5 VariantManagement choice controls. */
+  variantManagementChoices?: true
   /** Zero-based AnalyticalTable body rows whose WCR detail regions lack the required gridcell role. */
   analyticalTableDetailRows?: number[]
   /** The pinned WCR disabled-selection plugin leaves an inactive header instruction. */
