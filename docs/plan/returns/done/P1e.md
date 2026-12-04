@@ -1,7 +1,7 @@
 # P1e — Choice controls parity
 
 Returned from `codex/P1e` at `ca04d3fc`. The implementation stays in
-`.worktrees/P1e`. See [P1eb](../tasks/P1eb-choice-controls-variant-management.md) for the follow-up.
+`.worktrees/P1e`. See [P1eb](../../tasks/done/P1eb-choice-controls-variant-management.md) for the follow-up.
 
 ## Implementation
 

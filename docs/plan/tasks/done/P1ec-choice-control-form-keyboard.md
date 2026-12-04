@@ -1,7 +1,7 @@
 # P1ec — Preserve choice control validation and keyboard parity
 
 Continue on `codex/P1e` in `.worktrees/P1e` from `722b8816`, merging local
-main first. See the [P1eb independent review return](../returns/P1eb.md).
+main first. See the [P1eb independent review return](../../returns/done/P1eb.md).
 Budget: two local hypotheses per failing check, about two hours, zero pushes.
 
 ## Review findings

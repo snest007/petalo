@@ -1,7 +1,7 @@
 # P1eb — Reconcile choice controls in VariantManagement
 
 Continue on `codex/P1e` in `.worktrees/P1e` from `ca04d3fc`, merging local
-main first. See the [P1e return](../returns/P1e.md). Budget: two local
+main first. See the [P1e return](../../returns/done/P1e.md). Budget: two local
 hypotheses per failing check, about two hours, zero pushes.
 
 ## Review findings

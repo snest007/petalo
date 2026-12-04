@@ -93,7 +93,7 @@ ViewSettingsDialog and Wizard. The one-worker exact-runtime replay completed
 all 901 LTR captures and matched every completed comparison. Together the
 runs covered 1,416 distinct expected captures. This supports sensitivity to
 runner load, with the bottleneck unconfirmed. The clean unfiltered Main gate
-is outstanding. [P1ed](../tasks/P1ed-choice-controls-full-main.md) tracks it
+is outstanding. [P1ed](../../tasks/done/P1ed-choice-controls-full-main.md) tracks it
 for the next scheduled Tier 3 verification.
 
 A supplemental comparison also found that pressing and releasing Shift while

@@ -250,8 +250,9 @@
   },
   "checkbox": {
     "owner": "P1e",
-    "gapCount": 7,
+    "gapCount": 0,
     "okKeys": [
+      "FORM_CHECKABLE_REQUIRED",
       "VALUE_STATE_ERROR",
       "VALUE_STATE_SUCCESS",
       "VALUE_STATE_WARNING"
@@ -1330,8 +1331,9 @@
   },
   "radio-group": {
     "owner": "P1e",
-    "gapCount": 2,
+    "gapCount": 0,
     "okKeys": [
+      "FORM_SELECTABLE_REQUIRED2",
       "VALUE_STATE_ERROR",
       "VALUE_STATE_INFORMATION",
       "VALUE_STATE_SUCCESS",
@@ -1508,9 +1510,12 @@
   },
   "switch": {
     "owner": "P1e",
-    "gapCount": 5,
+    "gapCount": 0,
     "okKeys": [
-      "ACC_STATE_READONLY"
+      "ACC_STATE_READONLY",
+      "FORM_CHECKABLE_REQUIRED",
+      "SWITCH_OFF",
+      "SWITCH_ON"
     ]
   },
   "table": {

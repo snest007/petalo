@@ -11,15 +11,16 @@ const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: function ComponentDocs() {
   const textKeys = [
+  ["texts.valueMissing", "FORM_CHECKABLE_REQUIRED", "Please tick this box if you want to proceed."],
   [
     "readOnlyText",
     "ACC_STATE_READONLY",
     "Read Only"
   ],
   [
-    "textOn / textOff",
+    "texts.on / texts.off",
     "SWITCH_ON / SWITCH_OFF",
-    "No text by default; shows icons. Caller may supply short track labels."
+    "On / Off. These identify duplicate text from the textOn and textOff props."
   ]
 ] as const
   return <><DocsPage /><section aria-label="Localization text keys" className="sbdocs-content"><h2>Localization text keys</h2><p>Override these public text props in your application; CustomTexts demonstrates the supported API. Existing label props remain available.</p><table><thead><tr><th>Prop / key</th><th>UI5 key or source</th><th>English component default</th></tr></thead><tbody>{textKeys.map(([prop, key, value]) => <tr key={prop}><td><code>{prop}</code></td><td>{key}</td><td>{value}</td></tr>)}</tbody></table></section></>
@@ -50,3 +51,8 @@ export const ReadOnlyChecked: Story = { args: { readOnly: true, checked: true } 
 export const TextReadOnlyChecked: Story = { args: { textOn: "On", textOff: "Off", readOnly: true, checked: true } }
 export const CustomTexts: Story = { args: { textOn: "Yes", textOff: "No", readOnly: true, readOnlyText: "Notification settings are managed by your administrator." } }
 export const RTL: Story = { globals: { dir: "rtl" } }
+
+export const RequiredForm: Story = {
+  args: { name: "notifications", required: true, texts: { valueMissing: "Turn on notifications to continue." } },
+  decorators: [(Story) => <form><Story /></form>],
+}

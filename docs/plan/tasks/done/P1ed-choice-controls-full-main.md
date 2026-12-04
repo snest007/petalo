@@ -2,7 +2,7 @@
 
 Queued for the next scheduled Tier 3 verification. Continue with `codex/P1e`
 at `b822e6bf`, using a separate integration worktree based on then-current
-local `main`. See the [P1ec return](../returns/P1ec.md#independent-review-and-return).
+local `main`. See the [P1ec return](../../returns/done/P1ec.md#independent-review-and-return).
 This is a verification follow-up. No remote CI or pushes.
 
 ## Review finding
@@ -20,7 +20,7 @@ remains failed.
 - Preserve the reviewed source, existing P6 adjudication and test coverage.
   If the base moved, compare the staged source with the reviewed candidate
   and independently revalidate any affected product behavior.
-- Use the [Tier 3 procedure](../INTEGRATION.md#6-milestone-and-publishing)
+- Use the [Tier 3 procedure](../../INTEGRATION.md#6-milestone-and-publishing)
   for a clean unfiltered result. Record the worker count, suite logs and full
   tree capture counts. Use the runner's worker-count option for local load
   control without changing test time limits, retries or coverage. Keep the

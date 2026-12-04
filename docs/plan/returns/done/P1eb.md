@@ -1,7 +1,7 @@
 # P1eb — VariantManagement choice controls
 
 The candidate pairs the 12 real checkboxes and the Select Roles group in the four
-[follow-up fixtures](../tasks/P1eb-choice-controls-variant-management.md) against
+[follow-up fixtures](../../tasks/done/P1eb-choice-controls-variant-management.md) against
 OpenUI5 1.154.0. It preserves each checkbox's focusable role, name, valid inline
 label reference and checked state. The paired browser tests verify Tab order, reverse Tab from Save and Space
 toggling with focus retained.
@@ -86,7 +86,7 @@ unchecked Checkbox or RadioGroupItem, and Escape during held Space fails to
 cancel a Switch toggle. The corresponding UI5 controls leave their state
 unchanged for all three sequences.
 
-Follow-up [P1ec](../tasks/P1ec-choice-control-form-keyboard.md) covers those
+Follow-up [P1ec](../../tasks/done/P1ec-choice-control-form-keyboard.md) covers those
 paths. The full report, runnable headless probe, raw observations and logs
 are in `/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1eb/.integration/P1eb-review/`.
 See `REPORT.md`, `choice-composition.log` and `choice-probe.mjs`.

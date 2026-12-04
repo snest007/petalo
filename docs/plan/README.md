@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1c–P1e, P1db, P1dc, P1dd, P1eb, P1ec, P1ed, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1f Slider and RatingIndicator](returns/done/P1f.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c remains open. P1d [returned](returns/P1d.md). The [P1db keyboard repairs](returns/P1db.md) and both P1dc Reset sequences passed. The [P1dc candidate returned](returns/P1dc.md) for stale Clear state, missing edit callbacks and Escape after Reset. [P1dd](tasks/P1dd-input-reset-edit-boundary.md) is queued for separate scheduling. The P1ec choice-control repairs and P1eb's four VariantManagement dialogs passed scoped review. The [P1ec candidate returned](returns/P1ec.md) with an unfiltered Main timeout. [P1ed](tasks/P1ed-choice-controls-full-main.md) tracks the remaining full gate. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
+| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1f Slider and RatingIndicator](returns/done/P1f.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c remains open. P1d [returned](returns/P1d.md). The [P1db keyboard repairs](returns/P1db.md) and both P1dc Reset sequences passed. The [P1dc candidate returned](returns/P1dc.md) for stale Clear state, missing edit callbacks and Escape after Reset. [P1dd](tasks/P1dd-input-reset-edit-boundary.md) is queued for separate scheduling. [P1e, P1eb, P1ec and P1ed](returns/done/P1ed.md) passed the full local gate and are complete. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
 | X (extension rollout) | Remaining candidates | [X5 Select](returns/done/X5.md), [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
 | S (Storybook) | S5 | Schedule after new component work. |
 | E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
@@ -130,10 +130,10 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1db Input keyboard parity](tasks/P1db-input-keyboard-parity.md) — S (continue P1d), [return](returns/P1db.md)
 - [ ] [P1dc Input Clear after form reset](tasks/P1dc-input-clear-form-reset.md) — S (continue P1d and P1db), [return](returns/P1dc.md)
 - [ ] [P1dd Input edit behavior after native reset](tasks/P1dd-input-reset-edit-boundary.md) — S (continue P1d, P1db and P1dc after separate scheduling)
-- [ ] [P1e Checkbox, RadioGroup and Switch](tasks/P1e-parity-choice-controls.md) — L, [return](returns/P1e.md)
-- [ ] [P1eb Choice controls in VariantManagement](tasks/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership), [return](returns/P1eb.md)
-- [ ] [P1ec Choice control form validation and keyboard parity](tasks/P1ec-choice-control-form-keyboard.md) — S (continue P1e and P1eb), [return](returns/P1ec.md)
-- [ ] [P1ed Choice controls full Main gate](tasks/P1ed-choice-controls-full-main.md) — S (verification follow-up for P1e, P1eb and P1ec)
+- [x] [P1e Checkbox, RadioGroup and Switch](tasks/done/P1e-parity-choice-controls.md) — L, [return](returns/done/P1e.md)
+- [x] [P1eb Choice controls in VariantManagement](tasks/done/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership), [return](returns/done/P1eb.md)
+- [x] [P1ec Choice control form validation and keyboard parity](tasks/done/P1ec-choice-control-form-keyboard.md) — S (continue P1e and P1eb), [return](returns/done/P1ec.md)
+- [x] [P1ed Choice controls full Main gate](tasks/done/P1ed-choice-controls-full-main.md) — S (verification follow-up for P1e, P1eb and P1ec), [acceptance](returns/done/P1ed.md)
 - [x] [P1f Slider and RatingIndicator](tasks/done/P1f-parity-slider-rating-indicator.md) — L
 - [x] [P1g StepInput](tasks/done/P1g-parity-step-input.md) — L
 - [x] [P1h Select](tasks/done/P1h-parity-select.md) — L

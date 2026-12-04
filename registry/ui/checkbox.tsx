@@ -6,12 +6,19 @@ import * as React from "react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
 import { accept } from "@/lib/fiori-icons"
+import { useFioriTexts } from "@/lib/fiori-locale"
 import { cn } from "@/lib/utils"
 import { Icon } from "@/components/ui/icon"
-import { useValueStateTexts, type ValueState } from "@/components/ui/input"
+import { useValueStateTexts, type InputTexts, type ValueState } from "@/components/ui/input"
+
+const checkboxTextDefaults = {
+  valueMissing: "Please tick this box if you want to proceed.", // FORM_CHECKABLE_REQUIRED
+}
+const checkboxTextKeys = { valueMissing: "FORM_CHECKABLE_REQUIRED" }
+type CheckboxTexts = typeof checkboxTextDefaults & Pick<InputTexts, "negative" | "critical" | "positive">
 
 /**
- * @accessibility text supplies the checkbox name; native aria-label, aria-labelledby and aria-describedby reach the checkbox button.
+ * @accessibility Native aria-label and aria-labelledby map UI5 accessibleName and accessibleNameRef to the checkbox. Inline text supplies its fallback label. Native aria-describedby can supply additional instructions.
  * @accessibility Space or Enter toggle; an indeterminate checkbox becomes checked. readOnly remains focusable. valueStateText overrides the hidden validation description.
  */
 type CheckboxProps = Omit<React.ComponentProps<typeof CheckboxPrimitive.Root>, "children"> & {
@@ -20,6 +27,8 @@ type CheckboxProps = Omit<React.ComponentProps<typeof CheckboxPrimitive.Root>, "
   valueState?: ValueState
   /** Screen-reader text for the value state; defaults to SAP's standard text. */
   valueStateText?: string
+  /** Overrides the value-state and native form validation messages. */
+  texts?: Partial<CheckboxTexts>
   /** Focusable and announced, but the value can't be changed. */
   readOnly?: boolean
   /** Truncate the label to one line instead of wrapping (ui5 `wrapping-type="None"`). */
@@ -33,21 +42,42 @@ function Checkbox({
   text,
   valueState = "none",
   valueStateText,
+  texts: textsProp,
   readOnly,
   required,
   disabled,
   truncate,
   onClick,
   onKeyDown,
+  ref,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: CheckboxProps) {
-  const valueStateTexts = useValueStateTexts()
+  const valueStateTexts = useValueStateTexts(textsProp)
+  const texts = useFioriTexts(checkboxTextDefaults, checkboxTextKeys, textsProp)
+  const owner = React.useRef<HTMLButtonElement>(null)
+  React.useImperativeHandle(ref, () => owner.current!, [])
+  React.useLayoutEffect(() => {
+    // Radix CheckboxBubbleInput follows its trigger and emits a click after synchronizing checked.
+    // CheckBox.js/formValidityMessage supplies the native required-input message.
+    const input = owner.current?.nextElementSibling
+    if (!(input instanceof HTMLInputElement) || input.type !== "checkbox" || input.getAttribute("aria-hidden") !== "true") return
+    const update = () => input.setCustomValidity(input.validity.valueMissing ? texts.valueMissing : "")
+    update()
+    input.addEventListener("click", update)
+    return () => input.removeEventListener("click", update)
+  })
 
+  const labelId = React.useId()
   const descId = React.useId()
   const hasState = valueState !== "none"
+  // CheckBox.js/valueStateText leaves Information silent unless the caller provides text.
+  const description = valueStateText ?? (valueState !== "none" && valueState !== "information" ? valueStateTexts[valueState] : undefined)
   return (
     <CheckboxPrimitive.Root
+      ref={owner}
       data-slot="checkbox"
       data-text={text ? "" : undefined}
       data-value-state={hasState ? valueState : undefined}
@@ -57,6 +87,8 @@ function Checkbox({
       required={required}
       aria-readonly={readOnly || undefined}
       aria-invalid={valueState === "negative" || undefined}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy ?? (!ariaLabel && text ? labelId : undefined)}
       aria-describedby={cn(ariaDescribedBy, hasState && descId) || undefined}
       className={cn("fiori-checkbox", className)}
       onClick={(e) => {
@@ -65,7 +97,8 @@ function Checkbox({
       }}
       onKeyDown={(e) => {
         onKeyDown?.(e)
-        // Fiori: Enter toggles too (Radix only reacts to Space).
+        // CheckBox.js/_onkeydown uses Keys.js/isEnter, which excludes modifiers.
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
         if (!e.defaultPrevented && e.key === "Enter" && !readOnly && !disabled) {
           e.preventDefault()
           e.currentTarget.click()
@@ -77,19 +110,19 @@ function Checkbox({
         <Icon icon={accept} className="fiori-checkbox__icon size-(--fiori-checkbox-icon-size)" />
       </span>
       {text && (
-        <span className={cn("fiori-checkbox__label", truncate && "whitespace-nowrap")}>
+        <span id={labelId} className={cn("fiori-checkbox__label", truncate && "whitespace-nowrap")}>
           <span className={cn("fiori-checkbox__label-text", truncate && "min-w-0 overflow-hidden text-ellipsis")}>{text}</span>
           {required && <span aria-hidden className="fiori-checkbox__required" />}
         </span>
       )}
-      {/* hidden: referenced by aria-describedby, kept out of the accessible name */}
+      {/* CheckBoxTemplate.js uses clipped, referenced text in the accessible tree. */}
       {hasState && (
-        <span id={descId} hidden>
-          {valueStateText ?? valueStateTexts[valueState]}
+        <span id={descId} className="sr-only text-[0]" hidden={!description}>
+          {description}
         </span>
       )}
     </CheckboxPrimitive.Root>
   )
 }
 
-export { Checkbox, type CheckboxProps }
+export { Checkbox, type CheckboxProps, type CheckboxTexts }
