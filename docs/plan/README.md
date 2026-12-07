@@ -327,6 +327,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E13b Resolve AnalyticalTable scan timeouts](tasks/done/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch), [verification](returns/done/E13b.md)
 - [x] [E14 WCR fixture ownership and merge candidate preparation](tasks/done/E14-workflow-tooling.md) — S (after P2a2)
 - [ ] [E15 Diagnose Linux shard 1 readiness and scan failures](tasks/E15-linux-shard-1-readiness.md) — S (after E13b, local verification)
+- [ ] [E15b Isolate Linux CI timeout workloads](tasks/E15b-ci-timeout-isolation.md) — S (separate repair branch and PR CI)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 

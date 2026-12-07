@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 import { readdirSync, readFileSync } from "node:fs"
 
 for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"]) {
-  test(`docs page has no axe violations (${theme})`, async ({ page }) => {
+  test(`docs page has no axe violations (${theme})`, { tag: "@whole-document-axe" }, async ({ page }) => {
     await page.goto(`/index.html?theme=${theme}#/all`)
     await page.waitForSelector("html[data-ready=true]")
     const results = await new AxeBuilder({ page })
