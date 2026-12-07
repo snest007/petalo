@@ -11,8 +11,10 @@ SAP's official implementation.
 > An independent project, not affiliated with or endorsed by SAP SE, and not an SAP product. "SAP" and "Fiori" are
 > trademarks of SAP SE, used here only to describe the design language this project follows.
 
-Browse the [component docs and floorplans](https://snest007.github.io/petalo/).
-See the [registry changelog](CHANGELOG.md) for release details and experimental APIs.
+**Petalo UI is in on-demand maintenance.** The component-library phase is complete. The December 7, 2026 release
+delivers 93 React components and 7 page templates. [Release notes](CHANGELOG.md#2026-12-07) · [Public installation check](https://github.com/snest007/petalo/actions/runs/47727593988/job/146329814446)
+
+[Install into an app](#install-into-an-app) · [Browse the component docs](https://snest007.github.io/petalo/) · [Try Select](https://snest007.github.io/petalo/#/select) · [Open the List Report template](https://snest007.github.io/petalo/block.html?name=list-report)
 
 ## Petalo UI and Petalo Kit
 
@@ -31,9 +33,8 @@ implementation, and a good choice when you want a maintained library you consume
 - **No Shadow DOM.** Every element is in your DOM, so Tailwind classes, your CSS, `className` on any part,
   `querySelector` and testing tools reach it. UI5 Web Components render inside Shadow DOM, where outside styles only
   reach what a component exposes through CSS variables, `::part()` and slots.
-- **Composable parts.** Components are built from small exported pieces (236 runtime exports across 86 UI entries, e.g.
-  `Select`, `SelectTrigger`, `SelectContent`, `SelectItem`) instead of one closed element, and 26 components accept
-  `asChild` to render as your own element (a router link, for example).
+- **Composable parts.** Build a Select from `Select`, `SelectTrigger`, `SelectContent` and `SelectItem`.
+  Components that accept `asChild` can render your own element, such as a router link.
 - **React-native data flow.** Controlled and uncontrolled props (`value` / `onValueChange`, `open` /
   `onOpenChange`), typed with TypeScript; DataTable is built on TanStack Table, so column definitions, sorting and
   filtering use its API.
@@ -59,7 +60,7 @@ yourself (`npx shadcn add --diff` shows what changed), as with any shadcn regist
 | Components | **Actions** Button, ButtonBadge, SplitButton, ToggleButton, SegmentedButton · **Forms** Label, Input, TextArea, Select, ComboBox, MultiComboBox, MultiInput (+Token, Tokenizer), NumericInput, StepInput, CheckBox, RadioGroup, Switch, Slider/RangeSlider, RatingIndicator, FileUploader, ColorPalette, ColorPalettePopover, ColorPicker, Form · **Dates** Calendar, DatePicker, DateRangePicker, TimePicker, DateTimePicker, DynamicDateRange · **Data** Table, DataTable (TanStack, virtualized), AnalyticalTable (virtualized rows and columns, grouping, infinite scroll, pop-in and F2 editing), List, Tree, Timeline, UploadCollection, ObjectStatus, ObjectNumber, ObjectIdentifier · **Overlays** Dialog, MessageBox, Popover, ResponsivePopover, Menu, Toast, ViewSettingsDialog, ValueHelpDialog, SelectDialog, AdaptFiltersDialog, UserMenu · **Display** MessageStrip, Tag, Avatar/AvatarGroup, Card, Panel, BusyIndicator, ProgressIndicator, Link, Title, Text, ExpandableText, Carousel, MediaGallery, HeroBanner, IllustratedMessage · **Navigation** Tabs (IconTabBar), Breadcrumbs, Toolbar, Bar, FilterBar, ShellBar, Search, ProductSwitch, NotificationList, SideNavigation, Wizard, VariantManagement · **Layout** Page, DynamicPage, ObjectPage, FlexibleColumnLayout (+`useFlexibleColumnLayout`), DynamicSideContent, NavigationLayout, SplitterLayout |
 | Floorplans (blocks) | `app-shell`, `launchpad` (shell + side navigation), `list-report`, `object-page-floorplan`, `master-detail` (flexible column layout), `wizard-page`, `empty-states` — preview at `/block.html?name=<block>`, install with `npx shadcn add @petalo/<block>` |
 | Illustrations | 118 SAP illustrations (72 Fiori + 46 TNT) in Scene/Dialog/Spot/Dot sizes; `illustrations-core` (14 common states) ships with IllustratedMessage, the rest as `@petalo/illustration-<name>` |
-| Verified | 600 fixtures pixel-diffed vs UI5 2.28 in 4 themes × 2 densities (4800 cells, worst 1.6%); components without a UI5 Web Component (FilterBar, ValueHelpDialog, ObjectPage, Object*) checked against SAP's guideline images; axe; 1,418 Playwright tests incl. Fiori keyboard models, phone layouts and RTL; 4,073 Storybook render/axe/Controls checks |
+| Verified | The product code in the December 7 release passed 2,340 main tests and 4,817 Storybook tests at the [local milestone](docs/plan/returns/done/P1ed.md). All 12 [release CI jobs](https://github.com/snest007/petalo/actions/runs/47727593941) passed. |
 
 ## Browse in Storybook
 
@@ -149,7 +150,7 @@ collation and plural categories. The Storybook Locale toolbar loads the matching
 
 The 48 optional packs are generated deterministically from SAP's UI5 Web Components **2.28.1**,
 UI5 Web Components for React **2.28.2** (WCR), and OpenUI5 **1.154.0** translations (© SAP SE, Apache-2.0).
-They include the text keys used by the registry and the audited keys for upcoming WCR ports.
+They include the text keys used by the registry and the WCR keys recorded in the localization audit.
 WCR text entries use the `wcr:<KEY>` namespace. For example, a WCR port looks up `t("wcr:LIST_NO_DATA", "No data")`.
 The source audit records which components own each text. [Localization audit](docs/plan/i18n-audit.md)
 Numeric and Gregorian date displays use Latin digits where the pinned UI5 formatters do; Arabic typed digits
@@ -199,11 +200,12 @@ Adding a component: see [CONTRIBUTING.md](CONTRIBUTING.md).
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for component ownership and reference fixtures, and
 [AGENTS.md](AGENTS.md) for task-card workflow and acceptance checks.
 
-## Not done yet
+## Maintenance
 
-Upcoming work includes closer accessibility and localization parity with UI5, more component extension points,
-and gaps in component and Storybook coverage. The [backlog](docs/plan/README.md) tracks current priorities and
-individual cards.
+Maintenance prioritizes reproducible problems in applications using Petalo. For an interaction or language issue,
+include the component, steps, and expected result. For a customization request, show what the existing API lets
+you do and where it falls short. The [backlog](docs/plan/README.md#status-updated-at-each-milestone) records known
+differences and when each workstream resumes.
 
 ## License
 

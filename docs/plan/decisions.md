@@ -3,6 +3,25 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-07 — Maintain the published component library on demand
+
+The owner closed the Petalo UI component-library phase on the published December 7 revision
+[`4ed6c114`](https://github.com/snest007/petalo/commit/4ed6c114aa49db0d7c78acc4f4d3452cb06e57ca). The release
+passed all 12 CI jobs on the first run. Pages built and deployed it, and a fresh consumer installed 93 components
+and rendered all 7 page templates. A separate consumer installed Select, built in strict TypeScript and selected an
+option in the browser. [CI](https://github.com/snest007/petalo/actions/runs/47727593941) · [Pages and public installation](https://github.com/snest007/petalo/actions/runs/47727593988)
+
+Future work starts with a concrete need in a consuming application, an explicit SAP compatibility requirement, or
+evidence relevant to an open investigation. The [Backlog](README.md#status-updated-at-each-milestone) records
+the triggers for P, X, S5 and E15. The owner deferred P1de. Use the saved [Input candidate and reproductions](returns/P1dd.md#independent-review-and-return)
+if work resumes, and check the installed release separately before attributing candidate behavior to it.
+
+Maintenance keeps the existing [verification budget](../../AGENTS.md#verification-budget). Check the changed
+component and its actual consumers, including the affected keyboard paths, accessible names and announcements,
+values, date and number formats, and right-to-left behavior. Shared changes and milestones use the broader checks
+specified there. Keep the UI5 accessibility and localization baselines for regression checks. Prioritize historical
+differences when they affect the reported use case.
+
 ## 2026-12-03 — Make a successful native reset the Input edit boundary
 
 The owner approved these rules after the [P1dc independent review](returns/P1dc.md#independent-review-and-return):

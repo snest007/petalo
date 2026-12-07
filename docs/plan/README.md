@@ -5,17 +5,19 @@ Read [AGENTS.md](../../AGENTS.md) before starting a card.
 
 ## Status (updated at each milestone)
 
+The component-library phase is complete. The December 7 release (`4ed6c114`) is the maintenance baseline.
+Schedule work for the needs below. [Maintenance decision and release evidence](decisions.md#2026-12-07--maintain-the-published-component-library-on-demand)
+
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (new components) | — | Complete through [H6c Calendar week numbering](returns/done/H6c.md). |
-| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | [P1](returns/done/P1.md), [P1b NumericInput](returns/done/P1b.md), [P1b2](returns/done/P1b2.md), [P1f Slider and RatingIndicator](returns/done/P1f.md), [P1g StepInput](returns/done/P1g.md), [P1h Select](returns/done/P1h.md) and [P1i Form](returns/done/P1i.md) are complete. P1c remains open. P1d [returned](returns/P1d.md). The [P1db keyboard repairs](returns/P1db.md), both [P1dc Reset sequences](returns/P1dc.md) and the original P1dd cases passed. The [P1dd candidate returned](returns/P1dd.md) for form ownership changing during Reset and Reset invoked within Escape. [P1de](tasks/P1de-input-reset-owner-timing.md) is queued. [P1e, P1eb, P1ec and P1ed](returns/done/P1ed.md) passed the full local gate and are complete. [P3](returns/done/P3.md), [P3a](returns/done/P3a.md) and [P3b](returns/done/P3b.md) are complete. |
-| X (extension rollout) | Remaining candidates | [X5 Select](returns/done/X5.md), [X12 List](returns/done/X12.md) and [X13 Tree](returns/done/X13.md) are complete. Plan each group after its P card. |
-| S (Storybook) | S5 | Schedule after new component work. |
-| E (quality infrastructure) | E15 | Complete through [E14](returns/done/E14.md). [E15](tasks/E15-linux-shard-1-readiness.md) returned after two passing local Linux reproductions. The GitHub failures remain open. [Evidence](returns/E15.md) |
+| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
+| X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
+| S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
+| E (quality infrastructure) | E15 | The December 7 release passed CI. The earlier Linux timeout is still unexplained. Resume [E15](tasks/E15-linux-shard-1-readiness.md) if it recurs or new logs help locate the cause. [Investigation record](returns/E15.md) |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 | Kit Phase 2 | — | [T6 shared assets](returns/done/T6.md) accepted for local integration. M1 is on hold. |
 
-The current phase prioritizes new components. Choose parallel cards by [file scope and dependencies](RUN.md#picking-cards).
 Returned cards keep their branch and worktree. Use [return notes](returns/) for evidence and [handoffs](handoff/) for
 candidate patches owned by another card. Run [`plan-check`](../../scripts/plan-check.mjs) after editing the backlog.
 
@@ -93,8 +95,8 @@ VariantManagement.
 
 ## Wave P — accessibility and localization parity backlog (ratchet)
 
-E4 and E5 established baselines that record verified differences by owning card. Reduce your group's gaps and
-remove stale entries under [AGENTS.md rules 9 and 10](../../AGENTS.md#hard-rules). At most two P cards run
+E4 and E5 established baselines that record verified differences by owning card. When a component is scheduled,
+address its scoped gaps under [AGENTS.md rules 9 and 10](../../AGENTS.md#hard-rules). At most two P cards run
 concurrently because each runs the full tree matrix. Report absent UI5 features to the owner.
 
 Maintain the row format below for the [localization audit](../../scripts/i18n-audit.mjs).
@@ -130,7 +132,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1db Input keyboard parity](tasks/P1db-input-keyboard-parity.md) — S (continue P1d), [return](returns/P1db.md)
 - [ ] [P1dc Input Clear after form reset](tasks/P1dc-input-clear-form-reset.md) — S (continue P1d and P1db), [return](returns/P1dc.md)
 - [ ] [P1dd Input edit behavior after native reset](tasks/P1dd-input-reset-edit-boundary.md) — S (continue P1d, P1db and P1dc), [return](returns/P1dd.md)
-- [ ] [P1de Input reset form ownership and event timing](tasks/P1de-input-reset-owner-timing.md) — S (continue P1d through P1dd, queued for separate scheduling)
+- [ ] [P1de Input reset form ownership and event timing](tasks/P1de-input-reset-owner-timing.md) — S (deferred, continues P1d through P1dd)
 - [x] [P1e Checkbox, RadioGroup and Switch](tasks/done/P1e-parity-choice-controls.md) — L, [return](returns/done/P1e.md)
 - [x] [P1eb Choice controls in VariantManagement](tasks/done/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership), [return](returns/done/P1eb.md)
 - [x] [P1ec Choice control form validation and keyboard parity](tasks/done/P1ec-choice-control-form-keyboard.md) — S (continue P1e and P1eb), [return](returns/done/P1ec.md)
@@ -152,8 +154,8 @@ Register Wave H components under the P group for their demo category. Apply
 ## Wave X — extension architecture (owner's decision, 2026-11-17)
 
 Follow the [approved extension contract](../extension-contract.md#amendments-at-approval-they-override-the-sections-below-where-they-conflict).
-Turn candidates into S or M cards as each group is scheduled. Start after its P card merges and keep component
-scopes disjoint. The Calendar chain in Status is the pilot, followed by P3 → P3b → X12 → X13.
+When a consumer needs an extension, use the group's prerequisites below and scope an S or M card. Calendar was
+the pilot. The published Select, List and Tree extensions are linked in Status.
 
 - [x] [X0 Extension architecture: library-wide contract + Calendar pilot design](tasks/done/X0-extension-architecture.md) — M (design only; no `registry/` edits; any time)
 - [x] [X12 List](tasks/done/X12-list-extension.md) — M (after P3b)
