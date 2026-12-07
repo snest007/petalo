@@ -23,13 +23,17 @@ jobs:
     # Keep three minutes of headroom over the 12-minute job target to catch real hangs.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - &checkout
+        uses: actions/checkout@v4
+      - &setup-pnpm
+        uses: pnpm/action-setup@v4
+      - &setup-node
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - &install-dependencies
+        run: pnpm install --frozen-lockfile
       - run: pnpm generate && pnpm typecheck && pnpm registry:build && pnpm build
 
   test:
@@ -39,38 +43,25 @@ jobs:
     container: &playwright-container
       image: mcr.microsoft.com/playwright:v1.64.1-noble
       options: --init --ipc=host
-    # E7 round 1: slowest job 10m54s; 15 minutes leaves headroom without hiding a hang.
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      # Main run 44480683049: non-visual phases 332/150/212/155s; visual phases
-      # 311/254/74/78s. Keep four shards and one serial reference phase per runner.
       matrix:
-        include:
-          - shard: 1
-            visual: visual-phone
-          - shard: 2
-            visual: visual
-          - shard: 3
-            visual: visual-interaction
-          - shard: 4
-            visual: visual-sapui5
-    env:
+        shard: [1, 2, 3, 4]
+    env: &main-test-env
       PORT: 4310
       SAPUI5_PORT: 4311
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - uses: actions/cache@v4
+      - *checkout
+      - *setup-pnpm
+      - *setup-node
+      - &cache-ui5
+        uses: actions/cache@v4
         with:
           path: ~/.ui5
           key: ${{ runner.os }}-ui5-${{ hashFiles('sapui5/ui5.yaml') }}
-      - run: pnpm install --frozen-lockfile
+      - *install-dependencies
       - &restore-monospace-font
         name: Restore main CI's monospace font
         run: |
@@ -98,7 +89,8 @@ jobs:
           if (!fs.existsSync(executable)) throw new Error(`Bundled Chromium is missing: ${executable}`)
           console.log(`Playwright ${version}: bundled Chromium available; no browser or system-package install`)
           NODE
-      - run: pnpm generate && pnpm registry:build
+      - &build-registry
+        run: pnpm generate && pnpm registry:build
       - &start-test-timer
         name: Start test timer
         id: test-timer
@@ -106,7 +98,7 @@ jobs:
       - name: Non-visual shard ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           # Checkout's safe.directory lives in its action HOME, not this container shell's HOME.
-          # Scope trust to this checkout and reject an empty list so visual phases cannot run here.
+          # Scope trust to this checkout and reject an empty list to prevent an unfiltered suite.
           # Owner's decision 2026-11-20: tests/a11y-tree*.spec.ts compare stored accessibility-tree baselines that were
           # captured on macOS (the owner's and agents' platform; users are on Windows and macOS). They run at milestones
           # with `pnpm test:milestone` on macOS, not here: Linux-only differences there are environment noise.
@@ -115,18 +107,14 @@ jobs:
             echo '::error::No non-visual specs found; refusing to run an unfiltered suite.'
             exit 1
           fi
-          pnpm test:summary "${specs[@]}" --shard=${{ matrix.shard }}/${{ strategy.job-total }} --retries=0
-          mkdir -p "$RUNNER_TEMP/non-visual-results"
-          cp -a test-results/. "$RUNNER_TEMP/non-visual-results/"
-      - name: Serial ${{ matrix.visual }} comparisons
-        run: pnpm test:summary tests/${{ matrix.visual }}.spec.ts --shard=1/1 --workers=1 --retries=0
+          pnpm test:summary "${specs[@]}" --grep-invert '@whole-document-axe' --shard=${{ matrix.shard }}/${{ strategy.job-total }} --retries=0
       - &report-test-duration
         name: Report test duration
         if: ${{ always() && steps.test-timer.outputs.started != '' }}
         env:
           TEST_STARTED: ${{ steps.test-timer.outputs.started }}
           TEST_JOB: ${{ github.job }} (${{ matrix.shard }}/${{ strategy.job-total }})
-        run: |
+        run: &print-test-duration |
           elapsed=$(( $(date +%s) - TEST_STARTED ))
           printf '%s tests: %dm%02ds (%ds)\n' "$TEST_JOB" "$((elapsed / 60))" "$((elapsed % 60))" "$elapsed"
           if (( elapsed > 600 )); then
@@ -136,9 +124,48 @@ jobs:
         if: failure()
         with:
           name: test-results-shard-${{ matrix.shard }}
-          path: |
-            test-results/
-            ${{ runner.temp }}/non-visual-results/
+          path: test-results/
+          if-no-files-found: ignore
+
+  serial:
+    runs-on: ubuntu-latest
+    container: *playwright-container
+    # Run 47747042702 spent 496s on shard 2 non-visual tests before canceling
+    # the visual step at the 900s job limit. Give each serial suite its own budget.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        spec: [a11y, visual-phone, visual, visual-interaction, visual-sapui5]
+    env: *main-test-env
+    steps:
+      - *checkout
+      - *setup-pnpm
+      - *setup-node
+      - *cache-ui5
+      - *install-dependencies
+      - *restore-monospace-font
+      - *verify-playwright
+      - *build-registry
+      - *start-test-timer
+      - name: Whole-document axe scans in all four themes
+        if: matrix.spec == 'a11y'
+        # Let the full-page analyses take turns within the existing 30s test timeout.
+        run: pnpm test:summary tests/a11y.spec.ts --grep '@whole-document-axe' --workers=1 --retries=0
+      - name: Serial ${{ matrix.spec }} comparisons
+        if: matrix.spec != 'a11y'
+        run: pnpm test:summary tests/${{ matrix.spec }}.spec.ts --shard=1/1 --workers=1 --retries=0
+      - name: Report test duration
+        if: ${{ always() && steps.test-timer.outputs.started != '' }}
+        env:
+          TEST_STARTED: ${{ steps.test-timer.outputs.started }}
+          TEST_JOB: ${{ github.job }} (${{ matrix.spec }})
+        run: *print-test-duration
+      - uses: actions/upload-artifact@v4
+        if: failure() || (success() && matrix.spec == 'a11y')
+        with:
+          name: test-results-serial-${{ matrix.spec }}
+          path: test-results/
           if-no-files-found: ignore
 
   storybook:
@@ -159,13 +186,10 @@ jobs:
       PORT: 4320
       PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - *checkout
+      - *setup-pnpm
+      - *setup-node
+      - *install-dependencies
       - *restore-monospace-font
       - *verify-playwright
       - run: pnpm generate && pnpm storybook:build
