@@ -1,5 +1,15 @@
 # Registry changelog
 
+## 2026-12-07
+
+Changes since the registry deployment of `b3906ff`. This release is based on `057a7fae`.
+
+### Experimental APIs
+
+- **Select.** Use the experimental `classNames` map, typed by the exported `SelectClassNames` and `SelectSlot`, to style Select-owned parts such as the trigger, selected value, options, and desktop and phone pickers. `Select.className` applies to the field wrapper around the trigger. The existing `SelectTrigger.wrapperClassName` and per-part `className` props still take precedence on their respective elements. [Select styling](docs/plan/returns/done/X5.md)
+
+This API is experimental under the [extension contract](docs/extension-contract.md).
+
 ## 2026-12-02
 
 Changes since the registry deployment of `a659290`. This release is based on `605e02d`.
