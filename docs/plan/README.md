@@ -14,7 +14,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 | P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
-| E (quality infrastructure) | E15 | The December 7 release passed CI. The earlier Linux timeout is still unexplained. Resume [E15](tasks/E15-linux-shard-1-readiness.md) if it recurs or new logs help locate the cause. [Investigation record](returns/E15.md) |
+| E (quality infrastructure) | E15 | [E15b](returns/done/E15b.md) isolated the whole-page scans and pixel comparisons. All 17 CI jobs passed on main. The original runner slowdown is still unexplained. Revisit [E15](tasks/E15-linux-shard-1-readiness.md) if it recurs or new logs identify the cause. [Investigation record](returns/E15.md) |
 | A–D, F–G | — | Complete. E9 was cancelled. |
 | Kit Phase 2 | — | [T6 shared assets](returns/done/T6.md) accepted for local integration. M1 is on hold. |
 
@@ -327,7 +327,7 @@ F1 and F2 can run in parallel after F0.
 - [x] [E13b Resolve AnalyticalTable scan timeouts](tasks/done/E13b-analytical-table-axe-timeouts.md) — S (continue E13 on the same branch), [verification](returns/done/E13b.md)
 - [x] [E14 WCR fixture ownership and merge candidate preparation](tasks/done/E14-workflow-tooling.md) — S (after P2a2)
 - [ ] [E15 Diagnose Linux shard 1 readiness and scan failures](tasks/E15-linux-shard-1-readiness.md) — S (after E13b, local verification)
-- [ ] [E15b Isolate Linux CI timeout workloads](tasks/E15b-ci-timeout-isolation.md) — S (separate repair branch and PR CI)
+- [x] [E15b Isolate Linux CI timeout workloads](tasks/done/E15b-ci-timeout-isolation.md) — S, [verification](returns/done/E15b.md)
 
 ## Wave G — usage guidance for coding agents ("use X when / don't use X when / use Y instead")
 
