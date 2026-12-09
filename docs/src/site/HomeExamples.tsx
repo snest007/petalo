@@ -47,16 +47,16 @@ const orders = [
 ] as const
 
 function Data() {
-  return <Table aria-label="Purchase orders" selectionMode="single" selectionBehavior="rowOnly">
+  return <div className="docs-bento-mini docs-bento-table"><Table aria-label="Purchase orders" selectionMode="single" selectionBehavior="rowOnly">
     <TableHeaderRow><TableHeaderCell>Order</TableHeaderCell><TableHeaderCell>Status</TableHeaderCell></TableHeaderRow>
     {orders.map(({ id, status, design }) => <TableRow key={id} rowKey={id}>
       <TableCell>{id}</TableCell><TableCell><Tag design={design}>{status}</Tag></TableCell>
     </TableRow>)}
-  </Table>
+  </Table></div>
 }
 
 function Overlays() {
-  return <div className="docs-inline">
+  return <div className="docs-inline docs-bento-actions">
     <Dialog>
       <DialogTrigger asChild><Button variant="emphasized">Open dialog</Button></DialogTrigger>
       <DialogContent aria-describedby={undefined}>
@@ -76,7 +76,7 @@ function Overlays() {
 }
 
 function Navigation() {
-  return <div className="docs-stack">
+  return <div className="docs-stack docs-bento-mini docs-bento-navigation">
     <Breadcrumbs><BreadcrumbsItem href="#/floorplans">Floorplans</BreadcrumbsItem><BreadcrumbsItem>Orders</BreadcrumbsItem></Breadcrumbs>
     <Tabs defaultValue="details">
       <TabsList aria-label="Order views">

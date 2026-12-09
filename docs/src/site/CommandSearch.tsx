@@ -1,4 +1,5 @@
 import * as React from "react"
+import { DocsIcon } from "./DocsIcons"
 import { blocks, categories, iconNames, sidebarPages } from "./catalog"
 
 const shortcuts = [
@@ -65,7 +66,7 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
     onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div className="docs-search-inner">
       <div className="docs-search-field">
-        <span aria-hidden="true">⌕</span>
+        <DocsIcon name="search" />
         <input ref={field} value={query} placeholder="Search components, floorplans, icons…"
           role="combobox" aria-label="Search documentation" aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
           aria-activedescendant={matches.length ? `${listId}-${selected}` : undefined}

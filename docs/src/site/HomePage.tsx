@@ -1,5 +1,7 @@
 import * as React from "react"
 import { Tabs } from "radix-ui"
+import { DocsTabsList } from "./DocsTabsList"
+import { DocsIcon } from "./DocsIcons"
 import { blocks, pages } from "./catalog"
 import { homeExamples } from "./HomeExamples"
 import { BrandLink, SearchButton, ThemeControl } from "./DocsShell"
@@ -17,9 +19,9 @@ const floorplans = floorplanOrder.flatMap((name) => {
   const block = blocks.find((item) => item.name === name)
   return block ? [{ name, title: floorplanTitles[name] ?? block.title }] : []
 })
-const nav = [
+const nav: [href: string, label: string, external?: boolean][] = [
   ["#/button", "Components"], ["#/floorplans", "Floorplans"], ["#/icons", "Icons"],
-  ["#/i18n", "Localization"], [storybookHref, "Storybook ↗"], ["https://github.com/snest007/petalo", "GitHub ↗"],
+  ["#/i18n", "Localization"], [storybookHref, "Storybook", true], ["https://github.com/snest007/petalo", "GitHub", true],
 ]
 
 function HomeNav({ onSearch }: { onSearch: () => void }) {
@@ -27,16 +29,16 @@ function HomeNav({ onSearch }: { onSearch: () => void }) {
     <a className="docs-skip" href="#docs-content">Skip to content</a>
     <BrandLink />
     <nav aria-label="Main navigation">
-      {nav.filter(([, label]) => !label.startsWith("GitHub")).map(([url, label]) => <a key={url} href={url}>{label}</a>)}
+      {nav.filter(([, label]) => label !== "GitHub").map(([url, label, external]) => <a className="docs-icon-link" key={url} href={url}>{label}{external && <DocsIcon name="arrowUpRight" />}</a>)}
     </nav>
     <div className="docs-home-actions">
       <SearchButton onClick={onSearch} />
       <ThemeControl />
-      <a className="docs-button docs-home-github" href="https://github.com/snest007/petalo">GitHub ↗</a>
+      <a className="docs-text-button docs-home-github" href="https://github.com/snest007/petalo">GitHub <DocsIcon name="arrowUpRight" /></a>
       <details className="docs-home-menu">
-        <summary aria-label="Site navigation"><span aria-hidden="true">☰</span></summary>
+        <summary className="docs-summary" aria-label="Site navigation"><DocsIcon name="menu" /></summary>
         <nav aria-label="Mobile site navigation">
-          {nav.map(([url, label]) => <a key={url} href={url}>{label}</a>)}
+          {nav.map(([url, label, external]) => <a className="docs-icon-link" key={url} href={url}>{label}{external && <DocsIcon name="arrowUpRight" />}</a>)}
         </nav>
       </details>
     </div>
@@ -53,7 +55,7 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
     <main data-docs-route="home" id="docs-content">
       <section className="docs-hero">
         <a className="docs-hero-count" href="#/button">
-          SAP Fiori Horizon · {pages.length} component pages · {blocks.length} floorplans · {THEMES.length} themes <span aria-hidden="true">→</span>
+          SAP Fiori Horizon · {pages.length} component pages · {blocks.length} floorplans · {THEMES.length} themes <DocsIcon name="arrowRight" className="docs-direction-icon" />
         </a>
         <h1>SAP Fiori Horizon,<br />the shadcn way.</h1>
         <p>React components pixel-verified against UI5 2.28, with keyboard navigation, right-to-left layouts and SAP language packs. Install them into your codebase with shadcn.</p>
@@ -61,7 +63,7 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
           <a className="docs-button docs-button-primary" href="#/button">Browse components</a>
           <a className="docs-button" href="#home-floorplans">Explore floorplans</a>
         </div>
-        <div className="docs-hero-command"><code dir="ltr">{command}</code><CopyButton text={command} label="Copy install command" /></div>
+        <div className="docs-hero-command"><code dir="ltr">{command}</code><CopyButton text={command} label="Copy install command" title={`Copy ${command}`} /></div>
       </section>
 
       <section className="docs-home-section" aria-labelledby="home-examples">
@@ -73,10 +75,11 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
             <div className="docs-bento-stage docs-stage"><Demo /></div>
             <div className="docs-bento-info">
               <div>
-                <h3><a href={`#/${name}`}>{title} <span aria-hidden="true">→</span></a></h3>
+                <h3><a className="docs-icon-link" href={`#/${name}`}>{title} <DocsIcon name="arrowRight" className="docs-direction-icon" /></a></h3>
                 <p>{details}</p>
+                <code dir="ltr">@petalo/{name}</code>
               </div>
-              <CopyButton text={installCommand(name)} label={`Copy ${title} install command`} />
+              <CopyButton text={installCommand(name)} label={`Copy ${installCommand(name)}`} />
             </div>
           </article>)}
         </div>
@@ -87,11 +90,11 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
           <p>Complete SAP Fiori pages, each installable as a single shadcn block.</p>
         </div>
         <Tabs.Root value={active} onValueChange={setActive} dir={display.dir} className="docs-stack">
-          <Tabs.List aria-label="Floorplan examples" className="docs-home-floorplan-tabs docs-tabs">
+          <DocsTabsList aria-label="Floorplan examples" className="docs-home-floorplan-tabs docs-tabs">
             {floorplans.map(({ name, title }) => <Tabs.Trigger key={name} value={name}>{title}</Tabs.Trigger>)}
-          </Tabs.List>
+          </DocsTabsList>
           {floorplans.map(({ name, title }) => <Tabs.Content key={name} value={name}>
-            {active === name && <FloorplanPreview name={name} title={title} home viewport={previewWidth} onViewportChange={setPreviewWidth} />}
+            {active === name && <FloorplanPreview name={name} title={title} viewport={previewWidth} onViewportChange={setPreviewWidth} />}
           </Tabs.Content>)}
         </Tabs.Root>
       </section>

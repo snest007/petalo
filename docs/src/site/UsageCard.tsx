@@ -5,11 +5,11 @@ export function UsageCard({ usage }: { usage: Usage }) {
     <p>{usage.summary}</p>
     <div className="docs-usage-grid">
       <div className="docs-usage-use">
-        <h3><span aria-hidden="true">✓ </span>Use when</h3>
+        <h3>Use when</h3>
         <ul>{usage.useWhen.map((text) => <li key={text}>{text}</li>)}</ul>
       </div>
       <div className="docs-usage-avoid">
-        <h3><span aria-hidden="true">× </span>Don't use when</h3>
+        <h3>Don't use when</h3>
         <ul>{usage.avoidWhen.map(({ when, use }) => <li key={when}>{when}{!!use?.length && <span className="docs-usage-links">
           {use.map((name) => <a key={name} href={`#/${name}`}>{registryItems[name]?.title ?? blocks.find((block) => block.name === name)?.title ?? name}</a>)}
         </span>}</li>)}</ul>

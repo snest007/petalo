@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Tabs } from "radix-ui"
+import { DocsTabsList } from "./DocsTabsList"
 import type { ComponentDocs, Demo } from "../demos/types"
 import { demoCode } from "./catalog"
 import { HighlightedCode } from "./code-highlight"
@@ -23,11 +24,11 @@ export function ExampleCard({ demo, docs }: { demo: Demo; docs: ComponentDocs })
 
   return <Tabs.Root className="docs-stack" value={tab} onValueChange={(value) => setTab(value as Tab)} dir={display.dir}>
     <div className="docs-card-toolbar">
-      <Tabs.List className="docs-tabs" aria-label={`${demo.title} example`}>
+      <DocsTabsList className="docs-tabs" aria-label={`${demo.title} example`}>
         <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
         <Tabs.Trigger value="react">React</Tabs.Trigger>
         <Tabs.Trigger value="parity">UI5 Parity</Tabs.Trigger>
-      </Tabs.List>
+      </DocsTabsList>
       <div className="docs-inline">
         <button type="button" role="switch" className="docs-inspector-toggle" aria-checked={inspecting}
           aria-controls={inspecting && tab !== "react" ? inspectorId : undefined} disabled={tab === "react"}
@@ -35,7 +36,7 @@ export function ExampleCard({ demo, docs }: { demo: Demo; docs: ComponentDocs })
           <span aria-hidden="true" />
           A11y view
         </button>
-        <CopyButton text={code} label="Copy React example" primary />
+        <CopyButton text={code} label="Copy React example" />
       </div>
     </div>
     <div hidden={tab !== "preview"}>

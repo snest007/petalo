@@ -1,5 +1,6 @@
 import * as React from "react"
 import { blocks, categories, sidebarPages } from "./catalog"
+import { DocsIcon, type DocsIconName } from "./DocsIcons"
 import { PetaloMark } from "./PetaloMark"
 import { storybookHref } from "./links"
 import { THEMES, useDocsDisplay } from "./state"
@@ -15,7 +16,7 @@ function subscribeDesktop(notify: () => void) {
 export function SearchButton({ onClick }: { onClick: () => void }) {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform)
   return <button type="button" className="docs-search-trigger" onClick={onClick} aria-keyshortcuts="Meta+K Control+K">
-    <span aria-hidden="true">⌕</span><span className="docs-search-label">Search<span className="sr-only"> documentation</span></span>
+    <span className="docs-search-leading"><DocsIcon name="search" /><span className="docs-search-label">Search<span className="sr-only"> documentation</span></span></span>
     <kbd aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</kbd>
   </button>
 }
@@ -23,10 +24,11 @@ export function SearchButton({ onClick }: { onClick: () => void }) {
 export function ThemeControl() {
   const { display, setDisplay } = useDocsDisplay()
   return <label className="docs-theme">
-    <span aria-hidden="true">◐</span>
+    <DocsIcon name="palette" />
     <select id="docs-theme" value={display.theme} onChange={(event) => setDisplay({ theme: event.target.value })} aria-label="Theme">
       {THEMES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select>
+    <DocsIcon name="chevronDown" className="docs-select-chevron" />
   </label>
 }
 
@@ -42,7 +44,7 @@ function DisplayControls() {
       <button type="button" aria-pressed={display.dir === "ltr"} onClick={() => setDisplay({ dir: "ltr" })}>LTR</button>
       <button type="button" aria-pressed={display.dir === "rtl"} onClick={() => setDisplay({ dir: "rtl" })}>RTL</button>
     </div>
-    <a href={storybookHref} className="docs-button docs-banner-storybook">Storybook ↗</a>
+    <a href={storybookHref} className="docs-text-button docs-banner-storybook" title="Storybook"><span>Storybook</span> <DocsIcon name="arrowUpRight" /></a>
   </div>
 }
 
@@ -51,29 +53,29 @@ export function BrandLink() {
 }
 
 const primary = [
-  ["home", "⌂", "Overview"], ["floorplans", "⊞", "Floorplans"], ["icons", "◈", "Icons"],
-  ["i18n", "◎", "Localization"], ["all", "", "All demos"],
-]
+  ["home", "home", "Overview"], ["floorplans", "layoutGrid", "Floorplans"], ["icons", "sparkles", "Icons"],
+  ["i18n", "globe", "Localization"], ["all", "layers", "All demos"],
+] as const
 
 function Navigation({ route, onNavigate }: { route: string; onNavigate?: () => void }) {
-  function link(name: string, title: string, glyph?: string, count?: number) {
+  function link(name: string, title: string, icon?: DocsIconName, count?: number) {
     return <a key={name} href={`#/${name}`} aria-current={route === name ? "page" : undefined}
       onClick={(event) => { if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.() }}>
-      {glyph && <span className="docs-nav-icon" aria-hidden="true">{glyph}</span>}
+      {icon && <DocsIcon name={icon} />}
       <span>{title}</span>{count && <span className="docs-count">{count}</span>}
     </a>
   }
   return <nav id="docs-navigation" aria-label="Component library navigation">
-    <div className="docs-nav-list">{primary.map(([name, glyph, title]) => link(name, title, glyph, name === "floorplans" ? blocks.length : undefined))}</div>
+    <div className="docs-nav-list">{primary.map(([name, icon, title]) => link(name, title, icon, name === "floorplans" ? blocks.length : undefined))}</div>
     <div className="docs-nav-label">Components <span className="docs-count">{sidebarPages.length}</span></div>
     {categories.map((category) => <details key={category} open>
-      <summary>{category}</summary>
+      <summary className="docs-summary"><DocsIcon name="chevronRight" className="docs-disclosure" />{category}</summary>
       <div className="docs-nav-list">
         {sidebarPages.filter((page) => page.category === category).map((page) => link(page.name, page.title))}
       </div>
     </details>)}
     <details open>
-      <summary>Floorplan examples</summary>
+      <summary className="docs-summary"><DocsIcon name="chevronRight" className="docs-disclosure" />Floorplan examples</summary>
       <div className="docs-nav-list">{blocks.map(({ name, title }) => link(name, title))}</div>
     </details>
   </nav>
@@ -124,7 +126,7 @@ export function DocsShell({ route, title, category, onSearch, children }: {
       <BrandLink />
       <button type="button" className="docs-button" ref={collapse} onClick={() => wide ? toggleNavigation() : setMobileOpen(false)}
         autoFocus={!wide} aria-label={wide ? "Collapse component navigation" : "Close component navigation"} aria-controls="docs-navigation">
-        <span aria-hidden="true">{wide ? "◧" : "×"}</span>
+        <DocsIcon name={wide ? "panelLeft" : "close"} />
       </button>
     </div>
     <SearchButton onClick={onSearch} />
@@ -141,10 +143,10 @@ export function DocsShell({ route, title, category, onSearch, children }: {
       <header className="docs-banner">
         <div className="docs-breadcrumbs">
           {(!wide || collapsed) && <button ref={menu} id="docs-menu" type="button" className="docs-button" aria-label="Toggle component navigation"
-            aria-controls="docs-navigation" aria-expanded={wide ? !collapsed : mobileOpen} onClick={toggleNavigation}><span aria-hidden="true">☰</span></button>}
+            aria-controls="docs-navigation" aria-expanded={wide ? !collapsed : mobileOpen} onClick={toggleNavigation}><DocsIcon name={wide ? "panelLeft" : "menu"} /></button>}
           {wide && collapsed && <SearchButton onClick={onSearch} />}
           <div className="docs-trail">
-            {category && <><a href="#/all">Components</a><span aria-hidden="true">›</span><span>{category}</span><span aria-hidden="true">›</span></>}
+            {category && <><a href="#/all">Components</a><DocsIcon name="chevronRight" className="docs-direction-icon" /><span>{category}</span><DocsIcon name="chevronRight" className="docs-direction-icon" /></>}
             <span>{title}</span>
           </div>
         </div>

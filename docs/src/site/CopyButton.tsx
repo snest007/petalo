@@ -1,4 +1,5 @@
 import * as React from "react"
+import { DocsIcon } from "./DocsIcons"
 
 export function useCopy() {
   const [notice, setNotice] = React.useState("")
@@ -19,11 +20,12 @@ export function useCopy() {
   return { copy, notice }
 }
 
-export function CopyButton({ text, label = "Copy", primary = false }: { text: string; label?: string; primary?: boolean }) {
+export function CopyButton({ text, label = "Copy", title = label }: { text: string; label?: string; title?: string }) {
   const { copy, notice } = useCopy()
   return <>
-    <button type="button" className={primary ? "docs-button docs-button-primary" : "docs-button"} aria-label={label} onClick={() => void copy(text)}>
-      <span aria-hidden="true">⧉ {notice || "Copy"}</span>
+    <button type="button" className="docs-button docs-copy" aria-label={label} title={title} onClick={() => void copy(text)}>
+      <DocsIcon name={notice === "Copied" ? "check" : "copy"} />
+      <span aria-hidden="true">{notice || "Copy"}</span>
     </button>
     <span role="status" className="sr-only">{notice}</span>
   </>

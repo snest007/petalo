@@ -13,6 +13,12 @@ import { I18nPage } from "./I18nPage"
 import { Section } from "./Section"
 import "./docs-chrome.css"
 
+// The docs render their previews immediately. Keep SAP text visible while
+// the existing font files load, without changing the fixture or Registry CSS.
+for (const face of document.fonts) {
+  if (face.family.startsWith("72")) face.display = "swap"
+}
+
 const initial = readPageOptions()
 
 export function DocsApp() {

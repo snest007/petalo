@@ -1,5 +1,6 @@
 import * as React from "react"
 import { Tabs } from "radix-ui"
+import { DocsTabsList } from "./DocsTabsList"
 import { blocks, registryItems, validRoutes } from "./catalog"
 import { CopyButton } from "./CopyButton"
 import { useDocsDisplay } from "./state"
@@ -27,10 +28,10 @@ export function InstallCard({ name }: { name: string }) {
   return <div className="docs-stack">
     <Tabs.Root className="docs-install" value={runner} onValueChange={(value) => setRunner(value as Runner)} dir={display.dir}>
       <div className="docs-card-toolbar">
-        <Tabs.List className="docs-tabs" aria-label={`Package manager for ${name}`}>
+        <DocsTabsList className="docs-tabs" aria-label={`Package manager for ${name}`}>
           {packageManagers.map((manager) => <Tabs.Trigger key={manager} value={manager}>{manager}</Tabs.Trigger>)}
-        </Tabs.List>
-        <CopyButton text={command(runner)} label="Copy install command" />
+        </DocsTabsList>
+        <CopyButton text={command(runner)} label="Copy install command" title={`Copy ${command(runner)}`} />
       </div>
       {packageManagers.map((manager) => <Tabs.Content key={manager} value={manager}>
         {runner === manager && <pre className="docs-code" dir="ltr"><code>{command(manager)}</code></pre>}

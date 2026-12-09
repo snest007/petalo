@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose, DialogTr
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tag } from "@/components/ui/tag"
 import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
+import { DocsIcon } from "./DocsIcons"
 import { Section } from "./Section"
 import { useDocsDisplay } from "./state"
 
@@ -67,7 +68,7 @@ export function I18nPage() {
     <p>Set the language and optional SAP text pack once with FioriLocaleProvider. Existing component text props have precedence. Applications set direction on their own root.</p>
     <pre className="docs-code docs-code-card" dir="ltr">{`import de from "@/lib/fiori-i18n/de"
 <FioriLocaleProvider locale="de-DE" texts={de}>…</FioriLocaleProvider>`}</pre>
-    <label className="docs-i18n-options">Locale <select aria-label="Locale" value={locale} onChange={(event) => setDisplay({ locale: event.target.value })}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select></label>
+    <label className="docs-i18n-options">Locale <span className="docs-select-wrap"><select aria-label="Locale" value={locale} onChange={(event) => setDisplay({ locale: event.target.value })}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select><DocsIcon name="chevronDown" className="docs-select-chevron" /></span></label>
     </div>
     <h2>Localized examples</h2>
     <FioriLocaleProvider locale={locale} texts={{ ...packFor(locale), ...plural }}>
