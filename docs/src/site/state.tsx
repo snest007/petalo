@@ -8,9 +8,10 @@ export const THEMES = [
   ["sap_horizon_hcw", "High Contrast White"],
 ] as const
 
-function routeFromHash(fallback = "button") {
+function routeFromHash(fallback = "home") {
   // Demo links such as #subtle and #breadcrumbs-home remain native anchors. Keep the owning
   // component in history state so Back also restores that page after following one of those links.
+  if (!location.hash || location.hash === "#/") return "home"
   if (!location.hash.startsWith("#/")) return history.state?.docsRoute ?? fallback
   try {
     const fragment = location.hash.slice(2)
@@ -28,7 +29,7 @@ export function useDocsRoute() {
     const update = () => {
       const next = routeFromHash(current.current)
       current.current = next
-      history.replaceState({ ...history.state, docsRoute: next }, "", location.hash ? undefined : "#/button")
+      history.replaceState({ ...history.state, docsRoute: next }, "")
       setRoute(next)
     }
     update()

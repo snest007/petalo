@@ -1,11 +1,32 @@
+import * as React from "react"
 import { blocks } from "./catalog"
 import { useDocsDisplay } from "./state"
+import { FloorplanPreview } from "./FloorplanPreview"
 import { InstallCard } from "./InstallCard"
 import { UsageCard } from "./UsageCard"
-import { Section } from "./Section"
 import { blockHref } from "./links"
 
-export function FloorplansPage({ name }: { name?: string }) {
+function FloorplanCard({ block, detail }: { block: typeof blocks[number]; detail: boolean }) {
   const { display } = useDocsDisplay()
-  return <div className="grid gap-6">{blocks.filter((block) => !name || block.name === name).map((block) => <Section key={block.name} title={block.title}><div className="grid gap-4"><p>{block.description}</p><InstallCard name={block.name} /><a className="text-(--sapLinkColor) underline" href={blockHref(block.name, display)}>Open {block.title}</a>{block.usage && <UsageCard usage={block.usage} />}</div></Section>)}</div>
+  const [open, setOpen] = React.useState(detail)
+  return <section className="docs-floorplan-card docs-stack">
+    {!detail && <h2>{block.title}</h2>}
+    <p>{block.description}</p>
+    <InstallCard name={block.name} />
+    <div className="docs-inline">
+      {!detail && <a className="docs-button" href={`#/${block.name}`}>View {block.title} docs</a>}
+      <a className="docs-button" href={blockHref(block.name, display)}>Open {block.title} ↗</a>
+    </div>
+    <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="docs-floorplan-details">
+      <summary>{open ? "Hide interactive preview" : "Show interactive preview"}</summary>
+      {open && <FloorplanPreview name={block.name} title={block.title} />}
+    </details>
+    {block.usage && <UsageCard usage={block.usage} />}
+  </section>
+}
+
+export function FloorplansPage({ name }: { name?: string }) {
+  return <div className="docs-stack docs-floorplans-list">
+    {blocks.filter((block) => !name || block.name === name).map((block) => <FloorplanCard key={block.name} block={block} detail={!!name} />)}
+  </div>
 }

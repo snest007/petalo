@@ -105,6 +105,8 @@ export function DocsShell({ route, title, category, onSearch, children }: {
     ;(collapsed ? menu : collapse).current?.focus()
   }, [wide, collapsed])
 
+  React.useEffect(() => setMobileOpen(false), [route])
+
   function toggleNavigation() {
     if (wide) {
       focusToggle.current = true

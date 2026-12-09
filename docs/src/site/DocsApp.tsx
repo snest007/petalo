@@ -8,6 +8,7 @@ import { ComponentPage } from "./ComponentPage"
 import { FloorplansPage } from "./FloorplansPage"
 import { IconsPage } from "./IconsPage"
 import { InstallCard } from "./InstallCard"
+import { HomePage } from "./HomePage"
 import { I18nPage } from "./I18nPage"
 import { Section } from "./Section"
 import "./docs-chrome.css"
@@ -35,9 +36,11 @@ export function DocsApp() {
 
   React.useLayoutEffect(() => { window.scrollTo(0, 0) }, [route])
 
+  const openSearch = () => setCommandOpen(true)
+
   return <DocsDisplayProvider initial={initial}>
     <div className="docs-root">
-      <DocsShell route={route} title={title} category={page?.category} onSearch={() => setCommandOpen(true)}>
+      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
         {page && route !== "locale" ? <ComponentPage key={route} page={page} /> :
           <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
             <h1>{title}</h1>
@@ -46,7 +49,7 @@ export function DocsApp() {
               : route === "floorplans" || block ? <FloorplansPage name={block?.name} />
               : <>{demos.map(({ title, Demo }) => <Section key={title} title={title}><Demo /></Section>)}<IconsPage /></>}
           </main>}
-      </DocsShell>
+      </DocsShell>}
       <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
     </div>
   </DocsDisplayProvider>

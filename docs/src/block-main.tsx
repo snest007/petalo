@@ -10,6 +10,7 @@ const blocks = import.meta.glob<{ default: React.ComponentType }>("../../registr
 const byName = Object.fromEntries(Object.entries(blocks).map(([p, m]) => [p.split("/").pop()!.replace(/\.tsx$/, ""), m.default]))
 
 const opts = readPageOptions()
+document.documentElement.dir = opts.dir
 document.documentElement.dataset.theme = opts.theme
 document.documentElement.dataset.density = opts.density
 const name = new URLSearchParams(location.search).get("name") ?? ""

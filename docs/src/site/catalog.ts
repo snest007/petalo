@@ -22,7 +22,7 @@ export type Usage = {
   layout?: string[]
   variations?: string[]
 }
-type RegistryItem = { title: string; description?: string; usage?: Usage; registryDependencies?: string[]; files?: { path: string; target?: string }[] }
+type RegistryItem = { title: string; type?: string; description?: string; usage?: Usage; registryDependencies?: string[]; files?: { path: string; target?: string }[] }
 const itemName = (path: string) => path.split("/").pop()!.replace(/\.json$/, "")
 export const registryItems = Object.fromEntries(
   Object.entries(import.meta.glob<RegistryItem>("../../../registry/items/*.json", { eager: true, import: "default" }))
@@ -49,8 +49,8 @@ for (const name of Object.keys(registryItems)) {
   if (!pageByName.has(name)) throw new Error(`Missing component docs: ${name}`)
 }
 export const pages = [...pageByName.values()].sort((a, b) => a.title.localeCompare(b.title))
-export const publicRoutes = [...pages.map(({ name, title }) => ({ name, title })), ...blocks.map(({ name, title }) => ({ name, title })), { name: "icons", title: "SAP Horizon icons" }, { name: "floorplans", title: "Floorplans" }, { name: "i18n", title: "Localization" }, { name: "locale", title: "Fiori locale" }]
-export const validRoutes = new Set([...publicRoutes.map(({ name }) => name), "all"])
+export const publicRoutes = [...pages.map(({ name, title }) => ({ name, title })), ...blocks.map(({ name, title }) => ({ name, title })), { name: "icons", title: "SAP Horizon icons" }, { name: "floorplans", title: "Floorplans" }, { name: "i18n", title: "Localization" }]
+export const validRoutes = new Set([...publicRoutes.map(({ name }) => name), "all", "home"])
 
 export const iconNames = iconList as [string, string][]
 export const iconByName = new Map<string, FioriIconData>(

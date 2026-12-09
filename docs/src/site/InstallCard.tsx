@@ -10,9 +10,10 @@ type Runner = keyof typeof runners
 const packageManagers = Object.keys(runners) as Runner[]
 
 function installPaths(name: string, item: (typeof registryItems)[string] | undefined, isBlock: boolean) {
-  if (item?.files?.length) return item.files.map(({ path, target }) => target ?? path.replace(/^registry\/lib\//, "lib/"))
   if (name === "icons") return ["components/ui/icon.tsx", "lib/fiori-icons.ts"]
-  return [`components/${isBlock ? "" : "ui/"}${name}.tsx`]
+  const extra = item?.files?.map(({ path, target }) => target ?? path.replace(/^registry\/lib\//, "lib/")) ?? []
+  if (item?.type === "registry:lib") return extra
+  return [`components/${isBlock ? "" : "ui/"}${name}.tsx`, ...extra]
 }
 
 export function InstallCard({ name }: { name: string }) {

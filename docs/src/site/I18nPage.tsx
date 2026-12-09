@@ -61,10 +61,12 @@ export function I18nPage() {
   const [callbackAnnouncement, setCallbackAnnouncement] = React.useState("not called")
   const plural = query.has("plurals") ? { TOKENIZER_SHOW_ALL_ITEMS: { one: "{0} one", two: "{0} two", few: "{0} few", many: "{0} many", zero: "{0} zero", other: "{0} other" }, MULTIINPUT_SHOW_MORE_TOKENS: { one: "{0} one", two: "{0} two", few: "{0} few", many: "{0} many", zero: "{0} zero", other: "{0} other" } } as FioriTexts : {}
   return <div className="grid gap-6">
+    <div className="docs-i18n-intro docs-stack">
     <p>Set the language and optional SAP text pack once with FioriLocaleProvider. Existing component text props have precedence. Applications set direction on their own root.</p>
-    <pre>{`import de from "@/lib/fiori-i18n/de"
+    <pre className="docs-code docs-code-card" dir="ltr">{`import de from "@/lib/fiori-i18n/de"
 <FioriLocaleProvider locale="de-DE" texts={de}>…</FioriLocaleProvider>`}</pre>
-    <label>Locale <select aria-label="Locale" value={locale} onChange={(event) => setLocale(event.target.value)}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select></label>
+    <label className="docs-i18n-options">Locale <select aria-label="Locale" value={locale} onChange={(event) => setLocale(event.target.value)}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select></label>
+    </div>
     <FioriLocaleProvider locale={locale} texts={{ ...packFor(locale), ...plural }}>
       <div id="i18n-demo" dir={/^(ar|he|fa|ur)/.test(locale) ? "rtl" : "ltr"} className="grid gap-4">
         <div id="i18n-step"><StepInput defaultValue={1.5} valuePrecision={1} step={0.1} aria-label="Quantity" onValueChange={setValue} /><output data-testid="i18n-value">{String(value)}</output></div>
