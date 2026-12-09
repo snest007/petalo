@@ -3,8 +3,9 @@ import type { PageOptions } from "../fixture-types"
 import { fixtureSets } from "../fixtures"
 import { sapui5FixtureSets } from "../fixtures-sapui5"
 
-const ui5 = import.meta.glob("../fixtures/*.ui5.ts")
-const wcr = import.meta.glob("../fixtures/*.wcr.tsx")
+// Look up filenames without bringing reference modules or their theme boot
+// into the docs build graph. Reference pages own their own executable imports.
+const ui5 = import.meta.glob("../fixtures/*.ui5.ts", { query: "?raw", import: "default" })
 type Display = Pick<PageOptions, "theme" | "density" | "dir" | "locale">
 
 function pageHref(file: string, display: Display, params: Record<string, string>) {
@@ -35,7 +36,7 @@ export function exampleReference(docs: ComponentDocs, display: Display) {
     ...(set.reference === "wcr" ? { ref: "wcr" } : {}),
   })
   const isWcr = set.reference === "wcr"
-  const hasReference = comparable(fixture.id) && (isWcr ? `../fixtures/${name}.wcr.tsx` in wcr : `../fixtures/${name}.ui5.ts` in ui5)
+  const hasReference = comparable(fixture.id) && (isWcr || `../fixtures/${name}.ui5.ts` in ui5)
   return {
     id: fixture.id,
     reactHref,

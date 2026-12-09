@@ -1,4 +1,5 @@
 import * as React from "react"
+import { readPageOptions, type PageOptions } from "../fixture-types"
 import { validRoutes } from "./catalog"
 
 export const THEMES = [
@@ -39,7 +40,7 @@ export function useDocsRoute() {
   return route
 }
 
-type DisplayState = Pick<import("../fixture-types").PageOptions, "theme" | "density" | "dir" | "locale">
+type DisplayState = Pick<PageOptions, "theme" | "density" | "dir" | "locale">
 
 const DisplayContext = React.createContext<{
   display: DisplayState
@@ -62,6 +63,16 @@ export function DocsDisplayProvider({ initial, children }: { initial: DisplaySta
     document.documentElement.dataset.theme = display.theme
     document.documentElement.dataset.density = display.density
   }, [display])
+
+  React.useEffect(() => {
+    const restoreDisplay = () => {
+      const { theme, density, dir, locale } = readPageOptions()
+      updateDisplay((previous) => previous.theme === theme && previous.density === density && previous.dir === dir && previous.locale === locale
+        ? previous : { theme, density, dir, locale })
+    }
+    window.addEventListener("popstate", restoreDisplay)
+    return () => window.removeEventListener("popstate", restoreDisplay)
+  }, [])
 
   return <DisplayContext.Provider value={{ display, setDisplay }}>{children}</DisplayContext.Provider>
 }

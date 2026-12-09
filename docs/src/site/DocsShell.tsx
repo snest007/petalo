@@ -14,8 +14,9 @@ function subscribeDesktop(notify: () => void) {
 
 export function SearchButton({ onClick }: { onClick: () => void }) {
   const mac = /Mac|iPhone|iPad/.test(navigator.platform)
-  return <button type="button" className="docs-search-trigger" onClick={onClick} aria-label="Search documentation">
-    <span aria-hidden="true">⌕</span><span>Search…</span><kbd>{mac ? "⌘K" : "Ctrl K"}</kbd>
+  return <button type="button" className="docs-search-trigger" onClick={onClick} aria-keyshortcuts="Meta+K Control+K">
+    <span aria-hidden="true">⌕</span><span className="docs-search-label">Search<span className="sr-only"> documentation</span></span>
+    <kbd aria-hidden="true">{mac ? "⌘K" : "Ctrl K"}</kbd>
   </button>
 }
 
@@ -89,6 +90,7 @@ export function DocsShell({ route, title, category, onSearch, children }: {
   const [collapsed, setCollapsed] = React.useState(false)
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const drawer = React.useRef<HTMLDialogElement>(null)
+  const content = React.useRef<HTMLDivElement>(null)
   const menu = React.useRef<HTMLButtonElement>(null)
   const collapse = React.useRef<HTMLButtonElement>(null)
   const focusToggle = React.useRef(false)
@@ -105,6 +107,7 @@ export function DocsShell({ route, title, category, onSearch, children }: {
     ;(collapsed ? menu : collapse).current?.focus()
   }, [wide, collapsed])
 
+  React.useLayoutEffect(() => { content.current?.scrollTo(0, 0) }, [route])
   React.useEffect(() => setMobileOpen(false), [route])
 
   function toggleNavigation() {
@@ -131,7 +134,7 @@ export function DocsShell({ route, title, category, onSearch, children }: {
   return <div className="docs-shell" data-docs-shell="" data-sidebar={wide && !collapsed ? "expanded" : "collapsed"}>
     <a className="docs-skip" href="#docs-content">Skip to content</a>
     {wide ? <aside className="docs-sidebar" hidden={collapsed}>{sidebar}</aside> : <dialog aria-label="Component navigation" className="docs-drawer"
-      ref={drawer} onClose={() => setMobileOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>
+      ref={drawer} onCancel={(event) => { event.preventDefault(); setMobileOpen(false) }} onClick={(event) => { if (event.target === event.currentTarget) setMobileOpen(false) }}>
       {sidebar}
     </dialog>}
     <div className="docs-inset">
@@ -147,7 +150,7 @@ export function DocsShell({ route, title, category, onSearch, children }: {
         </div>
         <DisplayControls />
       </header>
-      {children}
+      <div className="docs-scroll" ref={content}>{children}</div>
     </div>
   </div>
 }

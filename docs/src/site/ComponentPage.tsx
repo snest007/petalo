@@ -18,11 +18,17 @@ export function ComponentPage({ page }: { page: ComponentDocPage }) {
     ["sec-example", "Example"], ["sec-install", "Installation"],
     ...(item.usage ? [["sec-usage", "When to use"]] : []), ["sec-props", "Main props"],
   ]
-  return <div className="docs-page-grid">
+  const widePreview = page.name === "shell-bar" || page.name === "flexible-column-layout"
+  const sectionLinks = <ul>{sections.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+  return <div className="docs-page-grid" data-wide-preview={widePreview || undefined}>
     <main id="docs-content" data-docs-route={page.name} className="docs-article">
       <header className="docs-title">
         <h1>{page.title}</h1>
         <p>{page.examples[0].docs.description || item.description}</p>
+        {widePreview && <details className="docs-wide-toc">
+          <summary>On this page</summary>
+          <nav aria-label="Page sections">{sectionLinks}</nav>
+        </details>}
       </header>
       <section id="sec-example" className="docs-stack">
         <h2>Example</h2>
@@ -48,7 +54,7 @@ export function ComponentPage({ page }: { page: ComponentDocPage }) {
     <aside className="docs-toc" aria-label="On this page">
       <nav aria-label="Page sections">
         <strong>On this page</strong>
-        <ul>{sections.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul>
+        {sectionLinks}
       </nav>
       <nav aria-label="References">
         <strong>References</strong>

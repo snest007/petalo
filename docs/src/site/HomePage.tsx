@@ -34,7 +34,7 @@ function HomeNav({ onSearch }: { onSearch: () => void }) {
       <ThemeControl />
       <a className="docs-button docs-home-github" href="https://github.com/snest007/petalo">GitHub ↗</a>
       <details className="docs-home-menu">
-        <summary aria-label="Site navigation">☰</summary>
+        <summary aria-label="Site navigation"><span aria-hidden="true">☰</span></summary>
         <nav aria-label="Mobile site navigation">
           {nav.map(([url, label]) => <a key={url} href={url}>{label}</a>)}
         </nav>

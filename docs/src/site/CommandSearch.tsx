@@ -60,7 +60,8 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
     location.hash = `#/${match.name}`
   }
 
-  return <dialog className="docs-search-dialog" aria-label="Search documentation" ref={dialog} onClose={onClose}
+  return <dialog className="docs-search-dialog" aria-label="Search documentation" ref={dialog}
+    onCancel={(event) => { event.preventDefault(); onClose() }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
     <div className="docs-search-inner">
       <div className="docs-search-field">

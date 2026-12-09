@@ -21,7 +21,10 @@ export function useCopy() {
 
 export function CopyButton({ text, label = "Copy", primary = false }: { text: string; label?: string; primary?: boolean }) {
   const { copy, notice } = useCopy()
-  return <button type="button" className={primary ? "docs-button docs-button-primary" : "docs-button"} aria-label={label} onClick={() => void copy(text)}>
-    <span aria-hidden="true">⧉</span> <span role="status">{notice || label}</span>
-  </button>
+  return <>
+    <button type="button" className={primary ? "docs-button docs-button-primary" : "docs-button"} aria-label={label} onClick={() => void copy(text)}>
+      <span aria-hidden="true">⧉ {notice || "Copy"}</span>
+    </button>
+    <span role="status" className="sr-only">{notice}</span>
+  </>
 }

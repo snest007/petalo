@@ -41,10 +41,10 @@ export function DocsApp() {
   return <DocsDisplayProvider initial={initial}>
     <div className="docs-root">
       {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
-        {page && route !== "locale" ? <ComponentPage key={route} page={page} /> :
+        {page ? <ComponentPage key={route} page={page} /> :
           <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
             <h1>{title}</h1>
-            {route === "locale" || route === "i18n" ? <><InstallCard name="locale" /><I18nPage /></>
+            {route === "i18n" ? <><InstallCard name="locale" /><I18nPage /></>
               : route === "icons" ? <IconsPage />
               : route === "floorplans" || block ? <FloorplansPage name={block?.name} />
               : <>{demos.map(({ title, Demo }) => <Section key={title} title={title}><Demo /></Section>)}<IconsPage /></>}
