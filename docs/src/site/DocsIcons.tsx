@@ -1,3 +1,6 @@
+import * as React from "react"
+import { iconoirPaths } from "./iconoir-paths"
+
 const paths = {
   search: "M11.8 11.8l2.5 2.5M12.5 7.2a5.3 5.3 0 1 1-10.6 0 5.3 5.3 0 0 1 10.6 0Z",
   panelLeft: "M6 2.5v11M3 2.5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z",
@@ -21,9 +24,19 @@ const paths = {
 
 export type DocsIconName = keyof typeof paths
 
+type IconSet = "docs" | "iconoir"
+const IconSetContext = React.createContext<IconSet>("docs")
+
+export function DocsIconProvider({ iconSet, children }: { iconSet: IconSet; children: React.ReactNode }) {
+  return <IconSetContext.Provider value={iconSet}>{children}</IconSetContext.Provider>
+}
+
 export function DocsIcon({ name, className }: { name: DocsIconName; className?: string }) {
+  const iconSet = React.useContext(IconSetContext)
+  const iconoir = iconSet === "iconoir" ? iconoirPaths[name] : undefined
   return <svg className={className ? `docs-icon ${className}` : "docs-icon"} aria-hidden="true" focusable="false"
-    width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d={paths[name]} />
+    width="14" height="14" viewBox={iconoir ? "0 0 24 24" : "0 0 16 16"} fill="none" stroke="currentColor"
+    strokeWidth={iconoir ? 2.25 : 1.6} strokeLinecap="round" strokeLinejoin="round">
+    {(iconoir ?? [paths[name]]).map((d) => <path key={d} d={d} />)}
   </svg>
 }

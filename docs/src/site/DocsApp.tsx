@@ -3,6 +3,7 @@ import { readPageOptions } from "../fixture-types"
 import { useDocsRoute, DocsDisplayProvider } from "./state"
 import { demos, pageByName, publicRoutes, blocks } from "./catalog"
 import { DocsShell } from "./DocsShell"
+import { DocsIconProvider } from "./DocsIcons"
 import { CommandSearch } from "./CommandSearch"
 import { ComponentPage } from "./ComponentPage"
 import { FloorplansPage } from "./FloorplansPage"
@@ -46,17 +47,19 @@ export function DocsApp() {
 
   return <DocsDisplayProvider initial={initial}>
     <div className="docs-root">
-      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
-        {page ? <ComponentPage key={route} page={page} /> :
-          <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
-            <h1>{title}</h1>
-            {route === "i18n" ? <><InstallCard name="locale" /><I18nPage /></>
-              : route === "icons" ? <IconsPage />
-              : route === "floorplans" || block ? <FloorplansPage name={block?.name} />
-              : <>{demos.map(({ title, Demo }) => <Section key={title} title={title}><Demo /></Section>)}<IconsPage /></>}
-          </main>}
-      </DocsShell>}
-      <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <DocsIconProvider iconSet={route === "home" ? "iconoir" : "docs"}>
+        {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
+          {page ? <ComponentPage key={route} page={page} /> :
+            <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
+              <h1>{title}</h1>
+              {route === "i18n" ? <><InstallCard name="locale" /><I18nPage /></>
+                : route === "icons" ? <IconsPage />
+                : route === "floorplans" || block ? <FloorplansPage name={block?.name} />
+                : <>{demos.map(({ title, Demo }) => <Section key={title} title={title}><Demo /></Section>)}<IconsPage /></>}
+            </main>}
+        </DocsShell>}
+        <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
+      </DocsIconProvider>
     </div>
   </DocsDisplayProvider>
 }
