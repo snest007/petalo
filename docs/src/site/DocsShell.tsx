@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Select } from "radix-ui"
 import { blocks, categories, sidebarPages } from "./catalog"
 import { DocsIcon, type DocsIconName } from "./DocsIcons"
 import { PetaloMark } from "./PetaloMark"
@@ -23,13 +24,23 @@ export function SearchButton({ onClick }: { onClick: () => void }) {
 
 export function ThemeControl() {
   const { display, setDisplay } = useDocsDisplay()
-  return <label className="docs-theme">
-    <DocsIcon name="palette" />
-    <select id="docs-theme" value={display.theme} onChange={(event) => setDisplay({ theme: event.target.value })} aria-label="Theme">
-      {THEMES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-    </select>
-    <DocsIcon name="chevronDown" className="docs-select-chevron" />
-  </label>
+  return <Select.Root value={display.theme} onValueChange={(theme) => setDisplay({ theme })} dir={display.dir}>
+    <Select.Trigger id="docs-theme" className="docs-theme" aria-label="Theme">
+      <DocsIcon name="palette" />
+      <Select.Value />
+      <DocsIcon name="chevronDown" className="docs-theme-chevron" />
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Content position="popper" sideOffset={6} align="end" className="docs-theme-menu">
+        <Select.Viewport>
+          {THEMES.map(([value, label]) => <Select.Item key={value} value={value} className="docs-theme-option">
+            <Select.ItemText>{label}</Select.ItemText>
+            <Select.ItemIndicator className="docs-theme-check"><DocsIcon name="check" /></Select.ItemIndicator>
+          </Select.Item>)}
+        </Select.Viewport>
+      </Select.Content>
+    </Select.Portal>
+  </Select.Root>
 }
 
 function DisplayControls() {

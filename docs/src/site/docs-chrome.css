@@ -1,5 +1,5 @@
 /* Imported only by the documentation app. Demo and reference styles keep their Fiori tokens. */
-.docs-root {
+.docs-root, .docs-theme-menu {
   --docs-frame-bg: #f4f4f5;
   --docs-surface-bg: #fff;
   --docs-subtle-bg: #f7f7f8;
@@ -13,7 +13,7 @@
   --docs-accent-fg: #fff;
 }
 
-[data-theme="sap_horizon_dark"] .docs-root {
+[data-theme="sap_horizon_dark"] :is(.docs-root, .docs-theme-menu) {
   --docs-frame-bg: #0c0d10;
   --docs-surface-bg: #14171c;
   --docs-subtle-bg: #1c2028;
@@ -27,7 +27,7 @@
   --docs-accent-fg: #111827;
 }
 
-:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .docs-root {
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) :is(.docs-root, .docs-theme-menu) {
   --docs-frame-bg: var(--sapBackgroundColor);
   --docs-surface-bg: var(--sapGroup_ContentBackground);
   --docs-subtle-bg: var(--sapList_HeaderBackground);
@@ -194,17 +194,44 @@ details[open] > .docs-summary > .docs-disclosure { transform: rotate(90deg); }
   padding: 0.3rem 0.625rem;
   font-weight: 550;
 }
-.docs-theme, .docs-select-wrap { position: relative; }
-.docs-theme { padding: 0; }
-.docs-theme > .docs-icon:first-child { position: absolute; inset-inline-start: 0.5rem; pointer-events: none; }
+.docs-select-wrap { position: relative; }
 .docs-select-chevron { position: absolute; inset-inline-end: 0.5rem; inset-block-start: calc(50% - 7px); pointer-events: none; }
-.docs-theme select, .docs-select-wrap select { appearance: none; cursor: pointer; }
-.docs-theme select {
+.docs-select-wrap select { -webkit-appearance: none; appearance: none; background: transparent; border: 0; cursor: pointer; }
+.docs-theme {
   color: var(--docs-ink);
-  min-block-size: 1.75rem;
-  border-radius: inherit;
-  padding-inline: 1.65rem 1.5rem;
+  cursor: pointer;
+  white-space: nowrap;
 }
+.docs-theme:hover { background: var(--docs-pill-active); }
+.docs-theme > .docs-icon { color: var(--docs-muted); }
+.docs-theme-chevron { margin-inline-start: 0.125rem; }
+.docs-theme-menu {
+  z-index: 40;
+  min-inline-size: max(11.5rem, var(--radix-select-trigger-width));
+  padding: 0.25rem;
+  border: 1px solid var(--docs-border-strong);
+  border-radius: 0.75rem;
+  background: var(--docs-surface-bg);
+  color: var(--docs-ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 6%);
+  font-family: system-ui, sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.docs-theme-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.4rem 0.625rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+  outline: none;
+}
+.docs-theme-option:is([data-highlighted], :hover) { background: var(--docs-subtle-bg); }
+.docs-theme-option[data-state="checked"] { font-weight: 600; }
+.docs-theme-check { display: inline-flex; color: var(--docs-ink); }
 .docs-display .docs-tabs { flex-wrap: nowrap; }
 .docs-display .docs-tabs button { padding-inline: 0.45rem; }
 .docs-display .docs-tabs button:is([data-state="active"], [aria-pressed="true"]) { box-shadow: none; }
@@ -230,7 +257,7 @@ details[open] > .docs-summary > .docs-disclosure { transform: rotate(90deg); }
 .docs-button.docs-copy:hover { background: var(--docs-subtle-bg); }
 #docs-navigation :is(a, summary):focus-visible,
 .docs-tabs button:focus-visible,
-.docs-root :is(.docs-button, .docs-search-trigger, .docs-theme select, .docs-brand, .docs-trail a, .docs-toc a,
+.docs-root :is(.docs-button, .docs-search-trigger, .docs-theme, .docs-brand, .docs-trail a, .docs-toc a,
   .docs-pagination a, .docs-react-code, .docs-props, .docs-text-button, .docs-summary, .docs-icon-link, .docs-section-links a,
   .docs-usage-links a, .docs-install-note a, .docs-search-field button, .docs-skip):focus-visible {
   outline: 2px solid var(--docs-focus);
@@ -572,7 +599,7 @@ details[open] > .docs-summary > .docs-disclosure { transform: rotate(90deg); }
 @media (max-width: 599px) {
   .docs-banner-storybook { display: none; }
   .docs-display { flex: 0 1 auto; flex-wrap: wrap; gap: 0.3rem; }
-  .docs-display .docs-theme select { padding-inline: 1.45rem 1.3rem; }
+  .docs-display .docs-theme { padding-inline: 0.5rem; }
   .docs-display .docs-tabs button { padding-inline: 0.3rem; }
 
 }
