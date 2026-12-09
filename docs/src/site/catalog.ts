@@ -2,13 +2,15 @@ import * as icons from "@/lib/fiori-icons"
 import type { FioriIconData } from "@/lib/fiori-icons"
 import iconList from "../icon-names.json"
 import type { ComponentDocs, Demo, DemoCategory } from "../demos/types"
-import { extractDemoCode } from "./code-extract"
+import type { extractDemoCode } from "./code-extract"
 
 const demoModules = import.meta.glob<{ default: Demo }>("../demos/*.tsx", { eager: true })
-const demoSources = import.meta.glob<string>("../demos/*.tsx", { eager: true, query: "?raw", import: "default" })
+const demoSources = import.meta.glob<ReturnType<typeof extractDemoCode>>("../demos/*.tsx", {
+  eager: true, query: "?raw&petalo-example", import: "example",
+})
 
 export const demoCode = new Map<Demo, ReturnType<typeof extractDemoCode>>(
-  Object.entries(demoModules).map(([path, { default: demo }]) => [demo, extractDemoCode(demoSources[path])])
+  Object.entries(demoModules).map(([path, { default: demo }]) => [demo, demoSources[path]])
 )
 
 export const demos = [...demoCode.keys()]
