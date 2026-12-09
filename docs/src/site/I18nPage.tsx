@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Tag } from "@/components/ui/tag"
 import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
 import { Section } from "./Section"
+import { useDocsDisplay } from "./state"
 
 // E5: packs use original SAP keys; applications own document direction independently.
 const languagePacks = import.meta.glob<FioriTexts>("../../../registry/i18n/*.json", { eager: true, import: "default" })
@@ -48,7 +49,8 @@ function I18nValueHelpExample({ id, title, empty = false, texts }: { id: string;
 
 export function I18nPage() {
   const query = new URLSearchParams(location.search)
-  const [locale, setLocale] = React.useState(query.get("locale") ?? "de-DE")
+  const { display, setDisplay } = useDocsDisplay()
+  const locale = display.locale ?? "de-DE"
   const [value, setValue] = React.useState(1.5)
   const [slider, setSlider] = React.useState(0.5)
   const [range, setRange] = React.useState<[number, number]>([0.5, 1.5])
@@ -65,7 +67,7 @@ export function I18nPage() {
     <p>Set the language and optional SAP text pack once with FioriLocaleProvider. Existing component text props have precedence. Applications set direction on their own root.</p>
     <pre className="docs-code docs-code-card" dir="ltr">{`import de from "@/lib/fiori-i18n/de"
 <FioriLocaleProvider locale="de-DE" texts={de}>…</FioriLocaleProvider>`}</pre>
-    <label className="docs-i18n-options">Locale <select aria-label="Locale" value={locale} onChange={(event) => setLocale(event.target.value)}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select></label>
+    <label className="docs-i18n-options">Locale <select aria-label="Locale" value={locale} onChange={(event) => setDisplay({ locale: event.target.value })}>{["en-US", "de-DE", "fr-FR", "sv-SE", "zh-CN", "ar-EG", "ru"].map(tag => <option key={tag}>{tag}</option>)}</select></label>
     </div>
     <h2>Localized examples</h2>
     <FioriLocaleProvider locale={locale} texts={{ ...packFor(locale), ...plural }}>
