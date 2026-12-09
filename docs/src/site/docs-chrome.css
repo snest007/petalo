@@ -1,0 +1,33 @@
+/* Imported only by the documentation app. Demo and reference styles keep their Fiori tokens. */
+.docs-root {
+  --docs-frame-bg: #f4f4f5;
+  --docs-surface-bg: #fff;
+  --docs-subtle-bg: #f7f7f8;
+  --docs-border: #e4e4e7;
+  --docs-ink: #111827;
+  --docs-muted: #52525b;
+  --docs-accent-bg: #18181b;
+  --docs-accent-fg: #fff;
+}
+
+[data-theme="sap_horizon_dark"] .docs-root {
+  --docs-frame-bg: #0c0d10;
+  --docs-surface-bg: #14171c;
+  --docs-subtle-bg: #1c2028;
+  --docs-border: #272c36;
+  --docs-ink: #f3f4f6;
+  --docs-muted: #a1a1aa;
+  --docs-accent-bg: #f4f4f5;
+  --docs-accent-fg: #111827;
+}
+
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .docs-root {
+  --docs-frame-bg: var(--sapBackgroundColor);
+  --docs-surface-bg: var(--sapGroup_ContentBackground);
+  --docs-subtle-bg: var(--sapList_HeaderBackground);
+  --docs-border: var(--sapGroup_ContentBorderColor);
+  --docs-ink: var(--sapTextColor);
+  --docs-muted: var(--sapContent_LabelColor);
+  --docs-accent-bg: var(--sapButton_Emphasized_Background);
+  --docs-accent-fg: var(--sapButton_Emphasized_TextColor);
+}
