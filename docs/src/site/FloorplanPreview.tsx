@@ -34,6 +34,8 @@ export function FloorplanPreview({ name, title, home = false, viewport, onViewpo
       <code dir="ltr">{command}</code>
       <CopyButton text={command} label="Copy floorplan install command" />
     </div>}
-    <iframe className="docs-floorplan-frame" data-width={width} title={`${title} floorplan preview`} src={href} />
+    <div className="docs-floorplan-window" role="region" aria-label={`${title} preview viewport`} tabIndex={0}>
+      <iframe className="docs-floorplan-frame" data-width={width} title={`${title} floorplan preview`} src={href} />
+    </div>
   </div>
 }

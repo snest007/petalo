@@ -602,16 +602,19 @@ div.docs-parity-stage { padding: 1.25rem; }
 .docs-floorplan-card > p { color: var(--docs-muted); }
 .docs-floorplan-details > summary { color: var(--docs-ink); font-weight: 550; padding-block: 0.35rem; cursor: pointer; }
 .docs-floorplan-details[open] > summary { margin-block-end: 0.5rem; }
+.docs-floorplan-window { min-inline-size: 0; overflow-x: auto; }
+.docs-floorplan-window:focus-visible { outline: 2px solid var(--sapContent_FocusColor); outline-offset: 2px; }
 .docs-floorplan-frame {
   display: block;
-  justify-self: center;
+  margin-inline: auto;
   border: 1px solid var(--docs-border);
   border-radius: 0.75rem;
-  width: 100%;
-  height: clamp(25rem, 62vh, 34rem);
+  inline-size: 100%;
+  block-size: clamp(25rem, 62vh, 34rem);
   background: var(--sapBackgroundColor);
 }
-.docs-floorplan-frame[data-width="mobile"] { width: min(100%, 390px); }
+.docs-floorplan-frame[data-width="desktop"] { min-inline-size: 960px; }
+.docs-floorplan-frame[data-width="mobile"] { max-inline-size: 390px; }
 .docs-preview-install { padding: 0.45rem 0.75rem; border: 1px solid var(--docs-border); border-radius: 0.75rem; background: var(--docs-surface-bg); }
 .docs-preview-install code { overflow-wrap: anywhere; }
 .docs-i18n-intro { color: var(--docs-muted); }
