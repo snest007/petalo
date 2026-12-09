@@ -13,22 +13,24 @@ const inputRoles: Partial<Record<string, string>> = {
 function controlRole(element: HTMLElement) {
   const explicit = element.getAttribute("role")?.split(/\s+/)[0]
   if (explicit) return explicit === "none" || explicit === "presentation" ? undefined : explicit
-  if (element instanceof HTMLSelectElement) return element.multiple || element.size > 1 ? "listbox" : "combobox"
-  if (element instanceof HTMLInputElement) return element.list ? "combobox" : inputRoles[element.type]
+  const view = element.ownerDocument.defaultView!
+  if (element instanceof view.HTMLSelectElement) return element.multiple || element.size > 1 ? "listbox" : "combobox"
+  if (element instanceof view.HTMLInputElement) return element.list ? "combobox" : inputRoles[element.type]
   return roles[element.localName] ?? (element.isContentEditable ? "textbox" : undefined)
 }
 
 function visibleText(node: Node): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? ""
-  if (!(node instanceof Element) || node.matches('[aria-hidden="true"],[hidden]')) return ""
-  if (node instanceof HTMLImageElement) return node.alt
+  const view = node.ownerDocument?.defaultView
+  if (!view || !(node instanceof view.Element) || node.matches('[aria-hidden="true"],[hidden]')) return ""
+  if (node instanceof view.HTMLImageElement) return node.alt
   return [...node.childNodes].map(visibleText).join("")
 }
 
 function referencedText(element: Element, attribute: string) {
   return (element.getAttribute(attribute) ?? "").split(/\s+/)
     .flatMap((id) => {
-      const reference = document.getElementById(id)
+      const reference = element.ownerDocument.getElementById(id)
       return reference ? [reference.getAttribute("aria-label") || reference.textContent || ""] : []
     }).join(" ").trim()
 }
@@ -40,7 +42,7 @@ function controlName(element: HTMLElement, role: string) {
     const labels = Array.from((element as HTMLInputElement).labels ?? []).map(visibleText).join(" ").trim()
     if (labels) return labels
   }
-  if (element instanceof HTMLInputElement) {
+  if (element instanceof element.ownerDocument.defaultView!.HTMLInputElement) {
     if (element.type === "image") return element.alt
     if (role === "button") return element.value || (element.type === "submit" ? "Submit" : element.type === "reset" ? "Reset" : "")
   }
@@ -57,7 +59,7 @@ function controlStates(element: HTMLElement) {
     const value = element.getAttribute(`aria-${state}`)
     if (value !== null) states.push(`${state}: ${value}`)
   }
-  if (element instanceof HTMLInputElement && (element.type === "checkbox" || element.type === "radio") && !element.hasAttribute("aria-checked")) {
+  if (element instanceof element.ownerDocument.defaultView!.HTMLInputElement && (element.type === "checkbox" || element.type === "radio") && !element.hasAttribute("aria-checked")) {
     states.push(`checked: ${element.indeterminate ? "mixed" : element.checked}`)
   }
   return states
@@ -77,29 +79,28 @@ function inspect(canvas: HTMLElement) {
   })
 }
 
-export function A11yInspector({ canvas, id }: { canvas: React.RefObject<HTMLDivElement | null>; id: string }) {
+export function A11yInspector({ canvas, id }: { canvas: HTMLElement | null; id: string }) {
   const [rows, setRows] = React.useState<ReturnType<typeof inspect>>([])
   React.useLayoutEffect(() => {
-    const stage = canvas.current
-    if (!stage) return
+    if (!canvas?.ownerDocument.defaultView) { setRows([]); return }
     let frame = 0
     function update() {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setRows(inspect(stage!)))
+      frame = requestAnimationFrame(() => setRows(inspect(canvas!)))
     }
-    setRows(inspect(stage))
+    setRows(inspect(canvas))
     const changes = new MutationObserver(update)
-    changes.observe(stage, { subtree: true, childList: true, characterData: true, attributes: true })
+    changes.observe(canvas, { subtree: true, childList: true, characterData: true, attributes: true })
     const layout = new ResizeObserver(update)
-    layout.observe(stage)
-    stage.addEventListener("input", update)
-    stage.addEventListener("change", update)
+    layout.observe(canvas)
+    canvas.addEventListener("input", update)
+    canvas.addEventListener("change", update)
     return () => {
       cancelAnimationFrame(frame)
       changes.disconnect()
       layout.disconnect()
-      stage.removeEventListener("input", update)
-      stage.removeEventListener("change", update)
+      canvas.removeEventListener("input", update)
+      canvas.removeEventListener("change", update)
     }
   }, [canvas])
 

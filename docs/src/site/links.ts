@@ -41,8 +41,7 @@ export function exampleReference(docs: ComponentDocs, display: Display) {
     id: fixture.id,
     reactHref,
     referenceHref: hasReference ? pageHref(isWcr ? "wcr.html" : "ui5.html", display, { only: fixture.id }) : undefined,
-    render: () => set.react(fixture.props),
-    label: isWcr ? "SAP UI5 Web Components for React 2.28.2" : "SAP UI5 Web Components 2.28.1",
+    label: isWcr ? "SAP UI5 · WCR 2.28.2" : "SAP UI5 · 2.28.1",
     note: sapui5
       ? "This component uses the local OpenUI5 comparison harness."
       : "This component is reviewed against SAP Fiori guidance. A paired UI5 fixture is unavailable for this example.",
