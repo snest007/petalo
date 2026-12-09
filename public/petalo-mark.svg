@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="152 152 720 720" width="720" height="720" fill="none">
+  <defs>
+    <!-- SAP Fiori iOS v25.4 官方背景线性渐变：左上 #FFFFFF -> 右下 #EAECF0 -->
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EAECF0" />
+    </linearGradient>
+
+    <!-- 四瓣顺时针 90° 旋转坡度渐变：压下尾端(深) -> 抬起覆压端(亮) -->
+    <!-- 花瓣 1 (左上): 下缘被4压 -> 上右抬起盖2 -->
+    <linearGradient id="g-p1" x1="305" y1="538" x2="465" y2="195" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0C44DB" />
+      <stop offset="38%" stop-color="#0284FF" />
+      <stop offset="76%" stop-color="#00AEFF" />
+      <stop offset="100%" stop-color="#08C7FF" />
+    </linearGradient>
+    <!-- 花瓣 2 (右上): 左缘被1压 -> 右下抬起盖3 (严格90°顺时针旋转) -->
+    <linearGradient id="g-p2" x1="486" y1="305" x2="829" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0936C4" />
+      <stop offset="38%" stop-color="#0875FA" />
+      <stop offset="76%" stop-color="#009DFF" />
+      <stop offset="100%" stop-color="#00BBFF" />
+    </linearGradient>
+    <!-- 花瓣 3 (右下): 上缘被2压 -> 左下抬起盖4 (严格180°顺时针旋转) -->
+    <linearGradient id="g-p3" x1="719" y1="486" x2="559" y2="829" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#06238D" />
+      <stop offset="38%" stop-color="#0E55EA" />
+      <stop offset="76%" stop-color="#0981FA" />
+      <stop offset="100%" stop-color="#01A5FF" />
+    </linearGradient>
+    <!-- 花瓣 4 (左下): 右缘被3压 -> 左上抬起盖1 (严格270°顺时针旋转) -->
+    <linearGradient id="g-p4" x1="538" y1="719" x2="195" y2="559" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0936C4" />
+      <stop offset="38%" stop-color="#0875FA" />
+      <stop offset="76%" stop-color="#009DFF" />
+      <stop offset="100%" stop-color="#00BBFF" />
+    </linearGradient>
+
+    <!-- SAP 标志性径向体积光（柔和落在每瓣翘起高光面，增强圆润雕塑感） -->
+    <radialGradient id="glow-p1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(425 275) scale(235)">
+      <stop offset="0%" stop-color="#8CE6FF" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#00BBFF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-p2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(749 425) scale(235)">
+      <stop offset="0%" stop-color="#7CE0FF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0195FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-p3" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(599 749) scale(235)">
+      <stop offset="0%" stop-color="#66C7FF" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#1348FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-p4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(275 599) scale(235)">
+      <stop offset="0%" stop-color="#7CE0FF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0195FF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- 90° 循环双层投影（柔和大扩散影 + 近缘接触闭塞影） -->
+    <filter id="sh-1on2" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="22" dy="4" stdDeviation="24" flood-color="#173C71" flood-opacity="0.30" />
+      <feDropShadow dx="6" dy="1" stdDeviation="7" flood-color="#06238D" flood-opacity="0.22" />
+    </filter>
+    <filter id="sh-2on3" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="-4" dy="22" stdDeviation="24" flood-color="#173C71" flood-opacity="0.30" />
+      <feDropShadow dx="-1" dy="6" stdDeviation="7" flood-color="#06238D" flood-opacity="0.22" />
+    </filter>
+    <filter id="sh-3on4" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="-22" dy="-4" stdDeviation="24" flood-color="#173C71" flood-opacity="0.30" />
+      <feDropShadow dx="-6" dy="-1" stdDeviation="7" flood-color="#06238D" flood-opacity="0.22" />
+    </filter>
+    <filter id="sh-4on1" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="4" dy="-22" stdDeviation="24" flood-color="#173C71" flood-opacity="0.30" />
+      <feDropShadow dx="1" dy="-6" stdDeviation="7" flood-color="#06238D" flood-opacity="0.22" />
+    </filter>
+
+    <!-- 四瓣内裁剪轮廓 -->
+    <clipPath id="clip-p1"><path d="M 264 182 H 390 A 148 148 0 0 1 538 330 V 362 A 176 176 0 0 1 362 538 H 330 A 148 148 0 0 1 182 390 V 264 A 82 82 0 0 1 264 182 Z" /></clipPath>
+    <clipPath id="clip-p2"><path d="M 634 182 H 760 A 82 82 0 0 1 842 264 V 390 A 148 148 0 0 1 694 538 H 662 A 176 176 0 0 1 486 362 V 330 A 148 148 0 0 1 634 182 Z" /></clipPath>
+    <clipPath id="clip-p3"><path d="M 662 486 H 694 A 148 148 0 0 1 842 634 V 760 A 82 82 0 0 1 760 842 H 634 A 148 148 0 0 1 486 694 V 662 A 176 176 0 0 1 662 486 Z" /></clipPath>
+    <clipPath id="clip-p4"><path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" /></clipPath>
+
+    <!-- 严格挖除覆压瓣的蒙版（让每道投影只渲染在被压花瓣的可见区域，彻底杜绝裁切边界鬼影） -->
+    <mask id="mask-exclude-p1" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#FFFFFF" />
+      <path d="M 264 182 H 390 A 148 148 0 0 1 538 330 V 362 A 176 176 0 0 1 362 538 H 330 A 148 148 0 0 1 182 390 V 264 A 82 82 0 0 1 264 182 Z" fill="#000000" />
+    </mask>
+    <mask id="mask-exclude-p2" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#FFFFFF" />
+      <path d="M 634 182 H 760 A 82 82 0 0 1 842 264 V 390 A 148 148 0 0 1 694 538 H 662 A 176 176 0 0 1 486 362 V 330 A 148 148 0 0 1 634 182 Z" fill="#000000" />
+    </mask>
+    <mask id="mask-exclude-p3" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#FFFFFF" />
+      <path d="M 662 486 H 694 A 148 148 0 0 1 842 634 V 760 A 82 82 0 0 1 760 842 H 634 A 148 148 0 0 1 486 694 V 662 A 176 176 0 0 1 662 486 Z" fill="#000000" />
+    </mask>
+    <mask id="mask-exclude-p4" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#FFFFFF" />
+      <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="#000000" />
+    </mask>
+
+    <!-- 仅覆盖 4 盖在 1 上的交叠区（宽容框 x:150..468, y:450..568 严格远离 p3 且内切于纯色 p4 内部） -->
+    <clipPath id="clip-p4-over-p1">
+      <rect x="150" y="450" width="318" height="118" />
+    </clipPath>
+  </defs>
+
+
+
+  <!-- ==================== 阶段一：绘制零接缝循环咬合的四瓣本体（1>2>3>4>1） ==================== -->
+  <!-- 花瓣 4 (左下) -->
+  <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="url(#g-p4)" />
+  <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="url(#glow-p4)" />
+
+  <!-- 花瓣 3 (右下，盖住 4) -->
+  <path d="M 662 486 H 694 A 148 148 0 0 1 842 634 V 760 A 82 82 0 0 1 760 842 H 634 A 148 148 0 0 1 486 694 V 662 A 176 176 0 0 1 662 486 Z" fill="url(#g-p3)" />
+  <path d="M 662 486 H 694 A 148 148 0 0 1 842 634 V 760 A 82 82 0 0 1 760 842 H 634 A 148 148 0 0 1 486 694 V 662 A 176 176 0 0 1 662 486 Z" fill="url(#glow-p3)" />
+
+  <!-- 花瓣 2 (右上，盖住 3) -->
+  <path d="M 634 182 H 760 A 82 82 0 0 1 842 264 V 390 A 148 148 0 0 1 694 538 H 662 A 176 176 0 0 1 486 362 V 330 A 148 148 0 0 1 634 182 Z" fill="url(#g-p2)" />
+  <path d="M 634 182 H 760 A 82 82 0 0 1 842 264 V 390 A 148 148 0 0 1 694 538 H 662 A 176 176 0 0 1 486 362 V 330 A 148 148 0 0 1 634 182 Z" fill="url(#glow-p2)" />
+
+  <!-- 花瓣 1 (左上，盖住 2) -->
+  <path d="M 264 182 H 390 A 148 148 0 0 1 538 330 V 362 A 176 176 0 0 1 362 538 H 330 A 148 148 0 0 1 182 390 V 264 A 82 82 0 0 1 264 182 Z" fill="url(#g-p1)" />
+  <path d="M 264 182 H 390 A 148 148 0 0 1 538 330 V 362 A 176 176 0 0 1 362 538 H 330 A 148 148 0 0 1 182 390 V 264 A 82 82 0 0 1 264 182 Z" fill="url(#glow-p1)" />
+
+  <!-- 局部复绘花瓣 4 顶沿以完成「4 盖住 1」闭环（此时尚未画阴影，绝对零鬼影！） -->
+  <g clip-path="url(#clip-p4-over-p1)">
+    <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="url(#g-p4)" />
+    <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="url(#glow-p4)" />
+  </g>
+
+  <!-- ==================== 阶段二：在所有花瓣上方独立叠加 4 道 90° 循环内裁剪投影 ==================== -->
+  <!-- 1 压 2：仅落在 2  1 表面 -->
+  <g clip-path="url(#clip-p2)" mask="url(#mask-exclude-p1)">
+    <path d="M 264 182 H 390 A 148 148 0 0 1 538 330 V 362 A 176 176 0 0 1 362 538 H 330 A 148 148 0 0 1 182 390 V 264 A 82 82 0 0 1 264 182 Z" fill="#173C71" filter="url(#sh-1on2)" />
+  </g>
+
+  <!-- 2 压 3：仅落在 3  2 表面 -->
+  <g clip-path="url(#clip-p3)" mask="url(#mask-exclude-p2)">
+    <path d="M 634 182 H 760 A 82 82 0 0 1 842 264 V 390 A 148 148 0 0 1 694 538 H 662 A 176 176 0 0 1 486 362 V 330 A 148 148 0 0 1 634 182 Z" fill="#173C71" filter="url(#sh-2on3)" />
+  </g>
+
+  <!-- 3 压 4：仅落在 4  3 表面 -->
+  <g clip-path="url(#clip-p4)" mask="url(#mask-exclude-p3)">
+    <path d="M 662 486 H 694 A 148 148 0 0 1 842 634 V 760 A 82 82 0 0 1 760 842 H 634 A 148 148 0 0 1 486 694 V 662 A 176 176 0 0 1 662 486 Z" fill="#173C71" filter="url(#sh-3on4)" />
+  </g>
+
+  <!-- 4 压 1：仅落在 1  4 表面 -->
+  <g clip-path="url(#clip-p1)" mask="url(#mask-exclude-p4)">
+    <path d="M 330 486 H 362 A 176 176 0 0 1 538 662 V 694 A 148 148 0 0 1 390 842 H 264 A 82 82 0 0 1 182 760 V 634 A 148 148 0 0 1 330 486 Z" fill="#173C71" filter="url(#sh-4on1)" />
+  </g>
+</svg>

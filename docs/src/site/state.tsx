@@ -13,7 +13,8 @@ function routeFromHash(fallback = "button") {
   // component in history state so Back also restores that page after following one of those links.
   if (!location.hash.startsWith("#/")) return history.state?.docsRoute ?? fallback
   try {
-    const route = decodeURIComponent(location.hash.slice(2))
+    const fragment = location.hash.slice(2)
+    const route = decodeURIComponent(fragment.startsWith("icons?") ? "icons" : fragment)
     return validRoutes.has(route) ? route : "button"
   } catch {
     return "button"

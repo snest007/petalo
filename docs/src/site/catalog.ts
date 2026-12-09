@@ -1,3 +1,6 @@
+import * as icons from "@/lib/fiori-icons"
+import type { FioriIconData } from "@/lib/fiori-icons"
+import iconList from "../icon-names.json"
 import type { ComponentDocs, Demo, DemoCategory } from "../demos/types"
 import { extractDemoCode } from "./code-extract"
 
@@ -48,3 +51,10 @@ for (const name of Object.keys(registryItems)) {
 export const pages = [...pageByName.values()].sort((a, b) => a.title.localeCompare(b.title))
 export const publicRoutes = [...pages.map(({ name, title }) => ({ name, title })), ...blocks.map(({ name, title }) => ({ name, title })), { name: "icons", title: "SAP Horizon icons" }, { name: "floorplans", title: "Floorplans" }, { name: "i18n", title: "Localization" }, { name: "locale", title: "Fiori locale" }]
 export const validRoutes = new Set([...publicRoutes.map(({ name }) => name), "all"])
+
+export const iconNames = iconList as [string, string][]
+export const iconByName = new Map<string, FioriIconData>(
+  iconNames.map(([name, id]) => [name, (icons as Record<string, FioriIconData>)[id]])
+)
+
+export const sidebarPages = categories.flatMap((category) => pages.filter((page) => page.category === category))
