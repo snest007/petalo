@@ -111,7 +111,11 @@ export function I18nPage() {
         <div id="i18n-table"><Table /></div>
         <div id="i18n-sort"><DataTable data={[{name:"Zulu"},{name:"Äland"},{name:"Aland"}]} columns={i18nColumns} defaultSorting={[{ id: "name", desc: false }]} /></div>
         <div id="i18n-message"><MessageStrip>Example information</MessageStrip></div>
-        <div id="i18n-tokens"><label>Token count <select aria-label="Token count" value={count} onChange={event => setCount(Number(event.target.value))}>{[1,2,5].map(n => <option key={n}>{n}</option>)}</select></label><Tokenizer style={{ width: "3rem" }}>{Array.from({ length: count }, (_, i) => <Token key={i} text={`Long token ${i}`} />)}</Tokenizer></div>
+        <div id="i18n-tokens">
+          <label>Token count <select aria-label="Token count" value={count} onChange={event => setCount(Number(event.target.value))}>{[1,2,5].map(n => <option key={n}>{n}</option>)}</select></label>
+          {/* Demonstrate the plural label even when a sole token could truncate to fit. */}
+          <Tokenizer style={{ width: "3rem" }}>{Array.from({ length: count }, (_, i) => <Token key={i} className="min-w-max" text={`Long token ${i}`} />)}</Tokenizer>
+        </div>
         <div id="i18n-token-deletion"><Tokenizer aria-label="Removable tokens" onTokenDelete={values => setDeletableTokens(old => old.filter(value => !values.includes(value)))}>{deletableTokens.map(value => <Token key={value} text={value} />)}</Tokenizer></div>
         <div id="i18n-token-deletion-override"><Tokenizer texts={{ tokenizer: "Custom tokenizer", tokenDeleted: count => `Removed ${count} selected tokens` }} onTokenDelete={() => {}}><Token text="Custom token" /></Tokenizer></div>
         <div id="i18n-textarea"><TextArea required maxLength={3} counterMode="always" aria-label="Required short note" /><TextArea required aria-label="Custom required note" texts={{ valueMissing: "Please add a note", tooLong: count => `Remove ${count} extra letters` }} /></div>
