@@ -131,11 +131,12 @@ export function h(tag: string, attrs: Record<string, string | boolean | undefine
 
 export type PageOptions = { theme: string; density: "cozy" | "compact"; dir: "ltr" | "rtl"; locale?: string; only?: string }
 
-export function readPageOptions(): PageOptions {
+export function readPageOptions(defaultDensity: PageOptions["density"] = "cozy"): PageOptions {
   const q = new URLSearchParams(location.search)
+  const density = q.get("density") ?? defaultDensity
   return {
     theme: q.get("theme") ?? "sap_horizon",
-    density: q.get("density") === "compact" ? "compact" : "cozy",
+    density: density === "compact" ? "compact" : "cozy",
     dir: q.get("dir") === "rtl" ? "rtl" : "ltr",
     locale: q.get("locale") ?? undefined,
     only: q.get("only") ?? undefined,

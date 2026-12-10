@@ -5,15 +5,17 @@ import { FIELD_WIDTH, readPageOptions, snapSlots } from "./fixture-types"
 import { fixtureSets } from "./fixtures"
 import { phoneFixtureSets } from "./fixtures-phone"
 import { sapui5FixtureSets } from "./fixtures-sapui5"
+import { readDocsPageOptions } from "./site/page-options"
 import "./index.css"
 
-const opts = readPageOptions()
+const query = new URLSearchParams(location.search)
+const phoneMode = query.has("fixtures-phone")
+const fixtureMode = phoneMode || query.has("fixtures") || query.has("fixtures-sapui5")
+const opts = fixtureMode ? readPageOptions() : readDocsPageOptions()
 document.documentElement.dir = opts.dir
 document.documentElement.dataset.theme = opts.theme
 document.documentElement.dataset.density = opts.density
 
-const query = new URLSearchParams(location.search)
-const phoneMode = query.has("fixtures-phone")
 // The paired interactive fixtures also exercise the same controls on desktop;
 // keep the default phone matrix and ordinary desktop fixture routes unchanged.
 if (phoneMode) document.documentElement.dataset.fioriDevice = query.get("device") === "desktop" ? "desktop" : "phone"
@@ -51,7 +53,6 @@ function FixtureGrid() {
   set.cases.filter((c) => (!opts.only || c.id === opts.only) && !set.skipCompare?.includes(c.id)).map((c) => ({ id: c.id, tolerance: set.tolerance ?? 0.02, interact: c.interact }))
 )
 
-const fixtureMode = phoneMode || query.has("fixtures") || query.has("fixtures-sapui5")
 if (fixtureMode) document.body.style.padding = phoneMode ? "0" : "1rem"
 const root = createRoot(document.getElementById("root")!)
 if (fixtureMode) {
