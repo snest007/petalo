@@ -1,17 +1,18 @@
 import * as React from "react"
 import { Button } from "@/components/ui/button"
-import { MessageItem, MessageView, type MessageViewHandle } from "@/components/ui/message-view"
+import { MessageItem, MessageView, type MessageViewHandle, type MessageViewProps } from "@/components/ui/message-view"
 import { messages, mixedIds } from "../fixtures/message-view.cases"
 import { defineDemo } from "./types"
 
-export function MessageViewExample({ header = true, grouped = true, animated, controls = true }: {
+export function MessageViewExample({ header = true, grouped = true, animated, controls = true, detailHeadingLevel = "H2" }: {
   header?: boolean; grouped?: boolean; animated?: boolean; controls?: boolean
+  detailHeadingLevel?: MessageViewProps["detailHeadingLevel"]
 }) {
   const [ids, setIds] = React.useState(mixedIds)
   const view = React.useRef<MessageViewHandle>(null)
   return <>
     <div className="h-80 w-full max-w-96">
-      <MessageView ref={view} groupItems={grouped} showDetailsPageHeader={header} detailHeadingLevel="H2" animated={animated}>
+      <MessageView ref={view} groupItems={grouped} showDetailsPageHeader={header} detailHeadingLevel={detailHeadingLevel} animated={animated}>
         {ids.map(id => <MessageItem key={id} {...messages[id]} />)}
       </MessageView>
     </div>
@@ -27,7 +28,7 @@ export function MessageViewExample({ header = true, grouped = true, animated, co
 
 function Demo() {
   return <div id="message-view-demo">
-    <div data-message-view-primary=""><MessageViewExample /></div>
+    <div data-message-view-primary=""><MessageViewExample detailHeadingLevel="H3" /></div>
     <section className="mt-4">
       <h3>Customise</h3>
       <p>Pass MessageItem children with stable message IDs. Use the experimental <code>classNames</code> for named parts, <code>filter</code> and <code>selectedMessageId</code> for controlled state, or <code>ref.current.navigateBack()</code> for your own detail header.</p>
@@ -36,7 +37,7 @@ function Demo() {
           <MessageItem messageId="supplier-contact" severity="critical" title="Review the supplier" details="Enter a contact before sending." />
         </MessageView>
       </div>
-      <div className="mt-2" data-message-view-external=""><MessageViewExample header={false} controls={false} /></div>
+      <div className="mt-2" data-message-view-external=""><MessageViewExample header={false} controls={false} detailHeadingLevel="H4" /></div>
     </section>
   </div>
 }

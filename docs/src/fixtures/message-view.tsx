@@ -18,7 +18,8 @@ export function MessageViewFixture({ ids = mixedIds, grouped, filter, detail, he
   const locale = options?.locale
   const query = typeof location === "undefined" ? undefined : new URLSearchParams(location.search)
   const overrides = query?.has("message-view-text-override")
-  return <FioriLocaleProvider locale={locale} dir={options?.dir} texts={packs[locale as keyof typeof packs]}>
+  const modal = query?.get("message-view-modal")
+  const content = (
     <div style={fixtureSize}>
       <MessageView {...(custom ? hostile : {})} groupItems={grouped} showDetailsPageHeader={header}
         filter={filter} selectedMessageId={detail} animated={detail || filter || query?.has("message-view-no-animation") ? false : undefined}
@@ -28,6 +29,15 @@ export function MessageViewFixture({ ids = mixedIds, grouped, filter, detail, he
         {ids.map(id => <MessageItem key={id} {...messages[id]} aria-label={grouped ? groupedRowNames[id] : undefined} />)}
       </MessageView>
     </div>
+  )
+  const modalRole = modal === "dialog" || modal === "alertdialog" ? modal : undefined
+  const Modal = modal === "native" ? "dialog" : "div"
+  return <FioriLocaleProvider locale={locale} dir={options?.dir} texts={packs[locale as keyof typeof packs]}>
+    {modal === "native" || modalRole ? <Modal data-message-view-modal-host="" role={modalRole}
+      aria-modal={modalRole ? true : undefined} aria-labelledby="message-view-modal-title">
+      <h1 id="message-view-modal-title">Order validation</h1>
+      {content}
+    </Modal> : content}
   </FioriLocaleProvider>
 }
 

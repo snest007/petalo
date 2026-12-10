@@ -707,7 +707,8 @@ for (const [key, field, file] of [
 ]) textRows.push({ owner: "message-view", key: `wcr:${key}`, status: "ok", source: `${h16Source}/${file}`,
   equivalent: `MessageView.texts.${field}`, proof: h16Proof })
 announcements.push({ owner: "message-view", source: `${h16Source}/index.js:132`, native: "announce(i18nBundle.getText(MESSAGE_DETAILS), 'Polite')",
-  status: "ok", equivalent: "Polite details alert in the nearest modal ancestor or document.body", proof: h16Proof })
+  status: "ok", equivalent: "Polite details alert in the nearest native dialog or dialog-role host, falling back to document.body",
+  proof: "tests/message-view.spec.ts: MessageView announces details inside the native, dialog and alertdialog modal accessibility trees" })
 
 for (const [key, field, source] of [
   ["wcr:SORT_ASCENDING", "sortAscending", `${h1Source}/defaults/Column/ColumnHeaderModal.js`],

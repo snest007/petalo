@@ -183,8 +183,9 @@ export function MessageView({
   }, [requestedId, activeId, changeSelection])
 
   React.useEffect(() => {
-    // InvisibleMessage.js routes a popup announcement inside the active modal.
-    setOutlet(host.current?.closest('[role="dialog"], [role="alertdialog"]') ?? document.body)
+    // InvisibleMessage.js:registerInvisibleMessageRegion keeps announcements in the modal AX tree.
+    // Register inside a native dialog even when showModal() has not been called at mount time.
+    setOutlet(host.current?.closest('dialog, [role="dialog"], [role="alertdialog"]') ?? document.body)
   }, [])
   React.useEffect(() => {
     if (activeId === null || !showDetailsPageHeader) return

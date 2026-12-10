@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import pixelmatch from "pixelmatch"
 import { PNG } from "pngjs"
 import { groupOrder, messages, messageViewFixtures, mixedIds } from "../docs/src/fixtures/message-view.cases"
-import { allowedDifferences, compareCase, pageAX, writeComparisonReport } from "./a11y-tree-normalize"
+import { allowedDifferences, captureAX, compareCase, pageAX, writeComparisonReport } from "./a11y-tree-normalize"
 
 const reactPath = "/index.html?fixtures&ref=wcr"
 const wcrPath = "/wcr.html?fixtures"
@@ -70,7 +70,7 @@ test("MessageView retains filter and grouping and restores a duplicate title by 
   await expect.poll(() => idsOf(page)).toEqual(["address", "destination"])
   await row(page, "destination").press("Enter")
   await expect(back).toBeFocused()
-  await expect(demo.getByRole("heading", { name: "Check address", level: 2 })).toBeVisible()
+  await expect(demo.getByRole("heading", { name: "Check address", level: 3 })).toBeVisible()
   await expect(demo.getByText(messages.destination.details)).toBeVisible()
   await expect(page.locator('[data-slot="message-view-announcement"]', { hasText: "Message Details" })).toHaveAttribute("aria-live", "polite")
   await back.press("Enter")
@@ -151,6 +151,72 @@ test("MessageView supports no-header consumer Back and reduced or disabled motio
   await expect(custom.getByText(messages.address.details)).toBeVisible()
   await custom.getByRole("button", { name: "Return from consumer" }).press("Enter")
   await expect(customItem).toBeFocused()
+})
+
+for (const host of ["native", "dialog", "alertdialog"] as const) {
+  test(`MessageView announces details inside the ${host} modal accessibility tree`, async ({ page }, info) => {
+    const native = host === "native"
+    await page.emulateMedia({ reducedMotion: native ? "reduce" : "no-preference" })
+    const cell = await fixture(page, "mixed", false,
+      `message-view-modal=${host}&dir=${native ? "ltr" : "rtl"}&message-view-text-override${native ? "" : "&message-view-no-animation"}`)
+    const modal = cell.locator("[data-message-view-modal-host]")
+    if (native) {
+      await expect(modal).not.toHaveAttribute("role")
+      await modal.evaluate(element => (element as HTMLDialogElement).showModal())
+      await expect(modal).toHaveJSProperty("open", true)
+      expect(await modal.evaluate(element => element.matches(":modal"))).toBe(true)
+    }
+    const all = modal.getByRole("option", { name: "All validation messages" })
+    const negative = modal.getByRole("option", { name: "2 Blocking issues" })
+    await all.focus()
+    await expect(all).toBeFocused()
+    await all.press(native ? "ArrowRight" : "ArrowLeft")
+    await expect(negative).toBeFocused()
+    await negative.press("Space")
+    await expect(negative).toHaveAttribute("aria-selected", "true")
+    const row = modal.locator('[data-message-id="destination"]')
+    await expect(row).toBeVisible()
+    await row.press("Enter")
+    const back = modal.getByRole("button", { name: "Return to validation" })
+    await expect(back).toBeFocused()
+    await expect(modal.locator('[data-slot="message-view-details-panel"]')).toHaveCSS("transition-duration", "0s")
+    const message = "Validation detail opened"
+    const live = modal.locator('[data-slot="message-view-announcement"][role="alert"][aria-live="polite"]')
+    await expect(live).toHaveText(message)
+    const { ax } = await captureAX(page, '[data-fixture="message-view-mixed"] [data-message-view-modal-host]')
+    await info.attach(`${host}-modal-ax.json`, { body: JSON.stringify(ax, null, 2), contentType: "application/json" })
+    expect(ax).toEqual([expect.objectContaining({
+      role: native ? "dialog" : host,
+      name: "Order validation",
+      children: expect.arrayContaining([expect.objectContaining({
+        role: "alert",
+        properties: expect.objectContaining({ live: "polite" }),
+        children: expect.arrayContaining([expect.objectContaining({ role: "StaticText", name: message })]),
+      })]),
+    })])
+    await back.press("Enter")
+    await expect(row).toBeFocused()
+    await expect(negative).toHaveAttribute("aria-selected", "true")
+  })
+}
+
+test("MessageView details follow the live Docs heading hierarchy", async ({ page }, info) => {
+  for (const [part, level, message] of [["primary", 3, "destination"], ["external", 4, "address"]] as const) {
+    await page.goto("/#/message-view")
+    const example = page.locator("#sec-example")
+    await expect(example.getByRole("heading", { name: "Example", level: 2 })).toBeVisible()
+    if (part === "external") await expect(example.getByRole("heading", { name: "Customise", level: 3 })).toBeVisible()
+    const selector = `#sec-example #message-view-demo [data-message-view-${part}]`
+    const demo = page.locator(selector)
+    await demo.locator(`[data-message-id="${message}"]`).press("Enter")
+    const title = demo.locator('[data-message-view-part="title"]')
+    await expect(title).toHaveAttribute("data-size", "H5")
+    const { ax } = await captureAX(page, `${selector} [data-message-view-part="title"]`)
+    await example.screenshot({ path: info.outputPath(`docs-${part}-detail.png`), animations: "disabled" })
+    writeFileSync(info.outputPath(`docs-${part}-detail-ax.json`), JSON.stringify(ax, null, 2))
+    await expect(title).toHaveJSProperty("tagName", `H${level}`)
+    expect(ax).toEqual([expect.objectContaining({ role: "heading", name: "Check address", properties: { level } })])
+  }
 })
 
 test("MessageView preserves a linked title in the details heading", async ({ page, context }) => {
