@@ -90,8 +90,8 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 
 - [x] [H15 MessageItem](tasks/done/H15-message-item.md) — M (after H0, E4, E5), [acceptance](returns/done/H15.md#independent-acceptance-after-h15b)
 - [x] [H15b Preserve MessageItem title-link focus ownership](tasks/done/H15b-message-item-focus-ownership.md) — S (on `codex/H15`), [acceptance](returns/done/H15.md#independent-acceptance-after-h15b)
-- [ ] [H16 MessageView](tasks/H16-message-view.md) — L (implementation and integration after H15; reference and fixture preparation can start earlier)
-- [ ] [H16b Restore MessageView modal announcements and Docs headings](tasks/H16b-message-view-modal-and-docs.md) — S (continue on `codex/H16` after [independent review](returns/H16b.md); before H17 composition)
+- [x] [H16 MessageView](tasks/H16-message-view.md) — L (implementation and integration after H15; reference and fixture preparation can start earlier)
+- [x] [H16b Restore MessageView modal announcements and Docs headings](tasks/H16b-message-view-modal-and-docs.md) — S (continue on `codex/H16` after [independent review](returns/H16b.md); before H17 composition)
 - [ ] [H17 MessageViewButton and form footer](tasks/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16)
 - [x] [H18 DynamicDateRange current-quarter example](tasks/done/H18-dynamic-date-range-current-quarter.md) — S (after H9e), [acceptance](returns/done/H18.md)
 - [ ] [H19 Issue #1 public delivery evidence](tasks/H19-issue-1-public-delivery-evidence.md) — S (after review and integration of H15–H18; final acceptance after publication)
