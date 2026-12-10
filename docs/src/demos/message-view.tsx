@@ -11,7 +11,7 @@ export function MessageViewExample({ header = true, grouped = true, animated, co
   const view = React.useRef<MessageViewHandle>(null)
   return <>
     <div className="h-80 w-full max-w-96">
-      <MessageView ref={view} groupItems={grouped} showDetailsPageHeader={header} animated={animated}>
+      <MessageView ref={view} groupItems={grouped} showDetailsPageHeader={header} detailHeadingLevel="H2" animated={animated}>
         {ids.map(id => <MessageItem key={id} {...messages[id]} />)}
       </MessageView>
     </div>
@@ -32,7 +32,7 @@ function Demo() {
       <h3>Customise</h3>
       <p>Pass MessageItem children with stable message IDs. Use the experimental <code>classNames</code> for named parts, <code>filter</code> and <code>selectedMessageId</code> for controlled state, or <code>ref.current.navigateBack()</code> for your own detail header.</p>
       <div className="mt-2 h-44 max-w-sm">
-        <MessageView filter="all" classNames={{ title: "font-semibold" }} showDetailsPageHeader>
+        <MessageView filter="all" classNames={{ title: "font-semibold" }} showDetailsPageHeader detailHeadingLevel="H4">
           <MessageItem messageId="supplier-contact" severity="critical" title="Review the supplier" details="Enter a contact before sending." />
         </MessageView>
       </div>
@@ -46,6 +46,7 @@ export default defineDemo({ category: "Overlays", title: "MessageView", order: 6
     { name: "children", type: "MessageItem[]", description: "MessageItem children, including fragments. Give every row a stable and unique messageId." },
     { name: "groupItems", type: "boolean", description: "Group rows by groupName and keep unnamed messages at the top." },
     { name: "showDetailsPageHeader", type: "boolean", defaultValue: "false", description: "Show and focus the built-in Back button. Use the host ref's navigateBack() with a custom header." },
+    { name: "detailHeadingLevel", type: "TitleLevel", defaultValue: "H5", description: "Match your document's heading hierarchy. The detail title keeps the Fiori H5 size." },
     { name: "filter / defaultFilter / onFilterChange", type: "MessageViewFilter", description: "Control the severity filter or set its default." },
     { name: "selectedMessageId / defaultSelectedMessageId / onSelectedMessageIdChange", type: "string | null", description: "Control the open message using its ID, or null to show the list." },
     { name: "onItemSelect", type: "(selection: MessageItemSelection) => void", description: "Receives the activated row identity, data and input source." },

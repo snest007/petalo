@@ -70,7 +70,7 @@ test("MessageView retains filter and grouping and restores a duplicate title by 
   await expect.poll(() => idsOf(page)).toEqual(["address", "destination"])
   await row(page, "destination").press("Enter")
   await expect(back).toBeFocused()
-  await expect(demo.getByRole("heading", { name: "Check address", level: 5 }).first()).toBeVisible()
+  await expect(demo.getByRole("heading", { name: "Check address", level: 2 })).toBeVisible()
   await expect(demo.getByText(messages.destination.details)).toBeVisible()
   await expect(page.locator('[data-slot="message-view-announcement"]', { hasText: "Message Details" })).toHaveAttribute("aria-live", "polite")
   await back.press("Enter")

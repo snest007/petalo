@@ -11,7 +11,7 @@ import { Link } from "@/components/ui/link"
 import { List, ListItemGroup } from "@/components/ui/list"
 import { MessageItem, type MessageItemProps, type MessageItemSelection, type MessageItemSeverity } from "@/components/ui/message-item"
 import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-button"
-import { Title } from "@/components/ui/title"
+import { Title, type TitleLevel } from "@/components/ui/title"
 import { alert, error, information, slimArrowLeft, sysEnter2 } from "@/lib/fiori-icons"
 import { useFioriLocale, useFioriTexts, type FioriDirection } from "@/lib/fiori-locale"
 import { cn } from "@/lib/utils"
@@ -54,6 +54,8 @@ export type MessageViewProps = Pick<React.ComponentProps<"div">, "className" | "
   ref?: React.Ref<MessageViewHandle>
   groupItems?: boolean
   showDetailsPageHeader?: boolean
+  /** Match the surrounding document outline. The detail title keeps the WCR H5 visual size. */
+  detailHeadingLevel?: TitleLevel
   /** Defaults to system preference. Set false to disable panel transitions. */
   animated?: boolean
   filter?: MessageViewFilter
@@ -104,7 +106,7 @@ function rootAttributes(props: object) {
 }
 
 export function MessageView({
-  children, ref, groupItems, showDetailsPageHeader, animated, filter, defaultFilter = "all", onFilterChange,
+  children, ref, groupItems, showDetailsPageHeader, detailHeadingLevel = "H5", animated, filter, defaultFilter = "all", onFilterChange,
   selectedMessageId, defaultSelectedMessageId = null, onSelectedMessageIdChange, onItemSelect,
   className, classNames, texts, locale: localeProp, dir, style, title, onTransitionEnd, ...props
 }: MessageViewProps) {
@@ -246,7 +248,7 @@ export function MessageView({
           <Icon icon={severityIcons[selectedSeverity]} className={cn("fiori-message-view__details-icon", classNames?.detailsIcon)}
             data-message-view-part="details-icon" data-message-view-severity={selectedSeverity} />
           <div className={cn("fiori-message-view__details-text", classNames?.detailsText)} data-slot="message-view-details-text">
-            <Title level="H5" className={cn("fiori-message-view__title", classNames?.title)} data-message-view-part="title">
+            <Title level={detailHeadingLevel} className={cn("fiori-message-view__title", classNames?.title)} data-message-view-part="title">
               {selected.titleHref ? <Link href={selected.titleHref} wrappingType="none">{selected.title}</Link> : selected.title}
             </Title>
             <div className={cn("fiori-message-view__body", classNames?.body)} data-slot="message-view-body">{selected.details}</div>

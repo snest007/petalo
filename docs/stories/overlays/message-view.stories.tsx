@@ -10,7 +10,8 @@ function rows(ids: readonly MessageId[] = mixedIds) {
 const base = fioriMeta({ name: "message-view", component: MessageView })
 const meta = {
   ...base,
-  args: { children: rows(), showDetailsPageHeader: true },
+  // The ordinary Storybook canvas supplies an owning H1.
+  args: { children: rows(), showDetailsPageHeader: true, detailHeadingLevel: "H2" },
   argTypes: {
     ...base.argTypes,
     children: { control: false },
