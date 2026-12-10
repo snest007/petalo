@@ -7,6 +7,7 @@
 | [dialog](#dialog) | Pause the current task for a focused decision, confirmation or contained editing task. |
 | [menu](#menu) | Let users choose commands from an opened hierarchy of menu items. |
 | [message-box](#message-box) | Interrupt the current task to report an outcome or obtain a decision. |
+| [message-item](#message-item) | Render a message row in a List with an optional drill-down action. |
 | [popover](#popover) | Show information or actions tied to an opener without leaving the current page. |
 | [responsive-popover](#responsive-popover) | Keep contextual content anchored on desktop and tablet, then show it in a full-screen phone dialog. |
 | [select-dialog](#select-dialog) | Search and select from a list with its own dialog and confirmation flow. |
@@ -125,6 +126,26 @@ Main exports: `MessageBox`.
 
 ```bash
 npx shadcn add @petalo/message-box
+```
+
+## message-item
+
+Render a message row in a List with an optional drill-down action.
+
+### Use when
+
+- Show a validation or system message with its severity and optional count.
+- Give each message a stable messageId and use onMessageSelect to display details.
+
+### Don't use when
+
+- Display a single contextual message directly in the page. → [message-strip](display.md#message-strip)
+- Present a transient update with no action. → [toast](overlays.md#toast)
+
+Main exports: `MessageItem`.
+
+```bash
+npx shadcn add @petalo/message-item
 ```
 
 ## popover

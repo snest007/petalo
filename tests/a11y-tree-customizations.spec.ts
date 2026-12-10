@@ -34,6 +34,8 @@ const customizationProofs = {
   "AnalyticalTableHeaderCell.className": "analytical-table-custom",
   "AnalyticalTableHeaderCell.children": "analytical-table-custom",
   "DynamicDateRange.className": "dynamic-date-range",
+  "MessageItem.className": "message-item",
+  "MessageItem.details": "message-item",
   "SelectDialog.className": "select-dialog",
   "SelectDialog.renderItem": "select-dialog",
   "SplitterLayout.className": "splitter-layout",
@@ -1061,6 +1063,43 @@ test("ActionSheet protects the trigger and its controlled dialog", async ({ page
   await expect(button).not.toHaveAttribute("tabindex")
   await expect(button).not.toHaveAttribute("aria-hidden")
   await expect(popup.getByRole("button", { name: "Open file Item 1 of 4" })).toHaveAttribute("tabindex", "0")
+})
+
+test("MessageItem protects the List row and its name and identity", async ({ page }) => {
+  const warnings: string[] = []
+  page.on("console", message => { if (message.type() === "warning") warnings.push(message.text()) })
+  await mountHarness(page)
+  await page.evaluate(() => (window as any).e4Customization.mount("message-item", "message-item-customise", true))
+  const row = page.getByRole("listitem")
+  await expect(row).toHaveClass(/supplier-message/)
+  await expect(row.locator("[data-slot=message-item-title]")).toHaveClass(/supplier-message-title/)
+  await expect(row).toHaveAttribute("data-message-id", "purchase-order-a")
+  await expect(row).toHaveAttribute("data-nav-key", "purchase-order-a")
+  await expect(row).toHaveAttribute("tabindex", "0")
+  await expect(row).not.toHaveAttribute("id", "foreign-message-row")
+  await expect(row).not.toHaveAttribute("aria-hidden")
+  await expect(row).not.toHaveAttribute("aria-selected")
+  await expect(row).not.toHaveAttribute("aria-labelledby", "foreign-name")
+  const link = row.getByRole("link", { name: "Review the supplier" })
+  await expect(link).toBeVisible()
+  for (const dir of ["ltr", "rtl"]) {
+    await page.locator("html").evaluate((element: HTMLElement, direction) => { element.dir = direction }, dir)
+    await row.focus()
+    await expect(row).toBeFocused()
+    for (const key of ["F2", "F7"]) {
+      await row.press(key)
+      await expect(link, `${dir}/${key}`).toBeFocused()
+      await link.press(key)
+      await expect(row).toBeFocused()
+    }
+  }
+  expect(await row.getAttribute("data-li-selection")).toBeNull()
+  await expect(row).toHaveAttribute("data-supplier-id", "supplier-42")
+  for (const prop of ["role", "id", "tabIndex", "aria-selected", "aria-hidden", "aria-labelledby", "data-nav-key", "data-li-selection", "data-li-Selection"]) {
+    expect(warnings).toContain(`MessageItem.root: ignored ownership prop ${prop}`)
+  }
+  await row.focus()
+  await expect(row).toHaveAccessibleName(/Review the supplier.*Has Details.*Error.*Is Active/)
 })
 
 test("repaired semantic custom hosts warn when hostile ownership props are ignored", async ({ page }) => {

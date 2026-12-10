@@ -1877,6 +1877,28 @@ Owner: H7
 | wcr:WARNING | Warning | message-box: texts/labels.warning | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageBox/index.js:14 (WCR key import) | wcr |
 | wcr:YES | Yes | message-box: texts/labels.yes | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageBox/index.js:14 (WCR key import) | wcr |
 
+## message-item
+
+Owner: H15
+
+| SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| wcr:COUNTER | Counter | message-item: texts/labels.counter | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageItem/index.js:13 (WCR key import) | wcr |
+| wcr:ERROR | Error | message-item: texts/labels.error | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:HAS_DETAILS | Has Details | message-item: texts/labels.hasDetails | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageItem/index.js:13 (WCR key import) | wcr |
+| wcr:INFORMATION | Information | MessageItem/index.js leaves the Information and None icons decorative. MessageView/utils.js defines their label for MessageView filters. | not rendered |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:SUCCESS | Success | message-item: texts/labels.success | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:WARNING | Warning | message-item: texts/labels.warning | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| LIST_ITEM_ACTIVE | Is Active | List.texts.active | ok |  |  | node_modules/@ui5/webcomponents/dist/ListItem.js:320 (ariaLabelledByText) | ui5 |
+| LISTITEMCUSTOM_TYPE_TEXT | List Item | List.texts.customItem | ok |  |  | node_modules/@ui5/webcomponents/dist/ListItemCustom.js:172 (accessibilityInfo) | ui5 |
+| ACC_STATE_SINGLE_CONTROL | Includes element | List.texts.singleControl | ok |  |  | node_modules/@ui5/webcomponents/dist/CustomAnnouncement.js:80 (native key expression) | ui5 |
+| LIST_ROLE_DESCRIPTION | List with interactive items. To move to the content, press F2. | List.texts.listDescription | ok |  |  | node_modules/@ui5/webcomponents/dist/List.js:396 (defaultAriaDescriptionText) | ui5 |
+| LABEL_COLON | : | LabelTemplate requires showColon. MessageItem uses plain subtitle text. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Label.js:82 (_colonSymbol) | ui5 |
+| ICON_ARIA_TYPE_IMAGE | Image | MessageItem sets IconMode.Decorative for severity and navigation. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:254 (_getAriaTypeDescription) | ui5 |
+| ICON_ARIA_TYPE_INTERACTIVE | Button | MessageItem sets IconMode.Decorative for severity and navigation. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:252 (_getAriaTypeDescription) | ui5 |
+| LINK_SUBTLE | Subtle | MessageItem uses the default title-link design. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Link.js:178 (typeTextMappings) | ui5 |
+| LINK_EMPHASIZED | Emphasized | MessageItem uses the default title-link design. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Link.js:179 (typeTextMappings) | ui5 |
+
 ## message-strip
 
 Owner: P5

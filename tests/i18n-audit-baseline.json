@@ -2016,5 +2016,20 @@
       "wcr:WARNING",
       "wcr:YES"
     ]
+  },
+  "message-item": {
+    "owner": "H15",
+    "gapCount": 0,
+    "okKeys": [
+      "ACC_STATE_SINGLE_CONTROL",
+      "LISTITEMCUSTOM_TYPE_TEXT",
+      "LIST_ITEM_ACTIVE",
+      "LIST_ROLE_DESCRIPTION",
+      "wcr:COUNTER",
+      "wcr:ERROR",
+      "wcr:HAS_DETAILS",
+      "wcr:SUCCESS",
+      "wcr:WARNING"
+    ]
   }
 }

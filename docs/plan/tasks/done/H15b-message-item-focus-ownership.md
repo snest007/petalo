@@ -1,7 +1,7 @@
 # H15b — Preserve MessageItem title-link focus ownership
 
 Continue on `codex/H15` in the H15 author worktree from the frozen H15 implementation.
-The budget allows two hypotheses per failing check, about two hours, and zero pushes. The [independent H15 return](../returns/H15.md#independent-review-and-return) contains the exact candidate and evidence.
+The budget allows two hypotheses per failing check, about two hours, and zero pushes. The [independent H15 return](../../returns/done/H15.md#independent-review-and-return) contains the exact candidate and evidence.
 
 ## Review findings
 

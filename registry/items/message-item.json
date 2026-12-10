@@ -1,0 +1,17 @@
+{
+  "title": "MessageItem",
+  "description": "Show a Fiori message with severity, optional subtitle and count, and a details action.",
+  "registryDependencies": ["@petalo/icons", "@petalo/link", "@petalo/list", "@petalo/locale"],
+  "usage": {
+    "summary": "Render a message row in a List with an optional drill-down action.",
+    "useWhen": [
+      "Show a validation or system message with its severity and optional count.",
+      "Give each message a stable messageId and use onMessageSelect to display details."
+    ],
+    "avoidWhen": [
+      { "when": "Display a single contextual message directly in the page.", "use": ["message-strip"] },
+      { "when": "Present a transient update with no action.", "use": ["toast"] }
+    ],
+    "source": "ui5-apidoc"
+  }
+}
