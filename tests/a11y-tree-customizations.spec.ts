@@ -20,6 +20,7 @@ const customizationProofs = {
   "UserSettingsNotificationsView.additionalContent": "user-settings-dialog",
   "ActionSheet.className": "action-sheet",
   "ActionSheet.trigger": "action-sheet",
+  "MessageViewButton.className": "message-view-button",
   "AnalyticalCardHeader.className": "analytical-card-header",
   "AnalyticalCardHeader.children": "analytical-card-header",
   "NumericSideIndicator.className": "analytical-card-header",
@@ -665,6 +666,21 @@ test.beforeAll(async () => {
     }));
     function C(name,props,...children){const module=modules.find(m=>m[name]);if(!module)throw Error('Missing public component '+name);return h(module[name],props,...children)}
     const fixtures={${names.map((name, i) => `${JSON.stringify(name)}:F${i}`).join(",")}};
+    fixtures['message-view-button-hostile'] = {
+      cases: [{ id: 'message-view-button-hostile', props: {} }],
+      react: () => C('Popover', {},
+        h('span', { id: 'billing-trigger-name' }, 'Review billing errors'),
+        h('span', { id: 'billing-trigger-description' }, 'Review the amount and currency'),
+        C('MessageViewButton', {
+          triggerId:'billing-trigger', counter:2, asPopoverTrigger:true, 'aria-labelledby':'billing-trigger-name',
+          'aria-describedby':'billing-trigger-description', 'aria-keyshortcuts':'Alt+M',
+          id:'foreign-trigger', role:'link', type:'submit', tabIndex:9, 'aria-hidden':true,
+          'aria-expanded':false, 'aria-haspopup':'menu', 'aria-controls':'missing-popup', 'aria-owns':'billing-trigger-name', 'data-slot':'foreign-slot',
+          classNames:{root:'custom-root', icon:'custom-icon', counter:'custom-counter'},
+        }),
+        C('PopoverContent', {portal:false, 'aria-label':'Billing messages'}, C('PopoverClose', {}, 'Close')),
+      ),
+    };
     fixtures['analytical-card-header-hostile'] = {
       cases: [{ id: 'analytical-card-header-hostile', props: {} }],
       react: () => C('AnalyticalCardHeader', {
@@ -1061,6 +1077,41 @@ test("ActionSheet protects the trigger and its controlled dialog", async ({ page
   await expect(button).not.toHaveAttribute("tabindex")
   await expect(button).not.toHaveAttribute("aria-hidden")
   await expect(popup.getByRole("button", { name: "Open file Item 1 of 4" })).toHaveAttribute("tabindex", "0")
+})
+
+test("MessageViewButton styling preserves the native trigger and its controlled popup", async ({ page }) => {
+  const warnings: string[] = []
+  page.on("console", message => { if (message.type() === "warning") warnings.push(message.text()) })
+  await mountHarness(page)
+  await page.evaluate(() => (window as any).e4Customization.mount("message-view-button-hostile", "message-view-button-hostile", false))
+  const button = page.getByRole("button", { name: "Review billing errors" })
+  await expect(button).toHaveAttribute("id", "billing-trigger")
+  await expect(button).toHaveAttribute("type", "button")
+  await expect(button).toHaveAttribute("data-slot", "message-view-button")
+  await expect(button).toHaveAttribute("aria-haspopup", "dialog")
+  await expect(button).toHaveAttribute("aria-expanded", "false")
+  await expect(button).not.toHaveAttribute("tabindex")
+  await expect(button).not.toHaveAttribute("aria-hidden")
+  await expect(button).not.toHaveAttribute("aria-owns")
+  await expect(button).toHaveAccessibleDescription("Review the amount and currency")
+  await expect(button).toHaveAttribute("aria-keyshortcuts", "Alt+M")
+  await expect(button).toHaveClass(/custom-root/)
+  await expect(button.locator('[data-slot="message-view-button-icon"]')).toHaveClass(/custom-icon/)
+  await expect(button.locator('[data-slot="message-view-button-counter"]')).toHaveClass(/custom-counter/)
+  for (const key of ["role", "id", "type", "tabIndex", "aria-hidden", "aria-haspopup", "aria-controls", "aria-expanded", "aria-owns", "data-slot"]) {
+    expect(warnings).toContain(`MessageViewButton: ignored ownership prop ${key}`)
+  }
+  await button.focus()
+  await expect(button).toBeFocused()
+  await page.keyboard.press("Enter")
+  const dialog = page.getByRole("dialog", { name: "Billing messages" })
+  await expect(dialog).toBeVisible()
+  await expect(button).toHaveAttribute("aria-controls", (await dialog.getAttribute("id"))!)
+  await expect(button).toHaveAttribute("aria-expanded", "true")
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(dialog).toHaveCount(0)
+  await expect(button).toBeFocused()
 })
 
 test("repaired semantic custom hosts warn when hostile ownership props are ignored", async ({ page }) => {

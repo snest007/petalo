@@ -1088,6 +1088,20 @@
       "MESSAGE_STRIP_WARNING"
     ]
   },
+  "message-view-button": {
+    "owner": "H17",
+    "gapCount": 0,
+    "okKeys": [
+      "wcr:ERROR",
+      "wcr:ERROR_TYPE",
+      "wcr:INFORMATION",
+      "wcr:INFORMATION_TYPE",
+      "wcr:SUCCESS",
+      "wcr:SUCCESS_TYPE",
+      "wcr:WARNING",
+      "wcr:WARNING_TYPE"
+    ]
+  },
   "multi-combobox": {
     "owner": "P2",
     "gapCount": 65,

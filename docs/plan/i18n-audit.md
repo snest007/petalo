@@ -1923,6 +1923,33 @@ Owner: H0
 | wcr:SUCCESS | Success | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
 | wcr:WARNING | Warning | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
 
+## message-view-button
+
+Owner: H17
+
+| SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| BUSY_INDICATOR_TITLE | Please wait | The footer trigger has no loading indicator. ButtonTemplate.js mounts BusyIndicator only on a loading Button. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/BusyIndicator.js:116 (ariaTitle) | ui5 |
+| BUTTON_ARIA_TYPE_ACCEPT | Positive Action | MessageViewButton/index.js uses Default Button. Its WCR CSS supplies the severity, so Button.js:hasButtonType is false. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:370 (typeTextMappings) | ui5 |
+| BUTTON_ARIA_TYPE_ATTENTION | Warning | MessageViewButton/index.js uses Default Button. Its WCR CSS supplies the severity, so Button.js:hasButtonType is false. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:373 (typeTextMappings) | ui5 |
+| BUTTON_ARIA_TYPE_EMPHASIZED | Default Action | MessageViewButton/index.js uses Default Button. Its WCR CSS supplies the severity, so Button.js:hasButtonType is false. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:372 (typeTextMappings) | ui5 |
+| BUTTON_ARIA_TYPE_REJECT | Negative Action | MessageViewButton/index.js uses Default Button. Its WCR CSS supplies the severity, so Button.js:hasButtonType is false. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:371 (typeTextMappings) | ui5 |
+| BUTTON_BADGE_MANY_ITEMS | {0} items | MessageViewButton/index.js renders the counter as plain button content. Button.js:effectiveBadgeDescriptionText therefore has no badge to describe. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:456 (effectiveBadgeDescriptionText) | ui5 |
+| BUTTON_BADGE_ONE_ITEM | {0} item | MessageViewButton/index.js renders the counter as plain button content. Button.js:effectiveBadgeDescriptionText therefore has no badge to describe. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:454 (effectiveBadgeDescriptionText) | ui5 |
+| BUTTON_ROLE_DESCRIPTION | Button | Button.js:effectiveAccRoleTranslation is accessibilityInfo metadata. ButtonTemplate.js renders the native button role without that metadata. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:435 (effectiveAccRoleTranslation) | ui5 |
+| ICON_ARIA_TYPE_IMAGE | Image | ButtonTemplate.js renders the severity icon in Decorative mode. Icon.js:_getAriaTypeDescription does not provide text for that mode. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:254 (_getAriaTypeDescription) | ui5 |
+| ICON_ARIA_TYPE_INTERACTIVE | Button | ButtonTemplate.js renders the severity icon in Decorative mode. Icon.js:_getAriaTypeDescription does not provide text for that mode. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:252 (_getAriaTypeDescription) | ui5 |
+| ICON_ERROR | Error | ButtonTemplate.js uses Decorative Icon mode, and MessageViewButton/index.js supplies an explicit tooltip so the icon’s label cannot become the Button.js:getDefaultTooltip result. | not rendered |  |  | node_modules/@ui5/webcomponents-icons/dist/v5/error.js:7 (native key expression) | ui5 |
+| LINK_ROLE_DESCRIPTION | Link | Button.js:effectiveAccRoleTranslation is accessibilityInfo metadata. ButtonTemplate.js renders the native button role without that metadata. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Button.js:438 (effectiveAccRoleTranslation) | ui5 |
+| wcr:ERROR | Error | message-view-button: texts/labels.error | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:ERROR_TYPE | Error Type | message-view-button: texts/labels.errorType | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:INFORMATION | Information | message-view-button: texts/labels.information | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:INFORMATION_TYPE | Information Type | message-view-button: texts/labels.informationType | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:SUCCESS | Success | message-view-button: texts/labels.success | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:SUCCESS_TYPE | Success Type | message-view-button: texts/labels.successType | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:WARNING | Warning | message-view-button: texts/labels.warning | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+| wcr:WARNING_TYPE | Warning Type | message-view-button: texts/labels.warningType | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js:11 (WCR key import) | wcr |
+
 ## multi-combobox
 
 Owner: P2
