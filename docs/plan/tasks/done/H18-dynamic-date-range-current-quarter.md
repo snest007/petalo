@@ -1,6 +1,6 @@
 # H18 — DynamicDateRange current-quarter example
 
-Deliver the `This Quarter` consumer example for [Issue #1, item 7](../issue-1-closeout.md#medium-priority). H9e is
+Deliver the `This Quarter` consumer example for [Issue #1, item 7](../../issue-1-closeout.md#medium-priority). H9e is
 merged. This example can start independently of the message cards.
 
 ## Scope

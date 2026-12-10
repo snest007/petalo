@@ -10,7 +10,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (issue #1 follow-up) | H15–H19 | Start H15 MessageItem, standalone H17 MessageViewButton and H18 quarter example in parallel. H16 MessageView integrates after H15. Complete the H17 footer flow once H16 is available. H19 verifies delivery and the public closeout evidence. [Work order](#issue-1-delivery-and-release) |
+| H (issue #1 follow-up) | H15–H17, H19 | [H18 quarter example](returns/done/H18.md) passed independent review. H16 MessageView integrates after H15. Complete the H17 footer flow once H16 is available. H19 verifies delivery and the public closeout evidence. [Work order](#issue-1-delivery-and-release) |
 | P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
@@ -91,7 +91,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [ ] [H15 MessageItem](tasks/H15-message-item.md) — M (after H0, E4, E5)
 - [ ] [H16 MessageView](tasks/H16-message-view.md) — L (implementation and integration after H15; reference and fixture preparation can start earlier)
 - [ ] [H17 MessageViewButton and form footer](tasks/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16)
-- [ ] [H18 DynamicDateRange current-quarter example](tasks/H18-dynamic-date-range-current-quarter.md) — S (after H9e)
+- [x] [H18 DynamicDateRange current-quarter example](tasks/done/H18-dynamic-date-range-current-quarter.md) — S (after H9e), [acceptance](returns/done/H18.md)
 - [ ] [H19 Issue #1 public delivery evidence](tasks/H19-issue-1-public-delivery-evidence.md) — S (after review and integration of H15–H18; final acceptance after publication)
 
 The [22-item closeout ledger](issue-1-closeout.md) records the owner-approved coverage, five deferrals and required
