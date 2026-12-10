@@ -15,11 +15,14 @@ function ValueHelpDialogDemo() {
   const [multi, setMulti] = React.useState<ValueHelpResult | null>(null)
   const [single, setSingle] = React.useState("")
   const multiText = multi ? [...multi.keys, ...multi.conditions.map(formatCondition)].join(", ") : ""
+  // Keep the phone preview viewport-height even when Compact content is shorter.
+  const phoneHeight = "[&.fiori-vhd--phone]:h-dvh"
   return (
     <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
       <Label showColon htmlFor="value-help-dialog-demo-multi">Products</Label>
       <ValueHelpDialog
         title="Product"
+        className={phoneHeight}
         columns={productColumns}
         items={products}
         keyField="id"
@@ -46,6 +49,7 @@ function ValueHelpDialogDemo() {
       <Label showColon htmlFor="value-help-dialog-demo-single">Product</Label>
       <ValueHelpDialog
         title="Select: Product"
+        className={phoneHeight}
         selectionMode="single"
         columns={productColumns}
         items={products}

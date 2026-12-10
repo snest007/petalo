@@ -109,7 +109,7 @@ function ObjectPageDemo() {
         </ObjectPageSection>
         <ObjectPageSection id="contact" titleText="Contact Information">
           <ObjectPageSubSection>
-            <div className="h-72 px-4">
+            <div className="h-80 px-4">
               <Text>Denise Smith, +1 555 0100</Text>
             </div>
           </ObjectPageSubSection>
