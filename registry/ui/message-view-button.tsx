@@ -4,7 +4,7 @@
 
 "use client"
 
-import type { AriaAttributes, ComponentProps } from "react"
+import { useRef, type AriaAttributes, type ComponentProps, type KeyboardEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { PopoverTrigger } from "@/components/ui/popover"
@@ -73,15 +73,17 @@ export type MessageViewButtonProps = Omit<ComponentProps<"button">, typeof owned
 
 /**
  * @accessibility UI5 Button's accessibleName, accessibleNameRef and accessibleDescription map to aria-label, aria-labelledby and aria-description on the button. aria-describedby and aria-keyshortcuts also reach the button. The role is always button, and the parent Popover supplies expanded, controls and hasPopup.
- * @accessibility Tab reaches the button. Enter and Space activate through the native click path. The button's type prevents submitting a surrounding form.
+ * @accessibility Tab reaches the button. Enter activates on keydown and Space on release. Both use the button's click path. The button's type prevents submitting a surrounding form.
  */
 export function MessageViewButton({
   severity = "negative", counter, asPopoverTrigger = false, triggerId, tooltip, disabled,
   locale: localeProp, texts, className, classNames, dir, ref, "aria-label": label,
+  onKeyDown, onKeyUp, onBlur,
   ...nativeProps
 }: MessageViewButtonProps) {
   const { locale, dir: localeDir, hasProvider } = useFioriLocale(localeProp)
   const resolved = useFioriTexts(defaultTexts, textKeys, texts, localeProp)
+  const spacePressed = useRef(false)
   // WCR MessageViewButton/index.js getTypes uses Information for None and shows
   // the positive counter in the content and before the severity in the name.
   const appearance = severity === "none" ? "information" : severity
@@ -96,6 +98,33 @@ export function MessageViewButton({
     if (!ownsAria && !(ownedProps as readonly string[]).includes(key)) continue
     if (process.env.NODE_ENV !== "production") console.warn(`MessageViewButton: ignored ownership prop ${key}`)
     delete forwarded[key]
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    // Button.js _onkeydown/_onkeyup/_onfocusout activate Enter on press and
+    // Space on release, with Escape, Shift and focus loss canceling Space.
+    // Own the click before consumer key handlers, through the same path as a
+    // pointer click so onClick can still veto the Popover's toggle.
+    const { key, repeat, currentTarget, shiftKey, altKey, ctrlKey, metaKey } = event
+    const modified = shiftKey || altKey || ctrlKey || metaKey
+    if (key === "Escape" || key === "Shift") spacePressed.current = false
+    if ((key === "Enter" || key === " ") && !modified && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      if (!repeat && !currentTarget.disabled) {
+        if (key === "Enter") currentTarget.click()
+        else spacePressed.current = true
+      }
+    }
+    onKeyDown?.(event)
+  }
+
+  function handleKeyUp(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === " " && spacePressed.current) {
+      spacePressed.current = false
+      event.preventDefault()
+      event.currentTarget.click()
+    }
+    onKeyUp?.(event)
   }
 
   const button = <Button
@@ -117,6 +146,12 @@ export function MessageViewButton({
     )}
     title={tooltip ?? resolved[tooltipKey]}
     aria-label={label ?? (count ? `${count} ${resolved[labelKey]}` : resolved[labelKey])}
+    onKeyDown={handleKeyDown}
+    onKeyUp={handleKeyUp}
+    onBlur={event => {
+      spacePressed.current = false
+      onBlur?.(event)
+    }}
   >
     {/* ButtonTemplate.js renders a decorative icon and isolates the counter's text direction. */}
     <Icon icon={icon} data-slot="message-view-button-icon" className={classNames?.icon} />

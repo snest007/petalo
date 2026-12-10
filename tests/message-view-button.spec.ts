@@ -47,7 +47,7 @@ for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_
 }
 
 for (const dir of ["ltr", "rtl"]) {
-  test(`${dir} controlled popup uses single native activation, names the dialog and restores focus`, async ({ page }) => {
+  test(`${dir} controlled popup uses single activation, names the dialog and restores focus`, async ({ page }) => {
     await page.goto(`/?dir=${dir}#/message-view-button`)
     const button = trigger(page)
     await expect(button).toHaveAttribute("aria-haspopup", "dialog")
@@ -99,6 +99,54 @@ for (const dir of ["ltr", "rtl"]) {
     await expect(button).toBeFocused()
   })
 }
+
+test("MessageViewButton owns a single keyboard click with canceled key events", async ({ page }) => {
+  for (const asPopoverTrigger of [false, true]) {
+    const fixture = "message-view-button-negative"
+    await page.goto(asPopoverTrigger ? "/?dir=rtl&density=compact#/message-view-button" : `/index.html?fixtures&ref=wcr&only=${fixture}`)
+    const button = asPopoverTrigger ? trigger(page) : page.locator(`[data-fixture="${fixture}"]`).getByRole("button")
+    await button.evaluate(node => {
+      if (!(node instanceof HTMLButtonElement)) throw new Error("Expected the native trigger button")
+      node.dataset.activations = "0"
+      node.addEventListener("click", () => { node.dataset.activations = String(Number(node.dataset.activations) + 1) })
+      const cancel = (event: KeyboardEvent) => { if (event.key === "Enter" || event.key === " ") event.preventDefault() }
+      node.addEventListener("keydown", cancel)
+      node.addEventListener("keyup", cancel)
+    })
+    for (const [index, key] of ["Enter", "Space"].entries()) {
+      await button.focus()
+      await expect(button).toBeFocused()
+      await page.keyboard.down(key)
+      if (key === "Space") await expect(button).toHaveAttribute("data-activations", String(index))
+      if (key === "Enter" && !asPopoverTrigger) {
+        await expect(button).toHaveAttribute("data-activations", "1")
+        await page.keyboard.down(key)
+      }
+      await page.keyboard.up(key)
+      await expect(button).toHaveAttribute("data-activations", String(index + 1))
+      if (asPopoverTrigger) {
+        await expect(popup(page)).toBeVisible()
+        await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+        await page.keyboard.press("Escape")
+        await expect(popup(page)).toHaveCount(0)
+        await expect(button).toBeFocused()
+      }
+    }
+    for (const cancel of ["Escape", "Shift", "blur"]) {
+      await button.focus()
+      await expect(button).toBeFocused()
+      await page.keyboard.down("Space")
+      if (cancel === "blur") {
+        await button.evaluate(node => node.blur())
+        await expect(button).not.toBeFocused()
+        await button.focus()
+        await expect(button).toBeFocused()
+      } else await page.keyboard.press(cancel)
+      await page.keyboard.up("Space")
+      await expect(button).toHaveAttribute("data-activations", "2")
+    }
+  }
+})
 
 test("absent, zero and disabled counters keep their native names, tooltips and focusability", async ({ page }) => {
   await page.goto("/index.html?fixtures&ref=wcr")
