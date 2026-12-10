@@ -88,8 +88,8 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 
 ### Issue #1 delivery and release
 
-- [ ] [H15 MessageItem](tasks/H15-message-item.md) — M (after H0, E4, E5), [review return](returns/H15.md#independent-review-and-return)
-- [ ] [H15b Preserve MessageItem title-link focus ownership](tasks/H15b-message-item-focus-ownership.md) — S (continue on `codex/H15`)
+- [x] [H15 MessageItem](tasks/H15-message-item.md) — M (after H0, E4, E5), [review return](returns/H15.md#independent-review-and-return)
+- [x] [H15b Preserve MessageItem title-link focus ownership](tasks/H15b-message-item-focus-ownership.md) — S (continue on `codex/H15`)
 - [ ] [H16 MessageView](tasks/H16-message-view.md) — L (implementation and integration after H15; reference and fixture preparation can start earlier)
 - [ ] [H17 MessageViewButton and form footer](tasks/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16)
 - [x] [H18 DynamicDateRange current-quarter example](tasks/done/H18-dynamic-date-range-current-quarter.md) — S (after H9e), [acceptance](returns/done/H18.md)
