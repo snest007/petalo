@@ -1931,19 +1931,27 @@ Owner: P5
 
 ## message-view
 
-Owner: H0
+Owner: H16
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| wcr:ALL | All | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
-| wcr:ERROR | Error | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
-| wcr:INFORMATION | Information | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
-| wcr:LIST_NO_DATA | No data | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
-| wcr:MESSAGE_DETAILS | Message Details | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
-| wcr:MESSAGE_TYPES | Message Types | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
-| wcr:NAVIGATE_BACK | Navigate Back | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
-| wcr:SUCCESS | Success | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
-| wcr:WARNING | Warning | Port pending | reference only |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:ALL | All | message-view: texts/labels.all | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
+| wcr:ERROR | Error | message-view: texts/labels.error | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:INFORMATION | Information | message-view: texts/labels.information | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:LIST_NO_DATA | No data | message-view: texts/labels.noData | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
+| wcr:MESSAGE_DETAILS | Message Details | message-view: texts/labels.messageDetails | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
+| wcr:MESSAGE_TYPES | Message Types | message-view: texts/labels.messageTypes | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
+| wcr:NAVIGATE_BACK | Navigate Back | message-view: texts/labels.back | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/index.js:15 (WCR key import) | wcr |
+| wcr:SUCCESS | Success | message-view: texts/labels.success | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| wcr:WARNING | Warning | message-view: texts/labels.warning | ok |  |  | node_modules/@ui5/webcomponents-react/dist/components/MessageView/utils.js:7 (WCR key import) | wcr |
+| LIST_ITEM_SELECTED | Selected | SegmentedButton.texts.selected | ok |  |  | node_modules/@ui5/webcomponents/dist/SegmentedButton.js:129 (_selectItem) | ui5 |
+| SEGMENTEDBUTTON_ARIA_DESCRIBEDBY | Press SPACE or ENTER to select an item | SegmentedButtonItem.texts.itemDescription | ok |  |  | node_modules/@ui5/webcomponents/dist/SegmentedButtonItem.js:131 (ariaDescriptionText) | ui5 |
+| LIST_ROLE_DESCRIPTION | List with interactive items. To move to the content, press F2. | List.texts.listDescription | ok |  |  | node_modules/@ui5/webcomponents/dist/List.js:396 (defaultAriaDescriptionText) | ui5 |
+| LIST_ROLE_LIST_GROUP_DESCRIPTION | contains {0} sub groups with {1} items | List.texts.groupDescription | ok |  |  | node_modules/@ui5/webcomponents/dist/List.js:431 (_getDescriptionForGroups) | ui5 |
+| GROUP_HEADER_TEXT | Group Header | List.texts.groupHeader | ok |  |  | node_modules/@ui5/webcomponents/dist/ListItemGroupHeader.js:77 (groupHeaderText) | ui5 |
+| LIST_ROLE_LISTBOX_GROUP_DESCRIPTION | contains {0} sub groups | MessageView renders a native list without selection mode. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/List.js:434 (_getDescriptionForGroups) | ui5 |
+| ICON_ARIA_TYPE_IMAGE | Image | MessageView and its Back and filter controls use decorative icons. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:254 (_getAriaTypeDescription) | ui5 |
+| ICON_ARIA_TYPE_INTERACTIVE | Button | MessageView and its Back and filter controls use decorative icons. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/Icon.js:252 (_getAriaTypeDescription) | ui5 |
 
 ## multi-combobox
 
