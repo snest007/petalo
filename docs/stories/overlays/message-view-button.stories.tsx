@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { MessageViewButton } from "@/components/ui/message-view-button"
-import { MessageViewButtonExample } from "../../src/demos/message-view-button"
+import { MessageViewButtonExample, MessageViewButtonFooter } from "../../src/demos/message-view-button"
 import { fioriMeta } from "../_lib/meta"
 
 const base = fioriMeta({ name: "message-view-button", component: MessageViewButton })
@@ -29,6 +29,7 @@ export const ZeroCounter: Story = { args: { severity: "critical", counter: 0 } }
 export const Disabled: Story = { args: { disabled: true } }
 export const RTL: Story = { globals: { dir: "rtl" } }
 export const ControlledPopover: Story = { render: args => <MessageViewButtonExample {...args} /> }
+export const FormFooter: Story = { render: () => <MessageViewButtonFooter /> }
 export const NameAndTooltip: Story = { args: { severity: "information", counter: 0, "aria-label": "Open status messages", tooltip: "Status messages" } }
 export const Customise: Story = {
   args: { severity: "positive", counter: 4, classNames: { root: "rounded-full", counter: "tabular-nums" }, texts: { successType: "Confirmations", success: "Review confirmations" } },
