@@ -1,5 +1,4 @@
 import * as React from "react"
-import { readPageOptions } from "../fixture-types"
 import { useDocsRoute, DocsDisplayProvider } from "./state"
 import { demos, pageByName, publicRoutes, blocks } from "./catalog"
 import { DocsShell } from "./DocsShell"
@@ -18,8 +17,6 @@ import "./docs-chrome.css"
 for (const face of document.fonts) {
   if (face.family.startsWith("72")) face.display = "swap"
 }
-
-const initial = readPageOptions()
 
 export function DocsApp() {
   const route = useDocsRoute()
@@ -44,7 +41,7 @@ export function DocsApp() {
 
   const openSearch = () => setCommandOpen(true)
 
-  return <DocsDisplayProvider initial={initial}>
+  return <DocsDisplayProvider>
     <div className="docs-root">
       {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
         {page ? <ComponentPage key={route} page={page} /> :
