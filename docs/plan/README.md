@@ -91,7 +91,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [ ] [H15 MessageItem](tasks/H15-message-item.md) — M (after H0, E4, E5)
 - [ ] [H16 MessageView](tasks/H16-message-view.md) — L (implementation and integration after H15; reference and fixture preparation can start earlier)
 - [ ] [H17 MessageViewButton and form footer](tasks/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16)
-- [ ] [H18 DynamicDateRange current-quarter example](tasks/H18-dynamic-date-range-current-quarter.md) — S (after H9e)
+- [x] [H18 DynamicDateRange current-quarter example](tasks/H18-dynamic-date-range-current-quarter.md) — S (after H9e)
 - [ ] [H19 Issue #1 public delivery evidence](tasks/H19-issue-1-public-delivery-evidence.md) — S (after review and integration of H15–H18; final acceptance after publication)
 
 The [22-item closeout ledger](issue-1-closeout.md) records the owner-approved coverage, five deferrals and required

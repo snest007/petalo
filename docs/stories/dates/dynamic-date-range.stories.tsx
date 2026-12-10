@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "storybook/test"
 import { DynamicDateRange, type DynamicDateRangeProps } from "@/components/ui/dynamic-date-range"
+import { ThisQuarterExample } from "@/docs/demos/dynamic-date-range"
 import { fioriMeta } from "../_lib/meta"
 
 const base = fioriMeta({ name: "dynamic-date-range", component: DynamicDateRange })
@@ -33,6 +34,7 @@ export const Customise: Story = {
   },
 }
 
+export const ThisQuarter: Story = { render: () => <ThisQuarterExample /> }
 
 function editorStory(option: string, label: string): Story {
   return {
