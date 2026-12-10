@@ -16,7 +16,12 @@ export function MessageItemExample({ width, interactive, custom, accessibleName,
     setSelection(next)
     setActivations(previous => previous + 1)
   }
-  const hostile = custom ? { id: "foreign-message-row", role: "button", tabIndex: 7, "aria-selected": true, "aria-hidden": true, "aria-labelledby": "foreign-name", "data-nav-key": "foreign" } : {}
+  const hostile = custom ? {
+    id: "foreign-message-row", role: "button", tabIndex: 7,
+    "aria-selected": true, "aria-hidden": true, "aria-labelledby": "foreign-name",
+    "data-nav-key": "foreign", "data-li-selection": "", "data-li-Selection": "",
+    "data-supplier-id": "supplier-42",
+  } : {}
   return (
     <div data-message-fixture-host="" style={{ width: width ?? 280 }}>
       <List separators="inner">

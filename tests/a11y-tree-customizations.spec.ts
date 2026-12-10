@@ -1080,7 +1080,22 @@ test("MessageItem protects the List row and its name and identity", async ({ pag
   await expect(row).not.toHaveAttribute("aria-hidden")
   await expect(row).not.toHaveAttribute("aria-selected")
   await expect(row).not.toHaveAttribute("aria-labelledby", "foreign-name")
-  for (const prop of ["role", "id", "tabIndex", "aria-selected", "aria-hidden", "aria-labelledby", "data-nav-key"]) {
+  const link = row.getByRole("link", { name: "Review the supplier" })
+  await expect(link).toBeVisible()
+  for (const dir of ["ltr", "rtl"]) {
+    await page.locator("html").evaluate((element: HTMLElement, direction) => { element.dir = direction }, dir)
+    await row.focus()
+    await expect(row).toBeFocused()
+    for (const key of ["F2", "F7"]) {
+      await row.press(key)
+      await expect(link, `${dir}/${key}`).toBeFocused()
+      await link.press(key)
+      await expect(row).toBeFocused()
+    }
+  }
+  expect(await row.getAttribute("data-li-selection")).toBeNull()
+  await expect(row).toHaveAttribute("data-supplier-id", "supplier-42")
+  for (const prop of ["role", "id", "tabIndex", "aria-selected", "aria-hidden", "aria-labelledby", "data-nav-key", "data-li-selection", "data-li-Selection"]) {
     expect(warnings).toContain(`MessageItem.root: ignored ownership prop ${prop}`)
   }
   await row.focus()

@@ -78,7 +78,8 @@ export type MessageItemProps = MessageItemData & RowAttributes & {
 }
 
 const ownedListData = new Set([
-  "data-nav-key", "data-li-row", "data-slot", "data-active", "data-selected", "data-actionable", "data-mode",
+  // List.tabbablesIn uses data-li-selection to exclude List-owned selection controls from F2/F7.
+  "data-nav-key", "data-li-row", "data-li-selection", "data-slot", "data-active", "data-selected", "data-actionable", "data-mode",
   "data-has-border", "data-disabled", "data-highlight", "data-navigated", "data-pad-selection", "data-custom",
   "data-movable", "data-moving", "data-item-type",
 ])
@@ -86,7 +87,8 @@ const ownedListData = new Set([
 function protectRowProps(props: object) {
   const safe: Record<string, unknown> = { ...props }
   for (const name of Object.keys(safe)) {
-    if (name.startsWith("data-") && !name.startsWith("data-message-") && !ownedListData.has(name)) continue
+    const attribute = name.toLowerCase()
+    if (name.startsWith("data-") && !attribute.startsWith("data-message-") && !ownedListData.has(attribute)) continue
     if (safe[name] !== undefined && process.env.NODE_ENV !== "production") console.warn(`MessageItem.root: ignored ownership prop ${name}`)
     delete safe[name]
   }

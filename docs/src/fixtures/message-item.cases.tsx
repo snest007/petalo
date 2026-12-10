@@ -36,7 +36,7 @@ export const messageCases: FixtureCase<MessageCase>[] = [
     title: "Payment needs review", details: "Review the proposed payment.", count: 1,
     accessibleName: "Payment review requested", tooltip: "Review the payment details",
   } },
-  { id: "message-item-customise", props: { title: "Review the supplier", details: "Supplier details", custom: true } },
+  { id: "message-item-customise", props: { title: "Review the supplier", titleHref: messageLink, details: "Supplier details", custom: true } },
   { id: "message-item-interactive", props: { title: messageTitle, interactive: true, width: 500 } },
 ]
 
