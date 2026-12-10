@@ -8,9 +8,9 @@ Read [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md) before any ta
 
 - [Backlog](docs/plan/README.md) for status, order and dependencies. Cards live in `docs/plan/tasks/` and returns in
   `docs/plan/returns/`, each with a `done/` folder. A card defines the goal, sources, file scope, behaviour, tests and acceptance.
-- Do one card per run unless told otherwise. Use `.worktrees/<card-id>` from local `main` on `codex/<card-id>`. Leave the
-  main checkout alone, including its branch. Use small commits with English imperative messages. Card sessions do
-  not push or merge.
+- Do one card per implementation assignment unless told otherwise. Use `.worktrees/<card-id>` or the assigned Orca-managed
+  worktree, on `codex/<card-id>` from local `main` for a new card. Leave the main checkout alone, including its
+  branch. Use small commits with English imperative messages. Card sessions do not push or merge.
 - Tick the completed card in the backlog in the completion commit. Leave its file in place for the reviewer to move.
   Run `node scripts/plan-check.mjs` after editing the backlog.
 - See [RUN.md](docs/plan/RUN.md) for card scheduling and [INTEGRATION.md](docs/plan/INTEGRATION.md) for review and merge.

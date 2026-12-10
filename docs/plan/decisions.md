@@ -3,6 +3,20 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-10 — Schedule Orca work by dependencies and machine load
+
+The owner approved overlapping independent work in Orca. The November 3 open-thread limit came from the host
+used at the time. The [November 23 workflow](#2026-11-23--parallel-sessions-with-one-reviewer-runmd-integrationmd-rewritten)
+kept implementation and review in isolated worktrees, and the [December serial workflow](#2026-12-01--advance-serial-cards-from-one-project-chat)
+kept a project's next authorized step in the same chat. Both work patterns fit a coordinator that sizes a batch
+around file ownership, real prerequisites and test load.
+
+[RUN.md](RUN.md#coordinating-in-orca) records when to supervise or hand off and when evidence is needed before
+starting a dependent Task. [INTEGRATION.md](INTEGRATION.md) ties review and publication to exact revisions.
+Free ports address server conflicts. Staggering heavy checks also reduces contention on the same machine. The
+[Wave P limit](README.md#wave-p--accessibility-and-localization-parity-backlog-ratchet) and the existing
+[acceptance and retry rules](../../AGENTS.md#verification-budget) continue to apply.
+
 ## 2026-12-07 — Maintain the published component library on demand
 
 The owner closed the Petalo UI component-library phase on the published December 7 revision
