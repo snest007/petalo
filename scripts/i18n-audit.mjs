@@ -368,7 +368,8 @@ const wcrComponents = {
   'analytical-card-header': ['AnalyticalCardHeader', 'H11'],
   'analytical-table': ['AnalyticalTable', 'H1'],
   'message-box': ['MessageBox', 'H7'],
-  'message-view': ['MessageView', 'H0'],
+  'message-item': ['MessageItem', 'H15'],
+  'message-view': ['MessageView', 'H16'],
   'message-view-button': ['MessageViewButton', 'H17'],
   'select-dialog': ['SelectDialog', 'H9'],
   'splitter-layout': ['SplitterLayout', 'H9'],
@@ -379,6 +380,7 @@ function wcrRows(component, name) {
   const directories = (component === 'splitter-layout' ? [name, 'Splitter'] : [name]).map(part => `${wcr}/components/${part}`)
   const files = directories.flatMap(directory => readdirSync(directory, { recursive: true })
     .filter(file => file.endsWith('.js')).map(file => `${directory}/${file}`)).sort()
+  if (component === 'message-item') files.push(`${wcr}/components/MessageView/utils.js`)
   const imports = new Map()
   for (const path of files) {
     const text = readFileSync(path, 'utf8')
@@ -475,11 +477,52 @@ function selectDialogDelegateRows() {
   })
 }
 
+function messageItemDelegateRows() {
+  // MessageItem composes a custom List row with at most one title link.
+  return [
+    ['LIST_ITEM_ACTIVE', 'ListItem', 'List.texts.active'],
+    ['LISTITEMCUSTOM_TYPE_TEXT', 'ListItemCustom', 'List.texts.customItem'],
+    ['ACC_STATE_SINGLE_CONTROL', 'CustomAnnouncement', 'List.texts.singleControl'],
+    ['LIST_ROLE_DESCRIPTION', 'List', 'List.texts.listDescription'],
+    ['LABEL_COLON', 'Label', 'LabelTemplate requires showColon. MessageItem uses plain subtitle text.', false],
+    ['ICON_ARIA_TYPE_IMAGE', 'Icon', 'MessageItem sets IconMode.Decorative for severity and navigation.', false],
+    ['ICON_ARIA_TYPE_INTERACTIVE', 'Icon', 'MessageItem sets IconMode.Decorative for severity and navigation.', false],
+    ['LINK_SUBTLE', 'Link', 'MessageItem uses the default title-link design.', false],
+    ['LINK_EMPHASIZED', 'Link', 'MessageItem uses the default title-link design.', false],
+  ].map(([key, native, property, rendered = true]) => {
+    const source = `node_modules/@ui5/webcomponents/dist/${native}.js`
+    const nativeReferences = [...(keyReferences(source)[key] ?? [])]
+    return { key, ...englishDefinition('message-item', key, nativeReferences, property), nativeReferences,
+      property, status: rendered ? 'ok' : 'not rendered' }
+  })
+}
+
+function messageViewDelegateRows() {
+  // MessageView/index.js: list and filter primitives retain their own i18n channels.
+  return [
+    ['LIST_ITEM_SELECTED', 'SegmentedButton', 'SegmentedButton.texts.selected'],
+    ['SEGMENTEDBUTTON_ARIA_DESCRIBEDBY', 'SegmentedButtonItem', 'SegmentedButtonItem.texts.itemDescription'],
+    ['LIST_ROLE_DESCRIPTION', 'List', 'List.texts.listDescription'],
+    ['LIST_ROLE_LIST_GROUP_DESCRIPTION', 'List', 'List.texts.groupDescription'],
+    ['GROUP_HEADER_TEXT', 'ListItemGroupHeader', 'List.texts.groupHeader'],
+    ['LIST_ROLE_LISTBOX_GROUP_DESCRIPTION', 'List', 'MessageView renders a native list without selection mode.', false],
+    ['ICON_ARIA_TYPE_IMAGE', 'Icon', 'MessageView and its Back and filter controls use decorative icons.', false],
+    ['ICON_ARIA_TYPE_INTERACTIVE', 'Icon', 'MessageView and its Back and filter controls use decorative icons.', false],
+  ].map(([key, native, property, rendered = true]) => {
+    const source = `node_modules/@ui5/webcomponents/dist/${native}.js`
+    const nativeReferences = [...(keyReferences(source)[key] ?? [])]
+    return { key, ...englishDefinition('message-view', key, nativeReferences, property), nativeReferences,
+      property, status: rendered ? 'ok' : 'not rendered' }
+  })
+}
+
 // Keep scanned keys visible when the pinned component's template cannot reach them.
 const unreachable = {}
 function unrendered(component, keys, reason) {
   for (const key of keys) unreachable[`${component}/${key}`] = reason
 }
+unrendered('message-item', ['wcr:INFORMATION'],
+  'MessageItem/index.js leaves the Information and None icons decorative. MessageView/utils.js defines their label for MessageView filters.')
 for (const [component, reason] of [
   ['button-badge', 'ButtonBadgeTemplate hides the Tag state icon.'],
   ['split-button', 'SplitButtonTemplate only renders decorative Button icons.'],
@@ -683,6 +726,8 @@ const audit = shipped.filter(component => !wcrComponents[component]).map(compone
 }) }))
 for (const [component, [native, owner]] of Object.entries(wcrComponents)) {
   const rows = wcrRows(component, native)
+  if (component === 'message-item' && shipped.includes(component)) rows.push(...messageItemDelegateRows())
+  if (component === 'message-view' && shipped.includes(component)) rows.push(...messageViewDelegateRows())
   if (component === 'select-dialog' && shipped.includes(component)) rows.push(...selectDialogDelegateRows())
   audit.push({ component, owner, reference: 'wcr', rows })
 }

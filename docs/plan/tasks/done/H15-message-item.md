@@ -1,7 +1,7 @@
 # H15 — MessageItem
 
-Deliver the message row for [Issue #1, item 4](../issue-1-closeout.md#high-priority) after H0, E4 and E5. H17 can
-prepare and verify its standalone button in parallel. Use the [Wave H schedule](../issue-1-closeout.md#integration-schedule).
+Deliver the message row for [Issue #1, item 4](../../issue-1-closeout.md#high-priority) after H0, E4 and E5. H17 can
+prepare and verify its standalone button in parallel. Use the [Wave H schedule](../../issue-1-closeout.md#integration-schedule).
 
 ## Source and contract
 
@@ -21,7 +21,7 @@ prepare and verify its standalone button in parallel. Use the [Wave H schedule](
 
 - Own `registry/ui/message-item.tsx`, `registry/items/message-item.json`, its optional component CSS, fixture set
   (`message-item.tsx`, `.wcr.tsx` and neutral cases), demo, `tests/message-item.spec.ts` and its Overlays stories.
-  Shared registrations and generation follow the [message-card checks](../issue-1-closeout.md#message-card-checks).
+  Shared registrations and generation follow the [message-card checks](../../issue-1-closeout.md#message-card-checks).
 - Pair the four severities, applicable neutral mapping, with/without subtitle and count, details, and short/long
   title at constrained widths. Verify the accessible row, name, count and state, LTR/RTL navigation and one
   selection per activation. Test hostile customization props against the owned host. The details page belongs to H16.

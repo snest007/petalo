@@ -52,13 +52,12 @@ are outside the approved work. The five deferrals are final for this round and h
 
 ## Integration schedule
 
-- Use the current release line and the checked-in [RUN.md](RUN.md) workflow. The coordinator reviews and lands the
-  planning baseline before dispatching implementation branches from local `main`. Advance from the confirmed
-  remote main revision so the card base includes the published changes. Keep the alternate Orca workflow commit
-  `a1493ec675a1398c4e9f4c6eeff59e3f81674fab` out of this batch. The Compact review retains its own workspace and preview.
-- Start H15 and standalone H17 in separate worktrees once the plan is available. H0/E4/E5 are already merged and
-  H18 can run alongside them on the merged H9e foundation. H16 can read source, capture reference behavior and
-  prepare neutral cases early. Its implementation takes H15's reviewed, integrated interface and working item.
+- Use the current release line and the [Orca workflow](RUN.md#coordinating-in-orca) in local `main`. The coordinator
+  verifies that the card base includes the published changes, then lands the planning baseline and assigns workers
+  in separate worktrees.
+- H15, standalone H17, and H18 started in separate worktrees after their prerequisites were merged. H18 has
+  [passed independent review](returns/done/H18.md) and is integrated locally. H16 can read source, capture
+  reference behavior and prepare neutral cases early. Its implementation uses H15's reviewed and integrated item.
   H16 verifies the composed list without a footer dependency. H17 reports standalone evidence early and resumes
   the form example once the real H16 install can supply View and Item.
 - Each message card owns its component, item and exports, and makes its own additive registration changes. H16

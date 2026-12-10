@@ -2030,5 +2030,40 @@
       "wcr:WARNING",
       "wcr:YES"
     ]
+  },
+  "message-item": {
+    "owner": "H15",
+    "gapCount": 0,
+    "okKeys": [
+      "ACC_STATE_SINGLE_CONTROL",
+      "LISTITEMCUSTOM_TYPE_TEXT",
+      "LIST_ITEM_ACTIVE",
+      "LIST_ROLE_DESCRIPTION",
+      "wcr:COUNTER",
+      "wcr:ERROR",
+      "wcr:HAS_DETAILS",
+      "wcr:SUCCESS",
+      "wcr:WARNING"
+    ]
+  },
+  "message-view": {
+    "owner": "H16",
+    "gapCount": 0,
+    "okKeys": [
+      "GROUP_HEADER_TEXT",
+      "LIST_ITEM_SELECTED",
+      "LIST_ROLE_DESCRIPTION",
+      "LIST_ROLE_LIST_GROUP_DESCRIPTION",
+      "SEGMENTEDBUTTON_ARIA_DESCRIBEDBY",
+      "wcr:ALL",
+      "wcr:ERROR",
+      "wcr:INFORMATION",
+      "wcr:LIST_NO_DATA",
+      "wcr:MESSAGE_DETAILS",
+      "wcr:MESSAGE_TYPES",
+      "wcr:NAVIGATE_BACK",
+      "wcr:SUCCESS",
+      "wcr:WARNING"
+    ]
   }
 }

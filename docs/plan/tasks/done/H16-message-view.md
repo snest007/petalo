@@ -1,6 +1,6 @@
 # H16 — MessageView
 
-Deliver grouped form messages, filtering and details for [Issue #1, item 4](../issue-1-closeout.md#high-priority).
+Deliver grouped form messages, filtering and details for [Issue #1, item 4](../../issue-1-closeout.md#high-priority).
 Prepare reference captures and neutral cases while H15 runs. Start implementation against the reviewed, integrated
 H15 typed interface and usable `@petalo/message-item` entry. The list can be built and verified with its own host
 while H17 develops the footer trigger.
@@ -25,7 +25,7 @@ while H17 develops the footer trigger.
 
 - Own `registry/ui/message-view.tsx`, `registry/items/message-view.json`, its optional component CSS, fixture set
   (`message-view.tsx`, `.wcr.tsx` and neutral cases), demo, `tests/message-view.spec.ts` and its Overlays stories.
-  Shared registrations and generation follow the [message-card checks](../issue-1-closeout.md#message-card-checks).
+  Shared registrations and generation follow the [message-card checks](../../issue-1-closeout.md#message-card-checks).
 - `@petalo/message-view` depends on `@petalo/message-item`. Export `MessageView` and re-export the actual
   `MessageItem` from the View entry `@/components/ui/message-view`. H15 owns the Item implementation. The app owns
   validation rules, message production and business field navigation.

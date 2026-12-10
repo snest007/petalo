@@ -1,0 +1,17 @@
+{
+  "title": "MessageView",
+  "description": "Summarize validation messages with severity filters, groups and a details page.",
+  "registryDependencies": ["@petalo/message-item", "@petalo/bar", "@petalo/button", "@petalo/icons", "@petalo/link", "@petalo/list", "@petalo/segmented-button", "@petalo/title", "@petalo/locale"],
+  "usage": {
+    "summary": "Compose MessageItem rows by stable identity and offer severity filters and detail navigation.",
+    "useWhen": [
+      "Summarize validation messages inside a form popover or another bounded message area.",
+      "Use MessageItem children with stable and unique messageId values to keep selection and return focus consistent."
+    ],
+    "avoidWhen": [
+      { "when": "Display a single contextual message directly in the page.", "use": ["message-strip"] },
+      { "when": "Present a transient update with no action.", "use": ["toast"] }
+    ],
+    "source": "ui5-apidoc"
+  }
+}
