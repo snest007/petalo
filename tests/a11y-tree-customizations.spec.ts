@@ -36,6 +36,8 @@ const customizationProofs = {
   "DynamicDateRange.className": "dynamic-date-range",
   "MessageItem.className": "message-item",
   "MessageItem.details": "message-item",
+  "MessageView.className": "message-view",
+  "MessageView.children": "message-view",
   "SelectDialog.className": "select-dialog",
   "SelectDialog.renderItem": "select-dialog",
   "SplitterLayout.className": "splitter-layout",
@@ -1100,6 +1102,35 @@ test("MessageItem protects the List row and its name and identity", async ({ pag
   }
   await row.focus()
   await expect(row).toHaveAccessibleName(/Review the supplier.*Has Details.*Error.*Is Active/)
+})
+
+test("MessageView keeps the filter and list owned with a customised host", async ({ page }) => {
+  const warnings: string[] = []
+  page.on("console", message => { if (message.type() === "warning") warnings.push(message.text()) })
+  await mountHarness(page)
+  await page.evaluate(() => (window as any).e4Customization.mount("message-view", "message-view-customise", true))
+  const root = page.locator('[data-slot="message-view"]')
+  await expect(root).toHaveClass(/supplier-message-view/)
+  await expect(root).toHaveAttribute("data-message-view-page", "list")
+  await expect(root).toHaveAttribute("data-form-id", "order-42")
+  for (const prop of ["role", "id", "tabIndex", "aria-hidden", "aria-owns", "data-li-selection", "data-li-Selection", "data-slot", "data-message-view-page", "data-message-view-part"]) {
+    expect(warnings).toContain(`MessageView.root: ignored ownership prop ${prop}`)
+  }
+  for (const attribute of ["role", "id", "tabindex", "aria-hidden", "aria-owns", "data-li-selection"]) await expect(root).not.toHaveAttribute(attribute)
+  const listbox = root.getByRole("listbox", { name: "Message Types" })
+  const error = listbox.getByRole("option", { name: "2 Error" })
+  const all = listbox.getByRole("option", { name: "All" })
+  await expect(error).toHaveClass(/supplier-message-filter/)
+  await expect(error).toHaveAttribute("aria-selected", "true")
+  await expect(root.locator('[data-message-view-part="list"]')).toHaveClass(/supplier-message-list/)
+  await expect(root.getByRole("listitem")).toHaveCount(2)
+  await error.focus()
+  await expect(error).toBeFocused()
+  await error.press("Home")
+  await expect(all).toBeFocused()
+  await all.press("Enter")
+  await expect(error).toHaveAttribute("aria-selected", "true")
+  await expect(root.getByRole("listitem")).toHaveCount(2)
 })
 
 test("repaired semantic custom hosts warn when hostile ownership props are ignored", async ({ page }) => {

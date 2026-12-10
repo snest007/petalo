@@ -369,7 +369,7 @@ const wcrComponents = {
   'analytical-table': ['AnalyticalTable', 'H1'],
   'message-box': ['MessageBox', 'H7'],
   'message-item': ['MessageItem', 'H15'],
-  'message-view': ['MessageView', 'H0'],
+  'message-view': ['MessageView', 'H16'],
   'select-dialog': ['SelectDialog', 'H9'],
   'splitter-layout': ['SplitterLayout', 'H9'],
 }
@@ -477,6 +477,25 @@ function messageItemDelegateRows() {
     const source = `node_modules/@ui5/webcomponents/dist/${native}.js`
     const nativeReferences = [...(keyReferences(source)[key] ?? [])]
     return { key, ...englishDefinition('message-item', key, nativeReferences, property), nativeReferences,
+      property, status: rendered ? 'ok' : 'not rendered' }
+  })
+}
+
+function messageViewDelegateRows() {
+  // MessageView/index.js: list and filter primitives retain their own i18n channels.
+  return [
+    ['LIST_ITEM_SELECTED', 'SegmentedButton', 'SegmentedButton.texts.selected'],
+    ['SEGMENTEDBUTTON_ARIA_DESCRIBEDBY', 'SegmentedButtonItem', 'SegmentedButtonItem.texts.itemDescription'],
+    ['LIST_ROLE_DESCRIPTION', 'List', 'List.texts.listDescription'],
+    ['LIST_ROLE_LIST_GROUP_DESCRIPTION', 'List', 'List.texts.groupDescription'],
+    ['GROUP_HEADER_TEXT', 'ListItemGroupHeader', 'List.texts.groupHeader'],
+    ['LIST_ROLE_LISTBOX_GROUP_DESCRIPTION', 'List', 'MessageView renders a native list without selection mode.', false],
+    ['ICON_ARIA_TYPE_IMAGE', 'Icon', 'MessageView and its Back and filter controls use decorative icons.', false],
+    ['ICON_ARIA_TYPE_INTERACTIVE', 'Icon', 'MessageView and its Back and filter controls use decorative icons.', false],
+  ].map(([key, native, property, rendered = true]) => {
+    const source = `node_modules/@ui5/webcomponents/dist/${native}.js`
+    const nativeReferences = [...(keyReferences(source)[key] ?? [])]
+    return { key, ...englishDefinition('message-view', key, nativeReferences, property), nativeReferences,
       property, status: rendered ? 'ok' : 'not rendered' }
   })
 }
@@ -692,6 +711,7 @@ const audit = shipped.filter(component => !wcrComponents[component]).map(compone
 for (const [component, [native, owner]] of Object.entries(wcrComponents)) {
   const rows = wcrRows(component, native)
   if (component === 'message-item' && shipped.includes(component)) rows.push(...messageItemDelegateRows())
+  if (component === 'message-view' && shipped.includes(component)) rows.push(...messageViewDelegateRows())
   if (component === 'select-dialog' && shipped.includes(component)) rows.push(...selectDialogDelegateRows())
   audit.push({ component, owner, reference: 'wcr', rows })
 }

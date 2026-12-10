@@ -2031,5 +2031,25 @@
       "wcr:SUCCESS",
       "wcr:WARNING"
     ]
+  },
+  "message-view": {
+    "owner": "H16",
+    "gapCount": 0,
+    "okKeys": [
+      "GROUP_HEADER_TEXT",
+      "LIST_ITEM_SELECTED",
+      "LIST_ROLE_DESCRIPTION",
+      "LIST_ROLE_LIST_GROUP_DESCRIPTION",
+      "SEGMENTEDBUTTON_ARIA_DESCRIBEDBY",
+      "wcr:ALL",
+      "wcr:ERROR",
+      "wcr:INFORMATION",
+      "wcr:LIST_NO_DATA",
+      "wcr:MESSAGE_DETAILS",
+      "wcr:MESSAGE_TYPES",
+      "wcr:NAVIGATE_BACK",
+      "wcr:SUCCESS",
+      "wcr:WARNING"
+    ]
   }
 }

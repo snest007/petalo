@@ -1,0 +1,61 @@
+/* WCR 2.28 MessageView/MessageView.module.css.js, Apache-2.0. */
+.fiori-message-view {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  --_message-view-slide: -100%;
+}
+.fiori-message-view:dir(rtl) { --_message-view-slide: 100%; }
+.fiori-message-view > :is(.fiori-message-view__list-panel, .fiori-message-view__details-panel) {
+  flex: 0 0 100%;
+  block-size: 100%;
+  transition: transform .2s ease-in-out, opacity .3s ease-in-out;
+}
+.fiori-message-view[data-message-view-page="details"] > :is(.fiori-message-view__list-panel, .fiori-message-view__details-panel) {
+  transform: translateX(var(--_message-view-slide));
+}
+.fiori-message-view[data-message-view-page="details"] > .fiori-message-view__list-panel {
+  visibility: hidden;
+  opacity: .3;
+}
+.fiori-message-view[data-message-view-page="list"] > .fiori-message-view__details-panel { opacity: .3; }
+.fiori-message-view[data-message-view-animated="false"] > :is(.fiori-message-view__list-panel, .fiori-message-view__details-panel) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fiori-message-view > :is(.fiori-message-view__list-panel, .fiori-message-view__details-panel) { transition: none; }
+}
+
+/* BarTemplate.js wraps the slotted host. Keep SegmentedButton's own grid layout
+   when its single light-DOM host is a direct child of the Bar content slot. */
+.fiori-message-view [data-slot="bar-start"] > [data-message-view-part="filters"] { display: inline-grid; }
+
+.fiori-message-view__filter[data-value="negative"],
+.fiori-message-view__details-icon[data-message-view-severity="negative"] { --_message-view-severity-color: var(--sapNegativeElementColor); }
+.fiori-message-view__filter[data-value="critical"],
+.fiori-message-view__details-icon[data-message-view-severity="critical"] { --_message-view-severity-color: var(--sapCriticalElementColor); }
+.fiori-message-view__filter[data-value="positive"],
+.fiori-message-view__details-icon[data-message-view-severity="positive"] { --_message-view-severity-color: var(--sapPositiveElementColor); }
+.fiori-message-view__filter[data-value="information"],
+.fiori-message-view__details-icon:is([data-message-view-severity="information"], [data-message-view-severity="none"]) { --_message-view-severity-color: var(--sapInformativeElementColor); }
+.fiori-message-view__filter[aria-selected="false"],
+.fiori-message-view__details-icon { color: var(--_message-view-severity-color); }
+
+.fiori-message-view__details {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--sapContent_Space_Small);
+}
+.fiori-message-view__details-icon {
+  /* MessageView.module.css.js uses physical margins in both directions. */
+  margin: 0 var(--sapContent_Space_Small) 0 var(--sapContent_Space_Tiny);
+}
+.fiori-message-view__details-text { overflow: hidden; }
+.fiori-message-view__title { margin-block-end: var(--sapContent_Space_Small); }
+.fiori-message-view__body {
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  line-height: 1.4;
+  color: var(--sapTextColor);
+  margin-block-end: var(--sapContent_Space_Small);
+}

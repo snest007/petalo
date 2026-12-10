@@ -1,7 +1,7 @@
 # H16b — Restore MessageView modal announcements and Docs headings
 
 Continue on `codex/H16` in the H16 author worktree after merging local `main`. The
-[independent return](../returns/H16b.md) records the frozen revision and reproductions. Budget two local hypotheses
+[independent return](../../returns/done/H16b.md) records the frozen revision and reproductions. Budget two local hypotheses
 per failing check, about two hours and zero pushes. This follow-up owns the View's live-region placement, the live
 Docs examples, and focused evidence for those paths.
 

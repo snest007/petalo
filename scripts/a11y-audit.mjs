@@ -692,6 +692,24 @@ for (const [key, field, file] of [
 ]) textRows.push({ owner: "message-item", key: `wcr:${key}`, status: "ok", source: `${h15Source}/${file}`,
   equivalent: field ? `MessageItem.texts.${field}` : "MessageItem/index.js renders Information and None as decorative icons", proof: h15Proof })
 
+const h16Source = `${h15Source}/MessageView`
+const h16Proof = "tests/message-view.spec.ts: MessageView localizes filter labels, no data, Back and details announcement"
+for (const [member, equivalent, proof] of [
+  ["SegmentedButton.accessibleName", "MessageView.texts.messageTypes names the owned listbox", h16Proof],
+  ["SegmentedButtonItem.accessibleName", "Localized count and severity label name each owned option", h16Proof],
+  ["Button.accessibleName", "MessageView.texts.back names the owned Back button", h16Proof],
+  ["groupItems", "ListItemGroup owns the named group relation to its items", "tests/message-view.spec.ts: MessageView paired pixels, axe and trees"],
+]) rows.push({ component: "MessageView", owner: "message-view", member, equivalent, status: "ok", source: `${h16Source}/index.js`, proof })
+for (const [key, field, file] of [
+  ["ALL", "all", "index.js"], ["LIST_NO_DATA", "noData", "index.js"], ["MESSAGE_TYPES", "messageTypes", "index.js"],
+  ["NAVIGATE_BACK", "back", "index.js"], ["MESSAGE_DETAILS", "messageDetails", "index.js"],
+  ["ERROR", "error", "utils.js"], ["WARNING", "warning", "utils.js"], ["SUCCESS", "success", "utils.js"], ["INFORMATION", "information", "utils.js"],
+]) textRows.push({ owner: "message-view", key: `wcr:${key}`, status: "ok", source: `${h16Source}/${file}`,
+  equivalent: `MessageView.texts.${field}`, proof: h16Proof })
+announcements.push({ owner: "message-view", source: `${h16Source}/index.js:132`, native: "announce(i18nBundle.getText(MESSAGE_DETAILS), 'Polite')",
+  status: "ok", equivalent: "Polite details alert in the nearest native dialog or dialog-role host, falling back to document.body",
+  proof: "tests/message-view.spec.ts: MessageView announces details inside the native, dialog and alertdialog modal accessibility trees" })
+
 for (const [key, field, source] of [
   ["wcr:SORT_ASCENDING", "sortAscending", `${h1Source}/defaults/Column/ColumnHeaderModal.js`],
   ["wcr:SORT_DESCENDING", "sortDescending", `${h1Source}/defaults/Column/ColumnHeaderModal.js`],

@@ -24,7 +24,7 @@ export const groups: Record<string, string[]> = {
   P2a2: ["date-range-picker", "date-time-picker"],
   P3: ["timeline", "object-status", "object-number", "object-identifier"],
   P3b: ["list", "tree", "table", "data-table", "upload-collection"],
-  P4: "action-sheet user-settings-dialog dialog message-box popover responsive-popover menu navigation-menu toast user-menu value-help-dialog view-settings-dialog adapt-filters-dialog select-dialog message-item".split(" "),
+  P4: "action-sheet user-settings-dialog dialog message-box popover responsive-popover menu navigation-menu toast user-menu value-help-dialog view-settings-dialog adapt-filters-dialog select-dialog message-item message-view".split(" "),
   P5: "analytical-card-header avatar busy-indicator card carousel expandable-text hero-banner illustrated-message link media-gallery message-strip panel progress-indicator tag text title".split(" "),
   P6: "bar breadcrumbs filter-bar notification-list product-switch search shell-bar side-navigation tabs toolbar variant-management wizard dynamic-page dynamic-side-content flexible-column-layout navigation-layout object-page page f6-navigation variants splitter-layout".split(" "),
 }
