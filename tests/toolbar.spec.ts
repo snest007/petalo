@@ -78,12 +78,16 @@ test.describe("Toolbar overflow", () => {
     const toolbar = page.locator("#toolbar-overflow-demo")
     const bar = toolbar.locator("[data-slot=toolbar-items]")
     await expect(bar.getByRole("button", { name: "Always", exact: true })).toHaveCount(0)
-    await toolbar.evaluate((element) => { element.style.width = "13rem" })
+    await toolbar.evaluate((element) => {
+      element.style.width = "13rem"
+      element.scrollIntoView({ block: "center" })
+    })
     await expect(bar.getByRole("button", { name: "Copy", exact: true })).toHaveCount(0)
     await expect(bar.getByRole("button", { name: "Keep", exact: true })).toBeVisible()
     await bar.getByRole("button", { name: "Additional Options" }).click()
     const popover = page.getByRole("dialog", { name: "Available Values" })
     await expect(popover).toBeVisible()
+    await expect(popover).toHaveAttribute("data-side", "bottom")
     // Toolbar.js puts AlwaysOverflow items first, followed by the moved items in source order.
     await expect(popover.getByRole("button")).toHaveText(["Always", "Copy", "Paste", "Pin"])
     // UI5 2.28's template omits the visibility attribute for its horizontal wrapper.
@@ -114,7 +118,10 @@ test.describe("Toolbar overflow", () => {
 
   test("arrow navigation reaches overflow; Enter and Space open; Escape returns focus", async ({ page }) => {
     const toolbar = page.locator("#toolbar-overflow-demo")
-    await toolbar.evaluate((element) => { element.style.width = "13rem" })
+    await toolbar.evaluate((element) => {
+      element.style.width = "13rem"
+      element.scrollIntoView({ block: "center" })
+    })
     const keep = toolbar.getByRole("button", { name: "Keep", exact: true })
     const trigger = toolbar.getByRole("button", { name: "Additional Options" })
     await expect(toolbar.locator("[data-slot=toolbar-items]").getByRole("button", { name: "Copy", exact: true })).toHaveCount(0)
@@ -138,6 +145,7 @@ test.describe("Toolbar overflow", () => {
       await page.keyboard.press(key)
       await expect(trigger).toHaveAttribute("aria-expanded", "true")
       const popover = page.getByRole("dialog", { name: "Available Values" })
+      await expect(popover).toHaveAttribute("data-side", "bottom")
       await expect(popover.getByRole("button", { name: "Always", exact: true })).toBeFocused()
       await page.keyboard.press("Escape")
       await expect(popover).toBeHidden()

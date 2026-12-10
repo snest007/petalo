@@ -84,10 +84,12 @@ test("color-picker: full-host pointer values and first-focus Escape match native
 })
 
 test("color-picker: handle-column clicks above and below Hue match native without changing value", async ({ page, context }, testInfo) => {
+  // The exact 17px grip below is the Cozy geometry on both sides.
+  await page.goto("/index.html?density=cozy#/all"); await page.waitForSelector("html[data-ready=true]")
   const native = await context.newPage()
   const proof: { surface: string; side: string; host: { x: number; y: number; width: number; height: number }; handle: { x: number; y: number; width: number; height: number }; x: number; y: number; value: string }[] = []
   try {
-    await native.goto("/ui5.html?only=color-picker-alpha"); await native.waitForSelector("html[data-ready=true]")
+    await native.goto("/ui5.html?only=color-picker-alpha&density=cozy"); await native.waitForSelector("html[data-ready=true]")
     const nativeRoot = native.locator('[data-fixture="color-picker-alpha"] ui5-color-picker')
     for (const [surface, root, host, handle] of [
       [page, picker(page), picker(page).locator('[data-slot="color-picker-hue-slider"]'), hue(picker(page))],

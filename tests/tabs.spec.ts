@@ -203,6 +203,9 @@ test.describe("Tabs responsive overflow", () => {
   })
 
   test("custom overflow controls retain their accessible text and open the correct list", async ({ page }) => {
+    // Keep the exact Cozy Button geometry below independent of the docs default.
+    await page.goto("/index.html?density=cozy#/tabs")
+    await page.waitForSelector("html[data-ready=true]")
     const sections = page.locator("#tabs-custom-overflow-demo")
     const button = sections.getByRole("button", { name: "Choose sections" })
     await expect(button).toHaveAttribute("title", "Choose a section")

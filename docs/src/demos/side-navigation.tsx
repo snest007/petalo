@@ -35,7 +35,8 @@ function SideNavigationDemo() {
           {" "}· Events callbacks: <span data-testid="side-navigation-demo-events-clicks">{eventsClicks}</span>
         </span>
       </div>
-      <div id="side-navigation-demo" style={{ height: short ? "18rem" : "30rem" }}>
+      {/* Keep the short example's overflow boundary comparable across row densities. */}
+      <div id="side-navigation-demo" style={{ height: short ? "calc(5 * var(--fiori-side-navigation-item-height) + 4.25rem)" : "30rem" }}>
         <SideNavigation
           accessibleName="Main navigation"
           collapsed={collapsed}

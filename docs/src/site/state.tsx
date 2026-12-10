@@ -1,6 +1,7 @@
 import * as React from "react"
-import { readPageOptions, type PageOptions } from "../fixture-types"
+import type { PageOptions } from "../fixture-types"
 import { validRoutes } from "./catalog"
+import { readDocsPageOptions } from "./page-options"
 
 export const THEMES = [
   ["sap_horizon", "Morning Horizon"],
@@ -30,12 +31,17 @@ export function useDocsRoute() {
     const update = () => {
       const next = routeFromHash(current.current)
       current.current = next
-      history.replaceState({ ...history.state, docsRoute: next }, "")
+      if (history.state?.docsRoute !== next) history.replaceState({ ...history.state, docsRoute: next }, "")
       setRoute(next)
     }
     update()
     window.addEventListener("hashchange", update)
-    return () => window.removeEventListener("hashchange", update)
+    // Back and Forward can change the density query and route together, firing only popstate.
+    window.addEventListener("popstate", update)
+    return () => {
+      window.removeEventListener("hashchange", update)
+      window.removeEventListener("popstate", update)
+    }
   }, [])
   return route
 }
@@ -47,8 +53,8 @@ const DisplayContext = React.createContext<{
   setDisplay: (choice: Partial<DisplayState>) => void
 } | null>(null)
 
-export function DocsDisplayProvider({ initial, children }: { initial: DisplayState; children: React.ReactNode }) {
-  const [display, updateDisplay] = React.useState(initial)
+export function DocsDisplayProvider({ children }: { children: React.ReactNode }) {
+  const [display, updateDisplay] = React.useState<DisplayState>(readDocsPageOptions)
   function setDisplay(choice: Partial<DisplayState>) {
     const url = new URL(location.href)
     for (const [key, value] of Object.entries(choice)) {
@@ -66,7 +72,7 @@ export function DocsDisplayProvider({ initial, children }: { initial: DisplaySta
 
   React.useEffect(() => {
     const restoreDisplay = () => {
-      const { theme, density, dir, locale } = readPageOptions()
+      const { theme, density, dir, locale } = readDocsPageOptions()
       updateDisplay((previous) => previous.theme === theme && previous.density === density && previous.dir === dir && previous.locale === locale
         ? previous : { theme, density, dir, locale })
     }
