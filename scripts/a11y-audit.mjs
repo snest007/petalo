@@ -681,6 +681,17 @@ for (const [key, field, file] of h1Texts) {
   textRows.push({ owner: "analytical-table", key, equivalent: `AnalyticalTable.texts.${field}`, status: "ok", source: `${h1Source}/${file}` })
 }
 
+const h15Source = "node_modules/@ui5/webcomponents-react/dist/components"
+const h15Proof = "tests/message-item.spec.ts: MessageItem exposes the row name, severity, detail hint, and count"
+rows.push({ component: "MessageItem", owner: "message-item", member: "accessibleName", equivalent: "aria-label on the owned ListItemCustom row",
+  status: "ok", proof: h15Proof, source: `${h15Source}/MessageItem/index.d.ts` })
+for (const [key, field, file] of [
+  ["COUNTER", "counter", "MessageItem/index.js"], ["HAS_DETAILS", "hasDetails", "MessageItem/index.js"],
+  ["ERROR", "error", "MessageView/utils.js"], ["WARNING", "warning", "MessageView/utils.js"], ["SUCCESS", "success", "MessageView/utils.js"],
+  ["INFORMATION", null, "MessageView/utils.js"],
+]) textRows.push({ owner: "message-item", key: `wcr:${key}`, status: "ok", source: `${h15Source}/${file}`,
+  equivalent: field ? `MessageItem.texts.${field}` : "MessageItem/index.js renders Information and None as decorative icons", proof: h15Proof })
+
 for (const [key, field, source] of [
   ["wcr:SORT_ASCENDING", "sortAscending", `${h1Source}/defaults/Column/ColumnHeaderModal.js`],
   ["wcr:SORT_DESCENDING", "sortDescending", `${h1Source}/defaults/Column/ColumnHeaderModal.js`],

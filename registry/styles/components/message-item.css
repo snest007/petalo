@@ -1,0 +1,114 @@
+/* Derived from UI5 Web Components for React 2.28 MessageItem.module.css.js.
+   © SAP SE or an SAP affiliate company and contributors. SPDX-License-Identifier: Apache-2.0 */
+.fiori-message-item.fiori-li[data-custom] {
+  min-height: 0;
+  height: var(--fiori-wcr-x-messageviewlistitemheightsingle);
+}
+
+.fiori-message-item.fiori-li[data-message-subtitle] {
+  height: var(--fiori-wcr-x-messageviewlistitemheightbyline);
+}
+
+.fiori-message-item__body {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  padding-block: .25rem;
+  padding-inline-end: 1rem;
+  box-sizing: border-box;
+}
+
+[data-message-actionable] .fiori-message-item__body {
+  padding-inline-end: 0;
+}
+
+.fiori-message-item__icon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  width: 3rem;
+  height: 2.25rem;
+  color: var(--sapInformativeElementColor);
+}
+
+[data-message-severity="negative"] .fiori-message-item__icon-container { color: var(--sapNegativeElementColor); }
+[data-message-severity="critical"] .fiori-message-item__icon-container { color: var(--sapCriticalElementColor); }
+[data-message-severity="positive"] .fiori-message-item__icon-container { color: var(--sapPositiveElementColor); }
+
+.fiori-message-item__text {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.fiori-message-item__title {
+  flex: 1 1 auto;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--sapFontHeaderFamily);
+  font-size: var(--fiori-wcr-x-messageitemtitlefontsize);
+  color: var(--sapGroup_TitleTextColor);
+}
+
+/* Link.css.js has a separate inline-flex host on the title line. */
+.fiori-message-item__link-host {
+  display: inline-flex;
+  max-width: 100%;
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+}
+
+.fiori-message-item__subtitle {
+  display: inline-flex;
+  max-width: 100%;
+  margin-block-start: .25rem;
+  color: var(--sapContent_LabelColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+  font-weight: 400;
+}
+
+.fiori-message-item__subtitle > span {
+  min-width: 0;
+  overflow: hidden;
+  padding-inline-end: .075rem;
+  text-overflow: ellipsis;
+}
+
+.fiori-message-item__counter {
+  flex: none;
+  padding-inline-start: 1rem;
+  color: var(--sapContent_MarkerTextColor);
+  font-family: var(--sapFontFamily);
+  font-size: var(--sapFontSize);
+}
+
+.fiori-message-item__navigation {
+  flex-shrink: 0;
+  box-sizing: content-box;
+  inline-size: .875rem;
+  block-size: .875rem;
+  padding-inline: .9375rem;
+  color: var(--sapContent_IconColor);
+}
+
+.fiori-message-item__navigation > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.fiori-message-item__hint {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  font-size: 0;
+  user-select: none;
+}
