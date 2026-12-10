@@ -3,6 +3,15 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-10 — Finish the Issue #1 use cases before replying
+
+The owner approved the message family for the form-footer workflow and a DynamicDateRange consumer example for the
+complete calendar quarter. A named quarter option in the example meets the request through the published extension
+point. The approved scope covers the 15 existing use cases through their actual Petalo APIs and retains the five
+earlier deferrals as final dispositions for this round. See the [delivery cards](README.md#issue-1-delivery-and-release)
+and [22-item ledger](issue-1-closeout.md) for ownership, restart conditions and public evidence. The coordinator
+arranges one Issue reply after all 22 rows have their final evidence.
+
 ## 2026-12-07 — Maintain the published component library on demand
 
 The owner closed the Petalo UI component-library phase on the published December 7 revision
