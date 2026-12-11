@@ -8,7 +8,8 @@ test.beforeEach(async ({ page }) => {
 
 const op = (page: Page) => page.locator("#object-page-demo")
 const scroller = (page: Page) => op(page).locator(".fiori-dynamic-page__scroll").first()
-const tab = (page: Page, name: string) => op(page).getByRole("tablist", { name: "Page Sections" }).getByRole("tab", { name })
+const sectionLabel = "Robot Arm Series 9 sections"
+const tab = (page: Page, name: string) => op(page).getByRole("tablist", { name: sectionLabel, exact: true }).getByRole("tab", { name })
 
 /** Top of a section relative to the bottom edge of the sticky title + navigation bar. */
 async function offsetBelowSticky(page: Page, section: string) {
@@ -20,8 +21,9 @@ async function offsetBelowSticky(page: Page, section: string) {
 }
 
 test("object-page: navigation bar is a tablist; sections are labelled regions", async ({ page }) => {
-  const nav = op(page).getByRole("navigation", { name: "Page Sections" })
-  await expect(nav.getByRole("tablist")).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Page sections", exact: true })).toBeVisible()
+  const nav = op(page).getByRole("navigation", { name: sectionLabel, exact: true })
+  await expect(nav.getByRole("tablist", { name: sectionLabel, exact: true })).toBeVisible()
   await expect(tab(page, "General Information")).toHaveAttribute("aria-selected", "true")
   await expect(op(page).getByRole("region", { name: "Assembly Options" })).toBeVisible()
   // The first section's title is visually hidden in anchor mode (the bar names it) but still labels the section.
@@ -94,7 +96,7 @@ test("object-page: an oversized final anchor leaves overflow only at the start",
 test("object-page: tabs mode shows only the selected section", async ({ page }) => {
   await page.locator("#object-page-demo-tabs").click()
   await expect(op(page)).toHaveAttribute("data-mode", "tabs")
-  await expect(op(page).getByRole("navigation", { name: "Page Sections" })).toHaveCount(0)
+  await expect(op(page).getByRole("navigation", { name: sectionLabel, exact: true })).toHaveCount(0)
   await tab(page, "Assembly Options").click()
   await expect(op(page).getByRole("region", { name: "Configuration" })).toBeVisible()
   await expect(op(page).getByText("589946637")).toHaveCount(0)

@@ -47,6 +47,7 @@ function ObjectPageDemo() {
         mode={mode}
         selectedSection={selected}
         onSelectedSectionChange={setSelected}
+        anchorBarLabel="Robot Arm Series 9 sections"
         // The docs page is a <main>: use a region instead of a nested "banner" landmark.
         accessibilityAttributes={{ header: { role: "region", name: "Robot Arm Series 9 header" } }}
         title={

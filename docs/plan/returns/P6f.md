@@ -35,6 +35,13 @@
 - 冻结安装、generate、typecheck、Registry build 和独立静态构建通过。Tabs、ObjectPage、Object Page Floorplan、UserSettingsDialog 和 ValueHelpDialog 两轮共 128 项通过，锁定 Web Components 的 Tabs 四主题 × 两密度及 RTL 像素比较 9 项通过，0 失败、0 不稳定、0 跳过。见 `shared-main.log`、`tabs-visual-frozen.log` 和 `site-sha256.txt`。
 - Tabs、ObjectPage、UserSettingsDialog 和 ValueHelpDialog 的相关 Storybook 一轮 178 项通过。Smoke Main 13、Storybook 35 项通过，均为 0 失败、0 不稳定、0 跳过。见 `storybook.log` 和 `smoke.log`。`plan-check.log` 仅有此前作者勾选后待归档卡和返回记录的两条错误。此次修订完整 Main 与完整 Storybook 各 0 次，正式验收与完整 Main 由原复验者执行，CI 推送 0 次。
 
+### 独立复验返回的组件文档导航命名
+
+- `e7add4ae` 的 `/#/object-page` 外层目录导航名为 `Page sections`，机器人示例章节导航使用默认 `Page Sections`。既有 `tests/a11y.spec.ts` 在 Morning Horizon 和 High Contrast Black 各产生一个 `landmark-unique` 失败，合计 0 通过、2 失败。日志 `test-results/summary-2026-12-11T06-13-31-558Z-90393.log`。
+- `docs/src/demos/object-page.tsx` 的 Robot Arm Series 9 示例传入 `anchorBarLabel="Robot Arm Series 9 sections"`，与本示例现有 `header`、`details` 名称一致。`tests/object-page.spec.ts` 核对外层目录与内层导航各自的名字，保留章节选中、滚动、键盘及 tabs 模式断言。共享 ObjectPage、Registry 两个对应入口的输出以及 `tests/a11y.spec.ts` 的断言保持原样。
+- 作者证据位于 `.integration/floorplan-parity/docs-section-label/`。`before/`、`after/`、`live/` 分别保存 4611 旧静态构建、4612 修后构建、4567 刷新后的两主题实拍及 `accessible-names.json`。浏览器检查目录 Example 链接、示例键盘选中 Assembly Options 并滚动，以及 tabs 模式。由七页索引进入 Object Page，检查 390px iframe 与独立页的三节和默认 `Page Sections`，并实测独立页缩到 240px 后菜单的 Esc 回焦、选中 Notes 与章节滚入视野。
+- 冻结安装、generate、typecheck、Registry build 和生产构建通过。原两项 axe 检查与 Floorplans 同两主题检查合计 4 通过、0 失败、0 不稳定、0 跳过。ObjectPage、Object Page Floorplan 与 Docs 显示选项连跑两次共 32 通过、0 失败、0 不稳定、0 跳过。见 `axe-after.log`、`behaviour.log`。4567 上一版归档于 `candidate-site-e7add4ae`，新构建校验值见 `site-sha256.txt`。4493 原预览仍返回 200。`plan-check` 记录仍待复验通过后归档的两条错误。本轮完整 Main 与 Storybook 各 0 次，正式完整 Main 由独立复验者运行，CI 推送 0 次。
+
 ## 分页结果
 
 ### App Shell · `app-shell`
