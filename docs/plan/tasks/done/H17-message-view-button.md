@@ -1,6 +1,6 @@
 # H17 — MessageViewButton and form footer
 
-Deliver the footer trigger for [Issue #1, item 4](../issue-1-closeout.md#high-priority). Start the standalone Button
+Deliver the footer trigger for [Issue #1, item 4](../../issue-1-closeout.md#high-priority). Start the standalone Button
 after H0, E4 and E5, in parallel with H15. Use local severity/count inputs and a small controlled Popover to verify
 the standalone trigger. Resume the composed scenario once H16's reviewed install entry is available.
 
@@ -25,7 +25,7 @@ the standalone trigger. Resume the composed scenario once H16's reviewed install
 - Own `registry/ui/message-view-button.tsx`, `registry/items/message-view-button.json`, its optional component CSS,
   fixture set (`message-view-button.tsx`, `.wcr.tsx` and neutral cases), demo, `tests/message-view-button.spec.ts`
   and its Overlays stories. The demo, stories and tests on this card own the composed form. Shared registrations
-  and generation follow the [message-card checks](../issue-1-closeout.md#message-card-checks).
+  and generation follow the [message-card checks](../../issue-1-closeout.md#message-card-checks).
 - Pair the standalone severities and applicable neutral mapping, count variants, states and text overrides. Prove
   focus and single keyboard activation, tooltip and accessible name, hostile customization protection and T1.
   Install and build with only `@petalo/message-view-button` requested in a fresh consumer. Report this checkpoint

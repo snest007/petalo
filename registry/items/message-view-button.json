@@ -1,0 +1,17 @@
+{
+  "title": "MessageViewButton",
+  "description": "A form footer trigger that displays the highest message severity and its count.",
+  "registryDependencies": ["@petalo/button", "@petalo/icons", "@petalo/locale", "@petalo/popover"],
+  "usage": {
+    "summary": "Open an anchored view of validation messages from a form footer.",
+    "useWhen": [
+      "Derive the highest severity and its count from the messages available in the popup.",
+      "Use asPopoverTrigger within a controlled Popover with a named PopoverContent."
+    ],
+    "avoidWhen": [
+      { "when": "An inline message explains a single page-level condition.", "use": ["message-strip"] },
+      { "when": "The user needs to run a command such as Save or Cancel.", "use": ["button"] }
+    ],
+    "source": "ui5-apidoc"
+  }
+}

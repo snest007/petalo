@@ -9,6 +9,7 @@
 | [message-box](#message-box) | Interrupt the current task to report an outcome or obtain a decision. |
 | [message-item](#message-item) | Render a message row in a List with an optional drill-down action. |
 | [message-view](#message-view) | Compose MessageItem rows by stable identity and offer severity filters and detail navigation. |
+| [message-view-button](#message-view-button) | Open an anchored view of validation messages from a form footer. |
 | [popover](#popover) | Show information or actions tied to an opener without leaving the current page. |
 | [responsive-popover](#responsive-popover) | Keep contextual content anchored on desktop and tablet, then show it in a full-screen phone dialog. |
 | [select-dialog](#select-dialog) | Search and select from a list with its own dialog and confirmation flow. |
@@ -167,6 +168,26 @@ Main exports: `MessageItem`, `MessageView`.
 
 ```bash
 npx shadcn add @petalo/message-view
+```
+
+## message-view-button
+
+Open an anchored view of validation messages from a form footer.
+
+### Use when
+
+- Derive the highest severity and its count from the messages available in the popup.
+- Use asPopoverTrigger within a controlled Popover with a named PopoverContent.
+
+### Don't use when
+
+- An inline message explains a single page-level condition. → [message-strip](display.md#message-strip)
+- The user needs to run a command such as Save or Cancel. → [button](actions.md#button)
+
+Main exports: `MessageViewButton`.
+
+```bash
+npx shadcn add @petalo/message-view-button
 ```
 
 ## popover

@@ -370,6 +370,7 @@ const wcrComponents = {
   'message-box': ['MessageBox', 'H7'],
   'message-item': ['MessageItem', 'H15'],
   'message-view': ['MessageView', 'H16'],
+  'message-view-button': ['MessageViewButton', 'H17'],
   'select-dialog': ['SelectDialog', 'H9'],
   'splitter-layout': ['SplitterLayout', 'H9'],
 }
@@ -405,6 +406,21 @@ function wcrRows(component, name) {
       property: property ?? reason ?? (status === 'gap' ? 'No implemented provider/override text owner' : 'Port pending'),
     }
   })
+  if (component === 'message-view-button') {
+    for (const [path, keys, reason] of [
+      ['webcomponents/dist/Button.js', ['BUTTON_ARIA_TYPE_ACCEPT', 'BUTTON_ARIA_TYPE_REJECT', 'BUTTON_ARIA_TYPE_EMPHASIZED', 'BUTTON_ARIA_TYPE_ATTENTION'], 'MessageViewButton/index.js uses Default Button. Its WCR CSS supplies the severity, so Button.js:hasButtonType is false.'],
+      ['webcomponents/dist/Button.js', ['BUTTON_ROLE_DESCRIPTION', 'LINK_ROLE_DESCRIPTION'], 'Button.js:effectiveAccRoleTranslation is accessibilityInfo metadata. ButtonTemplate.js renders the native button role without that metadata.'],
+      ['webcomponents/dist/Button.js', ['BUTTON_BADGE_ONE_ITEM', 'BUTTON_BADGE_MANY_ITEMS'], 'MessageViewButton/index.js renders the counter as plain button content. Button.js:effectiveBadgeDescriptionText therefore has no badge to describe.'],
+      ['webcomponents/dist/BusyIndicator.js', ['BUSY_INDICATOR_TITLE'], 'The footer trigger has no loading indicator. ButtonTemplate.js mounts BusyIndicator only on a loading Button.'],
+      ['webcomponents/dist/Icon.js', ['ICON_ARIA_TYPE_IMAGE', 'ICON_ARIA_TYPE_INTERACTIVE'], 'ButtonTemplate.js renders the severity icon in Decorative mode. Icon.js:_getAriaTypeDescription does not provide text for that mode.'],
+      ['webcomponents-icons/dist/v5/error.js', ['ICON_ERROR'], 'ButtonTemplate.js uses Decorative Icon mode, and MessageViewButton/index.js supplies an explicit tooltip so the icon’s label cannot become the Button.js:getDefaultTooltip result.'],
+    ]) for (const key of keys) {
+      const source = `node_modules/@ui5/${path}`
+      const nativeReferences = [...(keyReferences(source)[key] ?? [])]
+      rows.push({ key, ...englishDefinition(component, key, nativeReferences, ''), nativeReferences, status: 'not rendered', property: reason })
+    }
+    return rows.sort((a, b) => a.key.localeCompare(b.key))
+  }
   if (component !== 'message-box' && component !== 'action-sheet') return rows
   if (component === 'action-sheet') {
     // ResponsivePopoverTemplate delegates the phone regions to Dialog. The

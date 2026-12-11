@@ -466,6 +466,12 @@ for (const [key, equivalent] of [
   ["AVAILABLE_ACTIONS", "availableActions"], ["CANCEL", "cancel"], ["X_OF_Y", "itemPosition"],
 ]) verifiedTexts[`action-sheet.${key}`] = { equivalent: `ActionSheet.texts.${equivalent}`, status: "ok", proof: h12Proof }
 
+const h17Proof = "tests/message-view-button.spec.ts and a11y-tree-wcr.spec.ts: paired names, descriptions, tooltips and localized counts"
+for (const [key, equivalent] of [
+  ["ERROR", "error"], ["ERROR_TYPE", "errorType"], ["WARNING", "warning"], ["WARNING_TYPE", "warningType"],
+  ["SUCCESS", "success"], ["SUCCESS_TYPE", "successType"], ["INFORMATION", "information"], ["INFORMATION_TYPE", "informationType"],
+]) verifiedTexts[`message-view-button.${key}`] = { equivalent: `MessageViewButton.texts.${equivalent}`, status: "ok", proof: h17Proof }
+
 const h11Proof = "tests/analytical-card-header.spec.ts: localizes KPI values and preserves overridable SAP phrases"
 for (const [key, equivalent] of [
   ["ARIA_DESC_CARD_HEADER", "header"], ["NUMERICCONTENT_DEVIATION_UP", "up"], ["NUMERICCONTENT_DEVIATION_DOWN", "down"],
@@ -540,6 +546,16 @@ for (const [key, concept] of [
   proof: "UploadCollectionItem.js:showEditButton and UploadCollectionItemTemplate.js; tests/upload-collection.spec.ts exercises the native Edit → Cancel distinction and verifies that the port supplies only the Delete action" }
 
 const rows = [], sourceFiles = new Map()
+for (const [member, equivalent] of [
+  ["accessibleName", "aria-label overrides the generated count and severity name on the native button"],
+  ["accessibleNameRef", "aria-labelledby resolves an external name on the native button"],
+  ["accessibleDescription", "aria-description overrides the tooltip-derived description on the native button"],
+  ["accessibleRole", "the native button retains its button role even with hostile styling props"],
+  ["accessibilityAttributes", "aria-keyshortcuts and the Popover trigger's expanded, hasPopup and controls reach the native button"],
+]) rows.push({ component: "MessageViewButton", owner: "message-view-button", member, equivalent, status: "ok",
+  proof: "tests/message-view-button.spec.ts and a11y-tree-customizations.spec.ts: named native button and controlled popup roles, relations and focus",
+  source: "node_modules/@ui5/webcomponents/dist/ButtonTemplate.js",
+})
 for (const pkg of packages) {
   const manifestPath = `node_modules/${pkg}/dist/custom-elements.json`
   const manifest = JSON.parse(read(manifestPath))
@@ -570,6 +586,7 @@ for (const [file, owner] of [
   ["node_modules/@ui5/webcomponents-react/dist/components/SelectDialog/index.js", "select-dialog"],
   ["node_modules/@ui5/webcomponents-react/dist/components/AnalyticalCardHeader/index.js", "analytical-card-header"],
   ["node_modules/@ui5/webcomponents-react/dist/components/ActionSheet/index.js", "action-sheet"],
+  ["node_modules/@ui5/webcomponents-react/dist/components/MessageViewButton/index.js", "message-view-button"],
   ["node_modules/@ui5/webcomponents-react/dist/components/Splitter/index.js", "splitter-layout"],
   ["node_modules/@ui5/webcomponents/dist/features/InputSuggestions.js", "input"],
 ]) sourceFiles.set(file, owner)
@@ -577,15 +594,17 @@ const textRows = [], announcements = []
 for (const [file, owner] of sourceFiles) {
   const source = read(file), lines = source.split("\n")
   const keys = new Set([...source.matchAll(/getText\(\s*([A-Z][A-Z\d_]+)/g)].map((match) => match[1]))
-  if (owner === "analytical-card-header") {
-    // The renderer passes two state-map lookups to getText. Audit every key
-    // from those maps in addition to the directly referenced role description.
+  const usesStateTextMap = owner === "analytical-card-header" || owner === "message-view-button"
+  if (usesStateTextMap) {
+    // WCR renders state-map lookups through getText instead of direct key arguments.
     for (const key of Object.keys(verifiedTexts).filter(key => key.startsWith(`${owner}.`))) keys.add(key.split(".")[1])
   }
   for (const key of keys) {
     const directLine = lines.findIndex((value) => value.includes(`getText(${key}`))
-    const line = (directLine < 0 && owner === "analytical-card-header"
-      ? lines.findIndex(value => value.startsWith("const ") && value.includes(key))
+    const line = (directLine < 0 && usesStateTextMap
+      ? lines.findIndex(value => owner === "analytical-card-header"
+        ? value.startsWith("const ") && value.includes(key)
+        : new RegExp(`^\\s*(?:i18nLabel|tooltip): ${key}\\b`).test(value))
       : directLine) + 1
     textRows.push({ owner, key, source: `${file}:${line}`, status: "gap", equivalent: "Exact overridable text and behavior assertion require verification", ...verifiedTexts[`${owner}.${key}`] })
   }

@@ -10,7 +10,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (issue #1 follow-up) | H17, H19 | [H15 and H15b MessageItem](returns/done/H15.md#independent-acceptance-after-h15b), [H16 and H16b MessageView](returns/done/H16b.md#independent-acceptance) and the [H18 quarter example](returns/done/H18.md) passed independent review. Complete the H17 footer flow with the reviewed MessageView entry. H19 verifies delivery and the public closeout evidence. [Work order](#issue-1-delivery-and-release) |
+| H (issue #1 follow-up) | H19 | [H15 and H15b MessageItem](returns/done/H15.md#independent-acceptance-after-h15b), [H16 and H16b MessageView](returns/done/H16b.md#independent-acceptance), the [H17 form footer](returns/done/H17.md#independent-acceptance) and the [H18 quarter example](returns/done/H18.md) passed independent review. H19 verifies delivery and the public closeout evidence. [Work order](#issue-1-delivery-and-release) |
 | P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
@@ -92,7 +92,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [x] [H15b Preserve MessageItem title-link focus ownership](tasks/done/H15b-message-item-focus-ownership.md) — S (on `codex/H15`), [acceptance](returns/done/H15.md#independent-acceptance-after-h15b)
 - [x] [H16 MessageView](tasks/done/H16-message-view.md) — L (after H15), [handoff](returns/done/H16.md)
 - [x] [H16b Restore MessageView modal announcements and Docs headings](tasks/done/H16b-message-view-modal-and-docs.md) — S (before H17 composition), [acceptance](returns/done/H16b.md#independent-acceptance)
-- [ ] [H17 MessageViewButton and form footer](tasks/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16)
+- [x] [H17 MessageViewButton and form footer](tasks/done/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16), [acceptance](returns/done/H17.md#independent-acceptance)
 - [x] [H18 DynamicDateRange current-quarter example](tasks/done/H18-dynamic-date-range-current-quarter.md) — S (after H9e), [acceptance](returns/done/H18.md)
 - [ ] [H19 Issue #1 public delivery evidence](tasks/H19-issue-1-public-delivery-evidence.md) — S (after review and integration of H15–H18; final acceptance after publication)
 
@@ -124,7 +124,7 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 | P2a2 | date-range-picker, date-time-picker (split from P2a on 2026-12-01) |
 | P3 | timeline, object-status, object-number, object-identifier |
 | P3b | list, tree, table, data-table, upload-collection |
-| P4 | action-sheet, user-settings-dialog, dialog, message-box, popover, responsive-popover, menu, navigation-menu, toast, user-menu, value-help-dialog, view-settings-dialog, adapt-filters-dialog, message-item, message-view |
+| P4 | action-sheet, user-settings-dialog, dialog, message-box, popover, responsive-popover, menu, navigation-menu, toast, user-menu, value-help-dialog, view-settings-dialog, adapt-filters-dialog, message-item, message-view, message-view-button |
 | P5 | analytical-card-header, avatar, busy-indicator, card, carousel, expandable-text, hero-banner, illustrated-message, link, media-gallery, message-strip, panel, progress-indicator, tag, text, title |
 | P6 | bar, breadcrumbs, filter-bar, notification-list, product-switch, search, shell-bar, side-navigation, tabs, toolbar, variant-management, wizard, dynamic-page, dynamic-side-content, flexible-column-layout, navigation-layout, object-page, page, f6-navigation, variants |
 
