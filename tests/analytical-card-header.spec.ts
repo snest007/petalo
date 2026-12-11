@@ -2,7 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 import { aliases } from "../vite.aliases"
 
 const headerSlot = '[data-slot="analytical-card-header"]'
@@ -86,7 +86,7 @@ test.describe("AnalyticalCardHeader embedded action ownership", () => {
   let stylesheet: string
 
   test.beforeAll(async () => {
-    const result = await build({
+    const result = await buildForTest({
       configFile: false, publicDir: false, logLevel: "silent", resolve: { alias: aliases },
       define: { "process.env.NODE_ENV": JSON.stringify("production") },
       build: { write: false, lib: {

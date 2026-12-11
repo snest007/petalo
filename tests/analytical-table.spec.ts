@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator } from "@playwright/test"
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 import { aliases } from "../vite.aliases"
 import { captureAX } from "./a11y-tree-normalize"
 
@@ -503,7 +503,7 @@ test("fixtures: scroll 100,000 rows and 50 columns within a bounded frame sequen
       "aria-label": "Wide inventory", defaultColumnPinning: { start: ["0"], end: [] },
     }));
   `
-  const bundle = await build({
+  const bundle = await buildForTest({
     configFile: false, publicDir: false, logLevel: "silent", resolve: { alias: aliases },
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     plugins: [{ name: "analytical-table-performance-test", resolveId: id => id === entry ? virtual : undefined,
@@ -585,7 +585,7 @@ test("fixtures: built-in filters accept string cells from controlled state and c
 
     createRoot(document.getElementById("filter-example")).render(h(FilterExample));
   `
-  const bundle = await build({
+  const bundle = await buildForTest({
     configFile: false, publicDir: false, logLevel: "silent", resolve: { alias: aliases },
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     plugins: [{ name: "analytical-table-filter-test", resolveId: id => id === entry ? virtual : undefined,

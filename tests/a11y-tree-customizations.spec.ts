@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { readFileSync, readdirSync } from "node:fs"
 import { resolve } from "node:path"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 import ts from "typescript"
 
 // Filled from the actual consumer coverage attachments. Each owning test checks
@@ -884,7 +884,7 @@ test.beforeAll(async () => {
     }};
   `
   const entry = resolve("e4-customization-consumer.js"), virtual = "\0e4-customization-consumer"
-  const result = await build({ configFile: false, publicDir: false, logLevel: "silent", define: { "process.env.NODE_ENV": JSON.stringify("development") },
+  const result = await buildForTest({ configFile: false, publicDir: false, logLevel: "silent", define: { "process.env.NODE_ENV": JSON.stringify("development") },
     resolve: { alias: [{ find: /^@\/components\/ui\//, replacement: resolve("registry/ui/") + "/" }, { find: /^@\/lib\//, replacement: resolve("registry/lib/") + "/" }] },
     plugins: [{ name: "e4-customization-consumer", resolveId: (id) => id === entry ? virtual : undefined, load: (id) => id === virtual ? source : undefined }],
     build: { write: false, minify: false, lib: { entry, formats: ["iife"], name: "E4Customization" } } })

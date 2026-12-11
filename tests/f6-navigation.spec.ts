@@ -2,7 +2,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { resolve } from "node:path"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 
 type Snapshot = { active: string; prevented: boolean; focusCalls: string[] }
 type KeyInit = Pick<KeyboardEventInit, "key" | "keyCode" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">
@@ -31,7 +31,7 @@ declare global { interface Window { f6Harness: Harness } }
 async function bundle(source: string, name: string, server = false): Promise<string> {
   const virtual = resolve(`${name}.js`)
   const resolved = `\0${name}`
-  const result = await build({
+  const result = await buildForTest({
     configFile: false, publicDir: false, logLevel: "silent",
     define: { "process.env.NODE_ENV": JSON.stringify("development") },
     resolve: { alias: [

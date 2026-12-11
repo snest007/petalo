@@ -3,6 +3,7 @@ import * as React from "react"
 import { renderToString } from "react-dom/server"
 import { build, createServer, type Plugin } from "vite"
 import { fileURLToPath } from "node:url"
+import { withViteNodeEnv } from "./vite-build"
 
 // UI5 Toolbar: every item keeps its own Tab stop; ←/→ move to the previous/next enabled item,
 // Home/End to the first/last; text fields keep the arrows until the caret reaches their edge.
@@ -627,16 +628,19 @@ test.describe("Toolbar review regressions", () => {
       if (typeof window !== "undefined") window.__toolbarHydrate = hydrate;
     `
     const virtual: Plugin = { name: "toolbar-hydration-regression", resolveId: (id) => id === "virtual:toolbar-hydration" ? id : undefined, load: (id) => id === "virtual:toolbar-hydration" ? entry : undefined }
-    const server = await createServer({ configFile: false, root, resolve: { alias: aliases }, plugins: [virtual], server: { middlewareMode: true }, appType: "custom", logLevel: "error" })
-    let markup: string
-    try {
-      const module = await server.ssrLoadModule("virtual:toolbar-hydration")
-      markup = renderToString(React.createElement(module.App))
-    } finally { await server.close() }
-    expect(markup).toContain("Save")
-    expect(markup).toContain("Delete")
-    expect(markup).toContain('value="Server value"')
-    const result = await build({ configFile: false, root, resolve: { alias: aliases }, plugins: [virtual], logLevel: "error", build: { write: false, minify: false, rollupOptions: { input: "virtual:toolbar-hydration", output: { codeSplitting: false } } } })
+    const { markup, result } = await withViteNodeEnv(async () => {
+      const server = await createServer({ configFile: false, root, resolve: { alias: aliases }, plugins: [virtual], server: { middlewareMode: true }, appType: "custom", logLevel: "error" })
+      let markup: string
+      try {
+        const module = await server.ssrLoadModule("virtual:toolbar-hydration")
+        markup = renderToString(React.createElement(module.App))
+      } finally { await server.close() }
+      expect(markup).toContain("Save")
+      expect(markup).toContain("Delete")
+      expect(markup).toContain('value="Server value"')
+      const result = await build({ configFile: false, root, resolve: { alias: aliases }, plugins: [virtual], logLevel: "error", build: { write: false, minify: false, rollupOptions: { input: "virtual:toolbar-hydration", output: { codeSplitting: false } } } })
+      return { markup, result }
+    })
     const outputs = (Array.isArray(result) ? result : [result]).flatMap((item) => "output" in item ? item.output : [])
     const code = outputs.find((item) => item.type === "chunk" && item.isEntry)
     if (!code || code.type !== "chunk") throw new Error("Hydration bundle missing")

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 
 import type { Variant, useVariantState } from "@/lib/fiori-variants"
 
@@ -202,7 +202,7 @@ test.describe("variants: asynchronous storage contract", () => {
       }
       createRoot(document.getElementById("variants-test")).render(React.createElement(Consumer));
     `
-    const result = await build({
+    const result = await buildForTest({
       configFile: false, publicDir: false, logLevel: "silent", define: { "process.env.NODE_ENV": JSON.stringify("production") },
       plugins: [{ name: "variants-test", resolveId: (id) => id === virtual ? resolvedVirtual : undefined, load: (id) => id === resolvedVirtual ? source : undefined }],
       build: { write: false, minify: false, lib: { entry: virtual, formats: ["iife"], name: "VariantsTest" } },

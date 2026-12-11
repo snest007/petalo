@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { build } from "vite"
+import { buildForTest } from "./vite-build"
 import { aliases } from "../vite.aliases"
 
 test.beforeEach(async ({ page }) => {
@@ -147,7 +147,7 @@ for (const locale of ["de-DE", "zh-CN", "ar-EG"]) {
 }
 
 test("radio group: late first option validates on external and enclosing native form submission", async ({ page, context }) => {
-  const result = await build({
+  const result = await buildForTest({
     configFile: false, publicDir: false, logLevel: "silent", resolve: { alias: aliases },
     define: { "process.env.NODE_ENV": JSON.stringify("production") },
     build: { write: false, lib: {
