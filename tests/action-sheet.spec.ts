@@ -119,9 +119,13 @@ test.describe("ActionSheet on phones", () => {
   passes.push({ theme: "sap_horizon", density: "cozy", dir: "rtl" })
   for (const { theme, density, dir } of passes) test(`phone pixels match WCR in ${theme} ${density} ${dir}`, async ({ page, context }) => {
     const reference = await context.newPage()
-    const query = `theme=${theme}&density=${density}&dir=${dir}`
+    // The WCR renderFinished() gate also waits for unrelated mounted UI5 components.
+    const query = `fixtureSet=${sheetCases.name}&theme=${theme}&density=${density}&dir=${dir}`
     await Promise.all([page.goto(`/index.html?fixtures&ref=wcr&${query}`), reference.goto(`/wcr.html?${query}`)])
-    await Promise.all([page, reference].map(tab => expect(tab.locator("html")).toHaveAttribute("data-ready", "true")))
+    await Promise.all([page, reference].map(async tab => {
+      await expect(tab.locator("html"), tab.url()).toHaveAttribute("data-ready", "true")
+      await expect(tab.locator("[data-fixture]"), tab.url()).toHaveCount(sheetCases.cases.length)
+    }))
     const output = `test-results/action-sheet/${theme}-${density}-${dir}`
     mkdirSync(output, { recursive: true })
     const stats: Record<string, { ours: string; wcr: string; difference?: number }> = {}

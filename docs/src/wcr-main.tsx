@@ -38,8 +38,9 @@ if (!I18nStore.getSnapshot()[wcrBundle]) {
 }
 
 const modules = import.meta.glob<{ default: FixtureSet }>("./fixtures/*.wcr.tsx", { eager: true })
+const fixtureSet = new URLSearchParams(location.search).get("fixtureSet")
 const sets = Object.values(modules).map((module) => module.default)
-  .filter((set) => set.reference === "wcr")
+  .filter((set) => set.reference === "wcr" && (!fixtureSet || set.name === fixtureSet))
   .sort((a, b) => a.name.localeCompare(b.name))
 const fixtures = sets.flatMap((set) => set.cases
   .filter((c) => (!opts.only || c.id === opts.only) && !set.skipCompare?.includes(c.id))

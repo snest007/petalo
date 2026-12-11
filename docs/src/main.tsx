@@ -19,7 +19,9 @@ document.documentElement.dataset.density = opts.density
 // The paired interactive fixtures also exercise the same controls on desktop;
 // keep the default phone matrix and ordinary desktop fixture routes unchanged.
 if (phoneMode) document.documentElement.dataset.fioriDevice = query.get("device") === "desktop" ? "desktop" : "phone"
-const webFixtureSets = fixtureSets.filter((set) => (set.reference ?? "ui5") === (query.get("ref") === "wcr" ? "wcr" : "ui5"))
+const fixtureSet = query.get("fixtureSet")
+const webFixtureSets = fixtureSets.filter((set) =>
+  (!fixtureSet || set.name === fixtureSet) && (set.reference ?? "ui5") === (query.get("ref") === "wcr" ? "wcr" : "ui5"))
 const activeFixtureSets = phoneMode ? phoneFixtureSets : query.has("fixtures-sapui5") ? sapui5FixtureSets : webFixtureSets
 
 function FixtureGrid() {

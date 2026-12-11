@@ -1,5 +1,9 @@
 import { defineConfig } from "@playwright/test"
 
+// Vite's build API defaults an unset NODE_ENV to production in the same process.
+// Set the worker default before loading specs so React and react-dom/server agree.
+if (process.env.TEST_WORKER_INDEX !== undefined) process.env.NODE_ENV ||= "development"
+
 // PORT lets several checkouts (git worktrees) run their test servers side by side.
 const port = Number(process.env.PORT ?? 4173)
 const sapui5Port = Number(process.env.SAPUI5_PORT ?? 4174)
