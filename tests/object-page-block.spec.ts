@@ -89,3 +89,21 @@ test("object-page block: the narrow anchor picker navigates and returns keyboard
   const section = op.getByRole("region", { name: "Items", exact: true })
   await expect(section).toBeInViewport()
 })
+
+test("object-page block: narrow title actions overflow inside the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  for (const dir of ["ltr", "rtl"]) {
+    await page.goto(`/block.html?name=object-page-floorplan&density=compact&dir=${dir}`)
+    const toolbar = page.locator("#object-page-block").getByRole("toolbar", { name: "Object actions" })
+    await expect(toolbar.getByRole("button", { name: "Edit", exact: true })).toBeVisible()
+    const more = toolbar.getByRole("button", { name: "Additional Options", exact: true })
+    await expect(more).toBeVisible()
+    const bounds = (await more.boundingBox())!
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390)
+    await more.press("Enter")
+    await expect(page.getByRole("button", { name: "Copy", exact: true })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(more).toBeFocused()
+  }
+})

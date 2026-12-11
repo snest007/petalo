@@ -99,7 +99,7 @@ export default function ObjectPageBlock() {
             actions={
               <Toolbar aria-label="Object actions" design="transparent">
                 {!editing && (
-                  <ToolbarButton variant="emphasized" onClick={() => (setDraft(saved), setEditing(true))}>
+                  <ToolbarButton variant="emphasized" overflowPriority="neverOverflow" onClick={() => (setDraft(saved), setEditing(true))}>
                     Edit
                   </ToolbarButton>
                 )}

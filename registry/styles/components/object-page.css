@@ -25,6 +25,11 @@
   box-shadow: var(--sapContent_HeaderShadow);
 }
 @container (width < 600px) {
+  /* Constrain the action toolbar to its title allocation so secondary actions can overflow. */
+  .fiori-object-page .fiori-dynamic-page-title__actions-bar,
+  .fiori-object-page .fiori-dynamic-page-title__actions-bar > [data-slot="toolbar"] {
+    min-inline-size: 0;
+  }
   .fiori-object-page[data-mode="anchor"] .fiori-object-page__anchor-bar {
     display: none;
   }
