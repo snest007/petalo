@@ -1,0 +1,79 @@
+# P6f · 七个 Floorplan 的 SAP Fiori 对照与本地复验
+
+事项 27，含样例 25 和 26。作者工作树为 `/Users/qiang/orca/workspaces/Shadcn-Fiori/floorplan-sap-parity`，起始基线为本地 `main` 的 `2cd907b6`，候选分支为 `codex/P6f`。事项 27 在这个基线没有对应的仓库卡，本工作树新增 P6f，供独立复验。验证期间本地 main 前进到 `9dfabff7`，作者分支已同步该基线，两笔新增提交改动 NavigationMenu 的测试及卡片。交付的是本地候选，合入、CI 和发布归后续流程。
+
+## 入口和环境
+
+`/#/floorplans` 实际列出以下七条详情链接。每条详情的 `Open full page` 打开 `/block.html?name=<同一标识>`，保留主题、密度、方向和语言参数；Registry `public/r/<同一标识>.json` 分发该 block。Docs 行来自 `registry/block-items`，独立页从 `registry/blocks` 加载相同默认导出。组件详情 `/#/object-page` 和 `/#/flexible-column-layout` 分别是 Object Page 和 Master-Detail 的基础组件；单列、双列、三列是 Master-Detail 的状态。Launchpad 复用 App Shell，仍是独立安装入口。
+
+本地复验请在作者工作树运行 `pnpm dev --host 127.0.0.1 --port 4567 --strictPort`，然后打开 [Docs Floorplans](http://127.0.0.1:4567/#/floorplans)。之前的 4493 用户预览保持原状。浏览器为无头 Chromium，设备缩放 1。逐页前后用 1472 × 900 的 Docs 外窗打开真实 iframe，实际内页宽度桌面 1070px、手机 390px。点击 Open full page 后测 1697、390、320px，List Report 加测独立 1279、1280px。基础截图为 Morning Horizon、Compact、en-US、LTR，另捕获 390px Evening Horizon、Cozy、ar-EG、RTL。前态的 iframe/独立页面 URL 已带语言，DOM 仍使用默认 `en`；候选将语言传递给该页的 locale provider 并标记 `html[lang]`。业务样例文本仍由使用方维护。
+
+## 分页结果
+
+### App Shell · `app-shell`
+
+- 实测 ShellBar 顶部、独立应用区、搜索、通知及产品菜单。桌面及 iframe 用 Enter 打开产品和账户菜单，Esc 后焦点分别回到产品与头像触发器。300px 下 Notifications 从带计数的 More 进入，Esc 回到 More。通知计数和即时弹层交替沿用原行为。
+- 带受控导航槽的消费方原先在 390px 仍使用 256px 的常驻栏，正文只剩 134px。桌面保留嵌入栏及图标折叠。小页和实际手机使用整宽覆层，在导航内选择路由或按 Esc 后关闭，键盘回到 ShellBar 菜单按钮。原有静态槽仍由调用方负责。对应的唯一现有 block 消费方 Launchpad 的前后结果见下一节。
+- SAP 将 Shell Bar 定义为全局头部，品牌、产品内容和集成随应用变化。Side Navigation 允许嵌入和覆层，Size S 和手机覆盖内容区。锁定参考为 Web Components 2.28.1 的 `ShellBarTemplate.js`、`ShellBar.js`（`updateBreakpoint` 一带）、`NavigationLayout.js`（`_isSmallScreen`、`_handleItemClick`）和对应 Horizon 样式。 [Shell Bar 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/ui-elements/shell-bar/usage?view=full) · [Side Navigation 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/ui-elements/side-navigation/usage?view=full) · [SAPUI5 Shell Bar with Menu Button](https://ui5.sap.com/1.154.0/#/entity/sap.f.ShellBar/sample/sap.f.sample.ShellBarWithMenuButton)
+
+### Empty States · `empty-states`
+
+- 逐一检查 No Data、No Search Results、No Filter Results、Unable to Load、Page Not Found、Success 和内联空态。Scene、Dialog、Spot、Dot 是多种容器的示例。测试切换尺寸、Retry 计数和 Clear Filters，补上 Clear Search 的键盘动作和状态公告。在展示多种独立样例的单页中，清除与重试保留示例卡片以便反复操作。Create Item、Go to Home、View Tasks 需要消费应用提供目标。
+- 320px LTR 文档滚动宽度 408 → 320px，390px RTL 408 → 390px。首屏标题和卡片约束于容器，能触达全部尺寸选项。图库的英文尺寸标签在最窄视口可截断。`before/empty-states-320.png`、`final/empty-states-320.png` 和 `before|final/measurements.json`。
+- Illustrated Message 的文字、插图、可选恢复动作与可用空间共同决定展示。此项是模式图库；Demo Kit 在页面内演示可选 CTA，锁定 Web Components 源码 `IllustratedMessage.js` 的 `illustrationDesign` 和 `IllustratedMessageTemplate.js` 负责尺寸和插槽。 [Illustrated Message 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/ui-elements/illustrated-message/usage?view=full) · [SAPUI5 Illustrated Message in Page](https://ui5.sap.com/1.154.0/#/entity/sap.m.IllustratedMessage/sample/sap.m.sample.IllustratedMessageInPage)
+
+### Launchpad · `launchpad`
+
+- 原 Home 只显示占位说明。候选用三枚可启动的业务应用磁贴构成一个 Home 区域。键盘启动 Products 后显示目标标题并移动焦点，侧栏保持相同选中项。实测 Customers、Active customers、Products、Sales orders、Home 切换，桌面导航可折叠，短窗能从 More Items 选中 Sales orders。
+- 390px 侧栏默认隐藏，正文宽度 134 → 390px；展开导航为整宽覆层，选择 Home 后关闭并回焦。320px 的两个首行磁贴实际各 140 × 140px，LTR 起点 x=16/164，RTL x=164/16。`after/launchpad-320-ltr.png`、`after/launchpad-320-rtl.png`、`phone-launchpad.log`。
+- SAP Launchpad Home Page 要求有应用入口且窄屏至少并排两块。此例用一个应用组，侧栏演示产品内路由；SAP Spaces、My Home、用户配置和企业目录属于 Launchpad 服务实现。可运行对照为 GenericTile 的 Launch Tile；1.154.0 `sap/m/GenericTileRenderer.js` 和 base `GenericTile.less` 的 `OneByOne`、`sapMTileSmallPhone` 及 Horizon tile token 提供几何。 [Launchpad 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/integration-and-services/sap-fiori-launchpad/launchpad?view=full) · [Home Page 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/integration-and-services/sap-fiori-launchpad/home-page?view=full) · [Spaces 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/foundations/integration-and-services/sap-fiori-launchpad/sap-fiori-launchpad-spaces?view=full) · [SAPUI5 Generic Tile as Launch Tile](https://ui5.sap.com/1.154.0/#/entity/sap.m.GenericTile/sample/sap.m.sample.GenericTileAsLaunchTile)
+
+### List Report · `list-report`
+
+- 事项 25 把 Share 从布局导航槽移回页面级工具栏。实际 iframe 1070px，按钮坐标 (32, 11) → (1006, 11)，Standard 标题 y=42 → 10px。独立 1279px 按钮 x=32 → 1215，1280px x=1216、1697px x=1617，两侧同属标题行。Share 用 ActionSheet，Enter 打开，Esc 关闭并回焦。示例提供 Send Email，交给本机邮件处理程序。另测原生 UI5 2.28.1 和 Petalo 的真正布局 Close 动作，1279px 都在上行，1280px 都与全局动作同一行。见 `references/navigation-breakpoint.png` 和 `navigation-breakpoint.log`。
+- 手动模式进入后 Go 得到初始焦点。未执行的 Coffee 只改草稿，表仍是 12 条，折叠摘要从错误的 “1 filter active” 改为 “No filters active”。Go 后才显示已应用摘要。折叠状态保留视图选择器。搜索覆盖表列，Office-Guru 匹配 2 条商品。复验空结果、滚动吸顶/折叠、筛选、保存视图、行选中及审批底部操作。
+- 官方标题、筛选、表操作和最终动作归属来自 List Report 1.154 Usage。真正导航动作的位置由 Web Components 2.28.1 `DynamicPageTitle.js` 的 `handleResize`、`prepareLayoutActions` 及 `DynamicPageTitleTemplate.js` 的 `navigationBar` 插槽控制。 [List Report 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplans/list-report-floorplan-sap-fiori-element/usage?view=full) · [Dynamic Page 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/page-layouts/dynamic-page-layout/usage?view=full) · [SAPUI5 FilterBar in DynamicPage with a Table](https://ui5.sap.com/1.154.0/#/entity/sap.ui.comp.filterbar.FilterBar/sample/sap.ui.comp.sample.filterbar.DynamicPageListReport)
+
+### Master-Detail / Flexible Column Layout · `master-detail`
+
+- 操作产品搜索、空结果、选中产品、打开销售订单、两列/三列切换、展开/退出全屏及关闭。1472px 外窗的 1070px iframe 可见三列状态；900px 可见后两列；500px 单列。保留官方 Size S 对第二/三列显示 Close 且无 Enter Full Screen 的规则。
+- 390px 的同一 SAPUI5 1.154.0 路由样例通过键盘打开详情后焦点落在 BODY，关闭后回到来源 TR。Petalo 前态这两步均落到 BODY。确证的偏差是关闭后的焦点丢失，候选将其恢复到对应产品或订单 LI。候选打开详情时主动聚焦 H2，属于待审阅的焦点选择，与本次 SAP 实拍的进入结果不同。单列详情/全屏时外壳标题改为当前页面，双列和三列显示应用名。见 `extra-before.log`、`extra-after.log`、`sap-phone.log` 和主测试。
+- SAPUI5 1.154.0 `FlexibleColumnLayout-dbg.js` 的 `autoFocus`、`_restoreFocusToColumn`、`_resizeColumns` 提供焦点依据；Web Components 2.28.1 `FlexibleColumnLayout.js`、模板及主题样式负责分栏、调整器和分隔线。 [Flexible Column Layout 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/page-layouts/flexible-column-layout/usage?view=full) · [SAPUI5 Flexible Column Layout with Routing](https://ui5.sap.com/1.154.0/#/entity/sap.f.FlexibleColumnLayout/sample/sap.f.sample.FlexibleColumnLayoutWithOneColumnStart)
+
+### Object Page · `object-page-floorplan`
+
+- 事项 26 保留折叠与固定按钮两侧短渐隐，移除的是对象摘要下边缘整条 1px 内阴影。色值抽样 1070px iframe 的 (268,249) 与 1697px 独立页的 (424,249)，均由 RGB(217,217,217) 变为 RGB(255,255,255)，上下相邻像素仍为白色。对象页签下的阴影保持可见，独立 DynamicPage 页头阴影仍由锁定 Web Components CSS 控制。
+- 核对展开、固定、解除固定、折叠和重新展开，Items 锚点、滚动更新、编辑/保存/取消。另修复窄标题栏的动作裁切。390px 旧 RTL 中 Copy 左界是 −31.95px，LTR 右界是 421.95px。现在 Edit 留在标题栏，Copy 和 Delete 从可键盘打开的 Additional Options 进入。见 `title-actions-before.log` 和 `title-actions-after.log`。
+- 390px 章节导航留待设计审阅。v1.154 指南正文描述小屏下拉，旧版 `sap.uxap.AnchorBar` 的 `_getHierarchicalSelect`、`_applyHierarchicalSelectMode` 实现该路径。当前 SAPUI5 1.154.0 ObjectPageOnJSON 在 Pixel 5 仿真下实测 `Device.system.phone=true`、`getUseIconTabBar()=false`、`getShowAnchorBar()=true`，`_anchorBar` 仍是 `sap.m.IconTabHeader`，显示两枚章节锚点及右侧 +1 溢出。当前源码的 `ObjectPageLayoutABHelper._getAnchorBar` 创建 Inline IconTabHeader 并启用 StartAndEnd 溢出。Petalo 前态使用横向锚点栏，候选在窄屏实现指南中的下拉路径，390px RTL iframe 已验证选中 Items、滚动和回焦。该候选变体和当前 SAPUI5 样例不同，是否保留由设计审阅决定。 [SAP 1.154 指南](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplans/object-page/usage?view=full#anchor-bar-navigation) · [当前锚点实现](https://ui5.sap.com/1.154.0/resources/sap/uxap/ObjectPageLayoutABHelper-dbg.js) · [旧版 AnchorBar](https://ui5.sap.com/1.154.0/resources/sap/uxap/AnchorBar-dbg.js)
+- 阴影的贴合参照为 WCR 2.28.2 `ObjectPageHeader.module.css.js`、`ObjectPageAnchorBar.module.css.js` 与 `ObjectPage.module.css.js` 的 `tabContainerPlaceholder`。手机截图见 `references/object-anchor-phone-sap-390.png` 和 `before|after/object-page-mobile-anchor.png`。业务标题、状态、金额和表格不与 SAP 样例数据绑定。 [SAPUI5 Object Page on JSON](https://ui5.sap.com/1.154.0/#/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageOnJSON)
+
+### Wizard Page · `wizard-page`
+
+- 复验首字段 focus、必填步骤、前进、返回、价格错误、Review、按段 Edit、Submit 和 Cancel。采用官方滚动式 anchor 版本。下一步仅在本步有效时显示，并用 Emphasized Button。复核页 Edit 原来让输入焦点落到 BODY；候选恢复到对应步骤的首个可编辑控件。德语 `12,50` 原先判无效，候选能进 Review 并保留 `12,50 EUR`。英文 `1299.00 EUR` 维持原有无分组格式。
+- SAP 标准向导的业务步骤和数据与本例相近，仍分别管理自己的表单与提交。步进按钮由 SAPUI5 1.154.0 `WizardStep-dbg.js` 的 `_createNextButton`、`setButtonVisibility` 控制，复核回跳比对 `Wizard.goToStep`。底部放置 Previous/Next 的 tabs 版本是另一种布局。价格错误由现有输入 value state 演示；本地样例没有服务器提交错误或跨步骤消息聚合。 [Wizard Floorplan 1.154](https://www.sap.com/design-system/fiori-design-web/v1-154/ui-elements/wizard/usage?view=full) · [SAPUI5 Wizard standard use case](https://ui5.sap.com/1.154.0/#/entity/sap.m.Wizard/sample/sap.m.sample.Wizard)
+
+## 可访问性
+
+窄屏 Object Page 的 Storybook 实测暴露两个旧地标问题。沿用 S4 交接方案，在 Object Page 与 List Report 的 main 内将标题区域标记为 region，保留展开/折叠状态名称。给对象页表单单独命名 General Information Form，保留 General Information 章节。移除两个 block 的精确 Storybook 例外，S4 回归仍会注入多余的 banner 或重名区域并要求识别为错误。 [S4 交接补丁](../handoff/S4-a11y-candidates/0006-floorplan-landmark-composition.patch)
+
+## 证据范围
+
+旧主站入口有 HTTP 403。上述八个组件/布局的 v1.154 `/usage?view=full` 正文和 Launchpad Home 版本页可读取，保存于本工作树的 `.integration/floorplan-parity/references`。同目录保留 SAPUI5 Demo Kit 1.154.0 真实示例 iframe 截图，`live-sap.log` 记录每个 iframe 的运行版本和尺寸。List Report 的 Demo Kit 可运行样例见 `list-report-demo-kit.log`，实测版本 1.154.0、1120 × 764px。SAP Fiori elements Development Portal 的 Simple List Report 路由加载了外壳，探针未拿到其内页，不能据此声称已实测该 OData V4 样例。SAPUI5 的业务样例与 Web Components/WCR 的视觉规范各自用于相应行为。没有匹配业务数据和状态的七张官方整页基准图，无法给七个完整 block 声称统一的整页 2% 像素门槛。组件已有的锁定参考像素门槛沿用。
+
+原始截图和测量在作者工作树的 `.integration/floorplan-parity/{before,final}`。附加窄屏证据在 `after`，同级 `visual-comparison.png` 是四组摘录，具体像素依据为原始 PNG。设计审阅索引 `.integration/floorplan-parity/design-review/README.md` 指向七张修复前与官方样例的配对图，并包含 390px Object Page 三栏对照、SAP FCL 键盘截图和官方 Launchpad Home Page 的 L/XL 与 S 原图。用户首次巡检的文件保留在原处。测试服务使用独立端口，4493 原预览复查仍返回 HTTP 200。候选未推送或合入 main，也未部署、发布或开 PR。
+
+## 验证日志
+
+- 候选产品代码至 `04d1f22d`。环境为 Node 24.14.1、pnpm 10.26.2。冻结安装、generate、typecheck、Registry build 和生产构建通过。`verified-generate.log`、`verified-typecheck.log`、`verified-registry.log`、`candidate-site-build.log`。
+- 最终静态 Main 相关范围连跑两次，216 通过、0 失败、0 不稳定、0 跳过，包含七个模板、ObjectPage、DynamicPage、Docs 显示设置和完整 F6 用例。无重试。`test-results/summary-2026-12-11T04-40-46-357Z-41545.log`。
+- 完整 Main 跑过一轮，使用 `818610f6` 的预览构建。2421 通过、2 失败、1 不稳定、0 跳过。两次失败是 Launchpad 旧用例在新增磁贴后仍断言跳过首页，改为检验 ShellBar → SideNavigation → 磁贴及反向顺序，单独两次 4/4 通过，随后纳入 216 项范围检查。AnalyticalTable 的 HCB LTR WCR 参照页一次等待 `data-ready` 超时，自动重试通过，单独两次 2/2 通过。该用例及参考页源码未动。记录保留实际统计，最终候选的完整 Main 留在独立复验与整合阶段。`test-results/summary-2026-12-11T04-11-51-314Z-25643.log`、`f6-candidate.log`、`analytical-recheck.log`。
+- 同步 main 后单跑 H10d 改动覆盖的两条 NavigationMenu 几何用例，LTR/RTL 2/2 通过、无重试。`main-sync-navigation.log`。
+- 最新 smoke 通过。Main 13 通过、Storybook 35 通过，均 0 失败、0 不稳定、0 跳过。`verified-smoke.log`。
+- 相关 Storybook 94 通过、0 失败、0 不稳定、0 跳过，包含各 Floorplan、窄屏 Object Page 的主题/axe 核对和 S4 地标反例。`test-results/summary-2026-12-11T04-43-52-637Z-43400.log`。
+- 从候选本地 Registry 安装到新的 React + Vite + Tailwind 应用，96 项组件依赖由初始化安装，7 个 block 单独安装。消费端 typecheck、构建和 7 页无头渲染通过。`verified-install.log`。
+- 最终完整 Storybook 4932 通过、0 失败、0 不稳定、0 跳过。`test-results/summary-2026-12-11T04-44-34-662Z-44143.log`。
+- CI 推送 0 次。完整 Main 和 Storybook 各结束 1 轮，另外各有 2 轮早期快照中断记录。一次开发预览回归的 3 个超时附有热刷新证据，正式相关范围改用静态构建。仓库计划检查为 0 错误。P6f 保持开放，等设计审阅与独立复验。
+
+## 变更范围
+
+七项模板都在 `registry/blocks/` 的同名文件修改。共享实现为 `registry/ui/object-page.tsx`、`registry/styles/components/object-page.css` 与 `docs/src/block-main.tsx`。同步 ObjectPage 与四项模板的 Registry 元数据和生成的 Floorplans 用法。更新 `docs/stories/floorplans/` 中的 Launchpad 说明和 Object Page 窄屏故事、相关页面和组件测试、F6 用例，以及 `tests-storybook/known-issues.ts` 和 `tests-storybook/s4-regressions.spec.ts` 的地标断言。
