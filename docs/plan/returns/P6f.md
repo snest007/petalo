@@ -6,7 +6,24 @@
 
 `/#/floorplans` 实际列出以下七条详情链接。每条详情的 `Open full page` 打开 `/block.html?name=<同一标识>`，保留主题、密度、方向和语言参数；Registry `public/r/<同一标识>.json` 分发该 block。Docs 行来自 `registry/block-items`，独立页从 `registry/blocks` 加载相同默认导出。组件详情 `/#/object-page` 和 `/#/flexible-column-layout` 分别是 Object Page 和 Master-Detail 的基础组件；单列、双列、三列是 Master-Detail 的状态。Launchpad 复用 App Shell，仍是独立安装入口。
 
-本地复验请在作者工作树运行 `pnpm dev --host 127.0.0.1 --port 4567 --strictPort`，然后打开 [Docs Floorplans](http://127.0.0.1:4567/#/floorplans)。之前的 4493 用户预览保持原状。浏览器为无头 Chromium，设备缩放 1。逐页前后用 1472 × 900 的 Docs 外窗打开真实 iframe，实际内页宽度桌面 1070px、手机 390px。点击 Open full page 后测 1697、390、320px，List Report 加测独立 1279、1280px。基础截图为 Morning Horizon、Compact、en-US、LTR，另捕获 390px Evening Horizon、Cozy、ar-EG、RTL。前态的 iframe/独立页面 URL 已带语言，DOM 仍使用默认 `en`；候选将语言传递给该页的 locale provider 并标记 `html[lang]`。业务样例文本仍由使用方维护。
+本地打开 [Docs Floorplans](http://127.0.0.1:4567/#/floorplans)。4567 使用作者工作树内封存的静态构建，服务停止后可运行 `python3 -m http.server 4567 --bind 127.0.0.1 --directory .integration/floorplan-parity/candidate-site` 恢复。之前的 4493 用户预览保持原状。浏览器为无头 Chromium，设备缩放 1。逐页前后用 1472 × 900 的 Docs 外窗打开真实 iframe，实际内页宽度桌面 1070px、手机 390px。点击 Open full page 后测 1697、390、320px，List Report 加测独立 1279、1280px。基础截图为 Morning Horizon、Compact、en-US、LTR，另捕获 390px Evening Horizon、Cozy、ar-EG、RTL。前态的 iframe/独立页面 URL 已带语言，DOM 仍使用默认 `en`；候选将语言传递给该页的 locale provider 并标记 `html[lang]`。业务样例文本仍由使用方维护。
+
+## 设计审阅后的对象页章节导航
+
+用户选择「保留可见章节，其余放进更多菜单」。在 `4b87059b` 的作者分支上修订，纳入 `fff93ec9` 的本地 main。复用 Tabs 的 `startAndEnd` 实际宽度测量并保留当前章节。首尾溢出按钮分别报告隐藏章节数量，点选或键盘激活菜单项后，目标成为可见的当前锚点并滚入视野，键盘焦点回到该锚点。Esc 回到发起按钮。宽度增加使按钮消失时，关闭菜单并把焦点放回当前锚点。Tabs 的两处共享修复分别处理超长标题旁边的空 `+0` 和调整宽度后消失的焦点目标。
+
+- 旧候选在实测 390px iframe 无可见 `Page Sections` tab，240px 独立页无当前锚点。新增断言对旧静态构建实测 2 失败，保留 `anchor-overflow-baseline.log` 和原始三栏对照。修订候选在真实 iframe 与通过 `Open full page` 打开的独立页测量 390 → 1070 → 390px。390px 原 Sales Order 三个章节占约 321px，全部可见。仅在无头浏览器加载的生产 JS 响应中替换 `titleText`，以便同一页面和组件接收更长的英语及阿语输入。英语长 Notes 时可见两节及 `+1`，阿语长标题时可见一节及 `+2`，RTL 溢出按钮在左，方向键按视觉顺序移动，菜单项保留完整标题。放宽后全部可见，缩回后重新计算并保持选中。几何、焦点、滚动值和截图位于 `.integration/floorplan-parity/anchor-overflow/`。
+- SAPUI5 1.154.0 的 `ObjectPageOnJSON` 在 390px 的实拍为 `IconTabHeader` / `StartAndEnd`，两节及右侧 `+1`。`ObjectPageLayoutABHelper._getAnchorBar` 和 `_applyAriaAttributes` 分别提供溢出策略及导航地标。现场实测了 Enter 打开、Esc 回到按钮、选 Employment 后高亮切换和溢出移至起始侧。SAP 样例菜单另含可见父项及其子章节，本轮菜单按用户决定只包含被收起的同级章节，借用现有 Tabs 的对话框、列表和焦点模式。锚点模式保留所有命名章节区域，用 `aria-selected` 表示当前锚点；`tabs` 模式仍只显示当前章节并保持既有 `aria-controls` 关系。见 `sap-selection.log` 和 `sap-390*.png`。 [SAPUI5 实际样例](https://ui5.sap.com/1.154.0/#/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageOnJSON) · [1.154.0 锚点源码](https://ui5.sap.com/1.154.0/resources/sap/uxap/ObjectPageLayoutABHelper-dbg.js)
+- 保留事项 26 的短渐隐及页签阴影。实际 1070px iframe 测得对象摘要无阴影、两侧渐隐均绘制，页签的 `box-shadow` 非空。事项 25 的 Share 在 1070px iframe 和独立页 1279、1280、1697px 仍在标题动作区，x 坐标分别为 1006、1215、1216、1617px，y 坐标均为 11px，四档均用 Enter 打开、Esc 回焦。见 `header-fades-and-shadow.png` 和 `measurements.json`。
+- 4567 的既有静态服务继续使用 `.integration/floorplan-parity/candidate-site`，原下拉构建归档至 `candidate-site-pre-anchor`。以下入口均可从 [Floorplans](http://127.0.0.1:4567/#/floorplans) 访问。4493 复查 HTTP 200。
+
+### 本轮验证
+
+- 产品和测试提交 `66ac1c13`。Node 24.14.1、pnpm 10.26.2。冻结安装、generate、typecheck、Registry build、生产与 Storybook 静态构建通过。4567 产物的校验值见 `anchor-overflow/site-sha256.txt`。
+- 冻结静态构建的 Main 范围连跑两次，310 通过、0 失败、0 不稳定、0 跳过。覆盖七页、DynamicPage、Docs 显示、F6、Tabs 及其另两处直接消费方 UserSettingsDialog 和 ValueHelpDialog。单测和浏览器复验均保持无头。Tabs 的四主题 × 两密度及 RTL 锁定 Web Components 像素比较共 18 通过，两轮均未修改像素阈值。Tabs 的 LTR 无障碍树 1 通过，对象页与 UserSettingsDialog 定制语义 4 通过。日志 `anchor-overflow/frozen-scoped-main.log`、`scoped-main.log`、`tabs-a11y-ltr.log`、`consumer-a11y.log`。
+- 首次范围测试与 4571 的测试站点产物写入短暂重叠，旧 HTML 请求的散列资源返回 404，未加载的 App Shell 和 Docs 共 5 项失败。冻结产物后原用例复跑通过，断言和超时设置无改动。`test-results/summary-2026-12-11T05-25-39-731Z-62487.log` 和 `anchor-overflow/test-http.log` 保留原始记录。单独按 Tabs 过滤的 UI5 树没有 RTL 样本，该矩阵留在完整 Main，RTL 锚点键盘另外具备 4567 和范围测试证据。
+- Smoke Main 13、Storybook 35 均通过。完整 Storybook 运行 1 轮，4935 通过、0 失败、0 不稳定、0 跳过。另用冻结 Registry 在新消费项目完成 96 个组件、7 个模板的安装、类型检查、构建和无头渲染。4567 七页桌面 iframe 1070px、手机 iframe 与独立页 390px 均打开成功，实测 URL 见 `anchor-overflow/seven-routes.log`。`anchor-overflow/smoke.log`、`full-storybook.log`、`install.log`，完整 Storybook 原始日志 `test-results/summary-2026-12-11T05-27-46-752Z-63628.log`。
+- `test:changed --repeat-each=2` 识别到候选原有的共享改动，按项目流程改走明确范围与完整套件。作者在 backlog 打勾，`plan-check` 返回两条归档错误，分别对应当前 open 目录中的 P6f 卡和返回记录，待协调者审阅后随整合执行 `--fix`。`anchor-overflow/changed.log`、`plan-check.log` 和 `scope.log`。本轮完整 Main 0 次，按分工交协调者独立运行。CI 推送 0 次。
 
 ## 分页结果
 
@@ -44,7 +61,7 @@
 
 - 事项 26 保留折叠与固定按钮两侧短渐隐，移除的是对象摘要下边缘整条 1px 内阴影。色值抽样 1070px iframe 的 (268,249) 与 1697px 独立页的 (424,249)，均由 RGB(217,217,217) 变为 RGB(255,255,255)，上下相邻像素仍为白色。对象页签下的阴影保持可见，独立 DynamicPage 页头阴影仍由锁定 Web Components CSS 控制。
 - 核对展开、固定、解除固定、折叠和重新展开，Items 锚点、滚动更新、编辑/保存/取消。另修复窄标题栏的动作裁切。390px 旧 RTL 中 Copy 左界是 −31.95px，LTR 右界是 421.95px。现在 Edit 留在标题栏，Copy 和 Delete 从可键盘打开的 Additional Options 进入。见 `title-actions-before.log` 和 `title-actions-after.log`。
-- 390px 章节导航留待设计审阅。v1.154 指南正文描述小屏下拉，旧版 `sap.uxap.AnchorBar` 的 `_getHierarchicalSelect`、`_applyHierarchicalSelectMode` 实现该路径。当前 SAPUI5 1.154.0 ObjectPageOnJSON 在 Pixel 5 仿真下实测 `Device.system.phone=true`、`getUseIconTabBar()=false`、`getShowAnchorBar()=true`，`_anchorBar` 仍是 `sap.m.IconTabHeader`，显示两枚章节锚点及右侧 +1 溢出。当前源码的 `ObjectPageLayoutABHelper._getAnchorBar` 创建 Inline IconTabHeader 并启用 StartAndEnd 溢出。Petalo 前态使用横向锚点栏，候选在窄屏实现指南中的下拉路径，390px RTL iframe 已验证选中 Items、滚动和回焦。该候选变体和当前 SAPUI5 样例不同，是否保留由设计审阅决定。 [SAP 1.154 指南](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplans/object-page/usage?view=full#anchor-bar-navigation) · [当前锚点实现](https://ui5.sap.com/1.154.0/resources/sap/uxap/ObjectPageLayoutABHelper-dbg.js) · [旧版 AnchorBar](https://ui5.sap.com/1.154.0/resources/sap/uxap/AnchorBar-dbg.js)
+- 设计审阅前，390px 用指南正文及旧版 `sap.uxap.AnchorBar._applyHierarchicalSelectMode` 的下拉路径。原候选 390px RTL iframe 验证过选中 Items、滚动和回焦。当前 SAPUI5 1.154.0 ObjectPageOnJSON 在 Pixel 5 仿真下实测 `Device.system.phone=true`、`getUseIconTabBar()=false`、`getShowAnchorBar()=true`，`_anchorBar` 为 `sap.m.IconTabHeader`。此次审阅选定其可见锚点和按空间溢出的行为。原候选与 SAP 的截图、版式与记录均保留。 [SAP 1.154 指南](https://www.sap.com/design-system/fiori-design-web/v1-154/page-types/floorplans/object-page/usage?view=full#anchor-bar-navigation) · [当前锚点实现](https://ui5.sap.com/1.154.0/resources/sap/uxap/ObjectPageLayoutABHelper-dbg.js) · [旧版 AnchorBar](https://ui5.sap.com/1.154.0/resources/sap/uxap/AnchorBar-dbg.js)
 - 阴影的贴合参照为 WCR 2.28.2 `ObjectPageHeader.module.css.js`、`ObjectPageAnchorBar.module.css.js` 与 `ObjectPage.module.css.js` 的 `tabContainerPlaceholder`。手机截图见 `references/object-anchor-phone-sap-390.png` 和 `before|after/object-page-mobile-anchor.png`。业务标题、状态、金额和表格不与 SAP 样例数据绑定。 [SAPUI5 Object Page on JSON](https://ui5.sap.com/1.154.0/#/entity/sap.uxap.ObjectPageLayout/sample/sap.uxap.sample.ObjectPageOnJSON)
 
 ### Wizard Page · `wizard-page`
@@ -62,7 +79,7 @@
 
 原始截图和测量在作者工作树的 `.integration/floorplan-parity/{before,final}`。附加窄屏证据在 `after`，同级 `visual-comparison.png` 是四组摘录，具体像素依据为原始 PNG。设计审阅索引 `.integration/floorplan-parity/design-review/README.md` 指向七张修复前与官方样例的配对图，并包含 390px Object Page 三栏对照、SAP FCL 键盘截图和官方 Launchpad Home Page 的 L/XL 与 S 原图。用户首次巡检的文件保留在原处。测试服务使用独立端口，4493 原预览复查仍返回 HTTP 200。候选未推送或合入 main，也未部署、发布或开 PR。
 
-## 验证日志
+## 设计审阅前的验证日志
 
 - 候选产品代码至 `04d1f22d`。环境为 Node 24.14.1、pnpm 10.26.2。冻结安装、generate、typecheck、Registry build 和生产构建通过。`verified-generate.log`、`verified-typecheck.log`、`verified-registry.log`、`candidate-site-build.log`。
 - 最终静态 Main 相关范围连跑两次，216 通过、0 失败、0 不稳定、0 跳过，包含七个模板、ObjectPage、DynamicPage、Docs 显示设置和完整 F6 用例。无重试。`test-results/summary-2026-12-11T04-40-46-357Z-41545.log`。
