@@ -26,6 +26,25 @@ async function bounds(locator: Locator) {
   return box!
 }
 
+async function waitForDesktopPosition(trigger: Locator, surface: Locator) {
+  const button = await trigger.elementHandle()
+  try {
+    await expect.poll(() => surface.evaluate(async (popup, opener) => {
+      // Opening can request a new font. Flush layout before waiting for it.
+      popup.getBoundingClientRect()
+      await document.fonts.ready
+      // UI5 Popover.js _show and React's popper can reposition after the font changes the width.
+      const frame = () => new Promise<string>((resolve) => requestAnimationFrame(() => {
+        resolve(JSON.stringify([opener.getBoundingClientRect(), popup.getBoundingClientRect()]))
+      }))
+      const first = await frame()
+      const second = await frame()
+      const third = await frame()
+      return first === second && second === third && document.fonts.status === "loaded"
+    }, button), { message: "Desktop menu and trigger should settle across three frames" }).toBe(true)
+  } finally { await button.dispose() }
+}
+
 async function labelInset(page: Page, name: string, native: boolean) {
   const label = native
     ? page.locator(`ui5-navigation-menu-item[text="${name}"] li [part="content"]`).first()
@@ -77,8 +96,9 @@ for (const dir of ["ltr", "rtl"] as const) {
       const page = await browser.newPage()
       try {
         const { row, trigger } = await openFixture(page, dir, native, undefined, true)
-        const opener = await bounds(trigger)
         const root = native ? page.locator(`${fixture} .ui5-navigation-menu[open]`) : page.locator(`${slot("surface")}:not([data-submenu])`)
+        await waitForDesktopPosition(trigger, root)
+        const opener = await bounds(trigger)
         const rootBox = await bounds(root)
         await page.keyboard.press("ArrowDown")
         const workspace = row("Workspace")
