@@ -18,7 +18,9 @@
     "@petalo/icons",
     "@petalo/variant-management",
     "@petalo/variants",
-    "@petalo/f6-navigation"
+    "@petalo/f6-navigation",
+    "@petalo/locale",
+    "@petalo/action-sheet"
   ],
   "usage": {
     "summary": "Find and act on business records with saved views, applied filters and a responsive results table.",

@@ -263,6 +263,51 @@ test.describe("Tabs responsive overflow", () => {
     await expect(selected).toBeFocused()
   })
 
+  const wrappedLabels = [
+    { dir: "ltr", label: "Notes and customer communications before final delivery approval", minLines: 2 },
+    { dir: "rtl", label: "ملاحظات العميل والمراسلات مع فريق المبيعات والمستودع قبل الموافقة النهائية على تسليم الطلب", minLines: 2 },
+    { dir: "ltr", label: "Notes and customer communications before final delivery approval, including warehouse instructions and updated customer contacts for the main receiving office", minLines: 4 },
+  ]
+  for (const density of ["compact", "cozy"]) {
+    for (const { dir, label, minLines } of wrappedLabels) {
+      test(`wrapped overflow text stays inside its keyboard focus ring (${density}, ${dir}, ${minLines} lines)`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await page.goto(`/index.html?density=${density}&dir=${dir}#/tabs`)
+        await page.evaluate(() => document.fonts.ready)
+        const demo = page.locator("#tabs-long-overflow-demo")
+        await demo.evaluate((el) => { el.style.width = "320px" })
+        await expect(page.locator("html")).toHaveAttribute("data-density", density)
+        await expect(page.locator("html")).toHaveAttribute("dir", dir)
+        await demo.getByRole("button", { name: "More", exact: true }).press("Enter")
+        const menu = page.getByRole("dialog", { name: "Hidden long sections" })
+        const row = menu.getByRole("listitem").first()
+        await expect(row).toBeFocused()
+        const geometry = await row.evaluate((el, text) => {
+          const content = el.querySelector(".fiori-tabs__overflow-content")!
+          content.textContent = text
+          const range = document.createRange()
+          range.selectNodeContents(content)
+          const lines = [...range.getClientRects()]
+          const bounds = el.getBoundingClientRect()
+          const clip = el.querySelector(".fiori-li__content")!.getBoundingClientRect()
+          const style = getComputedStyle(el)
+          const ring = getComputedStyle(el, "::after")
+          const top = bounds.top + parseFloat(style.borderTopWidth) + parseFloat(ring.top) + parseFloat(ring.borderTopWidth)
+          const bottom = bounds.bottom - parseFloat(style.borderBottomWidth) - parseFloat(ring.bottom) - parseFloat(ring.borderBottomWidth)
+          return {
+            focused: el.matches(":focus-visible"),
+            lineCount: new Set(lines.map((line) => line.top)).size,
+            topClearance: Math.min(...lines.map((line) => line.top)) - Math.max(top, clip.top),
+            bottomClearance: Math.min(bottom, clip.bottom) - Math.max(...lines.map((line) => line.bottom)),
+          }
+        }, label)
+        expect(geometry.focused).toBe(true)
+        expect(geometry.lineCount).toBeGreaterThanOrEqual(minLines)
+        expect(Math.min(geometry.topClearance, geometry.bottomClearance)).toBeGreaterThanOrEqual(0)
+      })
+    }
+  }
+
   test("selecting an empty tab value restores focus to that selected tab", async ({ page }) => {
     const sections = page.locator("#tabs-empty-value-demo")
     await sections.getByRole("button", { name: "More", exact: true }).click()

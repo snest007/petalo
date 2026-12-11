@@ -36,7 +36,7 @@ const ObjectPageContext = React.createContext<ObjectPageContextValue | null>(nul
 const slug = (v: string) => v.replace(/[^\w-]/g, "_")
 
 /**
- * @accessibility anchorBarLabel names section navigation; section ids and titleText own tab-to-section relationships. Arrow keys, Home/End and Enter/Space follow Tabs. accessibilityAttributes names the dynamic page areas; texts names header controls. Anchor navigation and scroll spy update selectedSection.
+ * @accessibility anchorBarLabel names section navigation; section ids and titleText own tab-to-section relationships. Overflowed sections are reachable from the navigation bar. accessibilityAttributes names the dynamic page areas; texts names header controls. Anchor navigation and scroll spy update selectedSection.
  */
 type ObjectPageProps = Omit<DynamicPageProps, "subheader"> & {
   mode?: ObjectPageMode
@@ -176,10 +176,26 @@ function ObjectPage({
 
   const anchorBar =
     showAnchorBar && sections.length > 0 ? (
-      <Tabs value={selected} onValueChange={onSelect} className="fiori-object-page__anchor-bar">
-        <TabsList aria-label={anchorBarLabel}>
+      // SAPUI5 1.154 ObjectPageLayoutABHelper._getAnchorBar uses an Inline IconTabHeader with
+      // StartAndEnd overflow. _applyAriaAttributes names the navigation landmark.
+      <Tabs
+        value={selected}
+        onValueChange={onSelect}
+        className="fiori-object-page__anchor-bar"
+        overflowMode={mode === "anchor" ? "startAndEnd" : "end"}
+        role={mode === "anchor" ? "navigation" : undefined}
+        aria-label={mode === "anchor" ? anchorBarLabel : undefined}
+      >
+        <TabsList aria-label={anchorBarLabel} aria-orientation={mode === "anchor" ? "horizontal" : undefined}>
           {sections.map((s) => (
-            <TabsTrigger key={s.props.id} value={s.props.id} aria-controls={domId(s.props.id)} data-section={s.props.id}>
+            <TabsTrigger
+              key={s.props.id}
+              value={s.props.id}
+              aria-controls={domId(s.props.id)}
+              // Tabs copies the explicit label into the overflow entry.
+              aria-label={mode === "anchor" ? s.props.titleText : undefined}
+              data-section={s.props.id}
+            >
               {s.props.titleText}
             </TabsTrigger>
           ))}

@@ -4,6 +4,11 @@
 .fiori-object-page .fiori-object-page__content {
   padding: 0 0 1rem;
 }
+/* WCR ObjectPageHeader.module.css.js leaves this facet surface shadow-free.
+   ObjectPageAnchorBar draws the short fades and ObjectPage.module.css.js shadows the tab strip. */
+.fiori-object-page .fiori-object-page-header {
+  box-shadow: none;
+}
 /* Room above the tab strip for the expand / pin buttons on the header edge (sapUxAPAnchorBar margin-top 0.8125rem). */
 .fiori-object-page__anchor-bar {
   padding-top: 0.8125rem;
@@ -11,6 +16,13 @@
 }
 .fiori-object-page[data-header-snapped] .fiori-object-page__anchor-bar .fiori-tabs__header {
   box-shadow: var(--sapContent_HeaderShadow);
+}
+@container (width < 600px) {
+  /* Constrain the action toolbar to its title allocation so secondary actions can overflow. */
+  .fiori-object-page .fiori-dynamic-page-title__actions-bar,
+  .fiori-object-page .fiori-dynamic-page-title__actions-bar > [data-slot="toolbar"] {
+    min-inline-size: 0;
+  }
 }
 
 /* Header content: avatar and facets in a wrapping row (sapUxAPObjectPageHeaderContentItem). */

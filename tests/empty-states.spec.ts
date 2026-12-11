@@ -35,6 +35,26 @@ test("actions respond", async ({ page }) => {
   const filter = page.locator("#empty-states-no-filter-results")
   await filter.getByRole("button", { name: "Clear Filters" }).click()
   await expect(filter.getByRole("status")).toHaveText("Filters cleared")
+  const search = page.locator("#empty-states-no-search-results")
+  await search.getByRole("button", { name: "Clear Search" }).press("Enter")
+  await expect(search.getByRole("status")).toHaveText("Search cleared")
+})
+
+test("gallery controls and cards fit a narrow viewport in LTR and RTL", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 })
+  for (const dir of ["ltr", "rtl"]) {
+    await page.goto(`/block.html?name=empty-states&dir=${dir}`)
+    await expect(page.locator("html")).toHaveAttribute("dir", dir)
+    await expect(page.locator("#empty-states-inline")).toBeVisible()
+    const extremes = await page.locator("main").evaluate((el) => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      childrenFit: [...el.querySelectorAll("button, [role=option], [id^=empty-states-]")].every((child) => {
+        const { left, right } = child.getBoundingClientRect()
+        return left >= 0 && right <= innerWidth
+      }),
+    }))
+    expect(extremes).toEqual({ scrollWidth: 320, childrenFit: true })
+  }
 })
 
 test("the size selector overrides the design of every state", async ({ page }) => {

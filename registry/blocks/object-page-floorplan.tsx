@@ -82,7 +82,8 @@ export default function ObjectPageBlock() {
     <div className="h-screen">
       <ObjectPage
         id="object-page-block"
-        accessibilityAttributes={{ root: { role: "main", name: "Sales Order" } }}
+        // DynamicPageTemplate.js defaults its header to banner. This block already owns the page main.
+        accessibilityAttributes={{ root: { role: "main", name: "Sales Order" }, header: { role: "region" } }}
         showFooter={editing}
         title={
           <DynamicPageTitle
@@ -99,7 +100,7 @@ export default function ObjectPageBlock() {
             actions={
               <Toolbar aria-label="Object actions" design="transparent">
                 {!editing && (
-                  <ToolbarButton variant="emphasized" onClick={() => (setDraft(saved), setEditing(true))}>
+                  <ToolbarButton variant="emphasized" overflowPriority="neverOverflow" onClick={() => (setDraft(saved), setEditing(true))}>
                     Edit
                   </ToolbarButton>
                 )}
@@ -146,7 +147,7 @@ export default function ObjectPageBlock() {
       >
         <ObjectPageSection id="general" titleText="General Information">
           <ObjectPageSubSection>
-            <Form layout="S1 M2 L2 XL2" labelSpan="S12 M12 L12 XL12" accessibleMode={editing ? "edit" : "display"} accessibleName="General Information">
+            <Form layout="S1 M2 L2 XL2" labelSpan="S12 M12 L12 XL12" accessibleMode={editing ? "edit" : "display"} accessibleName="General Information Form">
               <FormGroup headerText="Order Details">{FIELDS.filter((f) => f.group === "order").map(field)}</FormGroup>
               <FormGroup headerText="Terms">{FIELDS.filter((f) => f.group === "terms").map(field)}</FormGroup>
             </Form>

@@ -12,6 +12,7 @@ test("list-report: floorplan anatomy — variant title, filter bar in the header
   const header = lr.locator("[data-slot=dynamic-page-header]")
   await expect(header.getByRole("search")).toBeVisible()
   await expect(header.getByRole("searchbox", { name: "Search" })).toBeVisible()
+  await expect(header.getByRole("button", { name: "Go", exact: true })).toBeFocused()
   await expect(lr.getByRole("heading", { name: "Products (12)" })).toBeVisible()
   await expect(lr.getByRole("grid", { name: "Products (12)" })).toBeVisible()
   // The title sits above the header, the header above the table.
@@ -40,8 +41,42 @@ test("list-report: header snaps on scroll and shows the filter summary in the ti
   await lr.getByLabel("Supplier").fill("o")
   await lr.locator(".fiori-dynamic-page__scroll").first().evaluate((e) => (e.scrollTop = 400))
   await expect(lr).toHaveAttribute("data-header-snapped", "")
+  await expect(lr.locator("[data-slot=list-report-summary]")).toHaveText("No filters active")
+  await lr.getByRole("button", { name: "Expand Header", exact: true }).press("Enter")
+  await expect(lr.getByRole("button", { name: "Go", exact: true })).toBeVisible()
+  await lr.getByRole("button", { name: "Go", exact: true }).click()
+  await lr.getByRole("button", { name: "Collapse Header", exact: true }).press("Enter")
   await expect(lr.locator("[data-slot=list-report-summary]")).toHaveText("1 filter active: Supplier")
+  await expect(lr.locator("#list-report-variants").getByTitle("Select View", { exact: true })).toBeVisible()
   await expect(lr.getByRole("search")).toBeHidden()
+})
+
+test("list-report: Share stays with the title and opens page actions", async ({ page }) => {
+  const lr = page.locator("#list-report")
+  const share = lr.getByRole("button", { name: "Share", exact: true })
+  const view = lr.getByRole("heading", { name: "Standard", exact: true })
+  for (const width of [390, 1070, 1279, 1280, 1697]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(lr.getByRole("toolbar", { name: "Page actions" }).getByRole("button", { name: "Share", exact: true })).toBeVisible()
+    const headingBox = (await view.boundingBox())!
+    const shareBox = (await share.boundingBox())!
+    expect(shareBox.x).toBeGreaterThan(headingBox.x + headingBox.width)
+    expect(shareBox.y).toBeLessThan(headingBox.y + headingBox.height)
+    expect(shareBox.y + shareBox.height).toBeGreaterThan(headingBox.y)
+  }
+  await share.press("Enter")
+  const actions = page.getByRole("dialog", { name: "Share", exact: true })
+  await expect(actions.getByRole("button", { name: /^Send Email/ })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(actions).toHaveCount(0)
+  await expect(share).toBeFocused()
+})
+
+test("list-report: search matches a supplier from the table", async ({ page }) => {
+  const lr = page.locator("#list-report")
+  await lr.getByRole("searchbox").fill("Office-Guru")
+  await lr.getByRole("button", { name: "Go", exact: true }).click()
+  await expect(lr.getByRole("heading", { name: "Products (2)", exact: true })).toBeVisible()
 })
 
 test("list-report: selecting rows shows the footer with the mass action", async ({ page }) => {

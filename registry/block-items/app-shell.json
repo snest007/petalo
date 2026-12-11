@@ -14,7 +14,9 @@
     "@petalo/text",
     "@petalo/title",
     "@petalo/user-menu",
-    "@petalo/f6-navigation"
+    "@petalo/f6-navigation",
+    "@petalo/side-navigation",
+    "@petalo/use-is-phone"
   ],
   "usage": {
     "summary": "Frame application pages with shared shell actions, optional side navigation and a scrolling content area.",

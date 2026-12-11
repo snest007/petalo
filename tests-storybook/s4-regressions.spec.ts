@@ -100,19 +100,25 @@ const defectCases = [
 ] as const
 
 for (const defect of defectCases) {
-  test("S4 " + defect.mutation + " defect marker rejects changed or foreign owned nodes", async ({ page }, testInfo) => {
+  const fixed = defect.mutation === "banner" || defect.mutation === "region"
+  const title = fixed ? " rejects an introduced landmark defect" : " defect marker rejects changed or foreign owned nodes"
+  test("S4 " + defect.mutation + title, async ({ page }, testInfo) => {
     await page.goto("/iframe.html?viewMode=story&id=" + defect.story)
     await expect(page.locator('#storybook-root [data-fiori-story="' + defect.story + '"] [data-slot]').first()).toBeAttached()
     await waitForStoryFinished(page)
     const context = { story: defect.story, theme: "sap_horizon" }
     const raw = (await axeViolations(page, context.theme)).filter(v => v.id === defect.rule)
-    expect(raw.length).toBe(1)
-    const initial = await classifyViolations(page, raw, context)
-    expect(initial.unexpected).toEqual([])
-    expect(initial.known.flatMap(v => v.nodes).length).toBeGreaterThan(0)
-    // Story and rule are independently protected, even for identical DOM.
-    expect((await classifyViolations(page, raw, { ...context, story: "actions-button--playground" })).known).toEqual([])
-    expect((await classifyViolations(page, raw.map(v => ({ ...v, id: "s4-unapproved-rule" })), context)).known).toEqual([])
+    if (fixed) {
+      expect(raw).toEqual([])
+    } else {
+      expect(raw.length).toBe(1)
+      const initial = await classifyViolations(page, raw, context)
+      expect(initial.unexpected).toEqual([])
+      expect(initial.known.flatMap(v => v.nodes).length).toBeGreaterThan(0)
+      // Story and rule are independently protected, even for identical DOM.
+      expect((await classifyViolations(page, raw, { ...context, story: "actions-button--playground" })).known).toEqual([])
+      expect((await classifyViolations(page, raw.map(v => ({ ...v, id: "s4-unapproved-rule" })), context)).known).toEqual([])
+    }
     await page.evaluate(mutation => {
       const button = () => { const node = document.createElement("button"); node.textContent = "Foreign action"; return node }
       if (mutation === "group") {

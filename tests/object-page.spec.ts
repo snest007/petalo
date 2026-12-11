@@ -8,7 +8,8 @@ test.beforeEach(async ({ page }) => {
 
 const op = (page: Page) => page.locator("#object-page-demo")
 const scroller = (page: Page) => op(page).locator(".fiori-dynamic-page__scroll").first()
-const tab = (page: Page, name: string) => op(page).getByRole("tablist", { name: "Page Sections" }).getByRole("tab", { name })
+const sectionLabel = "Robot Arm Series 9 sections"
+const tab = (page: Page, name: string) => op(page).getByRole("tablist", { name: sectionLabel, exact: true }).getByRole("tab", { name })
 
 /** Top of a section relative to the bottom edge of the sticky title + navigation bar. */
 async function offsetBelowSticky(page: Page, section: string) {
@@ -20,6 +21,9 @@ async function offsetBelowSticky(page: Page, section: string) {
 }
 
 test("object-page: navigation bar is a tablist; sections are labelled regions", async ({ page }) => {
+  await expect(page.getByRole("navigation", { name: "Page sections", exact: true })).toBeVisible()
+  const nav = op(page).getByRole("navigation", { name: sectionLabel, exact: true })
+  await expect(nav.getByRole("tablist", { name: sectionLabel, exact: true })).toBeVisible()
   await expect(tab(page, "General Information")).toHaveAttribute("aria-selected", "true")
   await expect(op(page).getByRole("region", { name: "Assembly Options" })).toBeVisible()
   // The first section's title is visually hidden in anchor mode (the bar names it) but still labels the section.
@@ -67,9 +71,32 @@ test("object-page: keyboard on the navigation bar (arrows move, Enter selects)",
   await expect.poll(() => offsetBelowSticky(page, "contact")).toBeLessThanOrEqual(1)
 })
 
+test("object-page: an oversized final anchor leaves overflow only at the start", async ({ page }) => {
+  await op(page).evaluate((el) => { el.style.width = "200px" })
+  const more = op(page).locator('[data-tabs-overflow-button="end"]')
+  await expect(more).toBeVisible()
+  await more.press("Enter")
+  const contact = page.getByRole("dialog", { name: "Hidden tabs" }).getByRole("listitem", { name: /^Contact Information\b/ })
+  await expect(contact).toBeVisible()
+  await contact.press("Enter")
+  await expect(tab(page, "Contact Information")).toBeFocused()
+  await expect(tab(page, "Contact Information")).toHaveAttribute("aria-selected", "true")
+  const start = op(page).locator('[data-tabs-overflow-button="start"]')
+  await expect(start).toHaveText("+2")
+  await expect(more).toBeHidden()
+  await start.press("Enter")
+  const menu = page.getByRole("dialog", { name: "Hidden tabs" })
+  await expect(menu.getByRole("listitem").first()).toBeFocused()
+  await op(page).evaluate((el) => { el.style.width = "100%" })
+  await expect(menu).toBeHidden()
+  await expect(start).toBeHidden()
+  await expect(tab(page, "Contact Information")).toBeFocused()
+})
+
 test("object-page: tabs mode shows only the selected section", async ({ page }) => {
   await page.locator("#object-page-demo-tabs").click()
   await expect(op(page)).toHaveAttribute("data-mode", "tabs")
+  await expect(op(page).getByRole("navigation", { name: sectionLabel, exact: true })).toHaveCount(0)
   await tab(page, "Assembly Options").click()
   await expect(op(page).getByRole("region", { name: "Configuration" })).toBeVisible()
   await expect(op(page).getByText("589946637")).toHaveCount(0)

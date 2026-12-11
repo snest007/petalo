@@ -133,3 +133,8 @@ test("dynamic-page: floating footer shows and hides", async ({ page }) => {
   await expect(dp).not.toHaveAttribute("data-show-footer")
   await expect(footer).toHaveAttribute("inert", "")
 })
+
+test("dynamic-page: the standalone header retains the UI5 edge shadow", async ({ page }) => {
+  const { header } = parts(page.locator("#dynamic-page-demo"))
+  await expect(header).not.toHaveCSS("box-shadow", "none")
+})

@@ -151,31 +151,7 @@ export async function classifyViolations(page: Page, raw: Violations, context: A
               && !!body && !!empty && body.children.length === 1 && body.firstElementChild === empty
               && body.querySelector('[role="option"],[role="listbox"]') === null
           }
-          const reportStory = ['floorplans-list-report--playground', 'floorplans-list-report--rtl'].includes(context.story)
-          const objectStory = ['floorplans-object-page--playground', 'floorplans-object-page--rtl'].includes(context.story)
-          if ((reportStory || objectStory) && rule === "landmark-banner-is-top-level") {
-            // The real blocks assign root=main but leave DynamicPage's default
-            // header=banner. UI5's same accessibilityAttributes produce this nesting.
-            const owner = unique(reportStory ? '#list-report[data-slot="dynamic-page"]' : '#object-page-block[data-slot="dynamic-page"]')
-            const main = owner ? unique('.fiori-dynamic-page__root[role="main"]', owner) : null
-            const header = main ? unique('.fiori-dynamic-page__title-header[role="banner"]', main) : null
-            return actual === header && !!header && visible(header) && !!main
-              && main.getAttribute('aria-label') === (reportStory ? 'Manage Products' : 'Sales Order')
-              && header.getAttribute('aria-label') === 'Header Expanded' && header.closest('[role="main"]') === main
-          }
-          if (objectStory && rule === "landmark-unique") {
-            // ObjectPage's section and the default block's grouped Form each own
-            // a region named General Information; the block repeats that name.
-            const owner = unique('#object-page-block[data-slot="dynamic-page"]')
-            const section = owner ? unique('section[data-slot="object-page-section"][data-section="general"][aria-labelledby]', owner) : null
-            const form = section ? unique('.fiori-form__root[role="region"][aria-label="General Information"]', section) : null
-            const label = section?.getAttribute('aria-labelledby')
-            const named = [...document.querySelectorAll('[role="region"],section[aria-label],section[aria-labelledby]')].filter(node => visible(node)
-              && (node.getAttribute('aria-label') ?? (node.getAttribute('aria-labelledby') ?? '').split(' ').map(id => document.getElementById(id)?.textContent ?? '').join(' ')).trim() === 'General Information')
-            return actual === section && !!section && !!form && !!label
-              && document.getElementById(label)?.textContent === 'General Information'
-              && named.length === 2 && named.includes(section) && named.includes(form)
-          }
+
         }
         // component defect, fixed by E4 — see docs/plan/handoff/S4-a11y-candidates
         // FlexibleColumnLayoutTemplate.js nests arrowStart's Button under its

@@ -114,7 +114,7 @@ const products: Product[] = [
 const currency = (n: number) => `${n.toLocaleString("en-US")} EUR`
 const statusDesign = { Delivered: "positive", "In Process": "information", Cancelled: "negative" } as const
 
-function ColumnHeader({ title, actions }: { title: string; actions?: FCLColumnActions }) {
+function ColumnHeader({ title, headingId, actions }: { title: string; headingId?: string; actions?: FCLColumnActions }) {
   const tool = (label: string, icon: typeof decline, onClick?: () => void) =>
     onClick && (
       <Button variant="transparent" size="icon" aria-label={label} title={label} onClick={onClick}>
@@ -133,7 +133,7 @@ function ColumnHeader({ title, actions }: { title: string; actions?: FCLColumnAc
         )
       }
     >
-      <h2 className="m-0 truncate font-(family-name:--sapFontHeaderFamily) text-(length:--sapFontHeader5Size) font-normal text-(--sapGroup_TitleTextColor)">
+      <h2 id={headingId} tabIndex={headingId ? -1 : undefined} className="m-0 truncate font-(family-name:--sapFontHeaderFamily) text-(length:--sapFontHeader5Size) font-normal text-(--sapGroup_TitleTextColor)">
         {title}
       </h2>
     </Bar>
@@ -164,25 +164,44 @@ export default function MasterDetail() {
   const [query, setQuery] = React.useState("")
   const [productId, setProductId] = React.useState<string>()
   const [orderId, setOrderId] = React.useState<string>()
+  const frame = React.useRef<HTMLDivElement>(null)
+  const focusFrame = React.useRef<number>(0)
+  // SAPUI5 FlexibleColumnLayout _restoreFocusToColumn and autoFocus:
+  // send focus to the new view, or return it to the row that opened a closed view.
+  const focusView = (id: string) => {
+    cancelAnimationFrame(focusFrame.current)
+    focusFrame.current = requestAnimationFrame(() => frame.current?.querySelector<HTMLElement>(`#${CSS.escape(id)}`)?.focus())
+  }
   const product = products.find((p) => p.id === productId)
   const order = product?.orders.find((o) => o.id === orderId)
+  // Flexible Column Layout v1.154 "Title in the Shell Bar": show the page title for one visible column.
+  const shellTitle = fcl.isFullScreen || fcl.maxColumnsCount === 1 ? order?.id ?? product?.name ?? "Manage Products" : "Manage Products"
   const q = query.trim().toLowerCase()
   const shown = products.filter((p) => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
 
   // Closing a column also forgets what it showed.
   const midActions: FCLColumnActions = {
     ...fcl.actions.midColumn,
-    closeColumn: fcl.actions.midColumn.closeColumn && (() => (fcl.actions.midColumn.closeColumn!(), setProductId(undefined), setOrderId(undefined))),
+    closeColumn: fcl.actions.midColumn.closeColumn && (() => {
+      fcl.actions.midColumn.closeColumn?.()
+      setProductId(undefined)
+      setOrderId(undefined)
+      focusView(`master-detail-product-${productId}`)
+    }),
   }
   const endActions: FCLColumnActions = {
     ...fcl.actions.endColumn,
-    closeColumn: fcl.actions.endColumn.closeColumn && (() => (fcl.actions.endColumn.closeColumn!(), setOrderId(undefined))),
+    closeColumn: fcl.actions.endColumn.closeColumn && (() => {
+      fcl.actions.endColumn.closeColumn?.()
+      setOrderId(undefined)
+      focusView(`master-detail-order-${orderId}`)
+    }),
   }
 
   return (
-    <div className="flex h-svh flex-col bg-(--sapBackgroundColor) font-(family-name:--sapFontFamily)">
+    <div ref={frame} className="flex h-svh flex-col bg-(--sapBackgroundColor) font-(family-name:--sapFontFamily)">
       <header className="flex h-(--fiori-bar-base-height) shrink-0 items-center bg-(--sapShell_Background) px-4 shadow-(--sapShell_Shadow)">
-        <span className="font-(family-name:--sapFontBoldFamily) text-(length:--sapFontLargeSize) text-(--sapShell_TextColor)">Manage Products</span>
+        <span className="font-(family-name:--sapFontBoldFamily) text-(length:--sapFontLargeSize) text-(--sapShell_TextColor)">{shellTitle}</span>
       </header>
       <FlexibleColumnLayout
         id="master-detail"
@@ -213,11 +232,13 @@ export default function MasterDetail() {
                 setProductId(id)
                 setOrderId(undefined)
                 fcl.navigate(1)
+                focusView("master-detail-product-heading")
               }}
             >
               {shown.map((p) => (
                 <ListItemStandard
                   key={p.id}
+                  id={`master-detail-product-${p.id}`}
                   value={p.id}
                   text={p.name}
                   description={p.id}
@@ -233,7 +254,7 @@ export default function MasterDetail() {
         midColumn={
           product && (
             <div className="flex h-full flex-col">
-              <ColumnHeader title={product.name} actions={midActions} />
+              <ColumnHeader title={product.name} headingId="master-detail-product-heading" actions={midActions} />
               <div className="min-h-0 flex-1 overflow-auto bg-(--sapObjectHeader_Background)">
                 <div className="flex flex-wrap items-center gap-4 px-8 pt-4 pb-2">
                   <span className="text-(--sapContent_LabelColor)">{product.id}</span>
@@ -261,11 +282,13 @@ export default function MasterDetail() {
                     onItemClick={(id) => {
                       setOrderId(id)
                       fcl.navigate(2)
+                      focusView("master-detail-order-heading")
                     }}
                   >
                     {product.orders.map((o) => (
                       <ListItemStandard
                         key={o.id}
+                        id={`master-detail-order-${o.id}`}
                         value={o.id}
                         text={o.id}
                         description={o.customer}
@@ -285,7 +308,7 @@ export default function MasterDetail() {
           product &&
           order && (
             <div className="flex h-full flex-col">
-              <ColumnHeader title={order.id} actions={endActions} />
+              <ColumnHeader title={order.id} headingId="master-detail-order-heading" actions={endActions} />
               <div className="min-h-0 flex-1 overflow-auto bg-(--sapObjectHeader_Background)">
                 <Section title="Line Item">
                   <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">

@@ -43,3 +43,31 @@ test("launchpad: overflow navigation updates the page at a short viewport height
   await expect(page.locator("[data-slot=launchpad-page] h2")).toHaveText("Sales orders")
   await expect(nav.getByRole("menuitemradio", { name: "Sales orders", exact: true })).toHaveAttribute("aria-checked", "true")
 })
+
+test("launchpad: app tiles navigate and the phone menu overlays the full page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const nav = page.locator("[data-slot=launchpad-navigation]")
+  const pageTitle = page.locator("[data-slot=launchpad-page] h2")
+  const main = page.getByRole("main")
+  const menu = page.getByRole("button", { name: "Expand navigation", exact: true })
+  await expect(nav).toBeHidden()
+  expect((await main.boundingBox())?.width).toBe(390)
+  await main.getByRole("button", { name: "Products", exact: true }).press("Enter")
+  await expect(pageTitle).toHaveText("Products")
+  await expect(pageTitle).toBeFocused()
+  await menu.press("Enter")
+  await expect(nav).toBeVisible()
+  expect((await nav.boundingBox())?.width).toBe(390)
+  await nav.getByText("Home", { exact: true }).click()
+  await expect(nav).toBeHidden()
+  await expect(pageTitle).toHaveText("Home")
+  await expect(menu).toBeFocused()
+  await expect(main.getByRole("button", { name: "Products", exact: true })).toBeVisible()
+  await page.setViewportSize({ width: 320, height: 760 })
+  const [first, second] = await main.getByRole("region", { name: "Business Applications" }).getByRole("button").evaluateAll((items) => items.map((item) => ({
+    y: item.getBoundingClientRect().y,
+    end: item.getBoundingClientRect().right,
+  })))
+  expect(first.y).toBe(second.y)
+  expect(second.end).toBeLessThanOrEqual(320)
+})

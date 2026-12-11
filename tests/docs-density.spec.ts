@@ -37,3 +37,18 @@ test("docs restore the Compact default and explicit Cozy when navigating history
   await expect(html).toHaveAttribute("data-density", "compact")
   await expect.poll(() => save.evaluate((button) => button.getBoundingClientRect().height)).toBe(compactHeight)
 })
+
+test("floorplan iframe and Open full page inherit the Docs display options", async ({ page }) => {
+  await page.goto("/?theme=sap_horizon_dark&density=cozy&dir=rtl&locale=ar-EG#/wizard-page")
+  const frameHtml = page.frameLocator(".docs-floorplan-frame").locator("html[data-ready=true]")
+  const [standalone] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.getByRole("link", { name: "Open full page" }).click(),
+  ])
+  for (const html of [frameHtml, standalone.locator("html[data-ready=true]")]) {
+    await expect(html).toHaveAttribute("data-theme", "sap_horizon_dark")
+    await expect(html).toHaveAttribute("data-density", "cozy")
+    await expect(html).toHaveAttribute("dir", "rtl")
+    await expect(html).toHaveAttribute("lang", "ar-EG")
+  }
+})
