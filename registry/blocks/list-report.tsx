@@ -164,7 +164,8 @@ export default function ListReport() {
     <div ref={pageRef} className="h-screen" inert={!views.ready ? true : undefined} data-variants-ready={views.ready ? "" : undefined} data-variants-saving={views.saving ? "" : undefined} aria-busy={!views.ready || views.saving}>
       <DynamicPage
         id="list-report"
-        accessibilityAttributes={{ root: { role: "main", name: "Manage Products" } }}
+        // DynamicPageTemplate.js defaults its header to banner. This block already owns the page main.
+        accessibilityAttributes={{ root: { role: "main", name: "Manage Products" }, header: { role: "region" } }}
         showFooter={selected.length > 0}
         title={
           <DynamicPageTitle
