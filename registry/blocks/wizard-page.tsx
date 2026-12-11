@@ -1,5 +1,7 @@
 import * as React from "react"
 
+import { useFioriLocale } from "@/lib/fiori-locale"
+import { formatNumber, parseNumber } from "@/lib/fiori-numbers"
 import { Bar } from "@/components/ui/bar"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -72,19 +74,31 @@ function ReviewRow({ label, value }: { label: string; value: React.ReactNode }) 
 }
 
 export default function WizardPage() {
+  const { locale } = useFioriLocale()
   const [form, setForm] = React.useState<Form>(initial)
   const [step, setStep] = React.useState<string>("type")
   const [reached, setReached] = React.useState(0)
   const [mode, setMode] = React.useState<"edit" | "review" | "done">("edit")
   const [priceTouched, setPriceTouched] = React.useState(false)
+  const pageRef = React.useRef<HTMLDivElement>(null)
+  const returnToStep = React.useRef(false)
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
 
-  const priceValid = /^\d+(\.\d{1,2})?$/.test(form.price.trim()) && Number(form.price) > 0
+  const price = parseNumber(form.price, locale)
+  const priceFormat = { minFractionDigits: 2, maxFractionDigits: 2, useGrouping: false }
+  const priceValid = Number.isFinite(price) && price > 0 && Math.round(price * 100) / 100 === price && !/[%٪eE]/.test(form.price)
   const valid = [form.category !== "", form.name.trim() !== "", true, priceValid]
   // A step stays reachable only while every step before it is valid.
   const firstInvalid = valid.findIndex((v) => !v)
   const reachable = Math.min(reached, firstInvalid === -1 ? STEPS.length - 1 : firstInvalid)
   const canReview = reachable === STEPS.length - 1 && firstInvalid === -1
+
+  React.useEffect(() => {
+    // Wizard Floorplan v1.154 "Initial Focus": keep focus on the Docs host until its iframe is entered.
+    if (document.hasFocus() && document.activeElement === document.body) {
+      pageRef.current?.querySelector<HTMLElement>("#wizard-page-category")?.focus({ preventScroll: true })
+    }
+  }, [])
 
   const goNext = (i: number) => {
     setReached((r) => Math.max(r, i + 1))
@@ -98,15 +112,24 @@ export default function WizardPage() {
     setMode("edit")
   }
   const edit = (value: string) => {
+    returnToStep.current = true
     setMode("edit")
     setStep(value)
   }
 
+  React.useLayoutEffect(() => {
+    if (mode !== "edit" || !returnToStep.current) return
+    returnToStep.current = false
+    // SAPUI5 Wizard.goToStep focuses the first input of a revisited step.
+    pageRef.current?.querySelector<HTMLElement>('[data-slot="wizard-step"][data-selected] :is(input, button):not(:disabled)')?.focus()
+  }, [mode])
+
   const nextButton = (i: number) =>
     i === reachable &&
+    valid[i] &&
     i < STEPS.length - 1 && (
       <div className="pt-4">
-        <Button disabled={!valid[i]} onClick={() => goNext(i)}>
+        <Button variant="emphasized" onClick={() => goNext(i)}>
           Step {i + 2}
         </Button>
       </div>
@@ -151,7 +174,7 @@ export default function WizardPage() {
     )
 
   return (
-    <div className="h-screen">
+    <div ref={pageRef} className="h-screen">
       <Page
         header={header}
         footer={footer}
@@ -256,7 +279,7 @@ export default function WizardPage() {
                         onChange={(e) => set("price", e.target.value)}
                         onBlur={() => setPriceTouched(true)}
                         valueState={priceTouched && !priceValid ? "negative" : "none"}
-                        valueStateMessage="Enter a price greater than 0, e.g. 1299.00."
+                        valueStateMessage={`Enter a price greater than 0, e.g. ${formatNumber(1299, locale, priceFormat)}.`}
                         wrapperClassName="min-w-0 flex-1"
                       />
                       <Select value={form.currency} onValueChange={(v) => set("currency", v)}>
@@ -315,7 +338,7 @@ export default function WizardPage() {
                     ],
                   ],
                 ],
-                [3, [["Price", form.price && `${Number(form.price).toFixed(2)} ${form.currency}`]]],
+                [3, [["Price", `${formatNumber(price, locale, priceFormat)} ${form.currency}`]]],
               ] as [number, [string, string][]][]
             ).map(([i, rows]) => (
               <section key={i} aria-labelledby={`wizard-page-review-${i}`} className="grid gap-3">

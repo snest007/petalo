@@ -22,11 +22,12 @@ async function fillAll(page: Page) {
   await page.locator("#wizard-page-price").fill("1299")
 }
 
-test("starts on step 1 with later steps disabled and only Cancel in the footer", async ({ page }) => {
+test("starts on the first field with later steps disabled and only Cancel in the footer", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Create Product" })).toBeVisible()
   await expect(tab(page, 1)).toHaveAttribute("aria-current", "step")
   for (const n of [2, 3, 4]) await expect(tab(page, n)).toHaveAttribute("aria-disabled", "true")
-  await expect(page.getByRole("button", { name: "Step 2" })).toBeDisabled()
+  await expect(page.locator("#wizard-page-category")).toBeFocused()
+  await expect(page.getByRole("button", { name: "Step 2" })).toHaveCount(0)
   await expect(footer(page).getByRole("button")).toHaveText(["Cancel"])
 })
 
@@ -35,7 +36,7 @@ test("each step unlocks the next; Review appears when all steps are valid", asyn
   await page.getByRole("option", { name: "Laptops" }).click()
   await page.getByRole("button", { name: "Step 2" }).click()
   await expect(tab(page, 2)).toHaveAttribute("aria-current", "step")
-  await expect(page.getByRole("button", { name: "Step 3" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Step 3" })).toHaveCount(0)
   await page.locator("#wizard-page-name").fill("ThinkBook 14")
   await page.getByRole("button", { name: "Step 3" }).click()
   await page.getByRole("button", { name: "Step 4" }).click()
@@ -68,10 +69,25 @@ test("review shows the entries, Edit returns to the step, Submit confirms", asyn
   await page.getByRole("link", { name: "Edit Product information" }).click()
   await expect(tab(page, 2)).toHaveAttribute("aria-current", "step")
   await expect(page.locator("#wizard-page-name")).toHaveValue("ThinkBook 14")
+  await expect(page.locator("#wizard-page-name")).toBeFocused()
   await footer(page).getByRole("button", { name: "Review" }).click()
   await footer(page).getByRole("button", { name: "Submit" }).click()
   await expect(page.getByRole("note")).toContainText("Product ThinkBook 14 was created.")
   await expect(footer(page)).toHaveCount(0)
+})
+
+test("localized decimal entry is accepted and kept in the review", async ({ page }) => {
+  await page.goto("/block.html?name=wizard-page&locale=de-DE")
+  await expect(page.locator("html")).toHaveAttribute("lang", "de-DE")
+  await page.locator("#wizard-page-category").click()
+  await page.getByRole("option", { name: "Laptops" }).click()
+  await page.getByRole("button", { name: "Step 2" }).click()
+  await page.locator("#wizard-page-name").fill("ThinkBook 14")
+  await page.getByRole("button", { name: "Step 3" }).click()
+  await page.getByRole("button", { name: "Step 4" }).click()
+  await page.locator("#wizard-page-price").fill("12,50")
+  await footer(page).getByRole("button", { name: "Review" }).click()
+  await expect(page.getByRole("region", { name: "4. Pricing" })).toContainText("12,50 EUR")
 })
 
 test("Cancel resets the wizard", async ({ page }) => {

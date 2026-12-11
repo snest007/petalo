@@ -16,6 +16,9 @@ export default meta
 type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 export const RTL: Story = { globals: { dir: "rtl" } }
+export const NarrowAnchorNavigation: Story = {
+  render: () => <div className="w-[390px] max-w-full"><ObjectPageFloorplan /></div>,
+}
 
 // Source: registry/block-items/object-page-floorplan.json. Keep complete G2 guidance local:
 // shared DocsPage only resolves registry/items and requires an owning demo.

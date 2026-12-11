@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { useF6Navigation } from "@/lib/fiori-f6"
+import { useIsPhone } from "@/lib/use-is-phone"
 
 import { Avatar } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -11,6 +12,7 @@ import { Popover, PopoverAnchor, PopoverBody, PopoverContent, PopoverHeader, Pop
 import { ProductSwitch, ProductSwitchItem } from "@/components/ui/product-switch"
 import { SearchItem, ShellBarSearch } from "@/components/ui/search"
 import { ShellBar, ShellBarBranding, ShellBarItem, type ShellBarClickEvent } from "@/components/ui/shell-bar"
+import { SideNavigationLayoutContext } from "@/components/ui/side-navigation"
 import { Text } from "@/components/ui/text"
 import { Title } from "@/components/ui/title"
 import { UserMenu, UserMenuItem } from "@/components/ui/user-menu"
@@ -41,6 +43,15 @@ const NOTIFICATIONS = [
   { id: "shipped", group: "Orders", title: "Order #2566 shipped", text: "The order left the warehouse.", state: "positive", notes: ["Logistics", "1 Day"] },
   { id: "requisition", group: "Approvals", title: "Purchase requisition", text: "Needs your approval.", state: "information", notes: ["Anna Bauer"] },
 ] as const
+
+const narrowNavigation = "(width < 600px)"
+const isNarrowNavigation = () => window.matchMedia(narrowNavigation).matches
+
+function subscribeToNavigationWidth(callback: () => void) {
+  const media = window.matchMedia(narrowNavigation)
+  media.addEventListener("change", callback)
+  return () => media.removeEventListener("change", callback)
+}
 
 type OpenPopup = { name: "notifications" | "profile" | "products"; target: HTMLElement } | null
 
@@ -101,7 +112,19 @@ export default function AppShell({ sideNavigation, children }: AppShellProps) {
   const [popup, setPopup] = React.useState<OpenPopup>(null)
   const [closed, setClosed] = React.useState<string[]>([])
   const [read, setRead] = React.useState<string[]>([])
-  const [collapsed, setCollapsed] = React.useState(false)
+  const [desktopCollapsed, setDesktopCollapsed] = React.useState(false)
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+  const narrow = React.useSyncExternalStore(subscribeToNavigationWidth, isNarrowNavigation, () => false)
+  const phone = useIsPhone()
+  const overlayNavigation = narrow || phone
+  const managedNavigation = typeof sideNavigation === "function"
+  const toggleRef = React.useRef<HTMLButtonElement>(null)
+  const navigationId = React.useId()
+  const collapsed = overlayNavigation ? !mobileOpen : desktopCollapsed
+  const closeMobileNavigation = () => {
+    setMobileOpen(false)
+    toggleRef.current?.focus()
+  }
   const notifications = NOTIFICATIONS.filter((n) => !closed.includes(n.id))
   const unread = notifications.filter((n) => !read.includes(n.id)).length
   const groups = [...new Set(notifications.map((n) => n.group))]
@@ -117,8 +140,9 @@ export default function AppShell({ sideNavigation, children }: AppShellProps) {
       <ShellBar
         className="shrink-0"
         startButton={
-          typeof sideNavigation === "function" ? (
-            <Button variant="transparent" size="icon" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} onClick={() => setCollapsed((c) => !c)}>
+          managedNavigation ? (
+            <Button ref={toggleRef} variant="transparent" size="icon" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} aria-controls={navigationId}
+              onClick={() => overlayNavigation ? setMobileOpen((open) => !open) : setDesktopCollapsed((value) => !value)}>
               <Icon icon={menu2} />
             </Button>
           ) : undefined
@@ -187,9 +211,21 @@ export default function AppShell({ sideNavigation, children }: AppShellProps) {
         <UserMenuItem value="help" icon={sysHelp}>Help</UserMenuItem>
       </UserMenu>
 
-      <div className="flex min-h-0 flex-1">
-        {typeof sideNavigation === "function" ? sideNavigation({ collapsed }) : sideNavigation}
-        <main data-sap-ui-fastnavgroup="true" className="min-w-0 flex-1 overflow-auto p-8">
+      <div className="relative flex min-h-0 flex-1">
+        {managedNavigation ? (
+          // NavigationLayout.js _isSmallScreen/_handleItemClick: overlay takes the available width and closes on selection.
+          <div id={navigationId} data-overlay={overlayNavigation || undefined}
+            className="data-[overlay]:absolute data-[overlay]:inset-0 data-[overlay]:z-2 data-[overlay]:[&_[data-slot=side-navigation]]:w-full"
+            hidden={overlayNavigation && collapsed}
+            onKeyDown={(event) => {
+              if (overlayNavigation && event.key === "Escape" && !event.defaultPrevented) closeMobileNavigation()
+            }}>
+            <SideNavigationLayoutContext.Provider value={{ collapsed, onItemClick: overlayNavigation ? closeMobileNavigation : undefined }}>
+              {sideNavigation({ collapsed })}
+            </SideNavigationLayoutContext.Provider>
+          </div>
+        ) : sideNavigation}
+        <main data-sap-ui-fastnavgroup="true" inert={managedNavigation && overlayNavigation && mobileOpen || undefined} className="min-w-0 flex-1 overflow-auto p-4 sm:p-8">
           {children ?? (
             <Card className="max-w-3xl">
               <div className="grid gap-2 p-4">

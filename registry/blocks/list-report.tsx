@@ -1,7 +1,9 @@
 import * as React from "react"
 
 import { useF6Navigation } from "@/lib/fiori-f6"
+import { collatorIncludes, useFioriLocale } from "@/lib/fiori-locale"
 
+import { ActionSheet } from "@/components/ui/action-sheet"
 import { Bar } from "@/components/ui/bar"
 import { Button } from "@/components/ui/button"
 import { DataTable, createDataTableColumnHelper } from "@/components/ui/data-table"
@@ -18,7 +20,7 @@ import { Title } from "@/components/ui/title"
 import { VariantManagement } from "@/components/ui/variant-management"
 import { localStorageAdapter, useVariantState, type Variant } from "@/lib/fiori-variants"
 import { Toolbar, ToolbarButton, ToolbarSpacer } from "@/components/ui/toolbar"
-import { action, settings, sort } from "@/lib/fiori-icons"
+import { action, email, settings, sort } from "@/lib/fiori-icons"
 
 // F6 follows title, filter header, Table and visible Bar footer; the Table sentinel restores its current row.
 // Install on document so portalled Popup containers participate; duplicate block installations share one listener.
@@ -120,56 +122,69 @@ const columns = col.columns([
 
 export default function ListReport() {
   useF6Navigation()
+  const { locale } = useFioriLocale()
   const [applied, setApplied] = React.useState({ search: "", category: "all", supplier: "" })
   const applyState = (state: FilterBarState) => {
     setApplied({ search: state.search, category: String(state.values.category?.[0]?.values[0] ?? "all"), supplier: String(state.values.supplier?.[0]?.values[0] ?? "") })
     setSelected([])
   }
   const views = useVariantState({ initialVariants, storage: variantStorage, onExecute: applyState })
-  const { search, values } = views.state
-  const category = String(values.category?.[0]?.values[0] ?? "all")
-  const supplier = String(values.supplier?.[0]?.values[0] ?? "")
+  const pageRef = React.useRef<HTMLDivElement>(null)
   const [selected, setSelected] = React.useState<string[]>([])
   const [opened, setOpened] = React.useState<string | null>(null)
 
-  const active = [search && "Search Terms", category !== "all" && "Category", supplier && "Supplier"].filter(Boolean) as string[]
+  React.useEffect(() => {
+    // List Report v1.154 "Initial Focus": Go is the first focus in manual update mode.
+    if (views.ready && document.hasFocus() && document.activeElement === document.body) {
+      pageRef.current?.querySelector<HTMLButtonElement>(".fiori-filter-bar__actions > button")?.focus({ preventScroll: true })
+    }
+  }, [views.ready])
+
+  // List Report v1.154 "Filter Information" describes the filters applied to the results.
+  const active = [applied.search && "Search Terms", applied.category !== "all" && "Category", applied.supplier && "Supplier"].filter(Boolean) as string[]
   const rows = PRODUCTS.filter(
     (p) =>
-      (!applied.search || `${p.name} ${p.id}`.toLowerCase().includes(applied.search.toLowerCase())) &&
+      [p.name, p.id, p.category, p.supplier, p.status.text, String(p.price)].some((value) => collatorIncludes(value, applied.search, locale)) &&
       (applied.category === "all" || p.category === applied.category) &&
-      (!applied.supplier || p.supplier.toLowerCase().includes(applied.supplier.toLowerCase()))
+      collatorIncludes(p.supplier, applied.supplier, locale)
   )
   const go = () => {
     applyState(views.state)
   }
+  const variantTitle = (
+    <VariantManagement
+      id="list-report-variants" items={views.variants} selectedKey={views.selectedKey}
+      defaultKey={views.defaultKey} modified={views.modified} level="H1" titleStyle="H3"
+      popoverTitle="My Views" creationAllowed={views.ready} onClick={(event) => event.stopPropagation()}
+      onSelect={({ key }) => views.selectVariant(key)} onSave={views.saveVariant} onManage={views.manageVariants}
+    />
+  )
 
   return (
-    <div className="h-screen" inert={!views.ready ? true : undefined} data-variants-ready={views.ready ? "" : undefined} data-variants-saving={views.saving ? "" : undefined} aria-busy={!views.ready || views.saving}>
+    <div ref={pageRef} className="h-screen" inert={!views.ready ? true : undefined} data-variants-ready={views.ready ? "" : undefined} data-variants-saving={views.saving ? "" : undefined} aria-busy={!views.ready || views.saving}>
       <DynamicPage
         id="list-report"
         accessibilityAttributes={{ root: { role: "main", name: "Manage Products" } }}
         showFooter={selected.length > 0}
         title={
           <DynamicPageTitle
-            heading={
-              <VariantManagement
-                id="list-report-variants" items={views.variants} selectedKey={views.selectedKey}
-                defaultKey={views.defaultKey} modified={views.modified} level="H1" titleStyle="H3"
-                popoverTitle="My Views" creationAllowed={views.ready} onClick={(event) => event.stopPropagation()}
-                onSelect={({ key }) => views.selectVariant(key)} onSave={views.saveVariant} onManage={views.manageVariants}
-              />
-            }
-            snappedHeading={
-              <Title level="H1" size="H4">
-                {views.selectedVariant.title}{views.modified ? "*" : ""}
-              </Title>
-            }
+            heading={variantTitle}
+            snappedHeading={variantTitle}
             snappedSubheading={<span data-slot="list-report-summary">{filterSummary(active)}</span>}
-            navigationActions={
-              <Toolbar aria-label="Page navigation actions" design="transparent">
-                <ToolbarButton variant="transparent" size="icon" aria-label="Share" title="Share">
-                  <Icon icon={action} />
-                </ToolbarButton>
+            actions={
+              // List Report v1.154 "Header Toolbar": Share is a global action opening an action sheet.
+              <Toolbar aria-label="Page actions" design="transparent">
+                <ActionSheet
+                  aria-label="Share"
+                  headerText="Share"
+                  trigger={<Icon icon={action} />}
+                  triggerProps={{ variant: "transparent", size: "icon", "aria-label": "Share", title: "Share" }}
+                  actions={[{ id: "email", label: "Send Email", icon: email }]}
+                  onAction={() => {
+                    const url = new URL(window.location.href)
+                    window.location.href = `mailto:?subject=${encodeURIComponent("Manage Products")}&body=${encodeURIComponent(url.href)}`
+                  }}
+                />
               </Toolbar>
             }
           />

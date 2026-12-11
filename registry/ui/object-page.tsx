@@ -6,6 +6,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { DynamicPage, DynamicPageHeader, type DynamicPageHeaderProps, type DynamicPageProps } from "@/components/ui/dynamic-page"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Title } from "@/components/ui/title"
 
@@ -36,7 +37,7 @@ const ObjectPageContext = React.createContext<ObjectPageContextValue | null>(nul
 const slug = (v: string) => v.replace(/[^\w-]/g, "_")
 
 /**
- * @accessibility anchorBarLabel names section navigation; section ids and titleText own tab-to-section relationships. Arrow keys, Home/End and Enter/Space follow Tabs. accessibilityAttributes names the dynamic page areas; texts names header controls. Anchor navigation and scroll spy update selectedSection.
+ * @accessibility anchorBarLabel names section navigation; section ids and titleText own tab-to-section relationships. Narrow anchor navigation uses Select. accessibilityAttributes names the dynamic page areas; texts names header controls. Anchor navigation and scroll spy update selectedSection.
  */
 type ObjectPageProps = Omit<DynamicPageProps, "subheader"> & {
   mode?: ObjectPageMode
@@ -176,15 +177,28 @@ function ObjectPage({
 
   const anchorBar =
     showAnchorBar && sections.length > 0 ? (
-      <Tabs value={selected} onValueChange={onSelect} className="fiori-object-page__anchor-bar">
-        <TabsList aria-label={anchorBarLabel}>
-          {sections.map((s) => (
-            <TabsTrigger key={s.props.id} value={s.props.id} aria-controls={domId(s.props.id)} data-section={s.props.id}>
-              {s.props.titleText}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <>
+        <Tabs value={selected} onValueChange={onSelect} className="fiori-object-page__anchor-bar">
+          <TabsList aria-label={anchorBarLabel}>
+            {sections.map((s) => (
+              <TabsTrigger key={s.props.id} value={s.props.id} aria-controls={domId(s.props.id)} data-section={s.props.id}>
+                {s.props.titleText}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        {mode === "anchor" && (
+          // SAPUI5 AnchorBar._applyHierarchicalSelectMode: use a full-width section picker on small pages.
+          <div className="fiori-object-page__anchor-picker" data-sap-ui-fastnavgroup="true">
+            <Select value={selected} onValueChange={onSelect}>
+              <SelectTrigger aria-label={anchorBarLabel} wrapperClassName="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {sections.map((s) => <SelectItem key={s.props.id} value={s.props.id} aria-controls={domId(s.props.id)}>{s.props.titleText}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </>
     ) : undefined
 
   return (

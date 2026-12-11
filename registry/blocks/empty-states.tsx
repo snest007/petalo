@@ -40,14 +40,15 @@ export default function EmptyStates() {
   const [size, setSize] = React.useState<Size>("As designed")
   const [retries, setRetries] = React.useState(0)
   const [cleared, setCleared] = React.useState(false)
+  const [searchCleared, setSearchCleared] = React.useState(false)
   const design = (own: IllustratedMessageDesign) => (size === "As designed" ? own : size)
   const shared = { titleLevel: "H3" as const }
 
   return (
-    <main className="mx-auto grid max-w-7xl gap-6 p-6">
+    <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <Title level="H1" size="H2">Empty and error states</Title>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <Label id="empty-states-size">Size</Label>
           <SegmentedButton aria-labelledby="empty-states-size" value={size} onValueChange={(v) => setSize(v as Size)}>
             {SIZES.map((s) => (
@@ -71,7 +72,8 @@ export default function EmptyStates() {
         <div className="grid gap-6 lg:grid-cols-2">
           <State id="no-search-results">
             <IllustratedMessage {...shared} illustration={NoSearchResults} design={design("Dialog")}>
-              <Button>Clear Search</Button>
+              <Button onClick={() => setSearchCleared(true)}>Clear Search</Button>
+              <p role="status" className="mt-2 text-center text-(--sapContent_LabelColor)">{searchCleared ? "Search cleared" : ""}</p>
             </IllustratedMessage>
           </State>
           <State id="no-filter-results">
@@ -105,12 +107,12 @@ export default function EmptyStates() {
       <section>
         <Heading>Small containers</Heading>
         <div className="flex flex-wrap items-start gap-6">
-          <State id="success" className="w-96">
+          <State id="success" className="w-full max-w-96">
             <IllustratedMessage {...shared} illustration={SuccessScreen} design={design("Spot")} subtitleText="All your tasks are complete.">
               <Button>View Tasks</Button>
             </IllustratedMessage>
           </State>
-          <State id="inline" className="w-80">
+          <State id="inline" className="w-full max-w-80">
             <IllustratedMessage {...shared} illustration={NoData} design={design("Dot")} titleText="No items" subtitleText="Add one to get started." />
           </State>
         </div>

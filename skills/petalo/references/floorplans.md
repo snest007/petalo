@@ -106,7 +106,7 @@ Start an application-entry page from a shared shell, selected side navigation an
 
 - Give users an app-entry starting point for choosing business areas and opening favorite apps.
 - Keep the selected side-navigation entry synchronized with the page beneath shared shell actions.
-- Replace the Home Title/Text placeholder with app tiles and route targets; the current block supplies no tile grid.
+- Adapt the sample business application tiles and connect them to application routes.
 
 ### Don't use when
 
@@ -123,12 +123,12 @@ AppShell (shared shell actions and scrolling content)
   side navigation: SideNavigation with SideNavigationItem and SideNavigationGroup
     nested entries: SideNavigationSubItem
     fixed entries: SideNavigationItem for settings and help
-  content: Title and Text for the selected placeholder page
+  content: Title with application tiles on the home page and Text on the sample destinations
 ```
 
 ### Variations
 
-- Replace the Home placeholder with favorite-app tiles linked to application destinations; retain the shared shell and navigation.
+- Group app tiles by work area and connect them to application destinations; retain the shared shell and navigation.
 - Replace the inline page-title map and selected-value state with application routes; retain navigation selection and the shell menu’s collapsed-state connection.
 - Adapt navigation groups, nested entries and fixed settings/help items to the business roles using the application.
 

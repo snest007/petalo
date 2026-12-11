@@ -15,7 +15,8 @@
     "@petalo/select",
     "@petalo/text",
     "@petalo/title",
-    "@petalo/icons"
+    "@petalo/icons",
+    "@petalo/locale"
   ],
   "categories": [
     "floorplan",

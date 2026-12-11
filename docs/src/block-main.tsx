@@ -2,6 +2,7 @@
 // Each registry/blocks/<name>.tsx default-exports its page component.
 import * as React from "react"
 import { createRoot } from "react-dom/client"
+import { FioriLocaleProvider } from "@/lib/fiori-locale"
 
 import { readPageOptions } from "./fixture-types"
 import "./index.css"
@@ -13,6 +14,10 @@ const opts = readPageOptions()
 document.documentElement.dir = opts.dir
 document.documentElement.dataset.theme = opts.theme
 document.documentElement.dataset.density = opts.density
+const locale = (() => {
+  try { return Intl.getCanonicalLocales(opts.locale)[0] } catch { return undefined }
+})()
+if (locale) document.documentElement.lang = locale
 const name = new URLSearchParams(location.search).get("name") ?? ""
 const Block = byName[name]
 
@@ -38,6 +43,8 @@ function Ready({ children }: { children: React.ReactNode }) {
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Ready>{Block ? <Block /> : <Index />}</Ready>
+    <Ready>{Block
+      ? locale ? <FioriLocaleProvider locale={locale} dir={opts.dir}><Block /></FioriLocaleProvider> : <Block />
+      : <Index />}</Ready>
   </React.StrictMode>
 )
