@@ -11,6 +11,8 @@ import { installCommand } from "./InstallCard"
 import { storybookHref } from "./links"
 import { THEMES, useDocsDisplay } from "./state"
 
+const setupCommand = "npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json"
+
 const floorplanOrder = ["list-report", "object-page-floorplan", "master-detail", "launchpad", "wizard-page", "app-shell", "empty-states"]
 const floorplanTitles: Record<string, string> = {
   "master-detail": "Master-Detail", "wizard-page": "Wizard Page", "empty-states": "Empty States",
@@ -49,7 +51,6 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
   const { display } = useDocsDisplay()
   const [active, setActive] = React.useState(floorplanOrder[0])
   const [previewWidth, setPreviewWidth] = React.useState<"desktop" | "mobile">("desktop")
-  const command = installCommand("button")
   return <div className="docs-home">
     <HomeNav onSearch={onSearch} />
     <main data-docs-route="home" id="docs-content">
@@ -58,12 +59,15 @@ export function HomePage({ onSearch }: { onSearch: () => void }) {
           SAP Fiori Horizon · {pages.length} component pages · {blocks.length} floorplans · {THEMES.length} themes <DocsIcon name="arrowRight" className="docs-direction-icon" />
         </a>
         <h1>SAP Fiori Horizon,<br />the shadcn way.</h1>
-        <p>React components pixel-verified against UI5 2.28, with keyboard navigation, right-to-left layouts and SAP language packs. Install them into your codebase with shadcn.</p>
+        <p>React components pixel-verified against UI5 2.28, with keyboard navigation, right-to-left layouts and SAP language packs. Install Petalo in your app with shadcn.</p>
         <div className="docs-inline docs-hero-links">
           <a className="docs-button docs-button-primary" href="#/button">Browse components</a>
           <a className="docs-button" href="#home-floorplans">Explore floorplans</a>
         </div>
-        <div className="docs-hero-command"><code dir="ltr">{command}</code><CopyButton text={command} label="Copy install command" title={`Copy ${command}`} /></div>
+        <div className="docs-hero-command">
+          <code dir="ltr" tabIndex={0}>{setupCommand}</code>
+          <CopyButton text={setupCommand} label="Copy install command" title={`Copy ${setupCommand}`} />
+        </div>
       </section>
 
       <section className="docs-home-section" aria-labelledby="home-examples">
