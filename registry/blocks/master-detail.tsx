@@ -166,7 +166,7 @@ export default function MasterDetail() {
   const [orderId, setOrderId] = React.useState<string>()
   const frame = React.useRef<HTMLDivElement>(null)
   const focusFrame = React.useRef<number>(0)
-  // SAPUI5 FlexibleColumnLayout _restoreFocusInLastVisibleColumn and autoFocus:
+  // SAPUI5 FlexibleColumnLayout _restoreFocusToColumn and autoFocus:
   // send focus to the new view, or return it to the row that opened a closed view.
   const focusView = (id: string) => {
     cancelAnimationFrame(focusFrame.current)
