@@ -9,7 +9,7 @@ import { Text } from "@/components/ui/text"
 import { Title } from "@/components/ui/title"
 import { actionSettings, customer, home, product, salesOrder, sysHelp } from "@/lib/fiori-icons"
 
-// F6 follows ShellBar and SideNavigation; the static Home page has no focusable target.
+// F6 follows ShellBar, SideNavigation, and the home application's tiles.
 // Install on document so portalled Popup containers participate; duplicate block installations share one listener.
 // Sample launchpad entry page with business app tiles and an optional side-navigation route picker.
 
