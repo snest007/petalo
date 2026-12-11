@@ -10,7 +10,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 
 | Wave | Open or planned | Scheduling |
 |---|---|---|
-| H (issue #1 follow-up) | H10d, H19, H19b | [H15–H18 were independently accepted](#issue-1-delivery-and-release), and the public delivery checks passed. The third Linux CI round cleared the earlier failures. [H10d](tasks/H10d-navigation-menu-desktop-geometry-timing.md) addresses the remaining desktop RTL check. |
+| H (issue #1 follow-up) | Complete | [Final release acceptance](returns/done/H19.md#final-release-acceptance) records 15 existing capabilities, two deliveries and five deferrals. The exact published revision passed all 17 CI tasks and all three Pages tasks. |
 | P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
@@ -75,7 +75,7 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [x] [H10 NavigationMenu](tasks/done/H10-navigation-menu.md) — M (after H0, E4, E5)
 - [x] [H10b NavigationMenu built parity and open-state acceptance](tasks/done/H10b-navigation-menu-built-parity.md) — S (continue the [H10 return](returns/done/H10.md))
 - [x] [H10c NavigationMenu composed icon alignment](tasks/done/H10c-navigation-menu-composed-icons.md) — S (continue the [H10b return](returns/done/H10b.md))
-- [ ] [H10d Measure NavigationMenu after popup positioning settles](tasks/H10d-navigation-menu-desktop-geometry-timing.md) — S (desktop geometry follow-up to H10b; [third CI return](returns/H19.md#round-3-navigationmenu))
+- [x] [H10d Measure NavigationMenu after popup positioning settles](tasks/done/H10d-navigation-menu-desktop-geometry-timing.md) — S (desktop geometry follow-up to H10b; [acceptance](returns/done/H10d.md))
 - [x] [H11 AnalyticalCardHeader and NumericSideIndicator](tasks/done/H11-analytical-card-header.md) — M (after H0, E4, E5)
 - [x] [H11b Preserve AnalyticalCardHeader action ownership](tasks/done/H11b-analytical-card-header-event-ownership.md) — S (continue on `codex/H11`)
 - [x] [H12 ActionSheet](tasks/done/H12-action-sheet.md) — M (after H0, E4, E5)
@@ -95,8 +95,8 @@ See [AGENTS.md](../../AGENTS.md#hard-rules) for accessibility and localization a
 - [x] [H16b Restore MessageView modal announcements and Docs headings](tasks/done/H16b-message-view-modal-and-docs.md) — S (before H17 composition), [acceptance](returns/done/H16b.md#independent-acceptance)
 - [x] [H17 MessageViewButton and form footer](tasks/done/H17-message-view-button.md) — M (standalone after H0, E4, E5; composed footer after H16), [acceptance](returns/done/H17.md#independent-acceptance)
 - [x] [H18 DynamicDateRange current-quarter example](tasks/done/H18-dynamic-date-range-current-quarter.md) — S (after H9e), [acceptance](returns/done/H18.md)
-- [ ] [H19 Issue #1 public delivery evidence](tasks/H19-issue-1-public-delivery-evidence.md) — S (after review and integration of H15–H18; final acceptance after publication)
-- [ ] [H19b Isolate in-process Vite test builds](tasks/H19b-ci-vite-environment-boundary.md) — S (third-round Vite regressions cleared; [release CI return](returns/H19.md#round-3-navigationmenu))
+- [x] [H19 Issue #1 public delivery evidence](tasks/done/H19-issue-1-public-delivery-evidence.md) — S (after H15–H18), [release acceptance](returns/done/H19.md#final-release-acceptance)
+- [x] [H19b Isolate in-process Vite test builds](tasks/done/H19b-ci-vite-environment-boundary.md) — S (test build isolation), [acceptance](returns/done/H19b.md)
 
 The [22-item closeout ledger](issue-1-closeout.md) records the owner-approved coverage, five deferrals and required
 public evidence. Its [integration schedule](issue-1-closeout.md#integration-schedule) assigns Registry handoffs and

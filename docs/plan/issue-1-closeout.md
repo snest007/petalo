@@ -1,14 +1,22 @@
 # Issue #1 closeout ledger
 
 The owner approved 15 existing use cases, delivery of the message family and a current-quarter consumer example,
-and five deferrals. The tables keep the Issue order and record expected dispositions. H19 adds the final release
-and evidence for each row. The Issue's already-matched ObjectPage, ObjectStatus, FilterBar and VariantManagement
+and five deferrals. The tables keep the Issue order and record the verified dispositions for the final release. The Issue's already-matched ObjectPage, ObjectStatus, FilterBar and VariantManagement
 are an appendix outside the 22 rows. [Issue](https://github.com/snest007/petalo/issues/1) · [Original roadmap reply](https://github.com/snest007/petalo/issues/1#issuecomment-6934960834) · [Current namespace and site](https://github.com/snest007/petalo/issues/1#issuecomment-6943910842)
 
 Planning baseline is the published `main` revision `c1b4001707ca5fd3807362054cdf091a290af621`. The December 10
 planning review matched 16 live Registry entries to that revision and opened their Docs routes. The rows below
-link the published owners and prior behavior evidence. Recheck the selected deployed revision for H19. References
+link the published owners and behavior evidence. References
 are WCR 2.28.2 and UI5 Web Components/Fiori 2.28.1. [Baseline revision](https://github.com/snest007/petalo/commit/c1b4001707ca5fd3807362054cdf091a290af621) · [Public Registry](https://snest007.github.io/petalo/r/registry.json)
+
+## Final verification
+
+The December 11 release at `9dfabff73531142bafea0f3475869cf3b7381ec4` passed 17 CI jobs and
+three Pages jobs. A separate public readback matched 115 URLs to the deployment artifact, passed
+16 browser checks and verified 278 Registry files. The evidence covers 15 existing capabilities,
+two deliveries and five approved deferrals. The two delivered examples were replayed on the
+published site and in fresh installations matched by Registry and example hashes.
+[H19 acceptance](returns/done/H19.md#final-release-acceptance) · [CI](https://github.com/snest007/petalo/actions/runs/48713317582) · [Pages](https://github.com/snest007/petalo/actions/runs/48713317526)
 
 ## High priority
 
@@ -17,7 +25,7 @@ are WCR 2.28.2 and UI5 Web Components/Fiori 2.28.1. [Baseline revision](https://
 | 1 | AnalyticalTable | Existing `@petalo/analytical-table`. Column resizing, ordering, visibility, freezing, per-column filtering, sorting, grouping and aggregation, tree/expansion, selection, sub-row rendering, virtualization and infinite loading. Extend via the TanStack instance, controlled state and content slots. WCR `tableHooks` and related options require an API mapping. | [Docs](https://snest007.github.io/petalo/#/analytical-table) · [Item](https://snest007.github.io/petalo/r/analytical-table.json) · [H5 consumer and behavior](returns/done/H5.md) |
 | 2 | Input suggestions, SuggestionItem, SuggestionItemGroup | Existing in `@petalo/input`. Named suggestion child exports, grouped typeahead, keyboard preview and selection. `showSuggestions` leaves unmatched free text available. | [Docs](https://snest007.github.io/petalo/#/input) · [Item](https://snest007.github.io/petalo/r/input.json) · [H7](returns/done/H7.md) |
 | 3 | MessageBox | Existing `@petalo/message-box`. Standard confirmation, warning, error, information and success with preset actions, initial focus, emphasis and result. `useMessageBox()` requires rendering its returned `box` in the tree. The general static Modals API is item 11. | [Docs](https://snest007.github.io/petalo/#/message-box) · [Item](https://snest007.github.io/petalo/r/message-box.json) · [H7](returns/done/H7.md) |
-| 4 | MessageView, MessageItem, MessageViewButton | Pending implementation and release. Three install entries for grouped form messages, severity filtering, details and return, and a footer trigger with highest severity and count. H0 provides the WCR harness. | [H15–H17 and H19](README.md#issue-1-delivery-and-release) · [H0](tasks/done/H0-wcr-reference-harness.md) |
+| 4 | MessageView, MessageItem, MessageViewButton | Released and verified. Three Registry entries provide grouped form messages, severity filtering, details and return, and a footer trigger with highest severity and count. The combined install uses `@petalo/message-view` and `@petalo/message-view-button`, with MessageItem included by MessageView. | [Docs and copyable example](https://snest007.github.io/petalo/#/message-view-button) · [Storybook](https://snest007.github.io/petalo/storybook/?path=/story/overlays-message-view-button--form-footer) · [H17](returns/done/H17.md) |
 
 ## Medium priority
 
@@ -25,7 +33,7 @@ are WCR 2.28.2 and UI5 Web Components/Fiori 2.28.1. [Baseline revision](https://
 |---:|---|---|---|
 | 5 | SplitButton | Existing `@petalo/split-button`. Primary action plus a dropdown trigger for app-provided secondary actions, with keyboard and high-contrast coverage. | [Docs](https://snest007.github.io/petalo/#/split-button) · [Item](https://snest007.github.io/petalo/r/split-button.json) · [H8](returns/done/H8.md) |
 | 6 | SplitterLayout, SplitterElement | Existing `@petalo/splitter-layout` with both exports. Draggable and keyboard-operable dividers, min sizes, fixed and automatic panes. Use Petalo's pane props and resizing contract. | [Docs](https://snest007.github.io/petalo/#/splitter-layout) · [Item](https://snest007.github.io/petalo/r/splitter-layout.json) · [H9](returns/done/H9.md) |
-| 7 | DynamicDateRange | Existing `@petalo/dynamic-date-range` accepts `Last 7 Days`. Pending public `This Quarter` example via `customOptions` for the complete calendar quarter. The built-in Last/Next Quarters end/start today. The example supplies its own option and locale text. | [Docs](https://snest007.github.io/petalo/#/dynamic-date-range) · [Item](https://snest007.github.io/petalo/r/dynamic-date-range.json) · [H9e](returns/done/H9e.md) · [H18 and H19](README.md#issue-1-delivery-and-release) |
+| 7 | DynamicDateRange | Existing `@petalo/dynamic-date-range` accepts `Last 7 Days`. Released and verified a copyable `This Quarter` example via `customOptions` for the complete calendar quarter. The built-in Last/Next Quarters end/start today. The example supplies its own option and locale text. | [Docs](https://snest007.github.io/petalo/#/dynamic-date-range) · [Item](https://snest007.github.io/petalo/r/dynamic-date-range.json) · [H9e](returns/done/H9e.md) · [Current-quarter story](https://snest007.github.io/petalo/storybook/?path=/story/dates-dynamic-date-range--this-quarter) · [H18](returns/done/H18.md) |
 | 8 | ButtonBadge | Existing `@petalo/button-badge`. Button's `badge` prop supports counts, inline text and an indicator dot. The text/count also contributes to the button's accessible name. | [Docs](https://snest007.github.io/petalo/#/button-badge) · [Item](https://snest007.github.io/petalo/r/button-badge.json) · [H8](returns/done/H8.md) |
 | 9 | NumericInput | Existing experimental `@petalo/numeric-input`, following the UI5 status. Localized display and parsing, range/precision validation and value-state popup. Retain the experimental label in the handoff. | [Docs](https://snest007.github.io/petalo/#/numeric-input) · [Item](https://snest007.github.io/petalo/r/numeric-input.json) · [H8](returns/done/H8.md) · [P1b2](returns/done/P1b2.md) |
 | 10 | SelectDialog | Existing `@petalo/select-dialog`. Searchable single or multi-select list, selected count, confirm and cancel. Search can be local or application-owned. ValueHelpDialog serves a separate, richer workflow. | [Docs](https://snest007.github.io/petalo/#/select-dialog) · [Item](https://snest007.github.io/petalo/r/select-dialog.json) · [H9c](returns/done/H9c.md) |

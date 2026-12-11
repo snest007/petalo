@@ -1,7 +1,7 @@
 # H19 — Verify Issue #1 public delivery evidence
 
-Reconcile the [22-item ledger](../issue-1-closeout.md) after H15–H18 are reviewed and integrated. The reviewer owns
-the release candidate and the milestone under [INTEGRATION.md](../INTEGRATION.md#6-milestone-and-publishing).
+Reconcile the [22-item ledger](../../issue-1-closeout.md) after H15–H18 are reviewed and integrated. The reviewer owns
+the release candidate and the milestone under [INTEGRATION.md](../../INTEGRATION.md#6-milestone-and-publishing).
 Publication follows that procedure with owner authorization. This card verifies evidence and updates planning docs.
 
 ## Evidence to collect

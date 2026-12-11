@@ -1,7 +1,7 @@
 # H10d — Measure NavigationMenu after desktop popup positioning settles
 
-Follow [H10b's desktop geometry acceptance](done/H10b-navigation-menu-built-parity.md) from local `main`
-on `codex/H10d`. The [third release CI return](../returns/H19.md#round-3-navigationmenu) records the
+Follow [H10b's desktop geometry acceptance](H10b-navigation-menu-built-parity.md) from local `main`
+on `codex/H10d`. The [third release CI return](../../returns/done/H19.md#round-3-navigationmenu) records the
 failure and the controlled font-loading counterexample. This follow-up unblocks H19's release checks.
 
 ## Scope

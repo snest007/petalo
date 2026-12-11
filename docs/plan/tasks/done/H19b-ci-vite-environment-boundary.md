@@ -2,7 +2,7 @@
 
 Start after the owner authorizes the follow-up. Use a separate worktree on `codex/H19b` and start from
 the reviewed local `main`. Budget one additional GitHub x64 CI round after independent local review.
-The [H19 return](../returns/H19.md) records the two earlier rounds and their raw evidence.
+The [H19 return](../../returns/done/H19.md) records the two earlier rounds and their raw evidence.
 
 ## Scope
 
