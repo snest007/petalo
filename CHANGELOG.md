@@ -1,5 +1,21 @@
 # Registry changelog
 
+## 2026-12-11
+
+Changes since the registry deployment of `c1b40017`.
+
+### Experimental APIs
+
+- **MessageItem.** Style named parts such as the title and severity icon with `classNames` and `MessageItemSlot`. Give each message a stable `messageId` to match its detail and restore focus to its row. [MessageItem acceptance](docs/plan/returns/done/H15.md)
+- **MessageView.** Style named parts such as the filter bar and detail panel with `classNames` and `MessageViewSlot`. Installing `@petalo/message-view` also installs and re-exports `MessageItem`. [MessageView acceptance](docs/plan/returns/done/H16b.md)
+- **MessageViewButton.** Style the trigger, icon and count with `classNames` and `MessageViewButtonSlot`. Install `@petalo/message-view` and `@petalo/message-view-button` together for the form footer example. [Form footer acceptance](docs/plan/returns/done/H17.md)
+
+These styling APIs are experimental under the [extension contract](docs/extension-contract.md).
+
+### Examples
+
+- **DynamicDateRange.** The `This Quarter` example uses `customOptions` to select the full current calendar quarter. [Quarter example acceptance](docs/plan/returns/done/H18.md)
+
 ## 2026-12-07
 
 Changes since the registry deployment of `b3906ff`. This release is based on `057a7fae`.
