@@ -158,6 +158,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
 - [ ] [P5 Display](tasks/P5-parity-display.md) — L (after E4, E5)
 - [ ] [P6 Navigation and layout](tasks/P6-parity-navigation-layout.md) — L (after E4, E5)
+- [ ] [P6f SAP Fiori floorplan parity](tasks/P6f-floorplan-sap-parity.md) — L (Items 27, 25 and 26), [evidence](returns/P6f.md)
 
 ## Wave X — extension architecture (owner's decision, 2026-11-17)
 

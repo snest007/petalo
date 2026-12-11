@@ -1,0 +1,17 @@
+# P6f — Restore SAP Fiori parity across the seven floorplan blocks
+
+Items 27, 25 and 26. Work in the assigned Orca worktree on `codex/P6f` from local main. Return a local candidate for independent review. Budget follows AGENTS.md, with zero pushes.
+
+## Scope
+
+- Audit the seven existing Docs, standalone and Registry entries against SAP Fiori Design Guidelines for Web v1.154 and the matching official patterns or runnable samples. Record optional variants, offsets and interactions, and the actual reference version.
+- `app-shell`, `empty-states`, `launchpad`, `list-report`, `master-detail`, `object-page-floorplan` and `wizard-page` block sources, item metadata, owned stories and behaviour tests.
+- If needed to build those compositions correctly, `object-page` and `dynamic-page` styles and fixture checks, including `tests/object-page-block.spec.ts`. Shared standalone preview wiring in `docs/src/block-main.tsx` and `tests/docs-density.spec.ts` is in scope for inherited display options. `skills/petalo/references/floorplans.md` is generated from metadata.
+- Preserve consumer APIs and runnable sample intent. Route unrelated component parity defects to the owning task.
+
+## Acceptance
+
+- Operate each Docs preview iframe and its Open full page entry before editing. Keep desktop, phone, theme and RTL evidence, plus before and after geometry, screenshots and meaningful keyboard or pointer assertions for fixes.
+- List Report keeps Share in header actions on either side of the 1280px navigation-action breakpoint, including the 1070px preview. Object Page separates header-control gradients from the anchor-bar shadow and preserves standalone DynamicPage.
+- Reproduce and fix other applicable reference-backed differences. Verify affected consumers, registry content and composition regressions. Run generate, typecheck, registry build, tier 2 and plan-check per AGENTS.md.
+- Return per-template Chinese evidence in `docs/plan/returns/P6f.md` with source versions, preview recipe, test logs and remaining verification limits.
