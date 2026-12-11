@@ -4,7 +4,7 @@ Items 27, 25 and 26. Work in the assigned Orca worktree on `codex/P6f` from loca
 
 ## Scope
 
-- Card and return: `docs/plan/tasks/P6f-floorplan-sap-parity.md` and `docs/plan/returns/P6f.md`.
+- Card and return: `docs/plan/tasks/done/P6f-floorplan-sap-parity.md` and `docs/plan/returns/done/P6f.md`.
 
 - Audit the seven existing Docs, standalone and Registry entries against SAP Fiori Design Guidelines for Web v1.154 and the matching official patterns or runnable samples. Record optional variants, offsets and interactions, and the actual reference version.
 - `app-shell`, `empty-states`, `launchpad`, `list-report`, `master-detail`, `object-page-floorplan` and `wizard-page` block sources, item metadata, owned stories and behaviour tests.
@@ -22,4 +22,4 @@ Items 27, 25 and 26. Work in the assigned Orca worktree on `codex/P6f` from loca
 - List Report keeps Share in header actions on either side of the 1280px navigation-action breakpoint, including the 1070px preview. Object Page separates header-control gradients from the anchor-bar shadow and preserves standalone DynamicPage.
 - In Object Page anchor mode, keep the chapters that fit, with hidden chapters reachable through the appropriate start/end menu. Verify resizing, keyboard focus, scroll selection, long text and RTL in both Docs preview routes. Preserve the distinct tabs mode.
 - Reproduce and fix other applicable reference-backed differences. Verify affected consumers, registry content and composition regressions. Run generate, typecheck, registry build, tier 2 and plan-check per AGENTS.md.
-- Return per-template Chinese evidence in `docs/plan/returns/P6f.md` with source versions, preview recipe, test logs and remaining verification limits.
+- Return per-template Chinese evidence in `docs/plan/returns/done/P6f.md` with source versions, preview recipe, test logs and remaining verification limits.

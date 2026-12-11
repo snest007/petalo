@@ -11,7 +11,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (issue #1 follow-up) | Complete | [Final release acceptance](returns/done/H19.md#final-release-acceptance) records 15 existing capabilities, two deliveries and five deferrals. The exact published revision passed all 17 CI tasks and all three Pages tasks. |
-| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. |
+| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. [P6f](returns/done/P6f.md#独立复验与归档) passed local review. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
 | E (quality infrastructure) | E15 | [E15b](returns/done/E15b.md) isolated the whole-page scans and pixel comparisons. All 17 CI jobs passed on main. The original runner slowdown is still unexplained. Revisit [E15](tasks/E15-linux-shard-1-readiness.md) if it recurs or new logs identify the cause. [Investigation record](returns/E15.md) |
@@ -159,7 +159,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P4 Overlays (incl. ViewSettingsDialog mode control)](tasks/P4-parity-overlays.md) — L (after E4, E5)
 - [ ] [P5 Display](tasks/P5-parity-display.md) — L (after E4, E5)
 - [ ] [P6 Navigation and layout](tasks/P6-parity-navigation-layout.md) — L (after E4, E5)
-- [x] [P6f SAP Fiori floorplan parity](tasks/P6f-floorplan-sap-parity.md) — L (Items 27, 25 and 26), [evidence](returns/P6f.md)
+- [x] [P6f SAP Fiori floorplan parity](tasks/done/P6f-floorplan-sap-parity.md) — L (Items 27, 25 and 26), [evidence](returns/done/P6f.md)
 
 ## Wave X — extension architecture (owner's decision, 2026-11-17)
 

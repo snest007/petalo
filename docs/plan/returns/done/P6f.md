@@ -88,7 +88,7 @@
 
 ## 可访问性
 
-窄屏 Object Page 的 Storybook 实测暴露两个旧地标问题。沿用 S4 交接方案，在 Object Page 与 List Report 的 main 内将标题区域标记为 region，保留展开/折叠状态名称。给对象页表单单独命名 General Information Form，保留 General Information 章节。移除两个 block 的精确 Storybook 例外，S4 回归仍会注入多余的 banner 或重名区域并要求识别为错误。 [S4 交接补丁](../handoff/S4-a11y-candidates/0006-floorplan-landmark-composition.patch)
+窄屏 Object Page 的 Storybook 实测暴露两个旧地标问题。沿用 S4 交接方案，在 Object Page 与 List Report 的 main 内将标题区域标记为 region，保留展开/折叠状态名称。给对象页表单单独命名 General Information Form，保留 General Information 章节。移除两个 block 的精确 Storybook 例外，S4 回归仍会注入多余的 banner 或重名区域并要求识别为错误。 [S4 交接补丁](../../handoff/S4-a11y-candidates/0006-floorplan-landmark-composition.patch)
 
 ## 证据范围
 
@@ -111,3 +111,17 @@
 ## 变更范围
 
 七项模板都在 `registry/blocks/` 的同名文件修改。共享实现为 `registry/ui/object-page.tsx`、`registry/styles/components/object-page.css` 与 `docs/src/block-main.tsx`。同步 ObjectPage 与四项模板的 Registry 元数据和生成的 Floorplans 用法。更新 `docs/stories/floorplans/` 中的 Launchpad 说明和 Object Page 窄屏故事、相关页面和组件测试、F6 用例，以及 `tests-storybook/known-issues.ts` 和 `tests-storybook/s4-regressions.spec.ts` 的地标断言。
+
+## 独立复验与归档
+
+最终独立复验输入为 `d72ba7eea17381f701286e03fa7511aabc638e56`，工作树 `/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P6f-floorplan-parity`。冻结安装、generate、typecheck、Registry 和生产构建通过。七页均实测 Docs 的 1070px 桌面与 390px 手机 iframe，以及 Open full page 的桌面和手机，含手机 Evening Horizon Cozy RTL 截图。两入口的章节名称、选中和回焦通过。Compact 英文及阿语双行 41px、英文四行 73px，各行可见笔画均在键盘焦点框内。单行及 Cozy 双行与首轮逐像素一致。四档 Share、Object Page 短渐隐和页签阴影、Master-Detail 键盘回原行均通过。逐页报告与原图在复验树 `.integration/review-P6f-d72ba7ee/REPORT.md` 同级目录。4567 的 Docs 首页与本次独立构建哈希一致，4493 原预览仍在线。
+
+| 冻结版本 | 独立完整 Main | 结果 |
+| --- | --- | --- |
+| `17d0db16` | 2428 项 | 2426 通过，2 失败，0 不稳定，0 跳过。两项均为 Docs `object-page` 的 `landmark-unique`。 |
+| `e7add4ae` | 2434 项 | 2432 通过，2 失败，0 不稳定，0 跳过。多行菜单修复实测通过，同名地标仍复现。 |
+| `d72ba7ee` | 2434 项 | 2433 一次通过，0 最终失败，1 不稳定，0 跳过。原 Morning Horizon 与 HCB 地标用例均通过。 |
+
+在 `d72ba7ee` 独立静态站上，原地标 axe 定向 2 项全过。P6f 七页、F6、Docs 显示、Object Page、DynamicPage、Tabs、UserSettingsDialog、ValueHelpDialog 的无重试范围两轮 322 项全过，0 失败、0 不稳定、0 跳过。独立的新消费项目经实际 Registry 安装 96 个组件、七个模板，完成类型检查、构建和无头渲染。作者的完整 Storybook 4935 项属于 `17d0db16`，作者的受影响 Storybook 178 项与 Smoke Main 13、Storybook 35 项属于 `e7add4ae`。这些记录与本次独立运行分开保留。独立完整 Storybook 与 CI 各 0 轮。
+
+另留一个 Slider/RangeSlider 范围的原生对照问题。`tests/i18n.spec.ts:580` 中 `/ui5.html?only=slider-editable-range` 按 F2 后，原生 `Current Value` 输入的焦点在 5 秒内未就位，完整 Main 自动重试通过。同一最终 SHA 单 worker 无重试定向三轮，2 通过、1 次同端点失败。三个冻结版的原生入口及其直接加载资源哈希一致。涉及的 fixture、Slider、i18n 用例和 lockfile 在 P6f 没有改动，归属 Slider/RangeSlider 的 P1f 范围。首轮、定向日志及快照见 `.integration/review-P6f-d72ba7ee/{main-full.log,focused-range.log,focused-range-artifacts/}`。本地 P6f 归档依据七页交互、两条地标、零失败零不稳定的 P6f 范围验证及独立消费安装。
