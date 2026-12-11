@@ -34,6 +34,7 @@ type Story = StoryObj<typeof meta>
 // Inline is required for live Controls; the full-page variants retain isolated previews.
 export const Playground: Story = { parameters: { docs: { story: { inline: true } } } }
 export const Anchor: Story = {}
+export const AnchorOverflow: Story = { args: { style: { maxWidth: "390px" } } }
 export const Snapped: Story = { args: { headerSnapped: true } }
 export const Tabs: Story = { args: { mode: "tabs" } }
 export const SelectedSection: Story = { args: { mode: "tabs", selectedSection: "assembly" } }

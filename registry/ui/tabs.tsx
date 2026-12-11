@@ -256,15 +256,18 @@ function TabsList({ className, children, onKeyDown, onKeyUp, onBlur, ...props }:
       const leftWidth = items.slice(0, selectedIndex).reduce((sum, item) => sum + itemWidth(item), 0)
       // TabContainer.js _hasStartOverflow compares the shadow wrapper's textContent to "+0".
       // A custom slot has no shadow text, so its start control remains present even with zero items.
-      let hasStart = ctx.startOverflowButton != null || overflow.start.some((i) => all[i]?.dataset.slot === "tabs-trigger") || (selectedIndex !== 0 && width < leftWidth + selectedWidth)
+      let hasStart = ctx.startOverflowButton != null || (selectedIndex > 0 && (overflow.start.some((i) => all[i]?.dataset.slot === "tabs-trigger") || width < leftWidth + selectedWidth))
       if (!hasStart && selectedIndex !== 0) {
         endRef.current!.hidden = false
         hasStart = list.offsetWidth < leftWidth + selectedWidth
         endRef.current!.hidden = true
       }
       const rightWidth = items.slice(selectedIndex).reduce((sum, item) => sum + itemWidth(item), 0)
-      let hasEnd = selectedIndex < items.length && width < rightWidth + selectedWidth
-      if (!hasEnd) {
+      // An oversized selected tab can consume the full strip. Reserve space at the end only
+      // when there are following items, since the selected tab stays visible even when truncated.
+      const hasFollowingItems = selectedIndex < items.length
+      let hasEnd = hasFollowingItems && width < rightWidth + selectedWidth
+      if (!hasEnd && hasFollowingItems) {
         startRef.current!.hidden = false
         hasEnd = list.offsetWidth < rightWidth + selectedWidth
         startRef.current!.hidden = true
@@ -403,10 +406,16 @@ function TabsList({ className, children, onKeyDown, onKeyUp, onBlur, ...props }:
         onCloseAutoFocus={(e) => {
           e.preventDefault()
           // TabContainer.js _onOverflowListItemClick restores focus to the selected tab, not the opener.
-          const value = focusAfterClose.current
           const header = headerRef.current
-          if (value !== undefined) header?.querySelector<HTMLElement>(`[data-value="${CSS.escape(value)}"]`)?.focus()
-          else header?.querySelector<HTMLElement>(`[data-tabs-overflow-button="${lastOpenSide.current}"]`)?.focus()
+          const opener = header?.querySelector<HTMLElement>(`[data-tabs-overflow-button="${lastOpenSide.current}"]`)
+          const value = focusAfterClose.current
+          const target = value !== undefined
+            ? header?.querySelector<HTMLElement>(`[data-value="${CSS.escape(value)}"]`)
+            : opener && !opener.closest("[hidden]")
+              ? opener
+              // A wider strip can remove the opener while the popup is closing.
+              : header?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]:not([hidden])')
+          target?.focus()
           focusAfterClose.current = undefined
         }}
       >

@@ -11,11 +11,13 @@ Items 27, 25 and 26. Work in the assigned Orca worktree on `codex/P6f` from loca
 - `tests/f6-navigation.spec.ts` covers the focusable Launchpad home group with the existing F6 engine.
 - Remove only the fixed List Report and Object Page landmark allowances in `tests-storybook/known-issues.ts`; preserve the adverse cases in `tests-storybook/s4-regressions.spec.ts`.
 - If needed to build those compositions correctly, `object-page` and `dynamic-page` styles and fixture checks, including `tests/object-page-block.spec.ts`. Shared standalone preview wiring in `docs/src/block-main.tsx` and `tests/docs-density.spec.ts` is in scope for inherited display options. `skills/petalo/references/floorplans.md` is generated from metadata.
+- Object Page section overflow reuses `registry/ui/tabs.tsx`. Adjust its shared width check and focus restoration where an oversized anchor would show an empty control or a resize would remove the opener. Verify Tabs and its other consumers. Cover the new state in `docs/stories/layout/object-page.stories.tsx` and `tests/object-page.spec.ts`.
 - Preserve consumer APIs and runnable sample intent. Route unrelated component parity defects to the owning task.
 
 ## Acceptance
 
 - Operate each Docs preview iframe and its Open full page entry before editing. Keep desktop, phone, theme and RTL evidence, plus before and after geometry, screenshots and meaningful keyboard or pointer assertions for fixes.
 - List Report keeps Share in header actions on either side of the 1280px navigation-action breakpoint, including the 1070px preview. Object Page separates header-control gradients from the anchor-bar shadow and preserves standalone DynamicPage.
+- In Object Page anchor mode, keep the chapters that fit, with hidden chapters reachable through the appropriate start/end menu. Verify resizing, keyboard focus, scroll selection, long text and RTL in both Docs preview routes. Preserve the distinct tabs mode.
 - Reproduce and fix other applicable reference-backed differences. Verify affected consumers, registry content and composition regressions. Run generate, typecheck, registry build, tier 2 and plan-check per AGENTS.md.
 - Return per-template Chinese evidence in `docs/plan/returns/P6f.md` with source versions, preview recipe, test logs and remaining verification limits.

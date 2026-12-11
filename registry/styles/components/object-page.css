@@ -17,24 +17,11 @@
 .fiori-object-page[data-header-snapped] .fiori-object-page__anchor-bar .fiori-tabs__header {
   box-shadow: var(--sapContent_HeaderShadow);
 }
-.fiori-object-page__anchor-picker {
-  display: none;
-  padding: var(--fiori-dynamic-page-title-padding-s);
-  padding-block-start: 0.8125rem;
-  background: var(--sapObjectHeader_Background);
-  box-shadow: var(--sapContent_HeaderShadow);
-}
 @container (width < 600px) {
   /* Constrain the action toolbar to its title allocation so secondary actions can overflow. */
   .fiori-object-page .fiori-dynamic-page-title__actions-bar,
   .fiori-object-page .fiori-dynamic-page-title__actions-bar > [data-slot="toolbar"] {
     min-inline-size: 0;
-  }
-  .fiori-object-page[data-mode="anchor"] .fiori-object-page__anchor-bar {
-    display: none;
-  }
-  .fiori-object-page__anchor-picker {
-    display: block;
   }
 }
 
