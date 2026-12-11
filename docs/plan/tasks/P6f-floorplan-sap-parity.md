@@ -12,6 +12,7 @@ Items 27, 25 and 26. Work in the assigned Orca worktree on `codex/P6f` from loca
 - Remove only the fixed List Report and Object Page landmark allowances in `tests-storybook/known-issues.ts`; preserve the adverse cases in `tests-storybook/s4-regressions.spec.ts`.
 - If needed to build those compositions correctly, `object-page` and `dynamic-page` styles and fixture checks, including `tests/object-page-block.spec.ts`. Shared standalone preview wiring in `docs/src/block-main.tsx` and `tests/docs-density.spec.ts` is in scope for inherited display options. `skills/petalo/references/floorplans.md` is generated from metadata.
 - Object Page section overflow reuses `registry/ui/tabs.tsx`. Adjust its shared width check and focus restoration where an oversized anchor would show an empty control or a resize would remove the opener. Verify Tabs and its other consumers. Cover the new state in `docs/stories/layout/object-page.stories.tsx` and `tests/object-page.spec.ts`.
+- Independent review of `17d0db16` found that the focus border crosses wrapped overflow labels in Compact at 390px. Fix the shared overflow row in `registry/styles/components/tabs.css` and cover the focus boundary in `tests/tabs.spec.ts`. Keep single-line geometry and the existing Cozy layout, with wrapped LTR and RTL checks in both Object Page preview routes.
 - Preserve consumer APIs and runnable sample intent. Route unrelated component parity defects to the owning task.
 
 ## Acceptance

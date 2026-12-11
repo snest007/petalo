@@ -25,6 +25,16 @@
 - Smoke Main 13、Storybook 35 均通过。完整 Storybook 运行 1 轮，4935 通过、0 失败、0 不稳定、0 跳过。另用冻结 Registry 在新消费项目完成 96 个组件、7 个模板的安装、类型检查、构建和无头渲染。4567 七页桌面 iframe 1070px、手机 iframe 与独立页 390px 均打开成功，实测 URL 见 `anchor-overflow/seven-routes.log`。`anchor-overflow/smoke.log`、`full-storybook.log`、`install.log`，完整 Storybook 原始日志 `test-results/summary-2026-12-11T05-27-46-752Z-63628.log`。
 - `test:changed --repeat-each=2` 识别到候选原有的共享改动，按项目流程改走明确范围与完整套件。作者在 backlog 打勾，`plan-check` 返回两条归档错误，分别对应当前 open 目录中的 P6f 卡和返回记录，待协调者审阅后随整合执行 `--fix`。`anchor-overflow/changed.log`、`plan-check.log` 和 `scope.log`。本轮完整 Main 0 次，按分工交协调者独立运行。CI 推送 0 次。
 
+### 独立复验返回的多行菜单项修复
+
+独立复验在 `17d0db16` 的实际 390px 预览中发现，Compact 英文和阿语双行标题被键盘焦点线压住，英文四行首尾均被裁掉。独立输入保存在 `review-P6f-floorplan-parity/.integration/review-P6f/`，包含 `anchor-measurements.json`、`long-ltr-menu-row-zoom.png`、`wrapped-rtl-compact-full-390-menu-row-zoom.png` 和 `three-lines-full-390-menu-row-zoom.png`。作者复测使用 4591、4592 的独立静态站及本树产物，保留该复验目录。
+
+- `registry/styles/components/tabs.css` 负责 Tabs 溢出行。将锁定 Web Components 的 `TabInOverflow.css.js` 固定行高作为最小高度，按现有焦点内缩与描边 token 给内容留空间，行高随实际行数增长。焦点线仍由现有 `ListItemCustom` 画出。`tests/tabs.spec.ts` 增加 Compact / Cozy 的英阿双行、英文四行焦点线与裁切边界回归。原业务标题与 Object Page 按空间溢出策略沿用。
+- 对旧静态产物，持久回归 2 通过、4 失败。390px Morning Horizon 实测在两个入口都重现 Compact 英文和阿语双行的 33px 行高及文字框与焦点线 −4px 重叠，修后增至 41px。Compact 英文四行由 33px 增至 73px，首尾同色笔画像素从 0 恢复为 328、53，四行笔画均位于焦点线上下描边内侧。两个入口的 Compact / Cozy 单行截图与修前逐像素一致。Morning Horizon 英文与 Evening Horizon 阿语的 Cozy 双行均保持 49px、4px 几何余量和原截图。保留键盘打开、Esc 回焦、选中回焦及定位章节的浏览器断言。
+- 本轮证据在 `.integration/floorplan-parity/menu-wrap/`。`before/`、`after/` 保存两个入口的原尺寸截图、放大图及 `measurements.json`，`pixels.json` 逐行记录笔画与焦点线的像素行，`pixels.log` 记录比较。`live/` 是刷新 4567 后的读回。原 4567 构建保留在 `candidate-site-17d0db16`，4493 原预览保留。
+- 冻结安装、generate、typecheck、Registry build 和独立静态构建通过。Tabs、ObjectPage、Object Page Floorplan、UserSettingsDialog 和 ValueHelpDialog 两轮共 128 项通过，锁定 Web Components 的 Tabs 四主题 × 两密度及 RTL 像素比较 9 项通过，0 失败、0 不稳定、0 跳过。见 `shared-main.log`、`tabs-visual-frozen.log` 和 `site-sha256.txt`。
+- Tabs、ObjectPage、UserSettingsDialog 和 ValueHelpDialog 的相关 Storybook 一轮 178 项通过。Smoke Main 13、Storybook 35 项通过，均为 0 失败、0 不稳定、0 跳过。见 `storybook.log` 和 `smoke.log`。`plan-check.log` 仅有此前作者勾选后待归档卡和返回记录的两条错误。此次修订完整 Main 与完整 Storybook 各 0 次，正式验收与完整 Main 由原复验者执行，CI 推送 0 次。
+
 ## 分页结果
 
 ### App Shell · `app-shell`

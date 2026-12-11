@@ -415,7 +415,9 @@
   display: flex;
   align-items: center;
   position: relative;
-  height: var(--fiori-tc-item-text);
+  /* Keep TabInOverflow.css.js's single-line size while clearing the ListItem focus border when text wraps. */
+  min-height: var(--fiori-tc-item-text);
+  padding-block: calc(var(--fiori-tc-overflowitem-focus-offset) + var(--sapContent_FocusWidth));
   pointer-events: none;
   font-size: var(--sapFontSize);
 }
