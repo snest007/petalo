@@ -161,6 +161,7 @@ function InputTableSuggest({
   const gridRef = React.useRef<HTMLDivElement>(null)
   const phone = useIsPhone()
   const phoneInput = React.useRef<HTMLInputElement>(null)
+  const observedInCapture = React.useRef<WeakSet<KeyboardEvent> | null>(null)
   const popupMessage = React.useRef<HTMLDivElement>(null)
   const syncReset = React.useRef<() => void>(null)
   const [linkCount, setLinkCount] = React.useState(0)
@@ -381,13 +382,16 @@ function InputTableSuggest({
       preview(destinations[key])
     } else if (key === "Enter" || key === "Tab") {
       const row = activeRow ?? (key === "Enter" ? available.find(item => item.value.toLocaleLowerCase(locale) === value.toLocaleLowerCase(locale)) : undefined)
+      const closesPhoneEditor = phone && event.currentTarget === phoneInput.current && key === "Enter"
       if (key === "Enter") event.preventDefault()
       if (row) accept(row, "keyboard")
       else dismiss()
+      return closesPhoneEditor
     }
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (observedInCapture.current?.delete(event.nativeEvent)) return
     if (!onKeyDownCapture) handleKeys(event)
     onKeyDown?.(event)
   }
@@ -395,12 +399,19 @@ function InputTableSuggest({
   function handleKeyCapture(event: React.KeyboardEvent<HTMLInputElement>) {
     // An observer on the input can still cancel native editing, after the
     // component has handled suggestion navigation and confirmation.
-    handleKeys(event)
+    const closesPhoneEditor = handleKeys(event)
     const stoppedByComponent = event.isPropagationStopped()
     onKeyDownCapture?.(event)
     // Desktop Escape stops propagation to dismiss only this popup. Preserve
     // the field's bubble observer even when the event cannot reach that phase.
     if (stoppedByComponent) onKeyDown?.(event)
+    else if (closesPhoneEditor && onKeyDown && !event.isPropagationStopped() && !event.nativeEvent.cancelBubble) {
+      // Closing the phone dialog can unmount the editor before React dispatches
+      // the bubble phase. A controlled dialog may stay open and still bubble.
+      observedInCapture.current ??= new WeakSet()
+      observedInCapture.current.add(event.nativeEvent)
+      onKeyDown(event)
+    }
   }
 
   // UI5 valueStateNavigation.attachListeners and InputTableSuggest._addLinksEventListeners.

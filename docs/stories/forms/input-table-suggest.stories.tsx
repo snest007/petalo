@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
 import { expect, fn, userEvent, within } from "storybook/test"
 import { InputTableSuggest } from "@/components/ui/input-table-suggest"
 import { supplierColumns, supplierRows } from "../../src/demos/input-table-suggest"
@@ -62,6 +63,18 @@ export const ValidationLinks: Story = {
 }
 export const Disabled: Story = { args: { disabled: true } }
 export const ReadOnly: Story = { args: { readOnly: true, defaultValue: "Northwind" } }
+export const KeyboardObservers: Story = {
+  render: function KeyboardObservers(args) {
+    const [events, setEvents] = useState<string[]>([])
+    const record = (message: string) => setEvents(current => [...current, message])
+    return <>
+      <InputTableSuggest {...args} onSelectedKeyChange={(key, detail) => record(`select ${key} ${detail.source}`)}
+        onKeyDownCapture={event => record(`capture ${event.key}`)}
+        onKeyDown={event => record(`bubble ${event.key}`)} />
+      <pre data-testid="keyboard-events">{events.join("\n")}</pre>
+    </>
+  },
+}
 export const Customise: Story = {
   args: {
     defaultOpen: true, defaultValue: "Nor",
