@@ -3,12 +3,19 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { FioriLocaleProvider } from "@/lib/fiori-locale"
+import AppShell from "@/components/blocks/app-shell"
+import Launchpad from "@/components/blocks/launchpad"
 
 import { readPageOptions } from "./fixture-types"
 import { floorplans, resolveFloorplanName } from "./registry-metadata"
+import { petaloMarkSrc } from "./site/PetaloMark"
 import "./index.css"
 
 const blocks = import.meta.glob<{ default: React.ComponentType }>("../../registry/blocks/*.tsx", { eager: true })
+const brandedPreviews: Record<string, React.ComponentType | undefined> = {
+  "app-shell": () => <AppShell logoSrc={petaloMarkSrc} />,
+  launchpad: () => <Launchpad logoSrc={petaloMarkSrc} />,
+}
 
 const opts = readPageOptions()
 document.documentElement.dir = opts.dir
@@ -20,7 +27,7 @@ const locale = (() => {
 if (locale) document.documentElement.lang = locale
 const name = resolveFloorplanName(new URLSearchParams(location.search).get("name") ?? "")
 const floorplan = floorplans.find((item) => item.name === name)
-const Block = floorplan && blocks[`../../registry/blocks/${floorplan.name}.tsx`].default
+const Block = floorplan && (brandedPreviews[floorplan.name] ?? blocks[`../../registry/blocks/${floorplan.name}.tsx`].default)
 if (floorplan) document.title = `${floorplan.title} · Petalo`
 
 function Index() {

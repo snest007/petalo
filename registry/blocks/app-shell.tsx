@@ -56,6 +56,8 @@ function subscribeToNavigationWidth(callback: () => void) {
 type OpenPopup = { name: "notifications" | "profile" | "products"; target: HTMLElement } | null
 
 type AppShellProps = {
+  /** @experimental Source of the decorative shell logo. The branding link is named by its title. */
+  logoSrc?: string
   /**
    * The side navigation, shown between the bar and the content (e.g. <SideNavigation collapsed={collapsed} />).
    * With a function, the bar's menu button collapses and expands it; a node is simply shown. Without it, no button.
@@ -107,7 +109,7 @@ function ShellPopover({ target, onClose, title, children, ...props }: Omit<React
   )
 }
 
-export default function AppShell({ sideNavigation, children }: AppShellProps) {
+export default function AppShell({ logoSrc = LOGO, sideNavigation, children }: AppShellProps) {
   useF6Navigation()
   const [popup, setPopup] = React.useState<OpenPopup>(null)
   const [closed, setClosed] = React.useState<string[]>([])
@@ -147,7 +149,7 @@ export default function AppShell({ sideNavigation, children }: AppShellProps) {
             </Button>
           ) : undefined
         }
-        branding={<ShellBarBranding href="#" logo={<img src={LOGO} alt="" />}>Corporate Portal</ShellBarBranding>}
+        branding={<ShellBarBranding href="#" logo={<img src={logoSrc} alt="" />}>Corporate Portal</ShellBarBranding>}
         search={
           <ShellBarSearch placeholder="Search">
             <SearchItem text="Sales orders" />
