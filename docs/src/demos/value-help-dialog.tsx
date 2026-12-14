@@ -31,9 +31,14 @@ function ValueHelpDialogDemo() {
         descriptionField="name"
         filters={productColumns}
         defaultValue={multi ?? undefined}
+        defaultSearchValue={multiText}
         onConfirm={(result) => {
+          const draft = multiText.trim().toLocaleLowerCase()
+          const replaced = draft && result.items.some(item =>
+            !multi?.keys.includes(item.id) && [item.id, item.name].some(value => value?.toLocaleLowerCase() === draft)
+          )
           setMulti(result)
-          setMultiText("")
+          if (replaced) setMultiText("")
         }}
       >
         <MultiInput
@@ -104,6 +109,7 @@ export default defineDemo({
       { name: "ValueHelpDialog.keyField", type: "string", description: "Column used as the selected business key." },
       { name: "ValueHelpDialog.selectionMode", type: "single | multiple", description: "Allow one value or multiple selected values and conditions.", defaultValue: "multiple" },
       { name: "ValueHelpDialog.defaultValue", type: "ValueHelpValue", description: "Initial selection when the dialog opens." },
+      { name: "ValueHelpDialog.defaultSearchValue", type: "string", description: "Experimental. Prefill a fresh basic search on open. The built-in search filters immediately. With onSearch, supply the initial matching items." },
       { name: "ValueHelpDialog.onSearch", type: "(query: { search: string; filters: Record<string, string> }) => void", description: "Handle server-side search; omit to filter items locally." },
       { name: "ValueHelpDialog.onConfirm", type: "(result: ValueHelpResult) => void", description: "Receive confirmed values and conditions." },
     ],

@@ -149,6 +149,8 @@ type ValueHelpDialogProps = {
   filters?: ValueHelpColumn[]
   /** Initial selection when the dialog opens. */
   defaultValue?: ValueHelpValue
+  /** Experimental. Fresh basic search on each open. The local results are filtered immediately. With onSearch, supply the initial matching items. */
+  defaultSearchValue?: string
   /** Server-side search: called on Go; pass the new `items`. Without it the dialog filters `items` itself. */
   onSearch?: (query: { search: string; filters: Record<string, string> }) => void
   onConfirm?: (result: ValueHelpResult) => void
@@ -180,6 +182,7 @@ function ValueHelpDialog({
   operators = ["EQ", "BT", "Contains", "StartsWith", "EndsWith", "LT", "LE", "GT", "GE", "NE"],
   filters = [],
   defaultValue,
+  defaultSearchValue,
   onSearch,
   onConfirm,
   onCancel,
@@ -218,10 +221,11 @@ function ValueHelpDialog({
   const [conditions, setConditions] = React.useState<ValueHelpCondition[]>(initialConditions)
   const [tab, setTab] = React.useState("search")
   const [phonePage, setPhonePage] = React.useState<PhonePage>("start")
-  const [searchText, setSearchText] = React.useState("")
+  const [searchText, setSearchText] = React.useState(defaultSearchValue ?? "")
   const [filterValues, setFilterValues] = React.useState<Record<string, string>>({})
   const [showFilters, setShowFilters] = React.useState(false)
-  const [applied, setApplied] = React.useState<{ search: string; filters: Record<string, string> }>({ search: "", filters: {} })
+  const [applied, setApplied] = React.useState<{ search: string; filters: Record<string, string> }>({ search: defaultSearchValue ?? "", filters: {} })
+  const [searchSubmission, setSearchSubmission] = React.useState<{ sequence: number; previousItems?: ValueHelpItem[] }>({ sequence: 0 })
   const [focusedRowKey, setFocusedRowKey] = React.useState<string>()
   const surfaceRef = React.useRef<HTMLDivElement>(null)
   const returnFocusRef = React.useRef<HTMLElement>(null)
@@ -239,7 +243,18 @@ function ValueHelpDialog({
       setPhonePage("start")
       setShowFilters(false)
       setFocusedRowKey(undefined)
+      setSearchSubmission({ sequence: 0 })
+      if (defaultSearchValue !== undefined) {
+        // ValueHelpDialog.setBasicSearchText seeds the field. The Fiori guideline
+        // also applies that basic search as the dialog opens.
+        setSearchText(defaultSearchValue)
+        setFilterValues({})
+        setApplied({ search: defaultSearchValue, filters: {} })
+      }
     }
+  } else if (searchSubmission.previousItems && items !== searchSubmission.previousItems) {
+    // With onSearch, the caller delivers the completed results through items.
+    setSearchSubmission({ sequence: searchSubmission.sequence })
   }
 
   const attachSurface = React.useCallback((node: HTMLDivElement | null) => {
@@ -279,10 +294,12 @@ function ValueHelpDialog({
   const phoneStart = phone && withConditions && phonePage === "start"
   const phoneConditions = phone && withConditions && phonePage === "conditions"
   const showBack = phoneFilters || (phone && withConditions && !phoneStart)
+  const showResults = phone ? !(phoneStart || phoneFilters || phoneConditions) : !withConditions || tab === "search"
 
   const go = () => {
     const q = { search: searchText, filters: filterValues }
     setApplied(q)
+    setSearchSubmission(previous => ({ sequence: previous.sequence + 1, previousItems: onSearch ? items : undefined }))
     onSearch?.(q)
     if (phoneFilters) navigatePhone("search", '[data-vhd-phone-filters]')
   }
@@ -324,6 +341,9 @@ function ValueHelpDialog({
   const rowTabStop = focusedRowKey !== undefined && visibleKeys.includes(focusedRowKey) ? focusedRowKey : visibleKeys[0]
 
   const itemsTitle = countedTitle(t.items, texts?.items, rows.length, t.itemsWithCount, texts?.itemsWithCount)
+  const resultsReady = !onSearch || !searchSubmission.previousItems
+  const showAnnouncement = resultsReady && (showResults || searchSubmission.sequence > 0)
+  const resultsAnnouncement = rows.length === 0 ? `${itemsTitle}: ${t.noData}` : itemsTitle
   const searchTitle = countedTitle(t.searchAndSelect, texts?.searchAndSelect, keys.length, t.searchAndSelectWithCount, texts?.searchAndSelectWithCount)
   const conditionsTitle = countedTitle(t.defineConditions, texts?.defineConditions, filledConditions.length, t.defineConditionsWithCount, texts?.defineConditionsWithCount)
   const searchField = (
@@ -382,8 +402,6 @@ function ValueHelpDialog({
       </div>
       {!phone && filters.length > 0 && showFilters && filterFields}
       <h2 className="fiori-vhd__section-title fiori-vhd__items-title">{itemsTitle}</h2>
-      {/* ValueHelpDialog._addInvisibleMessageSearchAndTableCount announces search results politely. */}
-      <span className="sr-only" aria-live="polite" aria-atomic="true">{rows.length === 0 ? `${itemsTitle}: ${t.noData}` : itemsTitle}</span>
       <div className="fiori-vhd__table-wrap">
         <table className="fiori-vhd__table" aria-label={itemsTitle} aria-multiselectable={multi || undefined} role="grid">
           <thead>
@@ -707,6 +725,11 @@ function ValueHelpDialog({
           )}
           <DialogTitle>{pageTitle}</DialogTitle>
         </DialogHeader>
+        {/* InvisibleMessage.js/announce replaces identical text. Keep the polite
+            region mounted across phone pages and replace its content per search. */}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          <span key={searchSubmission.sequence}>{showAnnouncement ? resultsAnnouncement : ""}</span>
+        </span>
         <div className="fiori-vhd__main">
           {phoneStart ? phoneMenu : phone ? (
             <div className="fiori-vhd__body">{phoneConditions ? conditionsPage : searchPage}</div>

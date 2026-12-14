@@ -183,7 +183,15 @@ const meta = {
     const [, updateArgs] = useArgs<ValueHelpDialogProps>()
     const [items, setItems] = React.useState(args.items)
     React.useEffect(() => setItems(args.items), [args.items])
-    return <div className="grid gap-2"><ValueHelpDialog {...args} items={items} onOpenChange={(open) => { args.onOpenChange?.(open); updateArgs({ open }); if (open) setItems(args.items) }} onSearch={(query) => { args.onSearch?.(query); const search = query.search.toLocaleLowerCase(); setItems(args.items.filter((item) => (!search || args.columns.some((column) => item[column.key]?.toLocaleLowerCase().includes(search))) && Object.entries(query.filters).every(([key, value]) => !value || item[key]?.toLocaleLowerCase().includes(value.toLocaleLowerCase())))) }} onConfirm={(result) => { args.onConfirm?.(result); updateArgs({ defaultValue: { keys: result.keys, conditions: result.conditions } }) }}><DialogTrigger asChild><Button>Choose products</Button></DialogTrigger></ValueHelpDialog><output>Selected keys: {args.defaultValue?.keys.join(", ") || "None"}</output></div>
+    const onSearch: ValueHelpDialogProps["onSearch"] = args.onSearch && (query => {
+      args.onSearch?.(query)
+      const search = query.search.toLocaleLowerCase()
+      setItems(args.items.filter((item) =>
+        (!search || args.columns.some((column) => item[column.key]?.toLocaleLowerCase().includes(search))) &&
+        Object.entries(query.filters).every(([key, value]) => !value || item[key]?.toLocaleLowerCase().includes(value.toLocaleLowerCase()))
+      ))
+    })
+    return <div className="grid gap-2"><ValueHelpDialog {...args} items={items} onOpenChange={(open) => { args.onOpenChange?.(open); updateArgs({ open }); if (open) setItems(args.items) }} onSearch={onSearch} onConfirm={(result) => { args.onConfirm?.(result); updateArgs({ defaultValue: { keys: result.keys, conditions: result.conditions } }) }}><DialogTrigger asChild><Button>Choose products</Button></DialogTrigger></ValueHelpDialog><output>Selected keys: {args.defaultValue?.keys.join(", ") || "None"}</output></div>
   },
 } satisfies Meta<typeof ValueHelpDialog>
 export default meta
@@ -196,6 +204,15 @@ export const SingleSelection: Story = { args: { open: true, title: "Select: Prod
 export const WithoutConditions: Story = { args: { open: true, supportConditions: false } }
 export const WithoutFilters: Story = { args: { open: true, filters: [] } }
 export const Empty: Story = { args: { open: true, items: [], defaultValue: { keys: [], conditions: [] } } }
+export const PrefilledSearch: Story = {
+  args: { open: true, defaultSearchValue: "Keyboard", onSearch: undefined },
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Products" }))
+    await expect(dialog.getByRole("searchbox")).toHaveValue("Keyboard")
+    await expect(dialog.getByRole("grid")).toHaveAccessibleName("Items (1)")
+    await expect(dialog.getByRole("cell", { name: /^Wireless Keyboard$/ })).toBeVisible()
+  },
+}
 export const CustomTexts: Story = { args: { open: true, texts: { search: "Find products", go: "Search products", ok: "Use products", cancel: "Keep selection", selectedItemsAndConditions: "Chosen products and conditions" }, operatorTexts: { EQ: "matches product ID", Contains: "includes text" } } }
 export const RTL: Story = { args: { open: true }, globals: { dir: "rtl" } }
 

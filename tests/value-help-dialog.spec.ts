@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { devices, expect, test, type Page } from "@playwright/test"
+import { devices, expect, test, type Locator, type Page } from "@playwright/test"
 
 test.beforeEach(async ({ page }) => {
   await page.goto(`/index.html#/value-help-dialog`)
@@ -215,6 +215,131 @@ test("value-help-dialog: deleting field tokens updates the next draft and Cancel
   dialog = await openMulti(page)
   await expect(dialog.locator("tbody tr[data-row]").first()).toHaveAttribute("aria-selected", "true")
   await expect(dialog.locator("tbody tr[data-row]").nth(1)).toHaveAttribute("aria-selected", "false")
+})
+
+test("value-help-dialog: field draft prefills F4 and icon search and is replaced only by a matching new token", async ({ page }) => {
+  const demo = page.locator("#value-help-dialog-demo")
+  const input = demo.locator("#value-help-dialog-demo-multi")
+  const tokens = demo.locator("[data-slot=token]")
+  const dialog = await openMulti(page)
+  const rows = dialog.locator("tr[data-row]")
+  const search = dialog.getByRole("searchbox")
+  const ok = dialog.getByRole("button", { name: "OK", exact: true })
+  const cancel = dialog.getByRole("button", { name: "Cancel", exact: true })
+  const notebook = "Notebook Basic 15 (HT 1000)"
+  const mouse = "Mouse (PD-102)"
+  await rows.first().click()
+  await ok.click()
+  await expect(input).toBeFocused()
+  await expect(tokens).toHaveText([notebook])
+  await input.fill("PD-101")
+
+  async function reachedDraftResults() {
+    await expect(search).toHaveValue("PD-101")
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText("Keyboard")
+  }
+  async function checkField(value: string, expectedTokens: string[]) {
+    await expect(dialog).toHaveCount(0)
+    await expect(input).toBeFocused()
+    await expect(input).toHaveValue(value)
+    await expect(tokens).toHaveText(expectedTokens)
+  }
+
+  await input.press("F4")
+  await reachedDraftResults()
+  await ok.click()
+  await checkField("PD-101", [notebook])
+
+  await openMulti(page)
+  await reachedDraftResults()
+  await search.fill("Mouse")
+  await search.press("Enter")
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText("Mouse")
+  await rows.first().click()
+  await cancel.click()
+  await checkField("PD-101", [notebook])
+
+  await input.press("F4")
+  await reachedDraftResults()
+  await expect(dialog.getByRole("tab", { name: /Search and Select/ })).toBeFocused()
+  await page.keyboard.press("Escape")
+  await checkField("PD-101", [notebook])
+
+  await openMulti(page)
+  await reachedDraftResults()
+  await search.fill("Mouse")
+  await search.press("Enter")
+  await expect(rows.first()).toContainText("Mouse")
+  await rows.first().click()
+  await ok.click()
+  await checkField("PD-101", [notebook, mouse])
+
+  await input.press("F4")
+  await reachedDraftResults()
+  await rows.first().focus()
+  await expect(rows.first()).toBeFocused()
+  await rows.first().press("Space")
+  await expect(rows.first()).toHaveAttribute("aria-selected", "true")
+  await ok.click()
+  await checkField("", [notebook, mouse, "Keyboard (PD-101)"])
+
+  await openMulti(page)
+  await expect(search).toHaveValue("")
+  await expect(rows).toHaveCount(7)
+  await expect(rows.filter({ hasText: "PD-101" })).toHaveAttribute("aria-selected", "true")
+})
+
+async function expectRepeatedSearchAnnouncements(dialog: Locator) {
+  const search = dialog.getByRole("searchbox")
+  const live = dialog.locator("[aria-live=polite]")
+  await expect(live).toBeAttached()
+  await live.evaluate(region => {
+    let updates = 0
+    new MutationObserver(() => region.setAttribute("data-query-updates", String(++updates)))
+      .observe(region, { childList: true, characterData: true, subtree: true })
+  })
+  for (const [query, cell] of [
+    ["unmatched-A", "No data"], ["unmatched-B", "No data"], ["Keyboard", "Keyboard"], ["Mouse", "Mouse"],
+  ]) {
+    const before = Number(await live.getAttribute("data-query-updates"))
+    await search.fill(query)
+    await expect(search).toBeFocused()
+    await search.press("Enter")
+    await expect(dialog.getByRole("gridcell", { name: cell, exact: true })).toBeVisible()
+    await expect.poll(async () => Number(await live.getAttribute("data-query-updates"))).toBeGreaterThan(before)
+    await expect(live).toHaveText(cell === "No data" ? /Items.*No data/ : "Items (1)")
+    await expect(search).toBeFocused()
+    const selectAll = dialog.getByRole("checkbox", { name: "Select All" })
+    if (cell === "No data") await expect(selectAll).toBeDisabled()
+    else await expect(selectAll).toBeEnabled()
+  }
+}
+
+test("value-help-dialog: every completed search updates the polite region with the same count", async ({ page }) => {
+  await expectRepeatedSearchAnnouncements(await openMulti(page))
+})
+
+test("value-help-dialog: phone draft prefill and repeated live updates keep search focus", async ({ browser }) => {
+  const page = await browser.newPage({ ...devices["iPhone 13"], viewport: { width: 390, height: 664 } })
+  try {
+    await page.goto("/index.html?density=compact#/value-help-dialog")
+    const draft = page.locator("#value-help-dialog-demo-multi")
+    await draft.fill("PD-101")
+    await openMulti(page)
+    const dialog = page.locator("[data-slot=value-help-dialog]")
+    await dialog.getByRole("button", { name: "Search and Select", exact: true }).click()
+    await expect(dialog).toHaveAccessibleName("Search and Select")
+    await expect(dialog.getByRole("searchbox")).toHaveValue("PD-101")
+    await expect(dialog.locator("tr[data-row]")).toHaveCount(1)
+    await expectRepeatedSearchAnnouncements(dialog)
+    await dialog.getByRole("button", { name: "OK", exact: true }).click()
+    await expect(draft).toHaveValue("PD-101")
+    await expect(draft).toBeFocused()
+  } finally {
+    await page.close()
+  }
 })
 
 test("value-help-dialog: RTL tab and token keys follow reading direction and the open dialog is axe clean", async ({ page }) => {
