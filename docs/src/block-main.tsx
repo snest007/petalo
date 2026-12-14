@@ -3,12 +3,19 @@
 import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { FioriLocaleProvider } from "@/lib/fiori-locale"
+import AppShell from "@/components/blocks/app-shell"
+import Launchpad from "@/components/blocks/launchpad"
 
 import { readPageOptions } from "./fixture-types"
+import { petaloMarkSrc } from "./site/PetaloMark"
 import "./index.css"
 
 const blocks = import.meta.glob<{ default: React.ComponentType }>("../../registry/blocks/*.tsx", { eager: true })
-const byName = Object.fromEntries(Object.entries(blocks).map(([p, m]) => [p.split("/").pop()!.replace(/\.tsx$/, ""), m.default]))
+const byName: Record<string, React.ComponentType> = {
+  ...Object.fromEntries(Object.entries(blocks).map(([p, m]) => [p.split("/").pop()!.replace(/\.tsx$/, ""), m.default])),
+  "app-shell": () => <AppShell logoSrc={petaloMarkSrc} />,
+  launchpad: () => <Launchpad logoSrc={petaloMarkSrc} />,
+}
 
 const opts = readPageOptions()
 document.documentElement.dir = opts.dir

@@ -28,7 +28,7 @@ const APPLICATIONS = [
   { id: "orders", icon: salesOrder },
 ]
 
-export default function Launchpad() {
+export default function Launchpad({ logoSrc }: Pick<React.ComponentProps<typeof AppShell>, "logoSrc">) {
   useF6Navigation()
   const [value, setValue] = React.useState("home")
   const heading = React.useRef<HTMLHeadingElement>(null)
@@ -40,6 +40,7 @@ export default function Launchpad() {
   }, [value])
   return (
     <AppShell
+      logoSrc={logoSrc}
       sideNavigation={({ collapsed }) => (
         <div data-slot="launchpad-navigation" className="h-full">
           <SideNavigation
