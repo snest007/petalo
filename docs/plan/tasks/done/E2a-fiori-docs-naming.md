@@ -54,3 +54,9 @@ Card records are `docs/plan/tasks/done/E2a-fiori-docs-naming.md`, `docs/plan/dec
 - In isolated shadcn consumers install the new and old items, compare the installed body, build and render each,
   and check standalone base component installation and a fresh init. Verify built Storybook and usage guidance.
 - Run the shared-path verification from AGENTS.md and record the candidate results.
+
+## Independent review follow-up
+
+See [E2ab](E2ab-fiori-docs-naming-return.md). Its added owners are `wizard-page` and `empty-states`.
+Added shared paths are `tests-storybook/docs.spec.ts`, `docs/plan/tasks/done/E2ab-fiori-docs-naming-return.md`,
+`docs/plan/returns/done/E2ab.md` and `docs/plan/returns/E15.md`.

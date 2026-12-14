@@ -1,6 +1,6 @@
 {
   "title": "Tab Bar",
-  "searchTerms": ["Icon Tab Bar", "TabContainer", "ui5-tabcontainer"],
+  "searchTerms": ["Tabs (IconTabBar)", "Icon Tab Bar", "TabContainer", "ui5-tabcontainer"],
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",

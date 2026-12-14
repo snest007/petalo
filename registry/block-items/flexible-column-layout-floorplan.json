@@ -1,6 +1,7 @@
 {
   "title": "Flexible Column Layout",
   "legacyName": "master-detail",
+  "searchTerms": ["Master-Detail (Flexible Column Layout)"],
   "description": "A complete floorplan with a searchable product list, a product detail and a sales order line item, built with the Flexible Column Layout component.",
   "registryDependencies": [
     "@petalo/icons",

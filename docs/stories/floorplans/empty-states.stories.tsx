@@ -20,7 +20,7 @@ export const RTL: Story = { globals: { dir: "rtl" } }
 // Source: registry/block-items/empty-states.json. Keep complete G2 guidance local:
 // shared DocsPage only resolves registry/items and requires an owning demo.
 const guide = {
-  "title": "Empty states",
+  "title": "Empty States",
   "description": "Gallery of the standard Fiori empty and error states (no data, no search results, no filter results, unable to load, page not found, success) as IllustratedMessage with actions, at different sizes.",
   "registryDependencies": [
     "@petalo/button",

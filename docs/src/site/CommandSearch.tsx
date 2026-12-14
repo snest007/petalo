@@ -2,26 +2,29 @@ import * as React from "react"
 import { DocsIcon } from "./DocsIcons"
 import { blocks, categories, iconNames, registryItems, sidebarPages } from "./catalog"
 
-type SearchEntry = { title: string; name: string; group: string; terms?: string[] }
+type SearchEntry = { title: string; name: string; group: string; terms?: string[]; installNames?: string[] }
 
 const shortcuts = [
   { title: "Overview", name: "home", group: "Pages" },
   { title: "Floorplans", name: "floorplans", group: "Pages" },
-  { title: "SAP Horizon icons", name: "icons", group: "Pages" },
+  { title: "SAP Horizon icons", name: "icons", group: "Pages", installNames: ["icons"] },
   { title: "Localization", name: "i18n", group: "Pages" },
   { title: "All component demos", name: "all", group: "Pages" },
 ]
 const entries: SearchEntry[] = [
   ...shortcuts,
-  ...blocks.map(({ title, name, legacyName }) => ({
+  ...blocks.map(({ title, name, legacyName, searchTerms = [] }) => ({
     title, name, group: "Floorplans",
-    terms: legacyName ? [legacyName, `@petalo/${legacyName}`] : [],
+    terms: legacyName ? [legacyName, ...searchTerms] : searchTerms,
+    installNames: legacyName ? [name, legacyName] : [name],
   })),
   ...categories.flatMap((title) => {
     const first = sidebarPages.find((page) => page.category === title)
     return first ? [{ title, name: first.name, group: "Component category" }] : []
   }),
-  ...sidebarPages.map(({ title, name, category }) => ({ title, name, group: category, terms: registryItems[name].searchTerms })),
+  ...sidebarPages.map(({ title, name, category }) => ({
+    title, name, group: category, terms: registryItems[name].searchTerms, installNames: [name],
+  })),
 ]
 const icons: SearchEntry[] = iconNames.map(([title]) => ({ title, name: `icons?icon=${encodeURIComponent(title)}`, group: "Icons" }))
 const compact = (value: string) => value.replace(/[\s-]+/g, "")
@@ -29,14 +32,23 @@ const compact = (value: string) => value.replace(/[\s-]+/g, "")
 function search(query: string) {
   const normalized = query.toLowerCase().trim()
   if (!normalized) return entries.slice(0, 12)
+  const namespace = "@petalo/"
+  if (namespace.startsWith(normalized) || normalized.startsWith(namespace)) {
+    const installName = normalized.slice(namespace.length)
+    const exact = entries.filter((entry) => entry.installNames?.includes(installName))
+    if (exact.length) return exact
+    return entries.filter((entry) => entry.installNames?.some((name) => name.startsWith(installName))).slice(0, 30)
+  }
+  const aliases = entries.filter((entry) => entry.terms?.some((term) => term.toLowerCase() === normalized))
+  if (aliases.length) return aliases
+
   const words = normalized.split(/\s+/)
   const matches = [...entries, ...icons].filter(({ title, name, group, terms = [] }) => {
-    const text = [title, name, group, `@petalo/${name}`, ...terms].map((term) => term.toLowerCase())
+    const text = [title, name, group, ...terms].map((term) => term.toLowerCase())
     return words.every((word) => text.some((term) => term.includes(word) ||
       (compact(word) !== "" && compact(term).includes(compact(word)))))
   })
-  const isExact = ({ title, name, terms = [] }: SearchEntry) =>
-    [title, name, `@petalo/${name}`, ...terms].some((term) => term.toLowerCase() === normalized)
+  const isExact = ({ title, name }: SearchEntry) => title.toLowerCase() === normalized || name === normalized
   return matches.sort((a, b) => Number(isExact(b)) - Number(isExact(a))).slice(0, 30)
 }
 

@@ -11,6 +11,10 @@ The Flexible Column Layout example has a distinct Registry name because the basi
 `@petalo/flexible-column-layout`. The legacy item resolves the canonical example as a shadcn dependency and
 provides the original install path through a re-export. [E2a](tasks/done/E2a-fiori-docs-naming.md)
 
+The review follow-up records historical titles explicitly. Exact aliases take precedence over ordinary text
+search, and namespaced install queries match exact install names before offering prefixes. Homepage floorplan
+labels read the same metadata as the directory. [E2ab](tasks/done/E2ab-fiori-docs-naming-return.md)
+
 ## 2026-12-10 — Finish the Issue #1 use cases before replying
 
 The owner approved the message family for the form-footer workflow and a DynamicDateRange consumer example for the

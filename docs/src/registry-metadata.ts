@@ -15,7 +15,7 @@ type RegistryItem = {
   registryDependencies?: string[]
   files?: { path: string; target?: string }[]
 }
-type Floorplan = Pick<RegistryItem, "title" | "description" | "usage"> & { legacyName?: string }
+type Floorplan = Pick<RegistryItem, "title" | "description" | "usage" | "searchTerms"> & { legacyName?: string }
 
 const itemName = (path: string) => path.split("/").pop()!.replace(/\.json$/, "")
 export const registryItems = Object.fromEntries(

@@ -1,5 +1,5 @@
 {
-  "title": "Empty states",
+  "title": "Empty States",
   "description": "Gallery of the standard Fiori empty and error states (no data, no search results, no filter results, unable to load, page not found, success) as IllustratedMessage with actions, at different sizes.",
   "registryDependencies": ["@petalo/button", "@petalo/card", "@petalo/illustrated-message", "@petalo/label", "@petalo/segmented-button", "@petalo/title"],
   "categories": ["empty-states"],
