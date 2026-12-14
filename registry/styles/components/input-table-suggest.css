@@ -44,9 +44,16 @@
 .fiori-input-table-suggest__row[data-selected]:hover { background: var(--sapList_Hover_SelectionBackground); }
 .fiori-input-table-suggest__row[data-active] {
   outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
-  outline-offset: calc(-1 * var(--fiori-input-margin-top-bottom));
+  /* sap.m SuggestionsPopover.less uses the same inset for the focused row
+     and the value-state header, independent of content density. */
+  outline-offset: var(--fiori-value-state-header-offset);
 }
 .fiori-input-table-suggest[data-preview] .fiori-field:focus-within::after { content: none; }
+.fiori-input-table-suggest [data-slot="input-table-suggest-message"] {
+  /* sap.m ValueStateHeader.less uses the icon's line height above the table. */
+  line-height: var(--fiori-value-state-message-icon-height);
+  border: 0;
+}
 .fiori-input-table-suggest__cell,
 .fiori-input-table-suggest__column {
   align-content: center;
@@ -102,17 +109,23 @@
 
 /* UI5 InputTableSuggestPopoverTemplate's phone surface shares Input's responsive viewport. */
 .fiori-input-table-suggest .fiori-input-table-suggest__phone {
-  position: fixed;
-  inset: 0;
-  transform: none;
   inline-size: 100%;
   max-inline-size: none;
   block-size: 100dvh;
   max-block-size: none;
   border-radius: 0;
 }
-.fiori-input-table-suggest__phone [data-slot="dialog-body"],
-.fiori-input-table-suggest__phone .fiori-popup__root { flex: 1; }
+.fiori-input-table-suggest__phone-content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+.fiori-input-table-suggest__phone-content .fiori-input-table-suggest__grid {
+  overflow: visible;
+  margin: 0;
+}
+.fiori-input-table-suggest__phone-header,
+.fiori-input-table-suggest__phone-footer { flex-shrink: 0; }
 .fiori-input-table-suggest__phone-header {
   padding-inline: var(--fiori-popup-header-footer-padding-s);
   background: var(--sapPageHeader_Background);
@@ -121,7 +134,6 @@
   display: flex;
   justify-content: end;
   gap: var(--fiori-input-margin-top-bottom);
-  margin-block-start: auto;
   padding-inline: var(--fiori-popup-header-footer-padding-s);
   background: var(--sapPageFooter_Background);
 }
@@ -132,4 +144,8 @@
 }
 :is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-input-table-suggest__column {
   border-block-end: calc(2 * var(--sapList_BorderWidth)) solid var(--sapList_HeaderBorderColor);
+  font-family: var(--sapFontFamily);
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-input-table-suggest [data-slot="input-table-suggest-message"] {
+  border-block-end: calc(2 * var(--sapList_BorderWidth)) solid var(--sapField_BorderColor);
 }

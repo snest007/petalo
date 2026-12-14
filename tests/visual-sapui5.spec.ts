@@ -1,6 +1,7 @@
 // OpenUI5 1.154 is a dev-time visual oracle for controls absent from UI5 Web Components.
 // UI5 Tooling serves the reference locally; no CDN is allowed in this harness.
 import { mkdirSync, writeFileSync } from "node:fs"
+import { basename, join } from "node:path"
 import { expect, test, type Page } from "@playwright/test"
 import pixelmatch from "pixelmatch"
 import { PNG } from "pngjs"
@@ -10,8 +11,12 @@ const THEMES = ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horiz
 const DENSITIES = ["cozy", "compact"] as const
 const visualOnly = process.env.VISUAL_ONLY
 const prefixes = visualOnly === undefined ? undefined : visualOnly.split(",").map((prefix) => prefix.trim()).filter(Boolean)
-const matches = (id: string) => !prefixes || prefixes.some((prefix) => id.startsWith(prefix))
+const includeTabular = !prefixes || prefixes.some(prefix => "input-table-suggest-".startsWith(prefix) || prefix.startsWith("input-table-suggest-"))
+const matches = (id: string, direction: string) =>
+  (direction !== "rtl" || id.startsWith("input-table-suggest-")) &&
+  (!prefixes || prefixes.some((prefix) => id.startsWith(prefix)))
 const referenceURL = `http://localhost:${Number(process.env.SAPUI5_PORT ?? 4174)}/index.html`
+const fontDirectory = "node_modules/@sap-theming/theming-base-content/content/Base/baseLib/baseTheme/fonts"
 type CaseInfo = { id: string; tolerance: number }
 
 function watchErrors(page: Page) {
@@ -37,28 +42,41 @@ async function keepReferenceOffline(page: Page) {
   return externalRequests
 }
 
+// Match the shipping font URL with bytes from the same installed theme
+// package. Aborting that URL silently gives Petalo fallback glyphs.
+async function loadPinnedFonts(page: Page) {
+  await page.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@sap-theming\/theming-base-content@[^/]+\/content\/Base\/baseLib\/baseTheme\/fonts\/72-[\w-]+\.woff2$/, route =>
+    route.fulfill({ path: join(fontDirectory, basename(new URL(route.request().url()).pathname)),
+      contentType: "font/woff2", headers: { "access-control-allow-origin": "*" } }))
+}
+
 // Match tests/visual.spec.ts: one full-page PNG, cells cropped with Playwright's rounding,
 // pixelmatch threshold 0.1, exact dimensions, and a default maximum 2% differing pixels.
-async function shoot(page: Page, url: string, ids?: string[]) {
+async function shoot(page: Page, url: string, direction: string, ids?: string[]) {
   await page.goto(url, { waitUntil: "domcontentloaded" })
   await page.waitForSelector("html[data-ready=true]", { timeout: 60_000 })
   await page.mouse.move(0, 0)
   await assertPopupsInCells(page)
-  const boxes = await page.locator("[data-fixture]").evaluateAll((elements) => elements.map((element) => {
-    const rect = element.getBoundingClientRect()
-    return {
-      id: (element as HTMLElement).dataset.fixture!,
-      x: rect.left + scrollX,
-      y: rect.top + scrollY,
-      width: rect.width,
-      height: rect.height,
-    }
-  }))
+  const boxes = await page.locator("[data-fixture]").evaluateAll((elements) => {
+    // RTL Chromium pages can overflow to the left. A full-page PNG starts at
+    // the document edge, while DOM client coordinates use the viewport origin.
+    const offset = document.documentElement.dir === "rtl" ? document.documentElement.scrollWidth - innerWidth : 0
+    return elements.map((element) => {
+      const rect = element.getBoundingClientRect()
+      return {
+        id: (element as HTMLElement).dataset.fixture!,
+        x: rect.left + scrollX + offset,
+        y: rect.top + scrollY,
+        width: rect.width,
+        height: rect.height,
+      }
+    })
+  })
   const full = PNG.sync.read(await page.screenshot({ fullPage: true, animations: "disabled", caret: "hide" }))
   const wanted = ids ? new Set(ids) : undefined
   const shots = new Map<string, PNG>()
   for (const box of boxes) {
-    if (!matches(box.id)) continue
+    if (!matches(box.id, direction)) continue
     if (wanted && !wanted.has(box.id)) continue
     const x = Math.floor(box.x), y = Math.floor(box.y)
     const width = Math.ceil(box.x + box.width) - x, height = Math.ceil(box.y + box.height) - y
@@ -70,8 +88,8 @@ async function shoot(page: Page, url: string, ids?: string[]) {
   return shots
 }
 
-async function readCases(page: Page): Promise<CaseInfo[]> {
-  return (await page.evaluate(() => (window as unknown as { __fixtures: CaseInfo[] }).__fixtures)).filter((fixture) => matches(fixture.id))
+async function readCases(page: Page, direction: string): Promise<CaseInfo[]> {
+  return (await page.evaluate(() => (window as unknown as { __fixtures: CaseInfo[] }).__fixtures)).filter((fixture) => matches(fixture.id, direction))
 }
 
 // The OpenUI5 reference renders the variant-list popover header slightly differently when several
@@ -79,25 +97,28 @@ async function readCases(page: Page): Promise<CaseInfo[]> {
 // Run these comparisons one at a time; our side is unaffected either way.
 test.describe.configure({ mode: "serial" })
 
-for (const theme of THEMES) {
+const directions = includeTabular ? ["ltr", "rtl"] : ["ltr"]
+const combinations = directions.flatMap(direction => THEMES.map(theme => ({ direction, theme })))
+for (const { direction, theme } of combinations) {
   for (const density of DENSITIES) {
-    test(`${theme} ${density} matches SAPUI5`, async ({ context, page }) => {
+    test(`${theme} ${density} matches SAPUI5 ${direction}`, async ({ context, page }) => {
       test.setTimeout(120_000)
       const referencePage = await context.newPage()
       const referenceErrors = watchErrors(referencePage)
       const ourErrors = watchErrors(page)
       const externalRequests = await keepReferenceOffline(referencePage)
-      const query = `?theme=${theme}&density=${density}`
+      await loadPinnedFonts(page)
+      const query = `?theme=${theme}&density=${density}&dir=${direction}`
       try {
-        const reference = await shoot(referencePage, `${referenceURL}${query}`)
+        const reference = await shoot(referencePage, `${referenceURL}${query}`, direction)
         // React previews also show skipCompare cases; crop only the reference's compared cells.
-        const ours = await shoot(page, `/index.html${query}&fixtures-sapui5`, [...reference.keys()])
-        const cases = await readCases(page)
-        const referenceCases = await readCases(referencePage)
+        const ours = await shoot(page, `/index.html${query}&fixtures-sapui5`, direction, [...reference.keys()])
+        const cases = await readCases(page, direction)
+        const referenceCases = await readCases(referencePage, direction)
         if (prefixes) expect(cases.length, `VISUAL_ONLY=${visualOnly}: no fixtures matched`).toBeGreaterThan(0)
         expect(await referencePage.evaluate(() => (window as any).sap.ui.version), "Pinned OpenUI5 reference").toBe("1.154.0")
         const ids = cases.map((fixture) => fixture.id).sort()
-        if (!prefixes) expect(ids, "The smoke fixture must remain part of the comparison").toEqual(expect.arrayContaining([
+        if (!prefixes && direction === "ltr") expect(ids, "The smoke fixture must remain part of the comparison").toEqual(expect.arrayContaining([
           "sapui5-button-default", "sapui5-button-emphasized",
         ]))
         expect(referenceCases.map((fixture) => fixture.id).sort(), "Fixture definitions must agree").toEqual(ids)
@@ -107,7 +128,7 @@ for (const theme of THEMES) {
         expect(ourErrors, "React fixtures logged errors").toEqual([])
         expect(externalRequests, "The SAPUI5 reference must work without a CDN").toEqual([])
 
-        const dir = `test-results/visual-sapui5/${theme}-${density}`
+        const dir = `test-results/visual-sapui5/${theme}-${density}${direction === "rtl" ? "-rtl" : ""}`
         mkdirSync(dir, { recursive: true })
         const failures: string[] = []
         const report: Record<string, { ratio: number; size: string }> = {}
@@ -140,6 +161,51 @@ for (const theme of THEMES) {
       }
     })
   }
+}
+
+if (matches("input-table-suggest-open", "ltr")) for (const direction of ["ltr", "rtl"]) for (const state of ["preview", "validation"]) {
+  test(`Input Table Suggest ${state} matches SAPUI5 ${direction}`, async ({ page, context }, info) => {
+    test.setTimeout(60_000)
+    const reference = await context.newPage()
+    const externalRequests = await keepReferenceOffline(reference)
+    await loadPinnedFonts(page)
+    const query = `?only=input-table-suggest-open&theme=sap_horizon&density=compact&dir=${direction}&suggestion-state=${state}`
+    async function capture(target: Page, url: string) {
+      await target.goto(url)
+      await target.waitForSelector("html[data-ready=true]")
+      const cell = target.locator('[data-fixture="input-table-suggest-open"]')
+      const field = cell.getByRole("textbox", { name: "Supplier", exact: true })
+      const grid = cell.getByRole("grid")
+      if (state === "preview") {
+        await field.focus()
+        await expect(field).toBeFocused()
+        await field.evaluate((input: HTMLInputElement) => input.setSelectionRange(input.value.length, input.value.length))
+        await field.press("End")
+        await expect(field).toHaveValue("Northstar Trading")
+        await expect(grid.getByRole("row", { selected: true })).toContainText("SUP-183")
+        await expect(field).toBeFocused()
+      } else {
+        await expect(field).toHaveAttribute("aria-invalid", "true")
+        await expect(cell.getByRole("dialog").getByText("Choose the supplier ID that matches its city.", { exact: true })).toBeVisible()
+      }
+      return cell.screenshot({ animations: "disabled", caret: "hide" })
+    }
+    try {
+      const native = await capture(reference, referenceURL + query)
+      const react = await capture(page, `/index.html${query}&fixtures-sapui5`)
+      const a = PNG.sync.read(react), b = PNG.sync.read(native)
+      await info.attach("Petalo", { body: react, contentType: "image/png" })
+      await info.attach("OpenUI5", { body: native, contentType: "image/png" })
+      expect([a.width, a.height]).toEqual([b.width, b.height])
+      const diff = new PNG({ width: a.width, height: a.height })
+      const ratio = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 }) / (a.width * a.height)
+      await info.attach("Pixel difference", { body: PNG.sync.write(diff), contentType: "image/png" })
+      expect(ratio).toBeLessThanOrEqual(0.02)
+      expect(externalRequests).toEqual([])
+    } finally {
+      await reference.close()
+    }
+  })
 }
 
 test("real VariantManagement and MDC Adapt Filters render, including an in-place dialog", async ({ page }) => {

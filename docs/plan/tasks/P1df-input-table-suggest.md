@@ -23,3 +23,14 @@ Orca item 43 assigns one independently installable input component in the alloca
   are in scope.
 - Verify Docs, Storybook and installation into a clean consumer. Freeze and return the local candidate with primary
   evidence and statuses. Budget 0 CI pushes and about two hours. Independent Value Help Dialog candidate is separate.
+
+## Independent review return
+
+- Own the native reset synchronization in Input Table Suggest and verify canceled, synthetic and accepted resets
+  with controlled and uncontrolled defaults in an installed app.
+- Verify the phone viewport and scroll area by touch coordinates, editor-to-grid relationships, focus return,
+  composed consumer descriptions and the value-state link shortcuts on both platform variants.
+- Preserve the component's validation and keyboard ownership under adversarial props. Fix the OpenUI5 RTL startup
+  and pair the preview and validation states. Keep the existing structural fingerprints under P1d.
+- Run the complete Main and Storybook suites on the frozen follow-up and verify all tree matrices. Retain the
+  [return evidence](../returns/P1df.md) for independent review.

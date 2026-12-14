@@ -773,7 +773,11 @@ test.beforeAll(async () => {
       'input-table-suggest':()=>C('InputTableSuggest',{'aria-label':'Supplier',defaultOpen:true,defaultValue:'Nor',
         columns:[{id:'name',header:'Name'},{id:'key',header:'Supplier ID'}],
         rows:[{key:'SUP-052',value:'Northwind',cells:{name:'Northwind',key:'SUP-052'}}],
-        icon:text('Lookup'),valueState:'critical',valueStateMessage:text('Review the city')}),
+        icon:text('Lookup'),valueState:'negative',valueStateMessage:text('Review the city'),
+        className:'consumer-outer',classNames:{root:'consumer-root',field:'consumer-field',input:'consumer-input',cell:'consumer-cell'},
+        onKeyDown:event=>{event.currentTarget.dataset.observedKey=event.key+':'+event.defaultPrevented;event.preventDefault()},
+        onSelectedKeyChange:(key,detail)=>{document.getElementById('customization-root').dataset.receipt=JSON.stringify({key,detail})}
+      }),
       'h7-input-custom':()=>C('Input',{showSuggestions:true,defaultOpen:true,'aria-label':'City'},
         C('SuggestionItemGroup',{headerText:'Europe'}, h(modules.find(m=>m.Input).SuggestionItem,{text:'Berlin',additionalText:'DE',
           renderContent:({defaultContent})=>defaultContent}))),
@@ -827,7 +831,7 @@ test.beforeAll(async () => {
         if(fill)for(const key of descriptor.content){const point=name+'.'+key;if(Object.hasOwn(optional,point))props[key]=optional[point]}
         if(!custom){if(props.children!==undefined)props.children=customize(props.children,false,fill);return React.cloneElement(node,props)}
         const record=key=>descriptor.names.forEach(alias=>seen.add(alias+'.'+key));
-        if(name==='InputTableSuggest')Object.assign(props,{role:'presentation',tabIndex:13,'aria-hidden':true,'aria-haspopup':'menu','aria-controls':'foreign','aria-activedescendant':'foreign'});
+        if(name==='InputTableSuggest')Object.assign(props,{role:'presentation',tabIndex:13,'aria-hidden':true,'aria-invalid':false,'aria-haspopup':'menu','aria-controls':'foreign','aria-activedescendant':'foreign',showSuggestions:true});
         if(name==='UserSettingsDialog'){
           const view=entry=>({...entry,content:customize(entry.content,true,fill)});
           const item=entry=>({...view(entry),tabs:entry.tabs?.map(view),pages:entry.pages?.map(view)});
@@ -1459,9 +1463,27 @@ test("Input Table Suggest retains its slot, value state name and popup ownership
   await expect(input).toHaveAttribute("aria-controls", (await popup.getAttribute("id"))!)
   await expect(input).not.toHaveAttribute("tabindex")
   await expect(input).not.toHaveAttribute("aria-hidden")
-  await expect(input).toHaveAccessibleDescription(/Suggestions Available Review the city/)
+  await expect(input).toHaveAttribute("aria-invalid", "true")
+  await expect(input).toHaveAccessibleDescription("Suggestions Available Value State Error Review the city")
   await expect(popup.getByRole("columnheader", { name: "Supplier ID" })).toBeVisible()
-  for (const key of ["role", "tabIndex", "aria-hidden", "aria-haspopup", "aria-controls", "aria-activedescendant"]) {
+  await expect(page.locator(".consumer-outer.consumer-root .consumer-field .consumer-input")).toHaveCount(1)
+  await expect(popup.getByRole("gridcell", { name: "SUP-052" })).toHaveClass(/consumer-cell/)
+  await input.focus()
+  await expect(input).toBeFocused()
+  await input.press("ArrowDown")
+  const selected = popup.getByRole("row", { selected: true })
+  await expect(selected).toContainText("SUP-052")
+  await expect(input).toHaveAttribute("aria-activedescendant", (await selected.getAttribute("id"))!)
+  await expect(input).toHaveAttribute("data-observed-key", "ArrowDown:true")
+  await input.press("Enter")
+  await expect(input).toHaveValue("Northwind")
+  await expect(input).toHaveAttribute("data-observed-key", "Enter:true")
+  await expect(popup).toHaveCount(0)
+  expect(await page.locator("#customization-root").evaluate(node => JSON.parse((node as HTMLElement).dataset.receipt!))).toEqual({
+    key: "SUP-052", detail: { source: "keyboard", value: "Northwind",
+      row: { key: "SUP-052", value: "Northwind", cells: { name: "Northwind", key: "SUP-052" } } },
+  })
+  for (const key of ["showSuggestions", "role", "tabIndex", "aria-hidden", "aria-invalid", "aria-haspopup", "aria-controls", "aria-activedescendant"]) {
     expect(warnings).toContain(`InputTableSuggest: ignored input ownership prop ${key}`)
   }
 })

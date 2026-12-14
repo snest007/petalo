@@ -16,7 +16,7 @@ const coverageFile = (directory: string, matrix: string) => join(directory, `a11
 export function captureSourceFingerprint() {
   const directories = ["docs/src/fixtures", "docs/src/fixtures-phone", "docs/src/fixtures-sapui5", "registry/ui"]
   const files = directories.flatMap((directory) => readdirSync(join(root, directory)).filter((file) => /.(tsx?|js)$/.test(file)).map((file) => `${directory}/${file}`))
-  files.push("docs/src/fixture-types.ts", "sapui5/webapp/fixtures.js",
+  files.push("docs/src/fixture-types.ts", "sapui5/webapp/fixtures.js", "sapui5/webapp/index.html", "sapui5/webapp/main.js",
     ...readdirSync(join(root, "sapui5/webapp/fixtures")).filter(file => /\.(?:js|json)$/.test(file)).map(file => `sapui5/webapp/fixtures/${file}`))
   const hash = createHash("sha256")
   for (const file of files.sort()) hash.update(file).update("\0").update(readFileSync(join(root, file))).update("\0")

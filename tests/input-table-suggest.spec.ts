@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test, type Page } from "@playwright/test"
+import { devices, expect, test, type Locator, type Page } from "@playwright/test"
 
 async function supplierField(page: Page, direction: "ltr" | "rtl" = "ltr") {
   await page.goto("/#/input-table-suggest")
@@ -131,35 +131,115 @@ for (const [locale, dir, popup, hint, results] of [
     await expect(dialog.getByRole("row", { selected: true })).toContainText("SUP-014")
     await input.press("ArrowDown")
     await expect(dialog.getByRole("row", { selected: true })).toContainText("SUP-052")
+    await expect(cell.locator('[role="status"][aria-live="polite"]')).toContainText(
+      `Supplier ID${locale === "zh-CN" ? "：" : ":"} SUP-052`)
   })
 }
 
-test("Input Table Suggest phone keeps one editing field in the dialog and restores focus on cancel", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
-  await page.addInitScript(() => {
-    new MutationObserver((_, observer) => {
-      if (!document.documentElement) return
-      document.documentElement.dataset.fioriDevice = "phone"
-      observer.disconnect()
-    }).observe(document, { childList: true, subtree: true })
+for (const [state, label, message] of [
+  ["negative", "Value State Error", "Invalid entry"],
+  ["critical", "Value State Warning", "Warning issued"],
+  ["positive", "Value State Success", "Entry successfully validated"],
+  ["information", "Value State Information", "Informative entry"],
+]) test(`Input Table Suggest describes its ${state} value state and default message`, async ({ page }) => {
+  await page.goto(`/index.html?fixtures-sapui5&only=input-table-suggest-open&suggestion-state=value-state&state=${state}`)
+  await page.waitForSelector("html[data-ready=true]")
+  const cell = page.locator('[data-fixture="input-table-suggest-open"]')
+  const input = cell.getByRole("textbox", { name: "Supplier", exact: true })
+  await expect(input).toHaveAccessibleDescription(`Suggestions Available ${label} ${message}`)
+  await expect(cell.locator('[data-slot="input-table-suggest-message"]')).toHaveText(message)
+  if (state === "negative") await expect(input).toHaveAttribute("aria-invalid", "true")
+  else await expect(input).not.toHaveAttribute("aria-invalid")
+})
+
+for (const [platform, shortcut, modifier] of [["MacIntel", "Meta+Alt+F8", "Command"], ["Win32", "Control+Alt+F8", "Control"]] as const) {
+  for (const multiple of [false, true]) test(`Input Table Suggest combines descriptions and navigates validation links on ${platform} (multiple=${multiple})`, async ({ page }) => {
+    await page.addInitScript(value => Object.defineProperty(navigator, "platform", { value }), platform)
+    await page.goto(`/index.html?fixtures-sapui5&only=input-table-suggest-open&suggestion-state=validation-links${multiple ? "&multi" : ""}`)
+    await page.waitForSelector("html[data-ready=true]")
+    const cell = page.locator('[data-fixture="input-table-suggest-open"]')
+    const input = cell.getByRole("textbox", { name: "Supplier", exact: true })
+    const first = cell.getByRole("link", { name: "Inspect mismatch" })
+    const second = cell.getByRole("link", { name: "Check the city" })
+    const hint = `Inspect ${multiple ? "all " : ""}with ${modifier}`
+    await expect(input).toHaveAccessibleDescription(`See the city Read the supplier number Suggestions Available Supplier error Inspect mismatch ${multiple ? "Check the city " : ""}${hint}`)
+    await expect(input).toHaveAttribute("aria-invalid", "true")
+    await input.focus()
+    await expect(input).toBeFocused()
+    await input.press("End")
+    await expect(cell.getByRole("row", { selected: true })).toContainText("SUP-183")
+    await expect(cell.locator('[role="status"][aria-live="polite"]')).toContainText("Supplier ID： SUP-183")
+    await input.press(shortcut)
+    await expect(first).toBeFocused()
+    await expect(input).toHaveValue("Nor")
+    await expect(input).not.toHaveAttribute("aria-activedescendant")
+    if (multiple) {
+      await first.press("Tab")
+      await expect(second).toBeFocused()
+      await second.press("Shift+Tab")
+      await expect(first).toBeFocused()
+    }
+    await first.press("Escape")
+    await expect(first).toBeFocused()
+    await first.press("ArrowDown")
+    await expect(input).toBeFocused()
+    await expect(cell.getByRole("row", { selected: true })).toContainText("SUP-014")
+    await input.press(shortcut)
+    await expect(first).toBeFocused()
+    await first.press("Shift+Tab")
+    await expect(input).toBeFocused()
   })
+}
+
+async function tapAtCenter(page: Page, locator: Locator) {
+  const point = await locator.evaluate(node => {
+    const rect = node.getBoundingClientRect()
+    const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2
+    return { x, y, visible: rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight,
+      hit: node.contains(document.elementFromPoint(x, y)) }
+  })
+  expect(point).toMatchObject({ visible: true, hit: true })
+  await page.touchscreen.tap(point.x, point.y)
+}
+
+for (const [device, direction] of [["Pixel 5", "ltr"], ["iPhone 13", "rtl"]] as const)
+test(`Input Table Suggest phone controls hit on first touch and restore focus (${device}, ${direction})`, async ({ browser }) => {
+  const page = await browser.newPage({ ...devices[device], deviceScaleFactor: 1 })
   try {
-    const { demo, input, receipt } = await supplierField(page)
-    await input.tap()
+    const { demo, input, receipt } = await supplierField(page, direction)
+    const scroll = await page.evaluate(() => scrollY)
+    await tapAtCenter(page, input)
     const dialog = demo.getByRole("dialog", { name: "Available Values" })
     const editor = dialog.getByRole("textbox", { name: "Supplier" })
     await expect(editor).toBeFocused()
+    await expect.poll(() => dialog.evaluate(node => {
+      const rect = node.getBoundingClientRect()
+      return [rect.left, rect.top, rect.right - innerWidth, rect.bottom - innerHeight, scrollY]
+    })).toEqual([0, 0, 0, 0, scroll])
+    await expect(dialog).toHaveCSS("direction", direction)
+    await expect(dialog.getByRole("region", { name: "Header" })).toBeVisible()
+    await expect(dialog.getByRole("region", { name: "Content" })).toBeVisible()
+    await expect(dialog.getByRole("region", { name: "Footer" })).toBeVisible()
+    await expect(dialog.getByRole("button", { name: "OK" })).toHaveAccessibleDescription("Default Action")
     await editor.fill("Shanghai")
-    await expect(dialog.getByRole("gridcell", { name: /Shanghai/ })).toBeVisible()
-    await dialog.getByRole("button", { name: "Cancel" }).tap()
+    const grid = dialog.getByRole("grid")
+    await expect(grid.getByRole("gridcell", { name: /Shanghai/ })).toBeVisible()
+    await expect(editor).toHaveAttribute("aria-controls", (await grid.getAttribute("id"))!)
+    await tapAtCenter(page, dialog.getByRole("button", { name: "Cancel" }))
     await expect(dialog).toHaveCount(0)
     await expect(input).toBeFocused()
     await expect(input).toHaveValue("")
-    await input.tap()
+    await tapAtCenter(page, input)
     await expect(editor).toBeFocused()
     await editor.fill("Shanghai")
-    await dialog.getByRole("gridcell", { name: /Shanghai/ }).tap()
+    await editor.press("ArrowDown")
+    const selected = dialog.getByRole("row", { selected: true })
+    await expect(selected).toContainText("SUP-052")
+    await expect(editor).toHaveAttribute("aria-activedescendant", (await selected.getAttribute("id"))!)
+    await expect(dialog.locator('[role="status"][aria-live="polite"]')).toContainText("Shanghai")
+    await tapAtCenter(page, dialog.getByRole("button", { name: "OK" }))
     await expect(dialog).toHaveCount(0)
+    await expect(input).toBeFocused()
     await expect(input).toHaveValue("Northwind")
     await expect(receipt).toHaveText("SUP-052")
   } finally {

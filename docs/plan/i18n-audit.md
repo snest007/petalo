@@ -1699,6 +1699,10 @@ Owner: P1d
 
 | SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| BUTTON_ARIA_TYPE_EMPHASIZED | Default Action | input-table-suggest: texts/labels.defaultAction | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties:1489 (library definition; channel still needs review) | openui5 |
+| DIALOG_CONTENT_ARIA_LABEL | Content | input-table-suggest: texts/labels.contentRegion | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:307 (English definition) | ui5 |
+| DIALOG_FOOTER_ARIA_LABEL | Footer | input-table-suggest: texts/labels.footerRegion | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:308 (English definition) | ui5 |
+| DIALOG_HEADER_ARIA_LABEL | Header | input-table-suggest: texts/labels.headerRegion | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:306 (English definition) | ui5 |
 | INPUT_AVALIABLE_VALUES | Available Values | input-table-suggest: texts/labels.popupLabel | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/SuggestionsPopover.js:147 (SuggestionsPopover.prototype.createSuggestionPopup) | openui5 |
 | INPUT_SUGGESTIONS | Suggestions Available | input-table-suggest: texts/labels.description | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:117 (English definition) | ui5 |
 | INPUT_SUGGESTIONS_CANCEL_BUTTON | Cancel | input-table-suggest: texts/labels.cancel | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:127 (English definition) | ui5 |
@@ -1723,7 +1727,15 @@ Owner: P1d
 | TABLE_ROW_SELECTED | Selected | input-table-suggest: texts/labels.selected | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:337 (English definition) | ui5 |
 | VALUE_STATE_ERROR | Invalid entry | delegated delegated input: texts/labels.negative | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:243 (English definition) | ui5 |
 | VALUE_STATE_INFORMATION | Informative entry | delegated delegated input: texts/labels.information | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:245 (English definition) | ui5 |
+| VALUE_STATE_LINK | To move the focus to the link, press Ctrl+Alt+F8 | input-table-suggest: texts/labels.stateLink | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:247 (English definition) | ui5 |
+| VALUE_STATE_LINKS | To go to the first link, press Ctrl+Alt+F8. To move to the next link, use Tab | input-table-suggest: texts/labels.stateLinks | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:249 (English definition) | ui5 |
+| VALUE_STATE_LINKS_MAC | To go to the first link, press Cmd+Option+F8. To move to the next link, use Tab | input-table-suggest: texts/labels.stateLinksMac | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:250 (English definition) | ui5 |
+| VALUE_STATE_LINK_MAC | To move the focus to the link, press Cmd+Option+F8 | input-table-suggest: texts/labels.stateLinkMac | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:248 (English definition) | ui5 |
 | VALUE_STATE_SUCCESS | Entry successfully validated | delegated delegated input: texts/labels.positive | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:246 (English definition) | ui5 |
+| VALUE_STATE_TYPE_ERROR | Value State Error | input-table-suggest: texts/labels.negativeType | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:239 (English definition) | ui5 |
+| VALUE_STATE_TYPE_INFORMATION | Value State Information | input-table-suggest: texts/labels.informationType | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:242 (English definition) | ui5 |
+| VALUE_STATE_TYPE_SUCCESS | Value State Success | input-table-suggest: texts/labels.positiveType | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:241 (English definition) | ui5 |
+| VALUE_STATE_TYPE_WARNING | Value State Warning | input-table-suggest: texts/labels.criticalType | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:240 (English definition) | ui5 |
 | VALUE_STATE_WARNING | Warning issued | delegated delegated input: texts/labels.critical | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:244 (English definition) | ui5 |
 
 ## label

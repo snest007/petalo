@@ -10,14 +10,18 @@ sap.ui.define([
       name: "input-table-suggest",
       cases: data.cases,
       async render({ state, open, narrow }, cell) {
+        const scenario = new URLSearchParams(location.search).get("suggestion-state")
+        const validation = state === "open" && scenario === "validation"
         const group = document.createElement("div")
-        group.style.width = narrow ? data.narrow : data.wide
+        group.style.width = scenario === "phone" ? "calc(100vw - 4rem)" : narrow ? data.narrow : data.wide
         cell.append(group)
         const label = new InvisibleText({ text: data.label }).toStatic()
         const field = new Input({
           ariaLabelledBy: [label],
           enabled: state !== "disabled",
           editable: state !== "readonly",
+          valueState: validation ? "Error" : "None",
+          valueStateText: validation ? data.validationMessage : "",
           showSuggestion: true,
           showTableSuggestionValueHelp: false,
           value: state === "readonly" ? "Northwind" : state === "empty" ? "Unknown" : open ? "Nor" : "",

@@ -30,6 +30,18 @@ const defaults = {
   collapsed: "Collapsed", // UI5 INPUT_SUGGESTIONS_COLLAPSED
   position: (position: number, count: number) => `${position} of ${count}`, // UI5 TABLE_ROW_POSITION
   selected: "Selected", // UI5 TABLE_ROW_SELECTED
+  headerRegion: "Header", // UI5 DIALOG_HEADER_ARIA_LABEL
+  contentRegion: "Content", // UI5 DIALOG_CONTENT_ARIA_LABEL
+  footerRegion: "Footer", // UI5 DIALOG_FOOTER_ARIA_LABEL
+  defaultAction: "Default Action", // UI5 BUTTON_ARIA_TYPE_EMPHASIZED
+  negativeType: "Value State Error", // UI5 VALUE_STATE_TYPE_ERROR
+  criticalType: "Value State Warning", // UI5 VALUE_STATE_TYPE_WARNING
+  positiveType: "Value State Success", // UI5 VALUE_STATE_TYPE_SUCCESS
+  informationType: "Value State Information", // UI5 VALUE_STATE_TYPE_INFORMATION
+  stateLink: "To move the focus to the link, press Ctrl+Alt+F8", // UI5 VALUE_STATE_LINK
+  stateLinkMac: "To move the focus to the link, press Cmd+Option+F8", // UI5 VALUE_STATE_LINK_MAC
+  stateLinks: "To go to the first link, press Ctrl+Alt+F8. To move to the next link, use Tab", // UI5 VALUE_STATE_LINKS
+  stateLinksMac: "To go to the first link, press Cmd+Option+F8. To move to the next link, use Tab", // UI5 VALUE_STATE_LINKS_MAC
 }
 const textKeys = {
   tableRole: "TABLE_ROLE_DESCRIPTION",
@@ -47,10 +59,22 @@ const textKeys = {
   collapsed: "INPUT_SUGGESTIONS_COLLAPSED",
   position: "TABLE_ROW_POSITION",
   selected: "TABLE_ROW_SELECTED",
+  headerRegion: "DIALOG_HEADER_ARIA_LABEL",
+  contentRegion: "DIALOG_CONTENT_ARIA_LABEL",
+  footerRegion: "DIALOG_FOOTER_ARIA_LABEL",
+  defaultAction: "BUTTON_ARIA_TYPE_EMPHASIZED",
+  negativeType: "VALUE_STATE_TYPE_ERROR",
+  criticalType: "VALUE_STATE_TYPE_WARNING",
+  positiveType: "VALUE_STATE_TYPE_SUCCESS",
+  informationType: "VALUE_STATE_TYPE_INFORMATION",
+  stateLink: "VALUE_STATE_LINK",
+  stateLinkMac: "VALUE_STATE_LINK_MAC",
+  stateLinks: "VALUE_STATE_LINKS",
+  stateLinksMac: "VALUE_STATE_LINKS_MAC",
 } as const
 
 type InputTableSuggestTexts = typeof defaults & InputTexts
-type InputTableSuggestSlot = "root" | "field" | "input" | "message" | "popup" | "grid" | "header" | "column" | "row" | "cell" | "popinLabel" | "phoneHeader" | "phoneInput" | "phoneFooter"
+type InputTableSuggestSlot = "root" | "field" | "input" | "message" | "popup" | "grid" | "header" | "column" | "row" | "cell" | "popinLabel" | "phoneHeader" | "phoneInput" | "phoneContent" | "phoneFooter"
 type InputTableSuggestColumn = {
   id: string
   header: string
@@ -73,7 +97,7 @@ type InputTableSuggestSelectionDetail = {
 type OwnedInputProp = "children" | "value" | "defaultValue" | "type" | "classNames" | "wrapperClassName" | "texts" |
   "showSuggestions" | "filter" | "open" | "defaultOpen" | "onOpenChange" | "onValueChange" | "onSelectionChange" |
   "onSuggestionItemPreview" | "onTypeAhead" | "role" | "aria-controls" | "aria-haspopup" | "aria-autocomplete" |
-  "aria-expanded" | "aria-activedescendant" | "aria-hidden" | "tabIndex" | "aria-owns"
+  "aria-expanded" | "aria-activedescendant" | "aria-hidden" | "aria-invalid" | "tabIndex" | "aria-owns"
 type InputTableSuggestProps = Omit<InputProps, OwnedInputProp> & {
   columns: readonly InputTableSuggestColumn[]
   rows: readonly InputTableSuggestRow[]
@@ -96,7 +120,8 @@ type InputTableSuggestProps = Omit<InputProps, OwnedInputProp> & {
 }
 
 declare const process: { env: { NODE_ENV?: string } }
-const ownedAria = ["role", "aria-controls", "aria-haspopup", "aria-autocomplete", "aria-expanded", "aria-activedescendant", "aria-hidden", "tabIndex", "aria-owns"] as const
+const ownedInputProps = ["children", "type", "showSuggestions", "role", "aria-controls", "aria-haspopup",
+  "aria-autocomplete", "aria-expanded", "aria-activedescendant", "aria-hidden", "aria-invalid", "tabIndex", "aria-owns"] as const
 
 // OpenUI5 Input.js:fnTabularFilter accepts a word prefix from any cell, including IDs.
 function matches(row: InputTableSuggestRow, columns: readonly InputTableSuggestColumn[], query: string, locale: string) {
@@ -106,8 +131,9 @@ function matches(row: InputTableSuggestRow, columns: readonly InputTableSuggestC
 }
 
 /**
- * @accessibility aria-label, aria-labelledby, aria-description and aria-describedby reach the native text input.
- * The component owns the popup relationship, current row, and grid semantics. A forwarded ref targets the input.
+ * @accessibility aria-label and aria-labelledby name the native field. aria-description and aria-describedby
+ * contribute to the field and phone editor's computed descriptions along with suggestions and validation.
+ * The component owns validation, popup relationships, the current row and grid semantics. A forwarded ref targets the field.
  * Native name and form props submit display text. Use selectedKey for the committed business identity.
  */
 function InputTableSuggest({
@@ -115,10 +141,10 @@ function InputTableSuggest({
   value: controlledValue, defaultValue, onValueChange, selectedKey: controlledKey, defaultSelectedKey,
   onSelectedKeyChange, open: controlledOpen, defaultOpen = false, onOpenChange, noTypeahead = false,
   filterSuggestions = true, disabled, readOnly, valueState = "none", valueStateMessage, ref,
-  onChange, onBlur, onFocus, onKeyDown, onCompositionEnd, onClick, "aria-describedby": describedBy,
+  onChange, onBlur, onFocus, onKeyDown, onCompositionEnd, onClick, "aria-describedby": describedBy, "aria-description": description,
   ...props
 }: InputTableSuggestProps) {
-  for (const attribute of ownedAria) {
+  for (const attribute of ownedInputProps) {
     if (process.env.NODE_ENV !== "production" && attribute in props) {
       console.warn("InputTableSuggest: ignored input ownership prop", attribute)
     }
@@ -133,6 +159,9 @@ function InputTableSuggest({
   const gridRef = React.useRef<HTMLDivElement>(null)
   const phone = useIsPhone()
   const phoneInput = React.useRef<HTMLInputElement>(null)
+  const popupMessage = React.useRef<HTMLDivElement>(null)
+  const syncReset = React.useRef<() => void>(null)
+  const [linkCount, setLinkCount] = React.useState(0)
   const [fieldLabel, setFieldLabel] = React.useState("")
   const selection = React.useRef<[number, number] | null>(null)
   const initialValue = defaultValue ?? rows.find(row => row.key === defaultSelectedKey)?.value ?? ""
@@ -156,9 +185,19 @@ function InputTableSuggest({
   const display = !activeRow ? value : activeRow.key === previewKey
     ? activeRow.value : value + activeRow.value.slice(value.length)
   const popupId = `${id}-suggestions`
+  const gridId = `${id}-grid`
   const rowId = (index: number) => `${id}-row-${index}`
-  const message = valueState === "none" ? null : valueStateMessage === undefined ? valueTexts[valueState] : valueStateMessage
-  const ariaDescription = [describedBy, enabled && `${id}-hint`, open && message != null && `${id}-message`].filter(Boolean).join(" ") || undefined
+  const message = valueState === "none" ? null
+    : valueStateMessage === undefined ? valueTexts[valueState] : valueStateMessage
+  const mac = /Mac/.test(input?.ownerDocument.defaultView?.navigator.platform ?? "")
+  const linkHint = linkCount === 1 ? (mac ? texts.stateLinkMac : texts.stateLink)
+    : linkCount > 1 ? (mac ? texts.stateLinksMac : texts.stateLinks) : undefined
+  const hiddenMessage = !open && (phone || disabled || readOnly) && message != null
+  // Input.js:ariaDescribedByIds includes the direct description as a reference so it
+  // contributes alongside referenced text, state, shortcut and suggestion descriptions.
+  const descriptionRefs = [describedBy, description && `${id}-description`, enabled && `${id}-hint`,
+    valueState !== "none" && `${id}-state`, (hiddenMessage || (open && message != null)) && `${id}-message`,
+    linkHint && `${id}-state-links`].filter(Boolean).join(" ") || undefined
   const visibleColumns = columns.filter((column, index) => index === 0 || column.popInAt === undefined
     || popupWidth === null || popupWidth >= column.popInAt)
   const popins = columns.filter(column => !visibleColumns.includes(column))
@@ -210,21 +249,54 @@ function InputTableSuggest({
     changeOpen(false)
   }
 
+  React.useLayoutEffect(() => {
+    syncReset.current = () => {
+      const row = rows.find(candidate => candidate.key === defaultSelectedKey) ?? null
+      updateValue(initialValue)
+      updateKey(row, "reset", initialValue)
+      dismiss()
+    }
+  })
+
   React.useEffect(() => {
     const form = input?.form
-    if (!form) return
-    function reset(event: Event) {
-      queueMicrotask(() => {
-        if (event.defaultPrevented) return
-        const row = rows.find(candidate => candidate.key === defaultSelectedKey) ?? null
-        updateValue(initialValue)
-        updateKey(row, "reset", initialValue)
-        dismiss()
-      })
+    const owner = form?.ownerDocument.defaultView
+    if (!form || !owner) return
+    let timer: number | undefined
+    let pending: Event[] = []
+    const reset = (event: Event) => {
+      if (!event.isTrusted || event.target !== form) return
+      pending.push(event)
+      // A real reset button can drain microtasks before React's delegated reset
+      // listener runs. Wait for dispatch and the native default action to finish.
+      timer ??= owner.setTimeout(() => {
+        const didReset = pending.some(candidate => !candidate.defaultPrevented)
+        pending = []
+        timer = undefined
+        if (didReset) syncReset.current?.()
+      }, 0)
     }
     form.addEventListener("reset", reset)
-    return () => form.removeEventListener("reset", reset)
-  })
+    return () => {
+      form.removeEventListener("reset", reset)
+      owner.clearTimeout(timer)
+    }
+  }, [input, props.form])
+
+  function getStateMessage() {
+    return open ? popupMessage.current
+      : input?.parentElement?.querySelector<HTMLElement>('[data-popover][data-value-state]')
+  }
+
+  React.useLayoutEffect(() => {
+    const host = getStateMessage()
+    const inspect = () => setLinkCount(host?.querySelectorAll("a[href]").length ?? 0)
+    inspect()
+    if (!host) return
+    const observer = new MutationObserver(inspect)
+    observer.observe(host, { childList: true, attributes: true, attributeFilter: ["href"], subtree: true })
+    return () => observer.disconnect()
+  }, [input, open, phone, message, valueState, disabled, readOnly])
 
   // InputTableSuggest._input/_handleTabularTypeAhead keep the typed prefix until selection.
   function edit(next: string, field: HTMLInputElement, complete: boolean) {
@@ -250,7 +322,7 @@ function InputTableSuggest({
     setPreviewKey(row.key)
     // InputTableSuggest._announceSelectedRow includes column names even for pop-in cells.
     setAnnouncement(`${texts.position(index + 1, available.length)}. ${columns.map(column =>
-      `${column.header}: ${row.cells[column.id] ?? ""}`).join(", ")}. ${texts.selected}`)
+      `${column.header}${texts.colon} ${row.cells[column.id] ?? ""}`).join(", ")}. ${texts.selected}`)
     const prefix = row.value.toLocaleLowerCase(locale).startsWith(value.toLocaleLowerCase(locale)) ? value.length : 0
     selection.current = [prefix, row.value.length]
     input?.ownerDocument.getElementById(rowId(index))?.scrollIntoView({ block: "nearest", inline: "nearest" })
@@ -264,11 +336,25 @@ function InputTableSuggest({
     if (!phone && source === "pointer") input?.focus()
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    onKeyDown?.(event)
+  function handleKeys(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.defaultPrevented || event.nativeEvent.isComposing || !enabled) return
     const { key } = event
+    if (key === "F8" && event.altKey && (mac ? event.metaKey : event.ctrlKey)) {
+      const first = getStateMessage()?.querySelector<HTMLAnchorElement>("a[href]")
+      if (first) {
+        event.preventDefault()
+        selection.current = [value.length, value.length]
+        resetPreview()
+        first.focus()
+      }
+      return
+    }
     if (event.altKey || event.ctrlKey || event.metaKey) return
+    if (phone && !open && (key === "Enter" || key === " ")) {
+      event.preventDefault()
+      openPhone(event.currentTarget)
+      return
+    }
     if (key === "Escape" && open && !phone) {
       event.preventDefault()
       event.stopPropagation()
@@ -276,6 +362,7 @@ function InputTableSuggest({
       dismiss()
       return
     }
+    if (phone && open && key === "Enter") event.preventDefault()
     if (!open || !hasResults || (phone && key === "Tab")) return
     // InputTableSuggest._navigateRows keeps DOM focus in the text field and clears
     // virtual focus when moving above the first row.
@@ -298,30 +385,69 @@ function InputTableSuggest({
     }
   }
 
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    handleKeys(event)
+    onKeyDown?.(event)
+  }
+
+  // UI5 valueStateNavigation.attachListeners and InputTableSuggest._addLinksEventListeners.
+  function handleMessageKeys(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (!(event.target instanceof Element) || event.altKey || event.ctrlKey || event.metaKey) return
+    const link = event.target.closest<HTMLAnchorElement>("a[href]")
+    if (!link) return
+    const links = Array.from(getStateMessage()?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? [])
+    const index = links.indexOf(link)
+    if (index < 0) return
+    const field = phone && open ? phoneInput.current : input
+    if (event.key === "Tab") {
+      const next = links[index + (event.shiftKey ? -1 : 1)]
+      if (next || event.shiftKey) event.preventDefault()
+      if (next) next.focus()
+      else if (event.shiftKey || open) {
+        if (!event.shiftKey) dismiss()
+        field?.focus()
+      }
+    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault()
+      if (open) {
+        field?.focus()
+        if (event.key === "ArrowDown") preview(0)
+      }
+    } else if (event.key === "Escape") {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
+    if (!event.defaultPrevented && enabled) {
+      const native = event.nativeEvent as InputEvent
+      const next = event.currentTarget.value
+      if (native.isComposing) {
+        resetPreview()
+        updateValue(next)
+        updateKey(null, "input", next)
+        if (!phone) changeOpen(false)
+      } else edit(next, event.currentTarget, !/^(delete|history)/.test(native.inputType ?? ""))
+    }
     onChange?.(event)
-    if (event.defaultPrevented || !enabled) return
-    const native = event.nativeEvent as InputEvent
-    const next = event.currentTarget.value
-    if (native.isComposing) {
-      resetPreview()
-      updateValue(next)
-      updateKey(null, "input", next)
-      if (!phone) changeOpen(false)
-    } else edit(next, event.currentTarget, !/^(delete|history)/.test(native.inputType ?? ""))
   }
 
   function handleCompositionEnd(event: React.CompositionEvent<HTMLInputElement>) {
-    onCompositionEnd?.(event)
     if (!event.defaultPrevented && enabled) edit(event.currentTarget.value, event.currentTarget, true)
+    onCompositionEnd?.(event)
   }
 
   function openPhone(field: HTMLInputElement) {
     phoneEntry.current = { value, key: selectedKey }
-    const labelRefs = field.getAttribute("aria-labelledby")?.split(/\s+/).map(id => field.ownerDocument.getElementById(id)?.textContent)
-    setFieldLabel(labelRefs?.filter(Boolean).join(" ") || field.getAttribute("aria-label")
-      || Array.from(field.labels ?? [], label => label.textContent?.trim()).filter(Boolean).join(" ") || texts.title)
+    setFieldLabel(readFieldLabel(field))
     changeOpen(true)
+  }
+
+  function readFieldLabel(field: HTMLInputElement) {
+    const labelRefs = field.getAttribute("aria-labelledby")?.split(/\s+/).map(id => field.ownerDocument.getElementById(id)?.textContent)
+    return labelRefs?.filter(Boolean).join(" ") || field.getAttribute("aria-label")
+      || Array.from(field.labels ?? [], label => label.textContent?.trim()).filter(Boolean).join(" ") || texts.title
   }
 
   // OpenUI5 Input._handleCancel returns the suggestion dialog to the value at entry.
@@ -332,15 +458,19 @@ function InputTableSuggest({
     dismiss()
   }
 
-  const messageHeader = message != null && valueState !== "none" && <div id={`${id}-message`}
+  const messageHeader = message != null && valueState !== "none" && <div ref={popupMessage} id={`${id}-message`}
     data-slot="input-table-suggest-message" role="status" data-value-state={valueState}
     className={cn("fiori-value-state-message", classNames?.message)}>
     <Icon icon={valueStateIcons[valueState]} />{message}
   </div>
+  const announcements = <>
+    <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
+    <span className="sr-only" aria-live="polite">{[value && resultsText, open ? texts.expanded : texts.collapsed].filter(Boolean).join(" ")}</span>
+  </>
 
   // OpenUI5 TableRenderer describes auto-popped columns as one additional
   // gridcell per row. Keep the matching column labels paired with each value.
-  const body = hasResults && <div
+  const body = hasResults && <div id={gridId}
     className={cn("fiori-input-table-suggest__grid", classNames?.grid)} data-slot="input-table-suggest-grid"
     role="grid" aria-label={texts.popupLabel} aria-roledescription={texts.tableRole} aria-multiselectable={false}
     aria-colcount={visibleColumns.length + Number(hasPopins)} aria-rowcount={available.length + 1}
@@ -384,56 +514,72 @@ function InputTableSuggest({
   return <Popover open={open} onOpenChange={next => { if (!next) dismiss() }}>
     <PopoverAnchor asChild>
       <div data-slot="input-table-suggest" dir={direction} data-open={open || undefined}
-        data-preview={open && previewKey !== null || undefined} className={cn("fiori-input-table-suggest", classNames?.root, className)}>
+        data-preview={open && previewKey !== null || undefined} className={cn("fiori-input-table-suggest", classNames?.root, className)}
+        onKeyDown={handleMessageKeys}>
         <Input {...props} ref={bindInput} type="text" disabled={disabled} readOnly={readOnly || (phone && enabled)}
           data-slot="input-table-suggest-input"
           autoComplete={props.autoComplete ?? "off"} value={display} valueState={valueState}
-          valueStateMessage={open ? null : valueStateMessage} texts={overrides}
+          valueStateMessage={open ? null : message}
           classNames={{ root: classNames?.field, field: classNames?.input, message: classNames?.message }}
           aria-haspopup={enabled ? "dialog" : undefined} aria-autocomplete={enabled ? "list" : undefined}
           aria-controls={open ? popupId : undefined} aria-activedescendant={!phone && activeRow ? rowId(activeIndex) : undefined}
-          aria-describedby={ariaDescription}
+          aria-description={description} aria-describedby={descriptionRefs}
           onChange={handleChange} onCompositionEnd={handleCompositionEnd}
-          onKeyDown={event => {
-            if (phone && enabled && ["Enter", " "].includes(event.key) && !open) {
-              onKeyDown?.(event)
-              if (!event.defaultPrevented) { event.preventDefault(); openPhone(event.currentTarget) }
-            } else handleKeyDown(event)
-          }}
+          onKeyDown={handleKeyDown}
           onFocus={onFocus}
           onBlur={event => {
-            onBlur?.(event)
             if (!phone && !event.currentTarget.closest('[data-slot="input-table-suggest"]')?.contains(event.relatedTarget)) dismiss()
+            onBlur?.(event)
           }}
           onClick={event => {
+            if (!event.defaultPrevented) {
+              if (phone && enabled && !open) openPhone(event.currentTarget)
+              else if (previewKey !== null) resetPreview()
+            }
             onClick?.(event)
-            if (event.defaultPrevented) return
-            if (phone && enabled && !open) openPhone(event.currentTarget)
-            else if (previewKey !== null) resetPreview()
           }}
         />
-        {enabled && <>
-          <span className="sr-only" id={`${id}-hint`}>{texts.description}</span>
-          <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
-          <span className="sr-only" aria-live="polite">{[value && resultsText, open ? texts.expanded : texts.collapsed].filter(Boolean).join(" ")}</span>
-        </>}
+        {description && <span hidden id={`${id}-description`}>{description}</span>}
+        {valueState !== "none" && <span hidden id={`${id}-state`}>{texts[`${valueState}Type`]}</span>}
+        {hiddenMessage && <div hidden id={`${id}-message`}>{message}</div>}
+        {linkHint && <span hidden id={`${id}-state-links`}>{linkHint}</span>}
+        {enabled && <span className="sr-only" id={`${id}-hint`}>{texts.description}</span>}
+        {enabled && !(phone && open) && announcements}
         {phone && <Dialog open={open} onOpenChange={next => { if (!next) cancelPhone() }}>
           <DialogContent id={popupId} portal={false} dir={direction} aria-label={texts.popupLabel} aria-labelledby={undefined}
-            data-slot="input-table-suggest-popup" aria-modal="true" className={cn("fiori-input-table-suggest__phone", classNames?.popup)}
-            onOpenAutoFocus={event => { event.preventDefault(); phoneInput.current?.focus() }}
-            onCloseAutoFocus={event => { event.preventDefault(); input?.focus() }}
+            style={{ position: "fixed", inset: 0 }}
+            data-slot="input-table-suggest-popup" aria-modal="true" className={cn("fiori-input-table-suggest__phone z-50", classNames?.popup)}
+            onOpenAutoFocus={event => {
+              event.preventDefault()
+              phoneEntry.current = { value, key: selectedKey }
+              if (input) setFieldLabel(readFieldLabel(input))
+              phoneInput.current?.focus({ preventScroll: true })
+            }}
+            onCloseAutoFocus={event => { event.preventDefault(); input?.focus({ preventScroll: true }) }}
+            onEscapeKeyDown={event => {
+              // Radix handles Escape in capture. UI5 keeps the dialog open on a validation link.
+              if ((event.target as Element)?.closest("a[href]") && popupMessage.current?.contains(event.target as Node)) event.preventDefault()
+            }}
             onInteractOutside={event => event.preventDefault()}>
-            <div data-slot="input-table-suggest-phone-header" className={cn("fiori-input-table-suggest__phone-header", classNames?.phoneHeader)}>
+            <div role="region" aria-label={texts.headerRegion} data-slot="input-table-suggest-phone-header"
+              className={cn("fiori-input-table-suggest__phone-header", classNames?.phoneHeader)}>
               <DialogTitle>{fieldLabel || texts.title}</DialogTitle>
               <Input ref={phoneInput} aria-label={fieldLabel || texts.title} autoComplete="off" type="text"
                 data-slot="input-table-suggest-phone-input" className={classNames?.phoneInput}
+                valueState={valueState} valueStateMessage={null} aria-controls={hasResults ? gridId : undefined}
                 aria-autocomplete="list" aria-activedescendant={activeRow ? rowId(activeIndex) : undefined}
-                aria-describedby={ariaDescription} placeholder={props.placeholder} maxLength={props.maxLength} inputMode={props.inputMode}
+                aria-description={description} aria-describedby={descriptionRefs} placeholder={props.placeholder} maxLength={props.maxLength} inputMode={props.inputMode}
                 value={display} onChange={handleChange} onCompositionEnd={handleCompositionEnd} onKeyDown={handleKeyDown} />
+              {messageHeader}
             </div>
-            {messageHeader}{body}
-            <div data-slot="input-table-suggest-phone-footer" className={cn("fiori-input-table-suggest__phone-footer", classNames?.phoneFooter)}>
-              <Button variant="emphasized" type="button" onClick={() => activeRow ? accept(activeRow, "pointer") : dismiss()}>{texts.ok}</Button>
+            <div role="region" aria-label={texts.contentRegion} data-slot="input-table-suggest-phone-content"
+              className={cn("fiori-input-table-suggest__phone-content", classNames?.phoneContent)}>
+              {body}
+              {announcements}
+            </div>
+            <div role="region" aria-label={texts.footerRegion} data-slot="input-table-suggest-phone-footer"
+              className={cn("fiori-popup__footer fiori-input-table-suggest__phone-footer", classNames?.phoneFooter)}>
+              <Button variant="emphasized" texts={{ emphasized: texts.defaultAction }} type="button" onClick={() => activeRow ? accept(activeRow, "pointer") : dismiss()}>{texts.ok}</Button>
               <Button variant="transparent" type="button" onClick={cancelPhone}>{texts.cancel}</Button>
             </div>
           </DialogContent>
@@ -444,6 +590,7 @@ function InputTableSuggest({
           onOpenAutoFocus={event => event.preventDefault()} onCloseAutoFocus={event => event.preventDefault()}
           onEscapeKeyDown={event => {
             event.preventDefault()
+            if ((event.target as Element)?.closest("a[href]") && popupMessage.current?.contains(event.target as Node)) return
             selection.current = [value.length, value.length]
             dismiss()
           }}

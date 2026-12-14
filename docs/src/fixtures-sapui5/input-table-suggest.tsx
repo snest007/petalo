@@ -1,3 +1,4 @@
+import { useId } from "react"
 import { FioriLocaleProvider, type FioriTexts } from "@/lib/fiori-locale"
 import ar from "../../../registry/i18n/ar"
 import de from "../../../registry/i18n/de"
@@ -11,14 +12,39 @@ type Props = { state: string; open?: boolean; narrow?: boolean; custom?: boolean
 const packs: Record<string, FioriTexts> = { "ar-EG": ar, "de-DE": de, "zh-CN": zh }
 
 function SuggestionFixture({ state, open, narrow, custom }: Props) {
+  const id = useId()
   const { locale, dir } = readPageOptions()
+  const params = new URLSearchParams(location.search)
+  const scenario = params.get("suggestion-state")
+  const validationLinks = scenario === "validation-links"
+  const validation = (state === "open" && scenario === "validation") || validationLinks
+  const defaultValidation = scenario === "value-state"
+    ? (["negative", "critical", "positive", "information"] as const).find(value => value === params.get("state"))
+    : undefined
+  const phone = scenario === "phone"
   return <FioriLocaleProvider locale={locale} dir={dir} texts={locale ? packs[locale] : undefined}>
-    <div style={{ width: narrow ? data.narrow : data.wide }}>
-      <InputTableSuggest aria-label={data.label} columns={data.columns} rows={data.rows}
+    <div style={{ width: phone ? "calc(100vw - 4rem)" : narrow ? data.narrow : data.wide }}>
+      {validationLinks && <>
+        <span hidden id={`${id}-name`}>{data.label}</span>
+        <span hidden id={`${id}-help`}>See the city</span>
+      </>}
+      <InputTableSuggest aria-label={validationLinks ? "Fallback supplier name" : data.label}
+        aria-labelledby={validationLinks ? `${id}-name` : undefined}
+        aria-describedby={validationLinks ? `${id}-help` : undefined}
+        aria-description={validationLinks ? "Read the supplier number" : undefined}
+        columns={data.columns} rows={data.rows}
         disabled={state === "disabled"} readOnly={state === "readonly"}
         defaultSelectedKey={state === "selected" ? "SUP-052" : undefined}
         defaultValue={state === "readonly" ? "Northwind" : state === "empty" ? "Unknown" : open ? "Nor" : undefined}
-        open={open ? true : undefined} noTypeahead classNames={custom ? { root: "input-table-suggest-custom-host", cell: "input-table-suggest-custom-cell" } : undefined} />
+        valueState={validation ? "negative" : defaultValidation}
+        valueStateMessage={validationLinks ? <>
+          <a href="#mismatch">Inspect mismatch</a>{params.has("multi") && <> <a href="#city">Check the city</a></>}
+        </> : validation ? data.validationMessage : undefined}
+        texts={validationLinks ? { colon: "：", negativeType: "Supplier error",
+          stateLink: "Inspect with Control", stateLinks: "Inspect all with Control",
+          stateLinkMac: "Inspect with Command", stateLinksMac: "Inspect all with Command" } : undefined}
+        open={open && !validationLinks ? true : undefined} defaultOpen={open && validationLinks}
+        noTypeahead classNames={custom ? { root: "input-table-suggest-custom-host", cell: "input-table-suggest-custom-cell" } : undefined} />
     </div>
   </FioriLocaleProvider>
 }

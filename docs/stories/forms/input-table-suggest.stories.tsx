@@ -44,12 +44,22 @@ export const ExternallyFiltered: Story = { args: { rows: supplierRows.slice(0, 2
 export const Validation: Story = {
   args: { defaultOpen: true, defaultValue: "Nor", valueState: "negative", valueStateMessage: "Choose the supplier ID that matches its city." },
 }
+export const ValidationLinks: Story = {
+  args: {
+    defaultOpen: true, defaultValue: "Nor", valueState: "negative",
+    "aria-description": "Check the city before confirming the supplier.",
+    valueStateMessage: <><a href="#city">Check the city</a>{" · "}<a href="#supplier-id">Check the supplier ID</a></>,
+  },
+}
 export const Disabled: Story = { args: { disabled: true } }
 export const ReadOnly: Story = { args: { readOnly: true, defaultValue: "Northwind" } }
 export const Customise: Story = {
   args: {
     defaultOpen: true, defaultValue: "Nor",
-    classNames: { input: "tabular-nums", cell: "tabular-nums" },
-    texts: { popupLabel: "Matching suppliers", moreHits: count => `${count} suppliers match` },
+    classNames: { input: "tabular-nums", cell: "tabular-nums", phoneContent: "overscroll-contain" },
+    texts: {
+      popupLabel: "Matching suppliers", moreHits: count => `${count} suppliers match`,
+      headerRegion: "Supplier search", contentRegion: "Search results", footerRegion: "Supplier actions", defaultAction: "Confirm supplier",
+    },
   },
 }

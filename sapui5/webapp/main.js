@@ -25,6 +25,9 @@ sap.ui.define([
       Theming.attachApplied(applied)
     })
     document.body.style.cssText = "margin:0;padding:1rem;background:var(--sapBackgroundColor);font-family:var(--sapFontFamily)"
+    // sapUiBody sets width: 100%. Include the fixture padding in RTL and
+    // touch captures so it cannot expand the document beyond the viewport.
+    if (dir === "rtl" || query.get("suggestion-state") === "phone") document.body.style.boxSizing = "border-box"
     const root = document.getElementById("root")
     root.style.cssText = "direction:ltr;display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start"
     if (query.has("demo")) {

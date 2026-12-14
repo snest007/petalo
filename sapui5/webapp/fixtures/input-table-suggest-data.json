@@ -21,6 +21,7 @@
     { "id": "input-table-suggest-custom", "props": { "state": "open", "open": true, "custom": true } }
   ],
   "label": "Supplier",
+  "validationMessage": "Choose the supplier ID that matches its city.",
   "wide": "32rem",
   "narrow": "16rem"
 }
