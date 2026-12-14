@@ -32,6 +32,6 @@ and temporarily omitting the T6 tokens in the probe left the images identical.
 The separate existing Switch Shift cancellation gap remains in the P1ec record.
 
 The exact test logs, hashes, axes and shared-consumer comparisons are in
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1ed/.integration/P1ed-review/REPORT.md`.
+`<P1ed-review-worktree>/.integration/P1ed-review/REPORT.md`.
 The dated milestone report is in `.integration/milestone-2026-12-04/REPORT.md`
 in the same worktree. GitHub pushes and remote CI runs were both zero.

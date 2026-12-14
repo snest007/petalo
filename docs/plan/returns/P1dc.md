@@ -72,7 +72,7 @@ Separate declarative consumer probes reproduced three remaining problems:
    value. The previous-value cache is owned by the P1d keyboard behavior.
 
 The full report, replay consumers and logs are preserved under
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1dc/.integration/P1dc-review/`.
+`<P1dc-review-worktree>/.integration/P1dc-review/`.
 See `REPORT.md`, `reset-probe.log` and `reset-supplement.log`.
 
 Reset-related state returned twice. The owner approved the

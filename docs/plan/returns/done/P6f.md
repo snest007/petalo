@@ -1,6 +1,6 @@
 # P6f · 七个 Floorplan 的 SAP Fiori 对照与本地复验
 
-事项 27，含样例 25 和 26。作者工作树为 `/Users/qiang/orca/workspaces/Shadcn-Fiori/floorplan-sap-parity`，起始基线为本地 `main` 的 `2cd907b6`，候选分支为 `codex/P6f`。事项 27 在这个基线没有对应的仓库卡，本工作树新增 P6f，供独立复验。验证期间本地 main 前进到 `9dfabff7`，作者分支已同步该基线，两笔新增提交改动 NavigationMenu 的测试及卡片。交付的是本地候选，合入、CI 和发布归后续流程。
+事项 27，含样例 25 和 26。作者工作树为 `<P6f-author-worktree>`，起始基线为本地 `main` 的 `2cd907b6`，候选分支为 `codex/P6f`。事项 27 在这个基线没有对应的仓库卡，本工作树新增 P6f，供独立复验。验证期间本地 main 前进到 `9dfabff7`，作者分支已同步该基线，两笔新增提交改动 NavigationMenu 的测试及卡片。交付的是本地候选，合入、CI 和发布归后续流程。
 
 ## 入口和环境
 
@@ -114,7 +114,7 @@
 
 ## 独立复验与归档
 
-最终独立复验输入为 `d72ba7eea17381f701286e03fa7511aabc638e56`，工作树 `/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P6f-floorplan-parity`。冻结安装、generate、typecheck、Registry 和生产构建通过。七页均实测 Docs 的 1070px 桌面与 390px 手机 iframe，以及 Open full page 的桌面和手机，含手机 Evening Horizon Cozy RTL 截图。两入口的章节名称、选中和回焦通过。Compact 英文及阿语双行 41px、英文四行 73px，各行可见笔画均在键盘焦点框内。单行及 Cozy 双行与首轮逐像素一致。四档 Share、Object Page 短渐隐和页签阴影、Master-Detail 键盘回原行均通过。逐页报告与原图在复验树 `.integration/review-P6f-d72ba7ee/REPORT.md` 同级目录。4567 的 Docs 首页与本次独立构建哈希一致，4493 原预览仍在线。
+最终独立复验输入为 `d72ba7eea17381f701286e03fa7511aabc638e56`，工作树 `<P6f-review-worktree>`。冻结安装、generate、typecheck、Registry 和生产构建通过。七页均实测 Docs 的 1070px 桌面与 390px 手机 iframe，以及 Open full page 的桌面和手机，含手机 Evening Horizon Cozy RTL 截图。两入口的章节名称、选中和回焦通过。Compact 英文及阿语双行 41px、英文四行 73px，各行可见笔画均在键盘焦点框内。单行及 Cozy 双行与首轮逐像素一致。四档 Share、Object Page 短渐隐和页签阴影、Master-Detail 键盘回原行均通过。逐页报告与原图在复验树 `.integration/review-P6f-d72ba7ee/REPORT.md` 同级目录。4567 的 Docs 首页与本次独立构建哈希一致，4493 原预览仍在线。
 
 | 冻结版本 | 独立完整 Main | 结果 |
 | --- | --- | --- |

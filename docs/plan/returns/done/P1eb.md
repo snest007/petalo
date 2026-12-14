@@ -88,5 +88,5 @@ unchanged for all three sequences.
 
 Follow-up [P1ec](../../tasks/done/P1ec-choice-control-form-keyboard.md) covers those
 paths. The full report, runnable headless probe, raw observations and logs
-are in `/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1eb/.integration/P1eb-review/`.
+are in `<P1eb-review-worktree>/.integration/P1eb-review/`.
 See `REPORT.md`, `choice-composition.log` and `choice-probe.mjs`.
