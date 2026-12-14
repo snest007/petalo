@@ -101,7 +101,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  category: "Dates", title: "DynamicDateRange", order: 88,
+  category: "Dates", title: "Dynamic Date Range", order: 88,
   docs: [{
     name: "dynamic-date-range",
     description: "Use a relative date expression or a fixed calendar value in the same field.",

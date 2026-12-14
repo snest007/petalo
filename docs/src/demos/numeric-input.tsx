@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label"
 import { defineDemo } from "./types"
 
 export default defineDemo({
-  category: "Forms", title: "NumericInput", order: 71,
+  category: "Forms", title: "Numeric Input", order: 71,
   docs: [{
     name: "numeric-input", description: "Experimental (follows UI5). Edit localized numeric values with precision and range validation.",
     props: [

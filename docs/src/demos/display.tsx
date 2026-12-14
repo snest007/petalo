@@ -90,4 +90,4 @@ export default defineDemo({
         { name: "BusyIndicator.title", type: "string", description: "Accessible title of the busy area.", defaultValue: "Please wait" },
       ],
     },
-  ], title: "Title, Text, Link, BusyIndicator", order: 35, Demo: DisplayDemo })
+  ], title: "Title, Text, Link, Busy Indicator", order: 35, Demo: DisplayDemo })

@@ -1,5 +1,5 @@
 {
-  "title": "MessageItem",
+  "title": "Message Item",
   "description": "Show a Fiori message with severity, optional subtitle and count, and a details action.",
   "registryDependencies": ["@petalo/icons", "@petalo/link", "@petalo/list", "@petalo/locale"],
   "usage": {

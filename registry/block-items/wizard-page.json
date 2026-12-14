@@ -1,5 +1,5 @@
 {
-  "title": "Wizard page (floorplan)",
+  "title": "Wizard Floorplan",
   "description": "Fiori Wizard floorplan: a Page with a Wizard of form steps (Select, Input, DatePicker, Checkbox), step-by-step validation, a review page with Edit links and a footer with Review / Submit / Cancel.",
   "registryDependencies": [
     "@petalo/page",

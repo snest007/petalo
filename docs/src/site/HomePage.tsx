@@ -13,13 +13,10 @@ import { THEMES, useDocsDisplay } from "./state"
 
 const setupCommand = "npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json"
 
-const floorplanOrder = ["list-report", "object-page-floorplan", "master-detail", "launchpad", "wizard-page", "app-shell", "empty-states"]
-const floorplanTitles: Record<string, string> = {
-  "master-detail": "Master-Detail", "wizard-page": "Wizard Page", "empty-states": "Empty States",
-}
+const floorplanOrder = ["list-report", "object-page-floorplan", "flexible-column-layout-floorplan", "launchpad", "wizard-page", "app-shell", "empty-states"]
 const floorplans = floorplanOrder.flatMap((name) => {
   const block = blocks.find((item) => item.name === name)
-  return block ? [{ name, title: floorplanTitles[name] ?? block.title }] : []
+  return block ? [block] : []
 })
 const nav: [href: string, label: string, external?: boolean][] = [
   ["#/button", "Components"], ["#/floorplans", "Floorplans"], ["#/icons", "Icons"],

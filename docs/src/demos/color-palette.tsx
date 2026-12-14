@@ -199,4 +199,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "ColorPalette", order: 62, Demo: ColorPaletteDemo })
+ title: "Color Palette", order: 62, Demo: ColorPaletteDemo })

@@ -73,4 +73,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "ObjectStatus, ObjectNumber, ObjectIdentifier", order: 72, Demo: ObjectDisplayDemo })
+ title: "Object Status, Object Number, Object Identifier", order: 72, Demo: ObjectDisplayDemo })

@@ -21,7 +21,7 @@ function ExportExample() {
   </div>
 }
 export default defineDemo({
-  category: "Actions", title: "SplitButton", order: 11,
+  category: "Actions", title: "Split Button", order: 11,
   docs: [{
     name: "split-button", description: "Run a primary action or choose a related action from the arrow.",
     props: [

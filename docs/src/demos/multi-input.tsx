@@ -66,4 +66,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "MultiInput", order: 37, Demo: MultiInputDemo })
+ title: "Multi Input", order: 37, Demo: MultiInputDemo })

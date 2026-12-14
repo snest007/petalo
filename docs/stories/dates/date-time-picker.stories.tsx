@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label"
 import { DocsPage } from "../_lib/DocsPage"
 import { fioriMeta } from "../_lib/meta"
 
-const base = fioriMeta({ name: "date-time-picker", component: DateTimePicker })
+// Storybook treats "/" as a sidebar separator. Keep the Date/Time Picker under Dates.
+const base = fioriMeta({ name: "date-time-picker", component: DateTimePicker, title: "Date and Time Picker" })
 const meta = {
   ...base,
   parameters: { ...base.parameters, docs: { page: S2DocsPage } },

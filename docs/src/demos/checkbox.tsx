@@ -43,4 +43,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "CheckBox", order: 30, Demo: CheckboxDemo })
+ title: "Checkbox", order: 30, Demo: CheckboxDemo })

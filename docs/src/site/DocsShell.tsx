@@ -157,7 +157,8 @@ export function DocsShell({ route, title, category, onSearch, children }: {
             aria-controls="docs-navigation" aria-expanded={wide ? !collapsed : mobileOpen} onClick={toggleNavigation}><DocsIcon name={wide ? "panelLeft" : "menu"} /></button>}
           {wide && collapsed && <SearchButton onClick={onSearch} />}
           <div className="docs-trail">
-            {category && <><a href="#/all">Components</a><DocsIcon name="chevronRight" className="docs-direction-icon" /><span>{category}</span><DocsIcon name="chevronRight" className="docs-direction-icon" /></>}
+            {category === "Floorplans" && <><a href="#/floorplans">Floorplans</a><DocsIcon name="chevronRight" className="docs-direction-icon" /></>}
+            {category && category !== "Floorplans" && <><a href="#/all">Components</a><DocsIcon name="chevronRight" className="docs-direction-icon" /><span>{category}</span><DocsIcon name="chevronRight" className="docs-direction-icon" /></>}
             <span>{title}</span>
           </div>
         </div>

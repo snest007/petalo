@@ -1,5 +1,6 @@
 {
   "title": "Search",
+  "searchTerms": ["Shell Search", "ShellBarSearch"],
   "dependencies": [],
   "registryDependencies": [
     "@petalo/icons",

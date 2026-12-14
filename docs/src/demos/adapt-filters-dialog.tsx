@@ -88,4 +88,4 @@ export default defineDemo({
       { name: "AdaptFiltersDialog.p13nMode", type: "(item | value)[]", description: "Enable field personalization, value editing or both.", defaultValue: "[item, value]" },
     ],
   }],
-  title: "AdaptFiltersDialog", order: 66.1, Demo: AdaptFiltersDialogDemo })
+  title: "Adapt Filters Dialog", order: 66.1, Demo: AdaptFiltersDialogDemo })

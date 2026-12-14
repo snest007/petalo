@@ -284,7 +284,7 @@ export function AnalyticalTableVirtualDemo({ dir }: Pick<AnalyticalTableProps<In
 }
 
 export default defineDemo({
-  category: "Data", title: "AnalyticalTable", order: 55,
+  category: "Data", title: "Analytical Table", order: 55,
   docs: [{
     name: "analytical-table",
     description: "A virtualized Fiori grid with resizable, reorderable, hideable and freezable columns, plus sorting, filtering, grouping and aggregation.",

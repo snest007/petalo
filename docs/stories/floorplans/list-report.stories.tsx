@@ -53,7 +53,7 @@ const guide = {
         "when": "Inspect or edit one record with categorized details, or keep a list beside its selected detail.",
         "use": [
           "object-page-floorplan",
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

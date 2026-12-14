@@ -1,5 +1,5 @@
 {
-  "title": "MessageView",
+  "title": "Message View",
   "description": "Summarize validation messages with severity filters, groups and a details page.",
   "registryDependencies": ["@petalo/message-item", "@petalo/bar", "@petalo/button", "@petalo/icons", "@petalo/link", "@petalo/list", "@petalo/segmented-button", "@petalo/title", "@petalo/locale"],
   "usage": {

@@ -39,4 +39,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "FileUploader", order: 63, Demo: FileUploaderDemo })
+ title: "File Uploader", order: 63, Demo: FileUploaderDemo })

@@ -1,5 +1,5 @@
 {
-  "title": "MediaGallery",
+  "title": "Media Gallery",
   "description": "Fiori image and video gallery with measured thumbnail overflow, selectable items, keyboard navigation, responsive layouts, and a phone carousel (ui5-media-gallery).",
   "registryDependencies": [
     "@petalo/button",

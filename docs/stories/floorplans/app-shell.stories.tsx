@@ -12,12 +12,15 @@ const meta = {
   // The real default block owns its main landmark.
   // The canvas supplies H1. The default block's welcome card is H3, so give
   // this example its H2 context without replacing the real default block/data.
-  render: () => <><section aria-labelledby="s4-app-shell-context"><h2 id="s4-app-shell-context" className="sr-only">Application workspace</h2></section><AppShell /></>,
+  render: ({ logoSrc }) => <><section aria-labelledby="s4-app-shell-context"><h2 id="s4-app-shell-context" className="sr-only">Application workspace</h2></section><AppShell logoSrc={logoSrc} /></>,
 } satisfies Meta<typeof AppShell>
 export default meta
 type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 export const RTL: Story = { globals: { dir: "rtl" } }
+export const CustomLogo: Story = {
+  args: { logoSrc: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#167d5a" d="M12 0 24 12 12 24 0 12Z"/></svg>') },
+}
 
 // Source: registry/block-items/app-shell.json. Keep complete G2 guidance local:
 // shared DocsPage only resolves registry/items and requires an owning demo.
@@ -64,7 +67,7 @@ const guide = {
         "use": [
           "list-report",
           "object-page-floorplan",
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

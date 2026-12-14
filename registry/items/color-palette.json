@@ -1,5 +1,5 @@
 {
-  "title": "ColorPalette",
+  "title": "Color Palette",
   "description": "Fiori predefined color palette with the UI5 five-column keyboard model, default color and local recent colors.",
   "registryDependencies": [
     "@petalo/button",

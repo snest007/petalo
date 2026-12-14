@@ -51,4 +51,4 @@ export default defineDemo({
         { name: "IllustratedMessage.children", type: "ReactNode", description: "Actions shown below the subtitle, except in Base design." },
       ],
     },
-  ], title: "IllustratedMessage", order: 60, Demo: IllustratedMessageDemo })
+  ], title: "Illustrated Message", order: 60, Demo: IllustratedMessageDemo })

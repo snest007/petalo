@@ -1,5 +1,5 @@
 {
-  "title": "SplitButton",
+  "title": "Split Button",
   "description": "A primary Fiori action paired with an arrow for related commands.",
   "registryDependencies": ["@petalo/button", "@petalo/icons", "@petalo/menu", "@petalo/locale"],
   "usage": {

@@ -321,6 +321,8 @@ F1 and F2 can run in parallel after F0.
 
 - [x] [E1 Interaction-state visual fixtures](tasks/done/E1-interaction-fixtures.md) — M
 - [x] [E2 Docs site navigation](tasks/done/E2-docs-navigation.md) — M
+- [x] [E2a Align the Docs catalog with SAP Fiori names](tasks/done/E2a-fiori-docs-naming.md) — Item 31, [local verification](returns/done/E2a.md)
+- [x] [E2ab Repair catalog search and floorplan titles](tasks/done/E2ab-fiori-docs-naming-return.md) — Item 31 independent review return, [local verification](returns/done/E2ab.md)
 - [x] [E3 Publish: GitHub + CI + registry on GitHub Pages](tasks/done/E3-publish.md) — S (owner decided: snest007/petalo, Pages; push only, no gh; run in the main checkout, not via RUN.md)
 - [x] [E4 Accessibility parity: tree vs UI5 + audit — infrastructure, ratchet, named defects](tasks/done/E4-a11y-parity.md) — L (done 2026-11-20 through E4b: tree/audit baselines and ratchet live; merged)
 - [x] [E5 Localization parity — provider, numbers, packs, ratchet, named defects](tasks/done/E5-l10n-parity.md) — L (local acceptance passed through E5b on `codex/E5` on 2026-11-20)

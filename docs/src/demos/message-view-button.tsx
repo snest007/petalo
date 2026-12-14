@@ -116,7 +116,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  category: "Overlays", title: "MessageViewButton", order: 627,
+  category: "Overlays", title: "Message View Button", order: 627,
   docs: [{
     name: "message-view-button", description: "Show the highest message severity and its count in a form footer.",
     props: [

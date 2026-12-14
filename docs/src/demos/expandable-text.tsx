@@ -31,4 +31,4 @@ export default defineDemo({
         { name: "ExpandableText.showLessText", type: "string", description: "Collapse action text.", defaultValue: "Show Less" },
       ],
     },
-  ], title: "ExpandableText", order: 64, Demo: ExpandableTextDemo })
+  ], title: "Expandable Text", order: 64, Demo: ExpandableTextDemo })

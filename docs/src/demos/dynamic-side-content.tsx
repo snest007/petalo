@@ -47,7 +47,7 @@ function DynamicSideContentDemo() {
 }
 
 export default defineDemo({
-  title: "DynamicSideContent", order: 73, Demo: DynamicSideContentDemo, category: "Layout",
+  title: "Dynamic Side Content", order: 73, Demo: DynamicSideContentDemo, category: "Layout",
   docs: [{
     name: "dynamic-side-content",
     description: "Main content and a responsive side area that can stack or toggle at smaller widths.",

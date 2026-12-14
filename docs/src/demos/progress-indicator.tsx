@@ -34,4 +34,4 @@ export default defineDemo({
         { name: "ProgressIndicator.valueStateText", type: "string", description: "Override the state announcement." },
       ],
     },
-  ], title: "ProgressIndicator", order: 60, Demo: ProgressIndicatorDemo })
+  ], title: "Progress Indicator", order: 60, Demo: ProgressIndicatorDemo })

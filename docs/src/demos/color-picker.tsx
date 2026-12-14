@@ -39,5 +39,5 @@ export default defineDemo({
       { name: "ColorPicker.texts", type: "Partial<ColorPickerTexts>", description: "Override input labels and announcements." },
     ],
   }],
-  title: "ColorPicker", order: 62.1, Demo: ColorPickerDemo,
+  title: "Color Picker", order: 62.1, Demo: ColorPickerDemo,
 })

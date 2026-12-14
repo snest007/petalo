@@ -1,5 +1,5 @@
 {
-  "title": "DynamicPage",
+  "title": "Dynamic Page Layout",
   "description": "Fiori dynamic page: sticky title (heading, breadcrumbs, KPIs, actions), header that snaps on scroll, expand/collapse and pin buttons, floating footer.",
   "registryDependencies": [
     "@petalo/icons",

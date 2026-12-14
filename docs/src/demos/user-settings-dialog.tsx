@@ -22,7 +22,7 @@ function Demo() {
   </div>
 }
 export default defineDemo({
-  title: "UserSettingsDialog", category: "Overlays", order: 64,
+  title: "Settings", category: "Overlays", order: 64,
   docs: [{
     name: "user-settings-dialog", description: "Navigate between account and preference views in a responsive dialog.",
     props: [

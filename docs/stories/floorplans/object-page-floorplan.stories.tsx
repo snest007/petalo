@@ -63,7 +63,7 @@ const guide = {
       {
         "when": "Keep a record list and its selected detail visible in adjacent columns.",
         "use": [
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

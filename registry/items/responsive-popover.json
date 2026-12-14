@@ -1,5 +1,5 @@
 {
-  "title": "ResponsivePopover",
+  "title": "Responsive Popover",
   "description": "UI5 responsive popover: desktop popover, full-screen phone dialog with header and footer slots.",
   "registryDependencies": [
     "@petalo/use-is-phone",

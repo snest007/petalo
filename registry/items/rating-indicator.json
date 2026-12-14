@@ -1,5 +1,5 @@
 {
-  "title": "RatingIndicator",
+  "title": "Rating Indicator",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/locale"

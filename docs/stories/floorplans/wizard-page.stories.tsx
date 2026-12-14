@@ -4,7 +4,8 @@ import { Controls, DocsContext, DocsStory, Primary, Title } from "@storybook/add
 import WizardPage from "@/components/blocks/wizard-page"
 import { Button } from "@/components/ui/button"
 const meta = {
-  title: "Floorplans/Wizard Page",
+  id: "floorplans-wizard-page",
+  title: "Floorplans/Wizard Floorplan",
   component: WizardPage,
   tags: ["autodocs"],
   parameters: { fiori: { name: "wizard-page", ownsLandmarks: true }, layout: "fullscreen", docs: { page: BlockDocs, story: { inline: false, height: "720px" } } },
@@ -22,7 +23,7 @@ export const RTL: Story = { globals: { dir: "rtl" } }
 // Source: registry/block-items/wizard-page.json. Keep complete G2 guidance local:
 // shared DocsPage only resolves registry/items and requires an owning demo.
 const guide = {
-  "title": "Wizard page (floorplan)",
+  "title": "Wizard Floorplan",
   "description": "Fiori Wizard floorplan: a Page with a Wizard of form steps (Select, Input, DatePicker, Checkbox), step-by-step validation, a review page with Edit links and a footer with Review / Submit / Cancel.",
   "registryDependencies": [
     "@petalo/page",

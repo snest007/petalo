@@ -37,4 +37,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "RatingIndicator", order: 61, Demo: RatingIndicatorDemo })
+ title: "Rating Indicator", order: 61, Demo: RatingIndicatorDemo })

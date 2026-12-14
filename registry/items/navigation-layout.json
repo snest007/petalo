@@ -1,5 +1,5 @@
 {
-  "title": "NavigationLayout",
+  "title": "Navigation Layout",
   "registryDependencies": ["@petalo/side-navigation"],
   "description": "Fiori navigation layout: header, collapsible side navigation and content; collapses the side navigation on small screens (ui5-navigation-layout).",
   "usage": {

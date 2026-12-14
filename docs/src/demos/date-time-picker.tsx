@@ -41,4 +41,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "DateTimePicker", order: 64, Demo: DateTimePickerDemo })
+ title: "Date/Time Picker", order: 64, Demo: DateTimePickerDemo })

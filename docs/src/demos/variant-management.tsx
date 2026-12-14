@@ -119,4 +119,4 @@ export default defineDemo({
       { name: "result.ready / result.saving / result.error", type: "boolean / boolean / unknown", description: "Loading readiness, persistence activity and the latest adapter error." },
     ],
   }],
-  title: "VariantManagement", order: 66.5, Demo: VariantManagementDemo })
+  title: "Views (Variant Management)", order: 66.5, Demo: VariantManagementDemo })

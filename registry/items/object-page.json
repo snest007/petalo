@@ -1,5 +1,6 @@
 {
-  "title": "ObjectPage",
+  "title": "Object Page",
+  "searchTerms": ["ObjectPage"],
   "description": "Fiori object page floorplan layout: DynamicPage with object header (avatar, facets), sticky navigation bar with anchor (scroll spy) or tabs mode, sections and subsections on cards.",
   "registryDependencies": ["@petalo/dynamic-page", "@petalo/tabs", "@petalo/title"],
   "usage": {

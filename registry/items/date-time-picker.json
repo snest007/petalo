@@ -1,5 +1,5 @@
 {
-  "title": "DateTimePicker",
+  "title": "Date/Time Picker",
   "description": "Fiori date-time picker: calendar and clocks side by side with OK / Cancel.",
   "dependencies": ["react-dom"],
   "registryDependencies": [

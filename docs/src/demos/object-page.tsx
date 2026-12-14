@@ -121,7 +121,7 @@ function ObjectPageDemo() {
 }
 
 export default defineDemo({
-  title: "ObjectPage", order: 73, Demo: ObjectPageDemo, category: "Layout",
+  title: "Object Page", order: 73, Demo: ObjectPageDemo, category: "Layout",
   docs: [{
     name: "object-page",
     description: "Object details with a dynamic header and section anchors or tabs.",

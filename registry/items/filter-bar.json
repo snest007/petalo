@@ -1,5 +1,5 @@
 {
-  "title": "FilterBar",
+  "title": "Filter Bar",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",

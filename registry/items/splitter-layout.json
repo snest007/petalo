@@ -1,5 +1,5 @@
 {
-  "title": "SplitterLayout",
+  "title": "Splitter Layout",
   "description": "A horizontal or vertical layout with pointer- and keyboard-resizable panes.",
   "registryDependencies": ["@petalo/icons", "@petalo/locale"],
   "usage": {

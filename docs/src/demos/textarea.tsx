@@ -49,4 +49,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "TextArea", order: 30, Demo: TextAreaDemo })
+ title: "Text Area", order: 30, Demo: TextAreaDemo })

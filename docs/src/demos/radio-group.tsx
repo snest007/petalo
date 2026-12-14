@@ -44,4 +44,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "RadioButton", order: 31, Demo: RadioGroupDemo })
+ title: "Radio Button", order: 31, Demo: RadioGroupDemo })

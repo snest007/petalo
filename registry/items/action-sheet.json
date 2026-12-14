@@ -1,5 +1,5 @@
 {
-  "title": "ActionSheet",
+  "title": "Action Sheet",
   "description": "An anchored list of actions that becomes a bottom-aligned dialog with Cancel on phones.",
   "registryDependencies": [
     "@petalo/responsive-popover",

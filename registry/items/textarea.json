@@ -1,5 +1,5 @@
 {
-  "title": "TextArea",
+  "title": "Text Area",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/input",

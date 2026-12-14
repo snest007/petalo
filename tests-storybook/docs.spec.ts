@@ -54,3 +54,15 @@ for (const id of ["overlays-dialog--docs", "introduction--docs"]) {
     await expect(page.locator(".sbdocs-content")).toBeVisible()
   })
 }
+
+for (const [name, title] of [["wizard-page", "Wizard Floorplan"], ["empty-states", "Empty States"]]) {
+  test(`${title} keeps its Storybook links and install command`, async ({ page }) => {
+    const id = `floorplans-${name}`
+    for (const suffix of ["--docs", "--playground", "--rtl"]) {
+      expect(entries.find(entry => entry.id === id + suffix)?.title).toBe(`Floorplans/${title}`)
+    }
+    await page.goto(`/iframe.html?viewMode=docs&id=${id}--docs`)
+    await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible()
+    await expect(page.getByText(`npx shadcn add @petalo/${name}`, { exact: true })).toBeVisible()
+  })
+}

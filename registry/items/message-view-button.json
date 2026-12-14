@@ -1,5 +1,5 @@
 {
-  "title": "MessageViewButton",
+  "title": "Message View Button",
   "description": "A form footer trigger that displays the highest message severity and its count.",
   "registryDependencies": ["@petalo/button", "@petalo/icons", "@petalo/locale", "@petalo/popover"],
   "usage": {

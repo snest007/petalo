@@ -19,7 +19,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  category: "Overlays", title: "MessageItem", order: 635, Demo,
+  category: "Overlays", title: "Message Item", order: 635, Demo,
   docs: [{ name: "message-item", description: "Present a message in a List and pass selected details back to its owner.", props: [
     { name: "messageId", type: "string", description: "Stable application identity unique within the List." },
     { name: "severity", type: "MessageItemSeverity", defaultValue: "negative", description: "Severity icon and hint. None uses the information icon." },

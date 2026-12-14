@@ -104,4 +104,4 @@ export default defineDemo({
       { name: "FilterBar.onAdaptFilters", type: "() => void", description: "Override the built-in Adapt Filters editor." },
     ],
   }],
-  title: "FilterBar", order: 66, Demo: FilterBarDemo })
+  title: "Filter Bar", order: 66, Demo: FilterBarDemo })

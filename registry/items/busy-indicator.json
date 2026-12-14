@@ -1,5 +1,5 @@
 {
-  "title": "BusyIndicator",
+  "title": "Busy Indicator",
   "description": "Fiori busy indicator (three pulsing dots) with delay, text and content overlay.",
   "usage": {
     "summary": "Show that work is running when its completion percentage is unknown.",

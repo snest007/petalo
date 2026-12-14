@@ -30,7 +30,7 @@ export default defineDemo({
     },
   ],
 
-  title: "SegmentedButton, ToggleButton",
+  title: "Segmented Button, Toggle Button",
   order: 33,
   Demo: () => (
     <div className="flex flex-col items-start gap-4">

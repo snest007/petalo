@@ -1,5 +1,5 @@
 {
-  "title": "ObjectNumber",
+  "title": "Object Number",
   "description": "Fiori object number (sap.m.ObjectNumber look): emphasized number with unit, semantic states, inverted badge, large and active variants.",
   "usage": {
     "summary": "Display a business amount or quantity together with its unit and optional semantic state.",

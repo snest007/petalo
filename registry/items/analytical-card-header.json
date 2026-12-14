@@ -1,5 +1,5 @@
 {
-  "title": "AnalyticalCardHeader",
+  "title": "Analytical Card Header",
   "description": "Fiori KPI card header with localized values, semantic trend and state, and NumericSideIndicator.",
   "registryDependencies": ["@petalo/card", "@petalo/icons", "@petalo/locale"],
   "usage": {

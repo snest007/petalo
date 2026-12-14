@@ -8,14 +8,16 @@ const meta = {
   component: Launchpad,
   tags: ["autodocs"],
   parameters: { fiori: { name: "launchpad", ownsLandmarks: true }, layout: "fullscreen", docs: { page: BlockDocs, story: { inline: false, height: "720px" } } },
-  argTypes: { children: { control: false, table: { disable: true } }, sideNavigation: { control: false, table: { disable: true } } },
   // The real default block owns its main landmark.
-  render: () => <Launchpad />,
+  render: ({ logoSrc }) => <Launchpad logoSrc={logoSrc} />,
 } satisfies Meta<typeof Launchpad>
 export default meta
 type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 export const RTL: Story = { globals: { dir: "rtl" } }
+export const CustomLogo: Story = {
+  args: { logoSrc: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#155ac4" d="M12 0 24 22H0Z"/></svg>') },
+}
 
 // Source: registry/block-items/launchpad.json. Keep complete G2 guidance local:
 // shared DocsPage only resolves registry/items and requires an owning demo.
@@ -53,7 +55,7 @@ const guide = {
       {
         "when": "Browse a record list and its selected detail in adjacent columns.",
         "use": [
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

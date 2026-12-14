@@ -1,5 +1,5 @@
 {
-  "title": "ColorPicker",
+  "title": "Color Picker",
   "description": "Fiori color picker with hue, alpha, hexadecimal and RGB/HSL channel inputs.",
   "registryDependencies": [
     "@petalo/button",

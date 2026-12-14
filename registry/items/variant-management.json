@@ -1,5 +1,5 @@
 {
-  "title": "Variant Management",
+  "title": "Views (Variant Management)",
   "description": "OpenUI5-compatible view selection, Save View and Manage Views with application-owned persistence.",
   "registryDependencies": [
     "@petalo/button",
