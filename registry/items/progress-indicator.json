@@ -1,5 +1,5 @@
 {
-  "title": "ProgressIndicator",
+  "title": "Progress Indicator",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/input",

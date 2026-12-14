@@ -69,7 +69,7 @@ Show up to three related pages in responsive list, detail and sub-detail columns
 
 - Resize adjacent content panes without coordinating list and detail navigation. → [splitter-layout](layout.md#splitter-layout)
 - Show noncritical supporting context beside or below one task instead of navigating between related pages. → [dynamic-side-content](layout.md#dynamic-side-content)
-- Start from a complete searchable list, selected detail and sub-detail example. → [master-detail](floorplans.md#master-detail)
+- Start from a complete searchable list, selected detail and sub-detail example. → [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
 - Read or edit one object across sections without a list-detail navigation hierarchy. → [object-page](layout.md#object-page)
 - Switch between application sections through vertical navigation. → [navigation-layout](layout.md#navigation-layout)
 

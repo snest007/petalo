@@ -1,5 +1,5 @@
 {
-  "title": "NumericInput",
+  "title": "Numeric Input",
   "description": "Experimental (follows UI5). A locale-aware numeric textbox with range and precision validation and keyboard stepping.",
   "registryDependencies": ["@petalo/icons", "@petalo/input", "@petalo/locale"],
   "usage": {

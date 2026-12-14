@@ -3,6 +3,14 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-14 — Use SAP Fiori catalog labels in Docs
+
+Item 31 uses the SAP v1.154 catalog title that matches the control Petalo references. Registry metadata owns
+the display title. Technical names stay available through the component route, install command, React API and search.
+The Flexible Column Layout example has a distinct Registry name because the basic layout already owns
+`@petalo/flexible-column-layout`. The legacy item resolves the canonical example as a shadcn dependency and
+provides the original install path through a re-export. [E2a](tasks/done/E2a-fiori-docs-naming.md)
+
 ## 2026-12-10 — Finish the Issue #1 use cases before replying
 
 The owner approved the message family for the form-footer workflow and a DynamicDateRange consumer example for the

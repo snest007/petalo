@@ -43,7 +43,7 @@ export function DocsApp() {
 
   return <DocsDisplayProvider>
     <div className="docs-root">
-      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={page?.category} onSearch={openSearch}>
+      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={block ? "Floorplans" : page?.category} onSearch={openSearch}>
         {page ? <ComponentPage key={route} page={page} /> :
           <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
             <h1>{title}</h1>

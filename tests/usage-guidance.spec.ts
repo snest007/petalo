@@ -28,7 +28,7 @@ test("usage docs show pilot guidance above props and navigate to an alternative"
     const props = node.querySelector("caption")!
     return !!(usage.compareDocumentPosition(props) & Node.DOCUMENT_POSITION_FOLLOWING)
   })).toBe(true)
-  await guidance.getByRole("link", { name: "DataTable", exact: true }).click()
+  await guidance.getByRole("link", { name: "Data Table", exact: true }).click()
   await expect(page.locator('main[data-docs-route="data-table"]')).toBeVisible()
   await expect(page).toHaveURL(/#\/data-table$/)
 })

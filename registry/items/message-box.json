@@ -1,5 +1,5 @@
 {
-  "title": "MessageBox",
+  "title": "Message Box",
   "description": "Present a confirmation or a short semantic message with predefined localized actions.",
   "registryDependencies": ["@petalo/dialog", "@petalo/button", "@petalo/text", "@petalo/icons", "@petalo/locale"],
   "usage": {

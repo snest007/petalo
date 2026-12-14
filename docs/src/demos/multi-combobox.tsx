@@ -107,4 +107,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "MultiComboBox", order: 38, Demo: MultiComboBoxDemo })
+ title: "Multi Combobox", order: 38, Demo: MultiComboBoxDemo })

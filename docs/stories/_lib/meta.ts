@@ -5,7 +5,7 @@ import { fioriArgTypes, hiddenArgs } from "./argTypes"
 
 // scripts/build-registry-json.mjs assigns registry:block to these owning items.
 // Blocks have no defineDemo metadata; keep their registered title and Floorplans category.
-const blocks = import.meta.glob<{ title: string }>("../../../registry/block-items/*.json", { eager: true, import: "default" })
+const blocks = import.meta.glob<{ title: string; legacyName?: string }>("../../../registry/block-items/*.json", { eager: true, import: "default" })
 
 export function fioriMeta<C extends React.ComponentType<any>>({ name, component, category, title }: {
   name: string; component: C; category?: string; title?: string
@@ -26,8 +26,9 @@ export function fioriMeta<C extends React.ComponentType<any>>({ name, component,
 
 export function docsLink(name: string) {
   const item = data.metadata[name]
-  if (!item) return undefined
-  const id = toId(`${item.category}/${name}`)
+  const legacyName = blocks[`../../../registry/block-items/${name}.json`]?.legacyName
+  const id = item ? toId(`${item.category}/${name}`) : legacyName ? toId(`Floorplans/${legacyName}`) : undefined
+  if (!id) return undefined
   // Docs also render in iframe.html; target the sibling manager with _top links.
   return `./?path=/docs/${id}--docs`
 }

@@ -1,5 +1,5 @@
 {
-  "title": "TimePicker",
+  "title": "Time Picker",
   "description": "Fiori time picker: a time field with the clock-dial time selection (hours, minutes, seconds, AM/PM).",
   "registryDependencies": [
     "@petalo/icons",

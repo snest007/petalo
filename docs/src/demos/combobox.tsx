@@ -89,4 +89,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "ComboBox", order: 31, Demo: ComboBoxDemo })
+ title: "Combobox", order: 31, Demo: ComboBoxDemo })

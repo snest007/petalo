@@ -1,5 +1,5 @@
 {
-  "title": "ToggleButton",
+  "title": "Toggle Button",
   "dependencies": [
     "radix-ui"
   ],

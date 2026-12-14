@@ -45,4 +45,4 @@ export default defineDemo({
       { name: "ViewSettingsDialog.texts", type: "Partial<ViewSettingsTexts>", description: "Override labels and tooltips." },
     ],
   }],
-  title: "ViewSettingsDialog", order: 65, Demo: ViewSettingsDialogDemo })
+  title: "View Settings Dialog", order: 65, Demo: ViewSettingsDialogDemo })

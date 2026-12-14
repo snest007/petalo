@@ -27,7 +27,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  title: "AnalyticalCardHeader", category: "Display", order: 51, Demo,
+  title: "Analytical Card Header", category: "Display", order: 51, Demo,
   docs: [{ name: "analytical-card-header", description: "Show a primary KPI, its trend, and supporting indicators in a Card.",
     props: [
       { name: "value / numberFormat", type: "number | string / Intl.NumberFormatOptions", description: "Format a number for the resolved locale or display a preformatted string." },

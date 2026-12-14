@@ -756,8 +756,11 @@ details[open] > .docs-summary > .docs-disclosure { transform: rotate(90deg); }
   border-block-end: 1px solid var(--docs-border);
 }
 .docs-preview-install { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 0.45rem; min-inline-size: 0; }
-@media (max-width: 599px) { .docs-preview-install { justify-content: flex-start; } }
 .docs-preview-install code { white-space: nowrap; overflow-x: auto; min-inline-size: 0; color: var(--docs-muted); font-size: 0.75rem; }
+@media (max-width: 599px) {
+  .docs-preview-install { justify-content: flex-start; }
+  .docs-preview-install code { white-space: normal; overflow-wrap: anywhere; }
+}
 .docs-floorplan-stage { position: relative; background: var(--docs-bento-bg); border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .docs-floorplan-stage::after {
   content: "";

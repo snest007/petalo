@@ -1,5 +1,5 @@
 {
-  "title": "UploadCollection",
+  "title": "Upload Collection",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",

@@ -91,4 +91,4 @@ export default defineDemo({
       { name: "ValueHelpDialog.onConfirm", type: "(result: ValueHelpResult) => void", description: "Receive confirmed values and conditions." },
     ],
   }],
-  title: "ValueHelpDialog", order: 67, Demo: ValueHelpDialogDemo })
+  title: "Value Help Dialog", order: 67, Demo: ValueHelpDialogDemo })

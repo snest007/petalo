@@ -81,4 +81,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "UploadCollection", order: 64, Demo: UploadCollectionDemo })
+ title: "Upload Collection", order: 64, Demo: UploadCollectionDemo })

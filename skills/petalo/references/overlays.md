@@ -205,7 +205,7 @@ Show information or actions tied to an opener without leaving the current page.
 - Require explicit input or confirmation and block interaction with the surrounding page. → [dialog](overlays.md#dialog)
 - Present contextual content that takes more than one-third of the phone screen. → [responsive-popover](overlays.md#responsive-popover)
 - Offer commands in menu rows or submenus rather than mixed contextual content. → [menu](overlays.md#menu)
-- Keep selected-object details in a dedicated area beside the list. → [master-detail](floorplans.md#master-detail)
+- Keep selected-object details in a dedicated area beside the list. → [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
 
 Main exports: `Popover`, `PopoverAnchor`, `PopoverBody`, `PopoverClose`, `PopoverContent`, `PopoverFooter`, `PopoverHeader`, `PopoverTitle`, `PopoverTrigger`.
 

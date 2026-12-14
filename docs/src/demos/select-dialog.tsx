@@ -23,7 +23,7 @@ function Demo() {
   </>
 }
 export default defineDemo({
-  category: "Overlays", title: "SelectDialog", order: 625,
+  category: "Overlays", title: "Select Dialog", order: 625,
   docs: [{
     name: "select-dialog", description: "Filter a list and confirm one or several items.",
     props: [

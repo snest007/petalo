@@ -32,12 +32,12 @@ Replace floorplan sample data and action handlers with the application's own dat
 
 | Block | Use when | Other blocks |
 | --- | --- | --- |
-| [app-shell](references/floorplans.md#app-shell) | Let users work across application pages while retaining global search, notifications, profile and product access. | launchpad, list-report, object-page-floorplan, master-detail, empty-states |
+| [app-shell](references/floorplans.md#app-shell) | Let users work across application pages while retaining global search, notifications, profile and product access. | launchpad, list-report, object-page-floorplan, flexible-column-layout-floorplan, empty-states |
 | [empty-states](references/floorplans.md#empty-states) | Explain why no content is available and offer the action that can help users continue. | list-report, app-shell, launchpad |
-| [launchpad](references/floorplans.md#launchpad) | Give users an app-entry starting point for choosing business areas and opening favorite apps. | app-shell, list-report, empty-states, object-page-floorplan, master-detail, wizard-page |
-| [list-report](references/floorplans.md#list-report) | Let users search and filter a business-record collection before taking item or mass actions. | object-page-floorplan, master-detail, wizard-page, app-shell, empty-states |
-| [master-detail](references/floorplans.md#master-detail) | Select records from a list while keeping their detail visible in an adjacent column when space permits. | list-report, object-page-floorplan, app-shell |
-| [object-page-floorplan](references/floorplans.md#object-page-floorplan) | Inspect or edit one business object with its identity, status, totals and categorized details. | list-report, master-detail, wizard-page, app-shell |
+| [flexible-column-layout-floorplan](references/floorplans.md#flexible-column-layout-floorplan) | Select records from a list while keeping their detail visible in an adjacent column when space permits. | list-report, object-page-floorplan, app-shell |
+| [launchpad](references/floorplans.md#launchpad) | Give users an app-entry starting point for choosing business areas and opening favorite apps. | app-shell, list-report, empty-states, object-page-floorplan, flexible-column-layout-floorplan, wizard-page |
+| [list-report](references/floorplans.md#list-report) | Let users search and filter a business-record collection before taking item or mass actions. | object-page-floorplan, flexible-column-layout-floorplan, wizard-page, app-shell, empty-states |
+| [object-page-floorplan](references/floorplans.md#object-page-floorplan) | Inspect or edit one business object with its identity, status, totals and categorized details. | list-report, flexible-column-layout-floorplan, wizard-page, app-shell |
 | [wizard-page](references/floorplans.md#wizard-page) | Create an unfamiliar object through 3–8 ordered steps before reviewing and submitting the result. | object-page-floorplan, list-report |
 
 Read [Floorplans](references/floorplans.md) for region nesting, alternatives and valid adaptations.

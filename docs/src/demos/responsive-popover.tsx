@@ -15,7 +15,7 @@ function ResponsivePopoverDemo() {
     </ResponsivePopover>
   </div>
 }
-export default defineDemo({ category: "Overlays", title: "ResponsivePopover", order: 52, docs: [
+export default defineDemo({ category: "Overlays", title: "Responsive Popover", order: 52, docs: [
   { name: "responsive-popover", description: "A Popover on desktops and tablets, and a stretch Dialog on phones. Phone header/footer slots follow UI5 ResponsivePopover.", props: [
     { name: "open / defaultOpen / onOpenChange", type: "boolean / (open: boolean) => void", description: "Controlled or uncontrolled popup state." },
     { name: "headerText", type: "string", defaultValue: '""', description: "Phone dialog title and accessible name." },

@@ -56,11 +56,16 @@ const blocks = blockMetadata.map((extra) => {
     }
   })
 
-// Blocks install into components/<name>.tsx next to components/ui/; a block named like a component would
-// overwrite it (or vice versa), so names must be unique across both.
-for (const b of blocks) {
-  if (components.some((c) => c.name === b.name)) throw new Error(`block "${b.name}" has the same name as a component`)
-}
+// A legacy block installs its old entry point and resolves the canonical block
+// through shadcn's registryDependencies. Only the canonical item owns the implementation.
+const blockAliases = blockMetadata.filter(({ legacyName }) => legacyName).map(({ name, legacyName, title }) => ({
+  name: legacyName,
+  type: "registry:item",
+  title,
+  description: `Compatibility entry point for @petalo/${name}.`,
+  registryDependencies: [`@petalo/${name}`],
+  files: [{ path: `registry/blocks/${legacyName}.tsx`, type: "registry:block" }],
+}))
 
 const registry = {
   $schema: "https://ui.shadcn.com/schema/registry.json",
@@ -117,7 +122,14 @@ const registry = {
     ...(existsSync("registry/i18n/registry-items.json") ? JSON.parse(readFileSync("registry/i18n/registry-items.json", "utf8")) : []),
     ...illustrations,
     ...blocks,
+    ...blockAliases,
   ],
+}
+
+const itemNames = new Set()
+for (const { name } of registry.items) {
+  if (itemNames.has(name)) throw new Error(`Duplicate registry item "${name}"`)
+  itemNames.add(name)
 }
 
 // shadcn 4.23's registryItemSchema preserves both `docs` and `meta` in public/r (covered by

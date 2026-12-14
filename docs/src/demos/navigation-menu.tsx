@@ -39,7 +39,7 @@ function NavigationMenuDemo() {
 }
 
 export default defineDemo({
-  title: "NavigationMenu", category: "Navigation", order: 35,
+  title: "Navigation Menu", category: "Navigation", order: 35,
   docs: [{ name: "navigation-menu", description: "Open a hierarchy of destinations, including native links.",
     props: [
       { name: "trigger / triggerProps", type: "ReactNode / ButtonProps", description: "Set the opener caption and native button properties." },

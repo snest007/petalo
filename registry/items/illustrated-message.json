@@ -1,5 +1,5 @@
 {
-  "title": "IllustratedMessage",
+  "title": "Illustrated Message",
   "description": "Fiori illustrated message: illustration + title + subtitle + actions in the Scene / Dialog / Spot / Dot / Base designs, auto-sized by the container (ui5-illustrated-message). Ships with @petalo/illustrations-core (NoData, NoSearchResults, UnableToLoad, Tent, \u2026); add more with @petalo/illustration-<name> or @petalo/illustration-tnt-<name>.",
   "registryDependencies": [
     "@petalo/title",

@@ -3,7 +3,7 @@ import { ButtonBadge } from "@/components/ui/button-badge"
 import { defineDemo } from "./types"
 
 export default defineDemo({
-  category: "Actions", title: "ButtonBadge", order: 12,
+  category: "Actions", title: "Button Badge", order: 12,
   docs: [{
     name: "button-badge", description: "Attach an item count or attention dot to a Button.",
     props: [

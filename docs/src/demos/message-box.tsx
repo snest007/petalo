@@ -28,7 +28,7 @@ function MessageBoxDemo() {
 }
 
 export default defineDemo({
-  title: "MessageBox", category: "Overlays", order: 125,
+  title: "Message Box", category: "Overlays", order: 125,
   docs: [{ name: "message-box", description: "A short modal message or confirmation with localized actions.",
     props: [
       { name: "type / actions / emphasizedAction", type: "MessageBoxType / string[] / string", description: "Select the semantic style, ordered actions and emphasized action." },

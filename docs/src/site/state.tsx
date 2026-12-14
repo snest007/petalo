@@ -1,5 +1,6 @@
 import * as React from "react"
 import type { PageOptions } from "../fixture-types"
+import { resolveFloorplanName } from "../registry-metadata"
 import { validRoutes } from "./catalog"
 import { readDocsPageOptions } from "./page-options"
 
@@ -17,7 +18,7 @@ function routeFromHash(fallback = "home") {
   if (!location.hash.startsWith("#/")) return history.state?.docsRoute ?? fallback
   try {
     const fragment = location.hash.slice(2)
-    const route = decodeURIComponent(fragment.startsWith("icons?") ? "icons" : fragment)
+    const route = resolveFloorplanName(decodeURIComponent(fragment.startsWith("icons?") ? "icons" : fragment))
     return validRoutes.has(route) ? route : "button"
   } catch {
     return "button"

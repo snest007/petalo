@@ -103,7 +103,7 @@ const guide = {
       {
         "when": "Start from a complete searchable list, selected detail and sub-detail example.",
         "use": [
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

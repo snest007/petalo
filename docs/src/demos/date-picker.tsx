@@ -73,4 +73,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "DatePicker", order: 61, Demo: DatePickerDemo })
+ title: "Date Picker", order: 61, Demo: DatePickerDemo })

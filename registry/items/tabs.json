@@ -1,5 +1,6 @@
 {
-  "title": "Tabs (IconTabBar)",
+  "title": "Tab Bar",
+  "searchTerms": ["Icon Tab Bar", "TabContainer", "ui5-tabcontainer"],
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",
@@ -7,7 +8,7 @@
     "@petalo/popover",
     "@petalo/locale"
   ],
-  "description": "Fiori IconTabBar / TabContainer: text and icon tabs, counts, semantic designs, responsive overflow, UI5 keyboard model.",
+  "description": "The Web Components Tab Bar (TabContainer), known as Icon Tab Bar in SAPUI5. Petalo's Tabs API supports text and icon tabs, counts, semantic designs, responsive overflow and the UI5 keyboard model.",
   "usage": {
     "summary": "Switch between content facets or prominent filtered views within the current page.",
     "useWhen": [

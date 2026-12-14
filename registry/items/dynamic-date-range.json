@@ -1,5 +1,5 @@
 {
-  "title": "DynamicDateRange",
+  "title": "Dynamic Date Range",
   "description": "Select a date expression using presets, relative periods, or absolute dates and times.",
   "registryDependencies": ["@petalo/button", "@petalo/calendar", "@petalo/date-picker", "@petalo/date-time-picker", "@petalo/icons", "@petalo/input", "@petalo/label", "@petalo/list", "@petalo/locale", "@petalo/responsive-popover", "@petalo/select", "@petalo/step-input", "@petalo/title", "@petalo/use-is-phone"],
   "usage": {

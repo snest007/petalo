@@ -1,5 +1,5 @@
 {
-  "title": "ColorPalettePopover",
+  "title": "Color Palette Popover",
   "description": "Fiori color palette popover with external opener, selection dismissal and persistent local palette history.",
   "registryDependencies": [
     "@petalo/color-palette",

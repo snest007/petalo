@@ -87,7 +87,7 @@ function DynamicPageDemo() {
 }
 
 export default defineDemo({
-  title: "DynamicPage", order: 70, Demo: DynamicPageDemo, category: "Layout",
+  title: "Dynamic Page Layout", order: 70, Demo: DynamicPageDemo, category: "Layout",
   docs: [{
     name: "dynamic-page",
     description: "A page with a scroll-responsive title, collapsible header and pin control.",

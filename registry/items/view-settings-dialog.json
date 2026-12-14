@@ -1,5 +1,5 @@
 {
-  "title": "ViewSettingsDialog",
+  "title": "View Settings Dialog",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",

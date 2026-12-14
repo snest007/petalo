@@ -127,4 +127,4 @@ export default defineDemo({
       { name: "MediaGalleryItem.thumbnail", type: "ReactNode", description: "Use separate content for the item's thumbnail." },
     ],
   }],
-  title: "MediaGallery", order: 63, Demo: MediaGalleryDemo })
+  title: "Media Gallery", order: 63, Demo: MediaGalleryDemo })

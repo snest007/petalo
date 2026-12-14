@@ -188,4 +188,4 @@ export default defineDemo({
         { name: "NotificationListGroupItem.onLoadMore", type: "() => void", description: "Request additional stable-keyed notifications." },
       ],
     },
-  ], title: "Notification List", order: 63, Demo: NotificationListDemo })
+  ], title: "Notifications", order: 63, Demo: NotificationListDemo })

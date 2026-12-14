@@ -47,4 +47,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "Slider, RangeSlider", order: 62, Demo: SliderDemo })
+ title: "Slider, Range Slider", order: 62, Demo: SliderDemo })

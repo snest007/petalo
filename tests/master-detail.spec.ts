@@ -7,7 +7,7 @@ const end = (page: Page) => page.getByRole("region", { name: "Sales order item",
 
 async function open(page: Page, width = 1440) {
   await page.setViewportSize({ width, height: 800 })
-  await page.goto(`/block.html?name=master-detail`)
+  await page.goto("/block.html?name=flexible-column-layout-floorplan")
   await page.waitForSelector("html[data-ready=true]")
 }
 

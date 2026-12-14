@@ -2,7 +2,11 @@ import * as icons from "@/lib/fiori-icons"
 import type { FioriIconData } from "@/lib/fiori-icons"
 import iconList from "../icon-names.json"
 import type { ComponentDocs, Demo, DemoCategory } from "../demos/types"
+import { floorplans as blocks, registryItems } from "../registry-metadata"
 import type { extractDemoCode } from "./code-extract"
+
+export { blocks, registryItems }
+export type { Usage } from "../registry-metadata"
 
 const demoModules = import.meta.glob<{ default: Demo }>("../demos/*.tsx", { eager: true })
 const demoSources = import.meta.glob<ReturnType<typeof extractDemoCode>>("../demos/*.tsx", {
@@ -16,23 +20,6 @@ export const demoCode = new Map<Demo, ReturnType<typeof extractDemoCode>>(
 export const demos = [...demoCode.keys()]
   .sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.title.localeCompare(b.title))
 
-export type Usage = {
-  summary: string
-  useWhen: string[]
-  avoidWhen: { when: string; use?: string[] }[]
-  source: "sap-fiori-guidelines" | "ui5-apidoc"
-  layout?: string[]
-  variations?: string[]
-}
-type RegistryItem = { title: string; type?: string; description?: string; usage?: Usage; registryDependencies?: string[]; files?: { path: string; target?: string }[] }
-const itemName = (path: string) => path.split("/").pop()!.replace(/\.json$/, "")
-export const registryItems = Object.fromEntries(
-  Object.entries(import.meta.glob<RegistryItem>("../../../registry/items/*.json", { eager: true, import: "default" }))
-    .map(([path, item]) => [itemName(path), item])
-)
-export const blocks = Object.entries(import.meta.glob<RegistryItem>("../../../registry/block-items/*.json", { eager: true, import: "default" }))
-  .map(([path, item]) => ({ name: itemName(path), ...item }))
-  .sort((a, b) => a.title.localeCompare(b.title))
 export const categories: DemoCategory[] = ["Actions", "Forms", "Dates", "Data", "Overlays", "Display", "Navigation", "Layout"]
 export type ComponentDocPage = { name: string; title: string; category: DemoCategory; examples: { demo: Demo; docs: ComponentDocs }[] }
 export const pageByName = new Map<string, ComponentDocPage>()

@@ -45,4 +45,4 @@ export default defineDemo({
         { name: "MessageStrip.closeButtonText", type: "string", description: "Override the close button label and tooltip." },
       ],
     },
-  ], title: "MessageStrip", order: 30, Demo: MessageStripDemo })
+  ], title: "Message Strip", order: 30, Demo: MessageStripDemo })

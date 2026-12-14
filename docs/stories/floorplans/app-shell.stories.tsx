@@ -64,7 +64,7 @@ const guide = {
         "use": [
           "list-report",
           "object-page-floorplan",
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

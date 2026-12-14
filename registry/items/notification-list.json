@@ -1,5 +1,5 @@
 {
-  "title": "Notification List",
+  "title": "Notifications",
   "dependencies": [],
   "registryDependencies": [
     "@petalo/icons",

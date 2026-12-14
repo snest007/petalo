@@ -1,5 +1,5 @@
 {
-  "title": "ComboBox",
+  "title": "Combobox",
   "dependencies": [
     "radix-ui",
     "react-dom"

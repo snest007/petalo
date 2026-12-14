@@ -4,9 +4,9 @@
 | --- | --- |
 | [app-shell](#app-shell) | Frame application pages with shared shell actions, optional side navigation and a scrolling content area. |
 | [empty-states](#empty-states) | Start from a gallery of empty, no-results, failure and success messages with recovery-action examples. |
+| [flexible-column-layout-floorplan](#flexible-column-layout-floorplan) | Browse a searchable record list beside its selected detail and, when needed, a related sub-detail. |
 | [launchpad](#launchpad) | Start an application-entry page from a shared shell, selected side navigation and replaceable page content. |
 | [list-report](#list-report) | Find and act on business records with saved views, applied filters and a responsive results table. |
-| [master-detail](#master-detail) | Browse a searchable record list beside its selected detail and, when needed, a related sub-detail. |
 | [object-page-floorplan](#object-page-floorplan) | Inspect and edit one object through a complete header, sectioned details and Save/Cancel flow. |
 | [wizard-page](#wizard-page) | Guide linear creation through validated steps, a review screen and final submission actions. |
 
@@ -24,7 +24,7 @@ Frame application pages with shared shell actions, optional side navigation and 
 
 - Compose your own header, vertical navigation and content without the sample shell integrations. → [navigation-layout](layout.md#navigation-layout)
 - Build an entry point with selected business-area navigation and app-tile content. → [launchpad](floorplans.md#launchpad)
-- Build the business page itself: filter records, inspect one object, or browse an adjacent list and detail. → [list-report](floorplans.md#list-report), [object-page-floorplan](floorplans.md#object-page-floorplan), [master-detail](floorplans.md#master-detail)
+- Build the business page itself: filter records, inspect one object, or browse an adjacent list and detail. → [list-report](floorplans.md#list-report), [object-page-floorplan](floorplans.md#object-page-floorplan), [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
 - Show an empty or recovery view within a frame that already exists. → [empty-states](floorplans.md#empty-states)
 
 ### Layout
@@ -98,88 +98,7 @@ Main exports: `EmptyStates` (default export).
 npx shadcn add @petalo/empty-states
 ```
 
-## launchpad
-
-Start an application-entry page from a shared shell, selected side navigation and replaceable page content.
-
-### Use when
-
-- Give users an app-entry starting point for choosing business areas and opening favorite apps.
-- Keep the selected side-navigation entry synchronized with the page beneath shared shell actions.
-- Adapt the sample business application tiles and connect them to application routes.
-
-### Don't use when
-
-- Need only the application frame or a custom header/navigation/content container. → [app-shell](floorplans.md#app-shell), [navigation-layout](layout.md#navigation-layout)
-- Find and filter available business records, or explain an empty or unavailable result. → [list-report](floorplans.md#list-report), [empty-states](floorplans.md#empty-states)
-- Inspect or edit the details of one business object. → [object-page-floorplan](floorplans.md#object-page-floorplan)
-- Browse a record list and its selected detail in adjacent columns. → [master-detail](floorplans.md#master-detail)
-- Guide creation through 3–8 validated steps and review. → [wizard-page](floorplans.md#wizard-page)
-
-### Layout
-
-```text
-AppShell (shared shell actions and scrolling content)
-  side navigation: SideNavigation with SideNavigationItem and SideNavigationGroup
-    nested entries: SideNavigationSubItem
-    fixed entries: SideNavigationItem for settings and help
-  content: Title with application tiles on the home page and Text on the sample destinations
-```
-
-### Variations
-
-- Group app tiles by work area and connect them to application destinations; retain the shared shell and navigation.
-- Replace the inline page-title map and selected-value state with application routes; retain navigation selection and the shell menu’s collapsed-state connection.
-- Adapt navigation groups, nested entries and fixed settings/help items to the business roles using the application.
-
-Main exports: `Launchpad` (default export).
-
-```bash
-npx shadcn add @petalo/launchpad
-```
-
-## list-report
-
-Find and act on business records with saved views, applied filters and a responsive results table.
-
-### Use when
-
-- Let users search and filter a business-record collection before taking item or mass actions.
-- Return to saved filter views when the same search tasks recur.
-- Keep applied results distinct from draft filters and reveal finalizing actions after row selection.
-
-### Don't use when
-
-- Inspect or edit one record with categorized details, or keep a list beside its selected detail. → [object-page-floorplan](floorplans.md#object-page-floorplan), [master-detail](floorplans.md#master-detail)
-- Create an unfamiliar object through 3–8 validated steps and review. → [wizard-page](floorplans.md#wizard-page)
-- Compose a custom result-page container with DynamicPage, or categorized details for one object with ObjectPage, instead of adapting a complete results floorplan. → [dynamic-page](layout.md#dynamic-page), [object-page](layout.md#object-page)
-- Build shared global application framing around the business results page. → [app-shell](floorplans.md#app-shell)
-- Explain an empty or unavailable result and provide recovery actions rather than show available rows. → [empty-states](floorplans.md#empty-states)
-
-### Layout
-
-```text
-DynamicPage
-  title: DynamicPageTitle with VariantManagement and snapped filter summary
-  header: DynamicPageHeader with FilterBar
-  content: Toolbar with Title and row actions, then DataTable
-    cells: ObjectIdentifier, ObjectStatus, ObjectNumber
-  footer: Bar with Button mass actions (shown on selection)
-```
-
-### Variations
-
-- Replace the inline products and applyState handler with application records and a search service; keep filters separate from applied results.
-- Adapt columns, row actions and mass actions to the business object; retain stable row keys and selection-driven footer visibility.
-- Replace localStorageAdapter with a VariantStorage implementation when saved views must persist outside this browser.
-
-Main exports: `ListReport` (default export).
-
-```bash
-npx shadcn add @petalo/list-report
-```
-
-## master-detail
+## flexible-column-layout-floorplan
 
 Browse a searchable record list beside its selected detail and, when needed, a related sub-detail.
 
@@ -217,7 +136,88 @@ viewport frame
 Main exports: `MasterDetail` (default export).
 
 ```bash
-npx shadcn add @petalo/master-detail
+npx shadcn add @petalo/flexible-column-layout-floorplan
+```
+
+## launchpad
+
+Start an application-entry page from a shared shell, selected side navigation and replaceable page content.
+
+### Use when
+
+- Give users an app-entry starting point for choosing business areas and opening favorite apps.
+- Keep the selected side-navigation entry synchronized with the page beneath shared shell actions.
+- Adapt the sample business application tiles and connect them to application routes.
+
+### Don't use when
+
+- Need only the application frame or a custom header/navigation/content container. → [app-shell](floorplans.md#app-shell), [navigation-layout](layout.md#navigation-layout)
+- Find and filter available business records, or explain an empty or unavailable result. → [list-report](floorplans.md#list-report), [empty-states](floorplans.md#empty-states)
+- Inspect or edit the details of one business object. → [object-page-floorplan](floorplans.md#object-page-floorplan)
+- Browse a record list and its selected detail in adjacent columns. → [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
+- Guide creation through 3–8 validated steps and review. → [wizard-page](floorplans.md#wizard-page)
+
+### Layout
+
+```text
+AppShell (shared shell actions and scrolling content)
+  side navigation: SideNavigation with SideNavigationItem and SideNavigationGroup
+    nested entries: SideNavigationSubItem
+    fixed entries: SideNavigationItem for settings and help
+  content: Title with application tiles on the home page and Text on the sample destinations
+```
+
+### Variations
+
+- Group app tiles by work area and connect them to application destinations; retain the shared shell and navigation.
+- Replace the inline page-title map and selected-value state with application routes; retain navigation selection and the shell menu’s collapsed-state connection.
+- Adapt navigation groups, nested entries and fixed settings/help items to the business roles using the application.
+
+Main exports: `Launchpad` (default export).
+
+```bash
+npx shadcn add @petalo/launchpad
+```
+
+## list-report
+
+Find and act on business records with saved views, applied filters and a responsive results table.
+
+### Use when
+
+- Let users search and filter a business-record collection before taking item or mass actions.
+- Return to saved filter views when the same search tasks recur.
+- Keep applied results distinct from draft filters and reveal finalizing actions after row selection.
+
+### Don't use when
+
+- Inspect or edit one record with categorized details, or keep a list beside its selected detail. → [object-page-floorplan](floorplans.md#object-page-floorplan), [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
+- Create an unfamiliar object through 3–8 validated steps and review. → [wizard-page](floorplans.md#wizard-page)
+- Compose a custom result-page container with DynamicPage, or categorized details for one object with ObjectPage, instead of adapting a complete results floorplan. → [dynamic-page](layout.md#dynamic-page), [object-page](layout.md#object-page)
+- Build shared global application framing around the business results page. → [app-shell](floorplans.md#app-shell)
+- Explain an empty or unavailable result and provide recovery actions rather than show available rows. → [empty-states](floorplans.md#empty-states)
+
+### Layout
+
+```text
+DynamicPage
+  title: DynamicPageTitle with VariantManagement and snapped filter summary
+  header: DynamicPageHeader with FilterBar
+  content: Toolbar with Title and row actions, then DataTable
+    cells: ObjectIdentifier, ObjectStatus, ObjectNumber
+  footer: Bar with Button mass actions (shown on selection)
+```
+
+### Variations
+
+- Replace the inline products and applyState handler with application records and a search service; keep filters separate from applied results.
+- Adapt columns, row actions and mass actions to the business object; retain stable row keys and selection-driven footer visibility.
+- Replace localStorageAdapter with a VariantStorage implementation when saved views must persist outside this browser.
+
+Main exports: `ListReport` (default export).
+
+```bash
+npx shadcn add @petalo/list-report
 ```
 
 ## object-page-floorplan
@@ -233,7 +233,7 @@ Inspect and edit one object through a complete header, sectioned details and Sav
 ### Don't use when
 
 - Find and filter a record collection or act on selected records together. → [list-report](floorplans.md#list-report)
-- Keep a record list and its selected detail visible in adjacent columns. → [master-detail](floorplans.md#master-detail)
+- Keep a record list and its selected detail visible in adjacent columns. → [flexible-column-layout-floorplan](floorplans.md#flexible-column-layout-floorplan)
 - Guide unfamiliar object creation through 3–8 validated steps and review. → [wizard-page](floorplans.md#wizard-page)
 - Compose custom sections and edit handling with ObjectPage, or supply only shared global framing around the object page with AppShell. → [object-page](layout.md#object-page), [app-shell](floorplans.md#app-shell)
 

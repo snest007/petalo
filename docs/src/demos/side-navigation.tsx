@@ -99,4 +99,4 @@ export default defineDemo({
         { name: "SideNavigationGroup.defaultExpanded", type: "boolean", description: "Initial group expansion state.", defaultValue: "false" },
       ],
     },
-  ], title: "SideNavigation", order: 70, Demo: SideNavigationDemo })
+  ], title: "Side Navigation", order: 70, Demo: SideNavigationDemo })

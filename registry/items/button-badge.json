@@ -1,5 +1,5 @@
 {
-  "title": "ButtonBadge",
+  "title": "Button Badge",
   "description": "A numeric count or attention dot in a Fiori Button badge slot.",
   "registryDependencies": ["@petalo/button", "@petalo/tag"],
   "usage": {

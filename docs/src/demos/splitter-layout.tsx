@@ -21,7 +21,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  category: "Layout", title: "SplitterLayout", order: 610,
+  category: "Layout", title: "Splitter Layout", order: 610,
   docs: [{
     name: "splitter-layout",
     description: "Resize adjacent panes using the separator. Press an arrow for 20 px, hold Shift for 1 px, and press Home or End to reach a limit.",

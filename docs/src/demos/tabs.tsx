@@ -90,7 +90,7 @@ export default defineDemo({
   docs: [
     {
       name: "tabs",
-      description: "Text and icon tab bars with semantic designs and responsive overflow menus.",
+      description: "The Web Components Tab Bar (TabContainer), known as Icon Tab Bar in SAPUI5. Petalo's Tabs API supports text and icon tabs with semantic designs and responsive overflow.",
       props: [
         { name: "Tabs.value", type: "string", description: "Controlled selected tab value." },
         { name: "Tabs.onValueChange", type: "(value: string) => void", description: "Receive the selected tab value." },
@@ -102,4 +102,4 @@ export default defineDemo({
         { name: "TabsContent.value", type: "string", description: "Tab value whose panel content is displayed." },
       ],
     },
-  ], title: "Tabs (IconTabBar)", order: 30, Demo: TabsDemo })
+  ], title: "Tab Bar", order: 30, Demo: TabsDemo })

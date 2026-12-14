@@ -32,7 +32,7 @@
       {
         "when": "Keep selected-object details in a dedicated area beside the list.",
         "use": [
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       }
     ],

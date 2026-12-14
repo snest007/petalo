@@ -38,4 +38,4 @@ export default defineDemo({
         { name: "HeroBanner.landmarkLabel", type: "string", description: "Accessible name of the landmark." },
       ],
     },
-  ], title: "HeroBanner", order: 63, Demo: HeroBannerDemo })
+  ], title: "Hero Banner", order: 63, Demo: HeroBannerDemo })

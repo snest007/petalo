@@ -41,4 +41,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "StepInput", order: 32, Demo: StepInputDemo })
+ title: "Step Input", order: 32, Demo: StepInputDemo })

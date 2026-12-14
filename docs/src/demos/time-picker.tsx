@@ -38,4 +38,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "TimePicker", order: 63, Demo: TimePickerDemo })
+ title: "Time Picker", order: 63, Demo: TimePickerDemo })

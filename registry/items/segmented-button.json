@@ -1,5 +1,5 @@
 {
-  "title": "SegmentedButton",
+  "title": "Segmented Button",
   "dependencies": [
     "radix-ui",
     "react-dom"

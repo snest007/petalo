@@ -42,7 +42,7 @@ function Demo() {
   </div>
 }
 
-export default defineDemo({ category: "Overlays", title: "MessageView", order: 636, Demo, docs: [
+export default defineDemo({ category: "Overlays", title: "Message View", order: 636, Demo, docs: [
   { name: "message-view", description: "Summarize, filter and drill into message details.", props: [
     { name: "children", type: "MessageItem[]", description: "MessageItem children, including fragments. Give every row a stable and unique messageId." },
     { name: "groupItems", type: "boolean", description: "Group rows by groupName and keep unnamed messages at the top." },

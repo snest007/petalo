@@ -64,7 +64,7 @@ function NavigationLayoutDemo() {
 }
 
 export default defineDemo({
-  title: "NavigationLayout", order: 71, Demo: NavigationLayoutDemo, category: "Layout",
+  title: "Navigation Layout", order: 71, Demo: NavigationLayoutDemo, category: "Layout",
   docs: [{
     name: "navigation-layout",
     description: "Application layout with a shell header and responsive side navigation.",

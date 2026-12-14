@@ -42,4 +42,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "DateRangePicker", order: 62, Demo: DateRangePickerDemo })
+ title: "Date Range Picker", order: 62, Demo: DateRangePickerDemo })

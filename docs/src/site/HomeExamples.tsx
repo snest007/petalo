@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableCell, TableHeaderCell, TableHeaderRow, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tag } from "@/components/ui/tag"
+import { registryItems } from "./catalog"
 
 function Actions() {
   const [result, setResult] = React.useState("")
@@ -88,11 +89,13 @@ function Navigation() {
   </div>
 }
 
+const componentTitles = (...names: string[]) => names.map((name) => registryItems[name].title).join(", ")
+
 export const homeExamples = [
-  { name: "button", title: "Actions", details: "Button, SplitButton, SegmentedButton", Demo: Actions },
-  { name: "select", title: "Forms & Value States", details: "Input, Select, ComboBox, MultiInput", Demo: Forms },
-  { name: "date-picker", title: "Dates", details: "DatePicker, Calendar, DateRangePicker", Demo: Dates },
-  { name: "table", title: "Enterprise Data", details: "Table, Tag, DataTable", Demo: Data },
-  { name: "dialog", title: "Overlays", details: "Dialog, Popover, MessageBox", Demo: Overlays },
-  { name: "tabs", title: "Navigation", details: "Breadcrumbs, Tabs, SideNavigation", Demo: Navigation },
+  { name: "button", title: "Actions", details: componentTitles("button", "split-button", "segmented-button"), Demo: Actions },
+  { name: "select", title: "Forms & Value States", details: componentTitles("input", "select", "combobox", "multi-input"), Demo: Forms },
+  { name: "date-picker", title: "Dates", details: componentTitles("date-picker", "calendar", "date-range-picker"), Demo: Dates },
+  { name: "table", title: "Enterprise Data", details: componentTitles("table", "tag", "data-table"), Demo: Data },
+  { name: "dialog", title: "Overlays", details: componentTitles("dialog", "popover", "message-box"), Demo: Overlays },
+  { name: "tabs", title: "Navigation", details: componentTitles("breadcrumbs", "tabs", "side-navigation"), Demo: Navigation },
 ]

@@ -7,7 +7,7 @@
         "block": "list-report",
         "notComponents": [
           "object-page-floorplan",
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       "output": "case-01.tsx"
@@ -19,7 +19,7 @@
         "block": "object-page-floorplan",
         "notComponents": [
           "list-report",
-          "master-detail",
+          "flexible-column-layout-floorplan",
           "object-page"
         ]
       },
@@ -68,7 +68,7 @@
       "id": "case-06",
       "prompt": "Keep a searchable record list beside the selected record's details and optionally open a related sub-object in a third column.",
       "expect": {
-        "block": "master-detail",
+        "block": "flexible-column-layout-floorplan",
         "notComponents": [
           "list-report",
           "object-page-floorplan",

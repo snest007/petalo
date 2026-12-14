@@ -254,4 +254,4 @@ export default defineDemo({
       ],
     },
   ],
- title: "ColorPalettePopover", order: 63, Demo: ColorPalettePopoverDemo })
+ title: "Color Palette Popover", order: 63, Demo: ColorPalettePopoverDemo })

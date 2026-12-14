@@ -80,7 +80,7 @@ test("toolbar globals set root attributes and Horizon canvas color", async ({ pa
   await expect(page.locator(".fiori-story-canvas")).toHaveCSS("background-color", background)
 })
 
-for (const title of ["Actions/Button", "Data/DataTable"]) {
+for (const title of ["Actions/Button", "Data/Data Table"]) {
   test(`${title} docs shows install command and optional usage`, async ({ page, context }) => {
     const docs = entries.find((entry) => entry.type === "docs" && entry.title === title)
     expect(docs).toBeDefined()
@@ -192,7 +192,7 @@ test("Calendar CustomTexts names its header without altering owned grid states",
 
 test("locale toolbar localizes StepInput and Calendar and Arabic direction", async ({ page }) => {
   const de = JSON.parse(readFileSync(new URL("../registry/i18n/de.json", import.meta.url), "utf8"))
-  await render(page, storyId("Forms/StepInput"), "locale:de", "value:1.5;valuePrecision:1")
+  await render(page, storyId("Forms/Step Input"), "locale:de", "value:1.5;valuePrecision:1")
   await expect(page.locator("#storybook-root input")).toHaveValue("1,5")
   await expect(page.locator("#storybook-root [data-dir=inc]")).toHaveAttribute("title", de.NUMBERINPUT_INC_ICON_TITLE)
   await render(page, storyId("Dates/Calendar"), "locale:de")
@@ -204,7 +204,7 @@ test("locale toolbar localizes StepInput and Calendar and Arabic direction", asy
 
 test("physical Locale toolbar updates German controls and the actual Arabic Direction global", async ({ page }) => {
   const de = JSON.parse(readFileSync(new URL("../registry/i18n/de.json", import.meta.url), "utf8"))
-  const query = new URLSearchParams({ path: `/story/${storyId("Forms/StepInput")}`, args: "value:1.5;valuePrecision:1" })
+  const query = new URLSearchParams({ path: `/story/${storyId("Forms/Step Input")}`, args: "value:1.5;valuePrecision:1" })
   await page.goto(`/?${query}`)
   const locale = page.getByRole("button", { name: /^Locale and SAP translations / })
   const direction = page.getByRole("button", { name: /^Text direction / })
@@ -308,7 +308,7 @@ test("Locale provider preserves SX ordinary and full-page landmark ownership", a
 })
 
 test("Locale provider keeps Docs canvases inside the Docs-owned main", async ({ page }, testInfo) => {
-  const id = storyId("Forms/StepInput").replace(/--playground$/, "--docs")
+  const id = storyId("Forms/Step Input").replace(/--playground$/, "--docs")
   await page.goto(iframe(id, "locale:de", undefined, "docs"))
   const german = page.locator('[data-fiori-story="forms-step-input--german"]')
   await expect(german.locator("input")).toHaveValue("1,5")

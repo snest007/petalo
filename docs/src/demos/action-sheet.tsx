@@ -19,7 +19,7 @@ function Demo() {
 }
 
 export default defineDemo({
-  category: "Overlays", title: "ActionSheet", order: 626,
+  category: "Overlays", title: "Action Sheet", order: 626,
   docs: [{
     name: "action-sheet", description: "Show a list of actions in a popover or a bottom sheet on phones.",
     props: [

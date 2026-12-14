@@ -53,7 +53,7 @@ const guide = {
       {
         "when": "Browse a record list and its selected detail in adjacent columns.",
         "use": [
-          "master-detail"
+          "flexible-column-layout-floorplan"
         ]
       },
       {

@@ -1,5 +1,5 @@
 {
-  "title": "ValueHelpDialog",
+  "title": "Value Help Dialog",
   "registryDependencies": [
     "@petalo/icons",
     "@petalo/button",

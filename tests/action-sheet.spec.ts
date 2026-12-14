@@ -42,7 +42,7 @@ for (const dir of ["ltr", "rtl"]) test(`ActionSheet keeps the desktop action mod
   await expect(trigger(page)).toBeFocused()
   await trigger(page).click()
   await expect(first).toBeFocused()
-  await page.getByRole("heading", { name: "ActionSheet", level: 1 }).click()
+  await page.getByRole("heading", { name: "Action Sheet", level: 1 }).click()
   await expect(sheet(page)).toHaveCount(0)
 })
 
