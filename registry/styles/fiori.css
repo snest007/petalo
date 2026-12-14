@@ -6526,6 +6526,10 @@
   --fiori-wcr-objectpage-sectiontitletextdecoration: none;
   --fiori-wcr-form-headerborderwidth: var(--sapList_BorderWidth);
   --fiori-input-table-suggest-row-height: 2.5rem;
+  --fiori-input-table-suggest-value-state-padding-inline-start: 1.875rem;
+  --fiori-input-table-suggest-value-state-padding-inline-end: .5rem;
+  --fiori-input-table-suggest-value-state-phone-padding-inline-start: 2.375rem;
+  --fiori-input-table-suggest-value-state-phone-padding-inline-end: .5rem;
 }
 
 [data-density="compact"] {

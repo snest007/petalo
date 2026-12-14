@@ -193,6 +193,16 @@ if (matches("input-table-suggest-open", "ltr")) for (const direction of ["ltr", 
     try {
       const native = await capture(reference, referenceURL + query)
       const react = await capture(page, `/index.html${query}&fixtures-sapui5`)
+      if (state === "validation") {
+        const message = page.locator('[data-slot="input-table-suggest-message"]')
+        expect(await message.evaluate(node => {
+          const range = document.createRange()
+          range.selectNode(node.lastChild!)
+          const text = range.getBoundingClientRect()
+          const icon = node.querySelector("svg")!.getBoundingClientRect()
+          return getComputedStyle(node).direction === "rtl" ? icon.left > text.right : icon.right < text.left
+        }), "The inline icon leaves space for the validation text").toBe(true)
+      }
       const a = PNG.sync.read(react), b = PNG.sync.read(native)
       await info.attach("Petalo", { body: react, contentType: "image/png" })
       await info.attach("OpenUI5", { body: native, contentType: "image/png" })

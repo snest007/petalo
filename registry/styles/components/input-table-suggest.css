@@ -49,6 +49,20 @@
   outline-offset: var(--fiori-value-state-header-offset);
 }
 .fiori-input-table-suggest[data-preview] .fiori-field:focus-within::after { content: none; }
+.fiori-input-table-suggest :is(
+  [data-slot="input-table-suggest-message"],
+  :where(.fiori-field:has(> [data-slot="input-table-suggest-input"])) > .fiori-value-state-message[data-popover]
+) {
+  padding-inline-start: var(--fiori-input-table-suggest-value-state-padding-inline-start);
+  padding-inline-end: var(--fiori-input-table-suggest-value-state-padding-inline-end);
+}
+.fiori-input-table-suggest .fiori-input-table-suggest__phone [data-slot="input-table-suggest-message"] {
+  padding-inline-start: var(--fiori-input-table-suggest-value-state-phone-padding-inline-start);
+  padding-inline-end: var(--fiori-input-table-suggest-value-state-phone-padding-inline-end);
+}
+.fiori-input-table-suggest__phone [data-slot="input-table-suggest-message"] > svg {
+  inset-inline-start: var(--fiori-value-state-message-icon-offset-phone);
+}
 .fiori-input-table-suggest [data-slot="input-table-suggest-message"] {
   /* sap.m ValueStateHeader.less uses the icon's line height above the table. */
   line-height: var(--fiori-value-state-message-icon-height);
