@@ -121,7 +121,7 @@ type InputTableSuggestProps = Omit<InputProps, OwnedInputProp> & {
 
 declare const process: { env: { NODE_ENV?: string } }
 const ownedInputProps = ["children", "type", "showSuggestions", "role", "aria-controls", "aria-haspopup",
-  "aria-autocomplete", "aria-expanded", "aria-activedescendant", "aria-hidden", "aria-invalid", "tabIndex", "aria-owns"] as const
+  "aria-autocomplete", "aria-expanded", "aria-activedescendant", "aria-hidden", "aria-invalid", "aria-disabled", "tabIndex", "aria-owns"] as const
 
 // OpenUI5 Input.js:fnTabularFilter accepts a word prefix from any cell, including IDs.
 function matches(row: InputTableSuggestRow, columns: readonly InputTableSuggestColumn[], query: string, locale: string) {
@@ -133,6 +133,7 @@ function matches(row: InputTableSuggestRow, columns: readonly InputTableSuggestC
 /**
  * @accessibility aria-label and aria-labelledby name the native field. aria-description and aria-describedby
  * contribute to the field and phone editor's computed descriptions along with suggestions and validation.
+ * Use disabled to set both interactivity and the native disabled state. The component ignores aria-disabled.
  * The component owns validation, popup relationships, the current row and grid semantics. A forwarded ref targets the field.
  * Native name and form props submit display text. Use selectedKey for the committed business identity.
  */
@@ -141,7 +142,8 @@ function InputTableSuggest({
   value: controlledValue, defaultValue, onValueChange, selectedKey: controlledKey, defaultSelectedKey,
   onSelectedKeyChange, open: controlledOpen, defaultOpen = false, onOpenChange, noTypeahead = false,
   filterSuggestions = true, disabled, readOnly, valueState = "none", valueStateMessage, ref,
-  onChange, onBlur, onFocus, onKeyDown, onCompositionEnd, onClick, "aria-describedby": describedBy, "aria-description": description,
+  onChange, onBlur, onFocus, onKeyDown, onKeyDownCapture, onCompositionEnd, onClick,
+  "aria-describedby": describedBy, "aria-description": description,
   ...props
 }: InputTableSuggestProps) {
   for (const attribute of ownedInputProps) {
@@ -386,8 +388,19 @@ function InputTableSuggest({
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    handleKeys(event)
+    if (!onKeyDownCapture) handleKeys(event)
     onKeyDown?.(event)
+  }
+
+  function handleKeyCapture(event: React.KeyboardEvent<HTMLInputElement>) {
+    // An observer on the input can still cancel native editing, after the
+    // component has handled suggestion navigation and confirmation.
+    handleKeys(event)
+    const stoppedByComponent = event.isPropagationStopped()
+    onKeyDownCapture?.(event)
+    // Desktop Escape stops propagation to dismiss only this popup. Preserve
+    // the field's bubble observer even when the event cannot reach that phase.
+    if (stoppedByComponent) onKeyDown?.(event)
   }
 
   // UI5 valueStateNavigation.attachListeners and InputTableSuggest._addLinksEventListeners.
@@ -525,7 +538,7 @@ function InputTableSuggest({
           aria-controls={open ? popupId : undefined} aria-activedescendant={!phone && activeRow ? rowId(activeIndex) : undefined}
           aria-description={description} aria-describedby={descriptionRefs}
           onChange={handleChange} onCompositionEnd={handleCompositionEnd}
-          onKeyDown={handleKeyDown}
+          onKeyDownCapture={onKeyDownCapture ? handleKeyCapture : undefined} onKeyDown={handleKeyDown}
           onFocus={onFocus}
           onBlur={event => {
             if (!phone && !event.currentTarget.closest('[data-slot="input-table-suggest"]')?.contains(event.relatedTarget)) dismiss()
@@ -569,7 +582,8 @@ function InputTableSuggest({
                 valueState={valueState} valueStateMessage={null} aria-controls={hasResults ? gridId : undefined}
                 aria-autocomplete="list" aria-activedescendant={activeRow ? rowId(activeIndex) : undefined}
                 aria-description={description} aria-describedby={descriptionRefs} placeholder={props.placeholder} maxLength={props.maxLength} inputMode={props.inputMode}
-                value={display} onChange={handleChange} onCompositionEnd={handleCompositionEnd} onKeyDown={handleKeyDown} />
+                value={display} onChange={handleChange} onCompositionEnd={handleCompositionEnd}
+                onKeyDownCapture={onKeyDownCapture ? handleKeyCapture : undefined} onKeyDown={handleKeyDown} />
               {messageHeader}
             </div>
             <div role="region" aria-label={texts.contentRegion} data-slot="input-table-suggest-phone-content"

@@ -37,7 +37,16 @@ export const Narrow: Story = {
 }
 export const RTL: Story = { globals: { dir: "rtl", locale: "ar" }, args: { defaultOpen: true, defaultValue: "Nor" } }
 export const German: Story = { globals: { locale: "de" }, args: { defaultOpen: true, defaultValue: "Nor" } }
-export const Chinese: Story = { globals: { locale: "zh" }, args: { defaultOpen: true, defaultValue: "Nor" } }
+export const Chinese: Story = {
+  globals: { locale: "zh-CN" },
+  args: { defaultOpen: true, defaultValue: "Nor" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await canvas.findByRole("grid", { name: "可用值" })
+    await expect(canvas.getByRole("textbox")).toHaveAccessibleDescription("有可用建议")
+    await expect(canvas.getByText("3 个结果可用 已展开")).toBeInTheDocument()
+  },
+}
 export const NoResults: Story = { args: { defaultOpen: true, defaultValue: "Unknown" } }
 export const Preselected: Story = { args: { defaultSelectedKey: "SUP-052" } }
 export const ExternallyFiltered: Story = { args: { rows: supplierRows.slice(0, 2), filterSuggestions: false, defaultOpen: true } }

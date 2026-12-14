@@ -13,3 +13,7 @@ captures retain P1d's existing structural fingerprint inventory.
 The exact revision, raw logs, consumer reproduction and paired screenshots are in
 `.integration/input-table-suggest-return/REPORT.md` in the author worktree. Independent review uses a separate
 worktree and the frozen follow-up commit. P1df remains open for archival by the reviewer.
+
+The second follow-up starts from `cb93c4ccad3349c8133e7e52d99b76fd2b45e9cf`. It adds the full phone viewport
+comparison, capture callback composition, disabled ownership and the Chinese story check. Exact revisions, raw
+captures, scoped checks and the independent install are in `.integration/input-table-suggest-round2/REPORT.md`.

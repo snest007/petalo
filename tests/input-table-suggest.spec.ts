@@ -1,5 +1,8 @@
+import { basename, join } from "node:path"
 import AxeBuilder from "@axe-core/playwright"
 import { devices, expect, test, type Locator, type Page } from "@playwright/test"
+import pixelmatch from "pixelmatch"
+import { PNG } from "pngjs"
 
 async function supplierField(page: Page, direction: "ltr" | "rtl" = "ltr") {
   await page.goto("/#/input-table-suggest")
@@ -202,7 +205,10 @@ async function tapAtCenter(page: Page, locator: Locator) {
   await page.touchscreen.tap(point.x, point.y)
 }
 
-for (const [device, direction] of [["Pixel 5", "ltr"], ["iPhone 13", "rtl"]] as const)
+const phoneCases = (["Pixel 5", "iPhone 13"] as const).flatMap(device =>
+  (["ltr", "rtl"] as const).map(direction => ({ device, direction })))
+
+for (const { device, direction } of phoneCases)
 test(`Input Table Suggest phone controls hit on first touch and restore focus (${device}, ${direction})`, async ({ browser }) => {
   const page = await browser.newPage({ ...devices[device], deviceScaleFactor: 1 })
   try {
@@ -246,3 +252,75 @@ test(`Input Table Suggest phone controls hit on first touch and restore focus ($
     await page.close()
   }
 })
+
+const fontDirectory = "node_modules/@sap-theming/theming-base-content/content/Base/baseLib/baseTheme/fonts"
+const referenceOrigin = `http://localhost:${Number(process.env.SAPUI5_PORT ?? 4174)}`
+
+async function capturePhoneSuggestions(page: Page, url: string, reference: boolean) {
+  const externalRequests: string[] = []
+  await page.route("**/*", route => {
+    const request = new URL(route.request().url())
+    if (["127.0.0.1", "localhost", "[::1]"].includes(request.hostname)) return route.continue()
+    if (!reference && request.hostname === "cdn.jsdelivr.net" && /\/fonts\/72-[\w-]+\.woff2$/.test(request.pathname)) {
+      return route.fulfill({ path: join(fontDirectory, basename(request.pathname)), contentType: "font/woff2",
+        headers: { "access-control-allow-origin": "*" } })
+    }
+    externalRequests.push(request.href)
+    return route.abort()
+  })
+  await page.goto(url)
+  await page.waitForSelector("html[data-ready=true]")
+  if (reference) expect(await page.evaluate(() => (window as any).sap.ui.version)).toBe("1.154.0")
+  const field = page.locator('[data-fixture="input-table-suggest-default"]').getByRole("textbox", { name: "Supplier", exact: true })
+  await tapAtCenter(page, field)
+  const dialog = page.getByRole("dialog")
+  const editor = dialog.getByRole("textbox")
+  if (reference) {
+    await expect(editor).toBeVisible()
+    await tapAtCenter(page, editor)
+  }
+  await expect(editor).toBeFocused()
+  await editor.fill("Nor")
+  const grid = dialog.getByRole("grid")
+  await expect(grid.getByRole("row")).toHaveCount(4)
+  await expect(grid.getByRole("gridcell", { name: /City\s*:\s*Shanghai/ })).toBeVisible()
+  const viewport = page.viewportSize()!
+  await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, ...viewport })
+  expect(await page.evaluate(() => [innerWidth, innerHeight, scrollX, scrollY, devicePixelRatio]))
+    .toEqual([viewport.width, viewport.height, 0, 0, 1])
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready
+    return Array.from(document.fonts).filter(face => face.status === "loaded").map(face => face.family)
+  })
+  expect(fonts).toContain("72")
+  const gridTop = await grid.evaluate(node => node.getBoundingClientRect().top)
+  const screenshot = await page.screenshot({ animations: "disabled", caret: "hide" })
+  expect(externalRequests).toEqual([])
+  return { screenshot, gridTop }
+}
+
+for (const theme of ["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"]) {
+  for (const density of ["compact", "cozy"]) test(`Input Table Suggest phone full viewport matches SAPUI5 ${theme} ${density}`, async ({ browser, baseURL }, info) => {
+    test.setTimeout(120_000)
+    for (const { device, direction } of phoneCases) {
+      const context = await browser.newContext({ ...devices[device], deviceScaleFactor: 1 })
+      try {
+        const query = `?only=input-table-suggest-default&theme=${theme}&density=${density}&dir=${direction}&suggestion-state=phone`
+        const native = await capturePhoneSuggestions(await context.newPage(), `${referenceOrigin}/index.html${query}`, true)
+        const react = await capturePhoneSuggestions(await context.newPage(), `${baseURL}/index.html${query}&fixtures-sapui5`, false)
+        const a = PNG.sync.read(react.screenshot), b = PNG.sync.read(native.screenshot)
+        const id = `${device} ${direction}`
+        expect([a.width, a.height], id).toEqual([b.width, b.height])
+        expect.soft(react.gridTop, `${id} grid top`).toEqual(native.gridTop)
+        const diff = new PNG({ width: a.width, height: a.height })
+        const ratio = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 }) / (a.width * a.height)
+        if (ratio > 0.02) for (const [side, body] of [["Petalo", react.screenshot], ["OpenUI5", native.screenshot], ["Difference", PNG.sync.write(diff)]] as const) {
+          await info.attach(`${id} ${side}`, { body, contentType: "image/png" })
+        }
+        expect.soft(ratio, id).toBeLessThanOrEqual(0.02)
+      } finally {
+        await context.close()
+      }
+    }
+  })
+}

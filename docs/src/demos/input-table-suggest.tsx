@@ -31,7 +31,9 @@ function SupplierField() {
       <p>The experimental <code>classNames</code> map styles the field, popup, rows and cells. Use
         {" "}<code>data-open</code>, <code>data-active</code> and <code>data-selected</code> for state styles.</p>
       <p>Native labels and descriptions can supplement the field. Use <code>valueState</code> and
-        {" "}<code>valueStateMessage</code> for validation. Key handlers observe selection and navigation after the component handles them.</p>
+        {" "}<code>valueStateMessage</code> for validation. Use <code>disabled</code> to disable the field and set its accessible state.</p>
+      <p>The component handles suggestion keys before <code>onKeyDownCapture</code> and <code>onKeyDown</code>.
+        Event callbacks can still prevent native text editing for keys the component leaves to the browser.</p>
     </section>
   </div>
 }

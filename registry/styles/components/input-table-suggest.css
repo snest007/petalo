@@ -144,6 +144,10 @@
   padding-inline: var(--fiori-popup-header-footer-padding-s);
   background: var(--sapPageHeader_Background);
 }
+.fiori-input-table-suggest__phone-header > .fiori-field {
+  /* sap.m Dialog.less gives the suggestion editor the Horizon subheader height. */
+  --fiori-input-margin-top-bottom: calc((var(--fiori-bar-subheader-height) - var(--fiori-input-height)) / 2);
+}
 .fiori-input-table-suggest__phone-footer {
   display: flex;
   justify-content: end;

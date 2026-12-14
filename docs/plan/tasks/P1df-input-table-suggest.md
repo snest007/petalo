@@ -34,3 +34,12 @@ Orca item 43 assigns one independently installable input component in the alloca
   and pair the preview and validation states. Keep the existing structural fingerprints under P1d.
 - Run the complete Main and Storybook suites on the frozen follow-up and verify all tree matrices. Retain the
   [return evidence](../returns/P1df.md) for independent review.
+
+## Second independent review return
+
+- Compare the entire phone viewport against OpenUI5 in both directions, on both touch profiles and across
+  Horizon densities and themes. Derive the editor row from the Horizon subheader parameter.
+- Compose direct key capture callbacks after owned suggestion handling and keep native cancellation for delegated
+  keys. Use native disabled to own keyboard and accessibility state.
+- Verify the Chinese story with the existing zh-CN pack. Recheck the installed item in development and production
+  and retain the existing reset, touch, validation, desktop pixel and tree regressions.
