@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Nesne durumu düğmesi",
   "OBJECT_STATUS_ICON": "Durum ikonu",
   "OI_ARIA_ROLE": "Nesne tanıtıcısı",
+  "PAGE_NAVBUTTON_TEXT": "Geri",
   "PANEL_ICON": "Genişlet/daralt",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Ürünler",

@@ -6,6 +6,8 @@ import { DialogTrigger } from "@/components/ui/dialog"
 import { Icon } from "@/components/ui/icon"
 import { Input, InputIcon } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { MultiInput } from "@/components/ui/multi-input"
+import { Token } from "@/components/ui/token"
 import { formatCondition, ValueHelpDialog, type ValueHelpResult } from "@/components/ui/value-help-dialog"
 
 import { productColumns, products } from "../fixtures/vhd-data"
@@ -13,43 +15,58 @@ import { defineDemo } from "./types"
 
 function ValueHelpDialogDemo() {
   const [multi, setMulti] = React.useState<ValueHelpResult | null>(null)
+  const [multiOpen, setMultiOpen] = React.useState(false)
+  const [multiText, setMultiText] = React.useState("")
   const [single, setSingle] = React.useState("")
-  const multiText = multi ? [...multi.keys, ...multi.conditions.map(formatCondition)].join(", ") : ""
-  // Keep the phone preview viewport-height even when Compact content is shorter.
-  const phoneHeight = "[&.fiori-vhd--phone]:h-dvh"
   return (
-    <div className="grid max-w-xl grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
+    <div id="value-help-dialog-demo" className="grid max-w-xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2">
       <Label showColon htmlFor="value-help-dialog-demo-multi">Products</Label>
       <ValueHelpDialog
         title="Product"
-        className={phoneHeight}
+        open={multiOpen}
+        onOpenChange={setMultiOpen}
         columns={productColumns}
         items={products}
         keyField="id"
         descriptionField="name"
         filters={productColumns}
         defaultValue={multi ?? undefined}
-        onConfirm={setMulti}
+        onConfirm={(result) => {
+          setMulti(result)
+          setMultiText("")
+        }}
       >
-        <Input
+        <MultiInput
           id="value-help-dialog-demo-multi"
-          readOnly
           value={multiText}
-          icon={
-            <InputIcon>
-              <DialogTrigger asChild>
-                <Button variant="transparent" size="icon" id="value-help-dialog-demo-open" aria-label="Open value help">
-                  <Icon icon={valueHelp} />
-                </Button>
-              </DialogTrigger>
-            </InputIcon>
-          }
+          onValueChange={setMultiText}
+          showValueHelpIcon
+          valueHelpLabel="Open value help"
+          onValueHelpTrigger={() => setMultiOpen(true)}
+          // SAPUI5's recommended sample onValueHelpOkPress gives each item/range its own token.
+          tokens={[
+            ...(multi?.keys ?? []).map(key => {
+              const name = multi?.items.find(item => item.id === key)?.name
+              return <Token key={`item-${key}`} value={`item-${key}`} text={name ? `${name} (${key})` : key} />
+            }),
+            ...(multi?.conditions ?? []).map((condition, index) =>
+              <Token key={`condition-${index}`} value={`condition-${index}`} text={formatCondition(condition)} />
+            ),
+          ]}
+          onTokenDelete={values => setMulti(result => {
+            if (!result) return result
+            const deleted = new Set(values)
+            return {
+              keys: result.keys.filter(key => !deleted.has(`item-${key}`)),
+              items: result.items.filter(item => !deleted.has(`item-${item.id}`)),
+              conditions: result.conditions.filter((_, index) => !deleted.has(`condition-${index}`)),
+            }
+          })}
         />
       </ValueHelpDialog>
       <Label showColon htmlFor="value-help-dialog-demo-single">Product</Label>
       <ValueHelpDialog
         title="Select: Product"
-        className={phoneHeight}
         selectionMode="single"
         columns={productColumns}
         items={products}

@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Botwm Statws Gwrthrych",
   "OBJECT_STATUS_ICON": "Eicon Statws",
   "OI_ARIA_ROLE": "Dynodwr Gwrthrych",
+  "PAGE_NAVBUTTON_TEXT": "Yn Ôl",
   "PANEL_ICON": "Ehangu/Cwympo",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Cynnyrch",

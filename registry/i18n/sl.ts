@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Gumb statusa objekta",
   "OBJECT_STATUS_ICON": "Ikona statusa",
   "OI_ARIA_ROLE": "ID objekta",
+  "PAGE_NAVBUTTON_TEXT": "Nazaj",
   "PANEL_ICON": "Razširi/skrči",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Proizvodi",

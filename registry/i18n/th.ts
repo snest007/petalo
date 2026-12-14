@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "ปุ่มสถานะออบเจค",
   "OBJECT_STATUS_ICON": "ไอคอนสถานะ",
   "OI_ARIA_ROLE": "ตัวระบุออบเจค",
+  "PAGE_NAVBUTTON_TEXT": "ย้อนกลับ",
   "PANEL_ICON": "ขยาย/ย่อรวม",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "ผลิตภัณฑ์",

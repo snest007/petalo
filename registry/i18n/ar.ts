@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "زر حالة الكائن",
   "OBJECT_STATUS_ICON": "أيقونة الحالة",
   "OI_ARIA_ROLE": "معرف الكائن",
+  "PAGE_NAVBUTTON_TEXT": "للخلف",
   "PANEL_ICON": "توسيع/طي",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "المنتجات",

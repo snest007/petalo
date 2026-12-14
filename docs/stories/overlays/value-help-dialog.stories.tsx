@@ -17,6 +17,11 @@ const columns = [{ key: "id", label: "Product ID" }, { key: "name", label: "Prod
 // Source-backed defaults from registry/ui/value-help-dialog.tsx and installed UI5 2.28 i18n defaults.
 const textDefaults = [
   {
+    "prop": "texts.back",
+    "key": "PAGE_NAVBUTTON_TEXT",
+    "value": "Back"
+  },
+  {
     "prop": "operatorTexts.EQ",
     "key": "Application value-help text; no UI5 Web Component",
     "value": "equal to"
@@ -193,6 +198,29 @@ export const WithoutFilters: Story = { args: { open: true, filters: [] } }
 export const Empty: Story = { args: { open: true, items: [], defaultValue: { keys: [], conditions: [] } } }
 export const CustomTexts: Story = { args: { open: true, texts: { search: "Find products", go: "Search products", ok: "Use products", cancel: "Keep selection", selectedItemsAndConditions: "Chosen products and conditions" }, operatorTexts: { EQ: "matches product ID", Contains: "includes text" } } }
 export const RTL: Story = { args: { open: true }, globals: { dir: "rtl" } }
+
+export const PhoneNavigation: Story = {
+  args: { open: true, texts: { back: "Previous page" } },
+  decorators: [(Story) => {
+    React.useLayoutEffect(() => {
+      const html = document.documentElement
+      const device = html.dataset.fioriDevice
+      html.dataset.fioriDevice = "phone"
+      return () => {
+        if (device === undefined) delete html.dataset.fioriDevice
+        else html.dataset.fioriDevice = device
+      }
+    }, [])
+    return <Story />
+  }],
+  play: async ({ canvasElement }) => {
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Products" }))
+    await userEvent.click(await dialog.findByRole("button", { name: "Search and Select (1)" }))
+    await expect(dialog.getByRole("grid")).toBeVisible()
+    await userEvent.click(dialog.getByRole("button", { name: "Previous page" }))
+    await expect(dialog.getByRole("button", { name: "Search and Select (1)" })).toHaveFocus()
+  },
+}
 
 export const German: Story = { globals: { locale: "de" } }
 export const CountedTitles: Story = {

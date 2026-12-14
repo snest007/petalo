@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Knop Objectstatus",
   "OBJECT_STATUS_ICON": "Statuspictogram",
   "OI_ARIA_ROLE": "Object-ID",
+  "PAGE_NAVBUTTON_TEXT": "Terug",
   "PANEL_ICON": "Weergeven/verbergen",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Producten",

@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Pulsante stato oggetto",
   "OBJECT_STATUS_ICON": "Icona di stato",
   "OI_ARIA_ROLE": "ID oggetto",
+  "PAGE_NAVBUTTON_TEXT": "Indietro",
   "PANEL_ICON": "Esplodi/Comprimi",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Prodotti",
