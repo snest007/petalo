@@ -11,7 +11,7 @@ sample supplies the stable selection identity. The component is independent of t
 
 OpenUI5 1.154.0 is the local table and responsive pop-in oracle. UI5 Web Components merge
 `42f99b4a8a17eeaaaf53891a9de64c98ca9b1d77` supplies the local announcement and popup relationship design.
-Petalo reuses its installed Input and popup primitives. [P1df](tasks/P1df-input-table-suggest.md)
+Petalo reuses its installed Input and popup primitives. [P1df](tasks/done/P1df-input-table-suggest.md)
 
 ## 2026-12-14 — Use SAP Fiori catalog labels in Docs
 
