@@ -108,5 +108,5 @@ The new follow-up is [P1dc](../tasks/P1dc-input-clear-form-reset.md). P1d and
 P1db stay open and their runtime stays on `codex/P1d`.
 
 Full reviewer report and the fixture and declarative reproductions are in
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1db/.integration/P1db-review/`.
+`<P1db-review-worktree>/.integration/P1db-review/`.
 See `REPORT.md`, `form-reset-probe.log` and `keyboard-probe.log`.

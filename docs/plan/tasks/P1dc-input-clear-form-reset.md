@@ -15,7 +15,7 @@ Clear stays visible and focusable.
 
 Replay `form-reset-probe.log` and its declarative consumer under the exact
 reviewer worktree at
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1db/.integration/P1db-review/`.
+`<P1db-review-worktree>/.integration/P1db-review/`.
 The native SAP fixture keeps Clear consistent with its actual field value
 after Reset.
 

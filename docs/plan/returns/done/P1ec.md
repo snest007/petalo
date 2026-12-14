@@ -103,5 +103,5 @@ recorded as a separate existing parity gap; P1ec's specified Escape
 cancellation passes.
 
 The full independent report, logs and probe sources are under
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1ec/.integration/P1ec-review/`.
+`<P1ec-review-worktree>/.integration/P1ec-review/`.
 No reviewer unfiltered runs, pushes or remote CI runs were performed.

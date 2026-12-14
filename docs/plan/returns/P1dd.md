@@ -79,7 +79,7 @@ React requires stable controlled mode.
 
 The full report, candidate and merged-base traces, and minimal production
 consumer are in
-`/Users/qiang/orca/workspaces/Shadcn-Fiori/review-P1dd/.integration/P1dd-review/`.
+`<P1dd-review-worktree>/.integration/P1dd-review/`.
 See `REPORT.md`, `reset-boundaries.log`, `reset-boundaries-base.log` and
 `reset-boundaries.mjs`. [P1de](../tasks/P1de-input-reset-owner-timing.md) tracks
 these event boundaries under the approved reset contract.
