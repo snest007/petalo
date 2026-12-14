@@ -94,6 +94,48 @@ function ValueHelpDialogDemo() {
           }
         />
       </ValueHelpDialog>
+      <section className="col-span-2 min-w-0 text-sm">
+        <h3>Customise external search</h3>
+        <p>
+          Pass the experimental <code>externalSearch</code> prop to receive each query with an opaque request ID.
+          Publish matching <code>items</code> and a successful <code>completion</code> with that ID in one state update.
+          Settle failures with <code>status: "error"</code>. Apply responses in request order or discard older
+          responses in the caller. The following example keeps the latest response.
+        </p>
+        <pre className="overflow-auto">{`const latest = useRef<symbol | null>(null)
+const [result, setResult] = useState<{
+  items: ValueHelpItem[]
+  completion?: ValueHelpExternalSearch["completion"]
+}>({ items: initialItems })
+
+<ValueHelpDialog
+  {...dialogProps}
+  open={open}
+  onOpenChange={next => {
+    if (!next) latest.current = null
+    setOpen(next)
+  }}
+  items={result.items}
+  externalSearch={{
+    async onRequest(query, requestId) {
+      latest.current = requestId
+      try {
+        const items = await searchProducts(query)
+        if (latest.current === requestId) {
+          setResult({ items, completion: { requestId, status: "success" } })
+        }
+      } catch {
+        if (latest.current === requestId) {
+          setResult(current => ({
+            ...current, completion: { requestId, status: "error" }
+          }))
+        }
+      }
+    },
+    completion: result.completion
+  }}
+/>`}</pre>
+      </section>
     </div>
   )
 }
@@ -109,8 +151,9 @@ export default defineDemo({
       { name: "ValueHelpDialog.keyField", type: "string", description: "Column used as the selected business key." },
       { name: "ValueHelpDialog.selectionMode", type: "single | multiple", description: "Allow one value or multiple selected values and conditions.", defaultValue: "multiple" },
       { name: "ValueHelpDialog.defaultValue", type: "ValueHelpValue", description: "Initial selection when the dialog opens." },
-      { name: "ValueHelpDialog.defaultSearchValue", type: "string", description: "Experimental. Prefill a fresh basic search on open. The built-in search filters immediately. With onSearch, supply the initial matching items." },
-      { name: "ValueHelpDialog.onSearch", type: "(query: { search: string; filters: Record<string, string> }) => void", description: "Handle server-side search; omit to filter items locally." },
+      { name: "ValueHelpDialog.defaultSearchValue", type: "string", description: "Experimental. Prefill a fresh basic search on open. The built-in search filters immediately. For external search, supply the initial matching items." },
+      { name: "ValueHelpDialog.onSearch", type: "(query: { search: string; filters: Record<string, string> }) => void", description: "Legacy server-side search. The caller supplies items; use externalSearch to announce completed requests." },
+      { name: "ValueHelpDialog.externalSearch", type: "ValueHelpExternalSearch", description: "Experimental. onRequest receives the query and an opaque request ID. Commit items and completion together for each successful response. Takes precedence over onSearch." },
       { name: "ValueHelpDialog.onConfirm", type: "(result: ValueHelpResult) => void", description: "Receive confirmed values and conditions." },
     ],
   }],

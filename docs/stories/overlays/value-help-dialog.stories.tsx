@@ -2,7 +2,7 @@ import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useArgs } from "storybook/preview-api"
 import { expect, fn, userEvent, within } from "storybook/test"
-import { ValueHelpDialog, type ValueHelpDialogProps } from "@/components/ui/value-help-dialog"
+import { ValueHelpDialog, type ValueHelpDialogProps, type ValueHelpExternalSearch, type ValueHelpSearchQuery } from "@/components/ui/value-help-dialog"
 import { DialogTrigger } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { DocsPage } from "../_lib/DocsPage"
@@ -14,6 +14,14 @@ const products = [
   { id: "HT1003", name: "Wireless Keyboard", supplier: "Contoso" },
 ]
 const columns = [{ key: "id", label: "Product ID" }, { key: "name", label: "Product" }, { key: "supplier", label: "Supplier" }]
+
+function filterProducts({ items, columns }: ValueHelpDialogProps, query: ValueHelpSearchQuery) {
+  const search = query.search.toLocaleLowerCase()
+  return items.filter(item =>
+    (!search || columns.some(column => item[column.key]?.toLocaleLowerCase().includes(search))) &&
+    Object.entries(query.filters).every(([key, value]) => !value || item[key]?.toLocaleLowerCase().includes(value.toLocaleLowerCase()))
+  )
+}
 // Source-backed defaults from registry/ui/value-help-dialog.tsx and installed UI5 2.28 i18n defaults.
 const textDefaults = [
   {
@@ -185,11 +193,7 @@ const meta = {
     React.useEffect(() => setItems(args.items), [args.items])
     const onSearch: ValueHelpDialogProps["onSearch"] = args.onSearch && (query => {
       args.onSearch?.(query)
-      const search = query.search.toLocaleLowerCase()
-      setItems(args.items.filter((item) =>
-        (!search || args.columns.some((column) => item[column.key]?.toLocaleLowerCase().includes(search))) &&
-        Object.entries(query.filters).every(([key, value]) => !value || item[key]?.toLocaleLowerCase().includes(value.toLocaleLowerCase()))
-      ))
+      setItems(filterProducts(args, query))
     })
     return <div className="grid gap-2"><ValueHelpDialog {...args} items={items} onOpenChange={(open) => { args.onOpenChange?.(open); updateArgs({ open }); if (open) setItems(args.items) }} onSearch={onSearch} onConfirm={(result) => { args.onConfirm?.(result); updateArgs({ defaultValue: { keys: result.keys, conditions: result.conditions } }) }}><DialogTrigger asChild><Button>Choose products</Button></DialogTrigger></ValueHelpDialog><output>Selected keys: {args.defaultValue?.keys.join(", ") || "None"}</output></div>
   },
@@ -211,6 +215,52 @@ export const PrefilledSearch: Story = {
     await expect(dialog.getByRole("searchbox")).toHaveValue("Keyboard")
     await expect(dialog.getByRole("grid")).toHaveAccessibleName("Items (1)")
     await expect(dialog.getByRole("cell", { name: /^Wireless Keyboard$/ })).toBeVisible()
+  },
+}
+export const ExternalSearch: Story = {
+  render: function ExternalProducts(args: ValueHelpDialogProps) {
+    const [open, setOpen] = React.useState(false)
+    const [result, setResult] = React.useState<{
+      items: ValueHelpDialogProps["items"]
+      completion?: ValueHelpExternalSearch["completion"]
+    }>({ items: args.items })
+    const latest = React.useRef<symbol | null>(null)
+    return (
+      <ValueHelpDialog {...args} open={open} items={result.items}
+        onOpenChange={next => {
+          if (!next) latest.current = null
+          setOpen(next)
+        }}
+        externalSearch={{
+          async onRequest(query, requestId) {
+            latest.current = requestId
+            const items = await Promise.resolve(filterProducts(args, query))
+            if (latest.current === requestId) {
+              setResult({ items, completion: { requestId, status: "success" } })
+            }
+          },
+          completion: result.completion,
+        }}>
+        <DialogTrigger asChild><Button>Search external products</Button></DialogTrigger>
+      </ValueHelpDialog>
+    )
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Search external products" }))
+    const surface = await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Products" })
+    const dialog = within(surface)
+    const search = dialog.getByRole("searchbox")
+    const live = surface.querySelector("[aria-live='polite']")!
+    await expect(live).toHaveTextContent(/^$/)
+    await userEvent.type(search, "Keyboard{Enter}")
+    await expect(await dialog.findByRole("cell", { name: /^Wireless Keyboard$/ })).toBeVisible()
+    await expect(live).toHaveTextContent("Items (1)")
+    const previous = live.firstElementChild
+    await userEvent.clear(search)
+    await userEvent.type(search, "Ergo{Enter}")
+    await expect(await dialog.findByRole("cell", { name: /^Ergo Screen$/ })).toBeVisible()
+    await expect(live).toHaveTextContent("Items (1)")
+    await expect(live.firstElementChild).not.toBe(previous)
   },
 }
 export const CustomTexts: Story = { args: { open: true, texts: { search: "Find products", go: "Search products", ok: "Use products", cancel: "Keep selection", selectedItemsAndConditions: "Chosen products and conditions" }, operatorTexts: { EQ: "matches product ID", Contains: "includes text" } } }

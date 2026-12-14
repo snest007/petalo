@@ -37,6 +37,13 @@ type ConditionOperator = "EQ" | "BT" | "Contains" | "StartsWith" | "EndsWith" | 
 type ValueHelpCondition = { operator: ConditionOperator; values: [string] | [string, string] }
 type ValueHelpValue = { keys: string[]; conditions: ValueHelpCondition[] }
 type ValueHelpResult = ValueHelpValue & { items: ValueHelpItem[] }
+type ValueHelpSearchQuery = { search: string; filters: Record<string, string> }
+type ValueHelpExternalSearch = {
+  /** Echo this request ID in completion when the application settles this request. */
+  onRequest: (query: ValueHelpSearchQuery, requestId: symbol) => void
+  /** Commit a successful completion and its matching items together. Success supersedes older pending requests. An error settles only that request. */
+  completion?: { requestId: symbol; status: "success" | "error" }
+}
 type PhonePage = "start" | "search" | "conditions" | "filters"
 
 const operatorLabels: Record<ConditionOperator, string> = {
@@ -149,10 +156,12 @@ type ValueHelpDialogProps = {
   filters?: ValueHelpColumn[]
   /** Initial selection when the dialog opens. */
   defaultValue?: ValueHelpValue
-  /** Experimental. Fresh basic search on each open. The local results are filtered immediately. With onSearch, supply the initial matching items. */
+  /** Experimental. Fresh basic search on each open. The local results are filtered immediately. Supply the initial matching items for external search. */
   defaultSearchValue?: string
-  /** Server-side search: called on Go; pass the new `items`. Without it the dialog filters `items` itself. */
+  /** Legacy server-side search: called on Go; pass the new `items`. Use externalSearch for completion announcements. */
   onSearch?: (query: { search: string; filters: Record<string, string> }) => void
+  /** Experimental. Request-correlated server search. When present, onRequest handles submission in place of onSearch. */
+  externalSearch?: ValueHelpExternalSearch
   onConfirm?: (result: ValueHelpResult) => void
   onCancel?: () => void
   locale?: string
@@ -166,6 +175,7 @@ type ValueHelpDialogProps = {
 }
 
 const emptyCondition = (op: ConditionOperator): ValueHelpCondition => ({ operator: op, values: [""] })
+const initialSearchNotification: { revision: number; pending: symbol[]; count?: number } = { revision: 0, pending: [] }
 
 function ValueHelpDialog({
   open: openProp,
@@ -184,6 +194,7 @@ function ValueHelpDialog({
   defaultValue,
   defaultSearchValue,
   onSearch,
+  externalSearch,
   onConfirm,
   onCancel,
   texts,
@@ -224,18 +235,21 @@ function ValueHelpDialog({
   const [searchText, setSearchText] = React.useState(defaultSearchValue ?? "")
   const [filterValues, setFilterValues] = React.useState<Record<string, string>>({})
   const [showFilters, setShowFilters] = React.useState(false)
-  const [applied, setApplied] = React.useState<{ search: string; filters: Record<string, string> }>({ search: defaultSearchValue ?? "", filters: {} })
-  const [searchSubmission, setSearchSubmission] = React.useState<{ sequence: number; previousItems?: ValueHelpItem[] }>({ sequence: 0 })
+  const [applied, setApplied] = React.useState<ValueHelpSearchQuery>({ search: defaultSearchValue ?? "", filters: {} })
+  const [searchNotification, setSearchNotification] = React.useState(initialSearchNotification)
   const [focusedRowKey, setFocusedRowKey] = React.useState<string>()
   const surfaceRef = React.useRef<HTMLDivElement>(null)
   const returnFocusRef = React.useRef<HTMLElement>(null)
   const phoneFocus = React.useRef<string>(null)
   const filterId = React.useId()
   const [wasOpen, setWasOpen] = React.useState(open)
+  const completion = externalSearch?.completion
+  const completedIndex = completion ? searchNotification.pending.indexOf(completion.requestId) : -1
 
   // Initialize the draft before mounting the first page and measuring the dialog.
   if (open !== wasOpen) {
     setWasOpen(open)
+    setSearchNotification(initialSearchNotification)
     if (open) {
       setKeys(defaultValue?.keys ?? [])
       setConditions(initialConditions())
@@ -243,7 +257,6 @@ function ValueHelpDialog({
       setPhonePage("start")
       setShowFilters(false)
       setFocusedRowKey(undefined)
-      setSearchSubmission({ sequence: 0 })
       if (defaultSearchValue !== undefined) {
         // ValueHelpDialog.setBasicSearchText seeds the field. The Fiori guideline
         // also applies that basic search as the dialog opens.
@@ -252,9 +265,21 @@ function ValueHelpDialog({
         setApplied({ search: defaultSearchValue, filters: {} })
       }
     }
-  } else if (searchSubmission.previousItems && items !== searchSubmission.previousItems) {
-    // With onSearch, the caller delivers the completed results through items.
-    setSearchSubmission({ sequence: searchSubmission.sequence })
+  } else if (open && completion && completedIndex >= 0) {
+    // SAP ValueHelpDialog.update reads the count on dataReceived. Here the
+    // caller commits the result and its request ID in the same render.
+    if (completion.status === "success") {
+      setSearchNotification({
+        revision: searchNotification.revision + 1,
+        pending: searchNotification.pending.slice(completedIndex + 1),
+        count: items.length,
+      })
+    } else {
+      setSearchNotification({
+        ...searchNotification,
+        pending: searchNotification.pending.filter(id => id !== completion.requestId),
+      })
+    }
   }
 
   const attachSurface = React.useCallback((node: HTMLDivElement | null) => {
@@ -277,8 +302,9 @@ function ValueHelpDialog({
     phoneFocus.current = null
   }, [phonePage])
 
+  const usesExternalRows = !!(onSearch || externalSearch)
   const rows = React.useMemo(() => {
-    if (onSearch) return items
+    if (usesExternalRows) return items
     const s = applied.search.trim()
     const searchKeys = [...new Set([...columns, ...filters].map(({ key }) => key))]
     return items.filter(
@@ -286,7 +312,7 @@ function ValueHelpDialog({
         (!s || searchKeys.some((key) => collatorIncludes(it[key] ?? "", s, matchLocale))) &&
         Object.entries(applied.filters).every(([k, v]) => !v.trim() || collatorIncludes(it[k] ?? "", v.trim(), matchLocale))
     )
-  }, [items, applied, columns, filters, onSearch, matchLocale])
+  }, [items, applied, columns, filters, usesExternalRows, matchLocale])
 
   // ValueHelpDialog._updateView: the phone starts with navigation rows; the
   // advanced filter page returns to the results after FilterBar fires search.
@@ -299,8 +325,15 @@ function ValueHelpDialog({
   const go = () => {
     const q = { search: searchText, filters: filterValues }
     setApplied(q)
-    setSearchSubmission(previous => ({ sequence: previous.sequence + 1, previousItems: onSearch ? items : undefined }))
-    onSearch?.(q)
+    if (externalSearch) {
+      const requestId = Symbol()
+      setSearchNotification(previous => ({ ...previous, pending: [...previous.pending, requestId] }))
+      externalSearch.onRequest(q, requestId)
+    } else if (onSearch) {
+      onSearch(q)
+    } else {
+      setSearchNotification(previous => ({ ...previous, revision: previous.revision + 1 }))
+    }
     if (phoneFilters) navigatePhone("search", '[data-vhd-phone-filters]')
   }
   const submitSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -341,9 +374,11 @@ function ValueHelpDialog({
   const rowTabStop = focusedRowKey !== undefined && visibleKeys.includes(focusedRowKey) ? focusedRowKey : visibleKeys[0]
 
   const itemsTitle = countedTitle(t.items, texts?.items, rows.length, t.itemsWithCount, texts?.itemsWithCount)
-  const resultsReady = !onSearch || !searchSubmission.previousItems
-  const showAnnouncement = resultsReady && (showResults || searchSubmission.sequence > 0)
-  const resultsAnnouncement = rows.length === 0 ? `${itemsTitle}: ${t.noData}` : itemsTitle
+  const localCount = showResults || searchNotification.revision > 0 ? rows.length : undefined
+  const announcedCount = externalSearch ? searchNotification.count : onSearch ? undefined : localCount
+  const announcedTitle = announcedCount === rows.length ? itemsTitle : announcedCount === undefined ? "" :
+    countedTitle(t.items, texts?.items, announcedCount, t.itemsWithCount, texts?.itemsWithCount)
+  const resultsAnnouncement = announcedCount === 0 ? `${announcedTitle}: ${t.noData}` : announcedTitle
   const searchTitle = countedTitle(t.searchAndSelect, texts?.searchAndSelect, keys.length, t.searchAndSelectWithCount, texts?.searchAndSelectWithCount)
   const conditionsTitle = countedTitle(t.defineConditions, texts?.defineConditions, filledConditions.length, t.defineConditionsWithCount, texts?.defineConditionsWithCount)
   const searchField = (
@@ -728,7 +763,7 @@ function ValueHelpDialog({
         {/* InvisibleMessage.js/announce replaces identical text. Keep the polite
             region mounted across phone pages and replace its content per search. */}
         <span className="sr-only" aria-live="polite" aria-atomic="true">
-          <span key={searchSubmission.sequence}>{showAnnouncement ? resultsAnnouncement : ""}</span>
+          <span key={searchNotification.revision}>{resultsAnnouncement}</span>
         </span>
         <div className="fiori-vhd__main">
           {phoneStart ? phoneMenu : phone ? (
@@ -773,6 +808,8 @@ export {
   type ValueHelpCondition,
   type ValueHelpValue,
   type ValueHelpResult,
+  type ValueHelpSearchQuery,
+  type ValueHelpExternalSearch,
   type ConditionOperator,
   type ValueHelpTexts,
 }
