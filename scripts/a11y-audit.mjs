@@ -590,6 +590,17 @@ for (const [file, owner] of [
   ["node_modules/@ui5/webcomponents-react/dist/components/Splitter/index.js", "splitter-layout"],
   ["node_modules/@ui5/webcomponents/dist/features/InputSuggestions.js", "input"],
 ]) sourceFiles.set(file, owner)
+// OpenUI5 1.154 Input renderer and the approved tabular examples own the
+// accessibility counterpart while Web Components InputTableSuggest is newer than the lock.
+for (const [member, equivalent] of [
+  ["accessibleName", "aria-label on the owned text input"],
+  ["accessibleNameRef", "aria-labelledby on the owned text input"],
+  ["accessibleDescription", "aria-description on the owned text input"],
+  ["accessibleDescriptionRef", "aria-describedby merges consumer IDs and the suggestion hint"],
+]) rows.push({ component: "InputTableSuggest", owner: "input-table-suggest", member, equivalent,
+  status: "ok", source: "node_modules/@openui5/sap.m/src/sap/m/InputRenderer.js",
+  proof: "tests/input-table-suggest.spec.ts: Input Table Suggest keeps native name, description and owned semantics in styled fixtures" })
+
 const textRows = [], announcements = []
 for (const [file, owner] of sourceFiles) {
   const source = read(file), lines = source.split("\n")
@@ -812,6 +823,25 @@ custom.push({
   owner: "select-dialog", point: "SelectDialog.getItemProps", source: "registry/ui/select-dialog.tsx",
   declaration: "SelectDialog.getItemProps", status: "ok", functional: true,
   proof: "tests/select-dialog.spec.ts: SelectDialog custom content keeps selection and keyboard ownership (ltr/rtl)",
+})
+
+for (const [key, property] of [
+  ["INPUT_SUGGESTIONS", "description"], ["INPUT_AVALIABLE_VALUES", "popupLabel"],
+  ["INPUT_SUGGESTIONS_ONE_HIT", "oneHit"], ["INPUT_SUGGESTIONS_MORE_HITS", "moreHits"], ["INPUT_SUGGESTIONS_NO_HIT", "noHit"],
+  ["INPUT_SUGGESTIONS_EXPANDED", "expanded"], ["INPUT_SUGGESTIONS_COLLAPSED", "collapsed"],
+  ["TABLE_ROW_POSITION", "position"], ["TABLE_ROW_SELECTED", "selected"],
+  ["TABLE_ROLE_DESCRIPTION", "tableRole"], ["TABLE_COLUMNHEADER_POPIN", "popin"], ["TABLE_POPIN_LABEL_COLON", "colon"],
+  ["INPUT_SUGGESTIONS_TITLE", "title"], ["INPUT_SUGGESTIONS_OK_BUTTON", "ok"], ["INPUT_SUGGESTIONS_CANCEL_BUTTON", "cancel"],
+]) textRows.push({ owner: "input-table-suggest", key, status: "ok", equivalent: `InputTableSuggest.texts.${property}`,
+  source: ["tableRole", "popin", "colon"].includes(property)
+    ? "node_modules/@openui5/sap.m/src/sap/m/messagebundle.properties"
+    : "node_modules/@ui5/webcomponents/dist/generated/assets/i18n/messagebundle_en.json",
+  proof: "tests/input-table-suggest.spec.ts: Input Table Suggest localizes suggestion names and results" })
+announcements.push({
+  owner: "input-table-suggest", source: "node_modules/@openui5/sap.m/src/sap/m/Input.js",
+  native: "Input._applySuggestionAcc and suggestion navigation",
+  status: "ok", equivalent: "polite count, popup state and active row cells with position and selection",
+  proof: "tests/input-table-suggest.spec.ts: Input Table Suggest ltr/rtl previews a row, restores typed text, then commits the second same-name ID",
 })
 
 const live = owners.flatMap((file) => read(`registry/ui/${file}`).split("\n").flatMap((line, index) =>

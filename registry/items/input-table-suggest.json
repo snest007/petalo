@@ -1,0 +1,17 @@
+{
+  "title": "Input Table Suggest",
+  "description": "Suggest records in a columned popup under a text field and commit a stable business key.",
+  "registryDependencies": ["@petalo/input", "@petalo/icons", "@petalo/locale", "@petalo/popover", "@petalo/dialog", "@petalo/button", "@petalo/use-is-phone"],
+  "usage": {
+    "summary": "Choose a single record while seeing its name, identifier and another distinguishing attribute.",
+    "useWhen": [
+      "Show column headings and allow users to distinguish rows that share a display name.",
+      "Keep the editable value separate from the committed business key."
+    ],
+    "avoidWhen": [
+      { "when": "Suggest a short label or one secondary text value.", "use": ["input"] },
+      { "when": "Search a larger dataset with several filter fields.", "use": ["value-help-dialog"] }
+    ],
+    "source": "sap-fiori-guidelines"
+  }
+}

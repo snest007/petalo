@@ -4,7 +4,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 export const initialMatrices = ["webcomponents/ltr", "webcomponents/rtl", "phone/ltr", "openui5/ltr"] as const
-export const matrices = [...initialMatrices, "wcr/ltr", "wcr/rtl"] as const
+export const matrices = [...initialMatrices, "wcr/ltr", "wcr/rtl", "openui5/rtl"] as const
 export const treeReportDirectory = process.env.PETALO_TREE_REPORT_DIR ?? "test-results"
 export const treeReportFile = join(treeReportDirectory, "a11y-tree-report.json")
 
@@ -16,7 +16,8 @@ const coverageFile = (directory: string, matrix: string) => join(directory, `a11
 export function captureSourceFingerprint() {
   const directories = ["docs/src/fixtures", "docs/src/fixtures-phone", "docs/src/fixtures-sapui5", "registry/ui"]
   const files = directories.flatMap((directory) => readdirSync(join(root, directory)).filter((file) => /.(tsx?|js)$/.test(file)).map((file) => `${directory}/${file}`))
-  files.push("docs/src/fixture-types.ts", "sapui5/webapp/fixtures.js")
+  files.push("docs/src/fixture-types.ts", "sapui5/webapp/fixtures.js",
+    ...readdirSync(join(root, "sapui5/webapp/fixtures")).filter(file => /\.(?:js|json)$/.test(file)).map(file => `sapui5/webapp/fixtures/${file}`))
   const hash = createHash("sha256")
   for (const file of files.sort()) hash.update(file).update("\0").update(readFileSync(join(root, file))).update("\0")
   return hash.digest("hex")

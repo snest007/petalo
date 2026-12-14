@@ -115,7 +115,7 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 | P1 | segmented-button, label, split-button, button-badge |
 | P1b | numeric-input |
 | P1c | button, toggle-button |
-| P1d | input, textarea |
+| P1d | input, textarea, input-table-suggest |
 | P1e | checkbox, radio-group, switch |
 | P1f | slider, rating-indicator |
 | P1g | step-input |
@@ -142,6 +142,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1dc Input Clear after form reset](tasks/P1dc-input-clear-form-reset.md) — S (continue P1d and P1db), [return](returns/P1dc.md)
 - [ ] [P1dd Input edit behavior after native reset](tasks/P1dd-input-reset-edit-boundary.md) — S (continue P1d, P1db and P1dc), [return](returns/P1dd.md)
 - [ ] [P1de Input reset form ownership and event timing](tasks/P1de-input-reset-owner-timing.md) — S (deferred, continues P1d through P1dd)
+- [x] [P1df Input Table Suggest](tasks/P1df-input-table-suggest.md) — M, Orca item 43
 - [x] [P1e Checkbox, RadioGroup and Switch](tasks/done/P1e-parity-choice-controls.md) — L, [return](returns/done/P1e.md)
 - [x] [P1eb Choice controls in VariantManagement](tasks/done/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership), [return](returns/done/P1eb.md)
 - [x] [P1ec Choice control form validation and keyboard parity](tasks/done/P1ec-choice-control-form-keyboard.md) — S (continue P1e and P1eb), [return](returns/done/P1ec.md)

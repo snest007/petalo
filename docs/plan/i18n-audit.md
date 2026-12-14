@@ -1693,6 +1693,39 @@ Owner: P1d
 | VALUE_STATE_TYPE_WARNING | Value State Warning | input: texts/labels.criticalType | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/Input.js:1115 (valueStateTypeMappings) | ui5 |
 | VALUE_STATE_WARNING | Warning issued | input: texts/labels.critical | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/Input.js:1123 (valueStateTextMappings) | ui5 |
 
+## input-table-suggest
+
+Owner: P1d
+
+| SAP key | English text | React property / owner | Status | Triage | Triage note | Native source / channel | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| INPUT_AVALIABLE_VALUES | Available Values | input-table-suggest: texts/labels.popupLabel | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/SuggestionsPopover.js:147 (SuggestionsPopover.prototype.createSuggestionPopup) | openui5 |
+| INPUT_SUGGESTIONS | Suggestions Available | input-table-suggest: texts/labels.description | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:117 (English definition) | ui5 |
+| INPUT_SUGGESTIONS_CANCEL_BUTTON | Cancel | input-table-suggest: texts/labels.cancel | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:127 (English definition) | ui5 |
+| INPUT_SUGGESTIONS_COLLAPSED | Collapsed | input-table-suggest: texts/labels.collapsed | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:124 (English definition) | ui5 |
+| INPUT_SUGGESTIONS_EXPANDED | Expanded | input-table-suggest: texts/labels.expanded | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:123 (English definition) | ui5 |
+| INPUT_SUGGESTIONS_MORE_HITS | {0} results are available | input-table-suggest: texts/labels.moreHits | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2059 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUP | {0} results are available in 1 group | Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows. | not rendered |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2055 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUPS | {0} results are available in {1} groups | Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows. | not rendered |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2057 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_NO_HIT | No results | input-table-suggest: texts/labels.noHit | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2062 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_OK_BUTTON | OK | input-table-suggest: texts/labels.ok | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:126 (English definition) | ui5 |
+| INPUT_SUGGESTIONS_ONE_HIT | 1 result available | input-table-suggest: texts/labels.oneHit | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2051 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUP | 1 result available in 1 group | Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows. | not rendered |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2047 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUPS | 1 result available in {0} groups | Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows. | not rendered |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2049 (Input.prototype._applySuggestionAcc) | openui5 |
+| INPUT_SUGGESTIONS_SHOW_ALL | Show All Items | Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows. | not rendered |  |  | node_modules/@openui5/sap.m/src/sap/m/Input.js:2882 (Input.prototype._addShowMoreButton) | openui5 |
+| INPUT_SUGGESTIONS_TITLE | All Items | input-table-suggest: texts/labels.title | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:119 (English definition) | ui5 |
+| LIST_ITEM_GROUP_HEADER | Group Header | InputSuggestions renders these only for the list implementation. Tabular suggestions announce a table row, its cells and its position. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/features/InputSuggestions.js:335 (itemSelectionAnnounce) | ui5 |
+| LIST_ITEM_POSITION | List item {0} of {1} | InputSuggestions renders these only for the list implementation. Tabular suggestions announce a table row, its cells and its position. | not rendered |  |  | node_modules/@ui5/webcomponents/dist/features/InputSuggestions.js:337 (itemSelectionAnnounce) | ui5 |
+| TABLE_COLUMNHEADER_POPIN | Row Popin | input-table-suggest: texts/labels.popin | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/TableRenderer.js:300 (TableRenderer.renderColumns) | openui5 |
+| TABLE_POPIN_LABEL_COLON | : | input-table-suggest: texts/labels.colon | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/ColumnListItemRenderer.js:358 (ColumnListItemRenderer.renderPopin) | openui5 |
+| TABLE_ROLE_DESCRIPTION | Responsive Table | input-table-suggest: texts/labels.tableRole | fixed in E5 |  |  | node_modules/@openui5/sap.m/src/sap/m/TableRenderer.js:333 (TableRenderer.renderListStartAttributes) | openui5 |
+| TABLE_ROW_POSITION | {0} of {1} | input-table-suggest: texts/labels.position | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:185 (English definition) | ui5 |
+| TABLE_ROW_SELECTED | Selected | input-table-suggest: texts/labels.selected | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:337 (English definition) | ui5 |
+| VALUE_STATE_ERROR | Invalid entry | delegated delegated input: texts/labels.negative | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:243 (English definition) | ui5 |
+| VALUE_STATE_INFORMATION | Informative entry | delegated delegated input: texts/labels.information | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:245 (English definition) | ui5 |
+| VALUE_STATE_SUCCESS | Entry successfully validated | delegated delegated input: texts/labels.positive | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:246 (English definition) | ui5 |
+| VALUE_STATE_WARNING | Warning issued | delegated delegated input: texts/labels.critical | fixed in E5 |  |  | node_modules/@ui5/webcomponents/dist/generated/i18n/i18n-defaults.js:244 (English definition) | ui5 |
+
 ## label
 
 Owner: P1

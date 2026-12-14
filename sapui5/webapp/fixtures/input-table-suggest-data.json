@@ -1,0 +1,26 @@
+{
+  "columns": [
+    { "id": "name", "header": "Name" },
+    { "id": "number", "header": "Supplier ID", "popInAt": 330 },
+    { "id": "city", "header": "City", "popInAt": 440 }
+  ],
+  "rows": [
+    { "key": "SUP-014", "value": "Northwind", "cells": { "name": "Northwind", "number": "SUP-014", "city": "Berlin" } },
+    { "key": "SUP-052", "value": "Northwind", "cells": { "name": "Northwind", "number": "SUP-052", "city": "Shanghai" } },
+    { "key": "SUP-183", "value": "Northstar Trading", "cells": { "name": "Northstar Trading", "number": "SUP-183", "city": "Hamburg" } },
+    { "key": "SUP-201", "value": "Westwind", "cells": { "name": "Westwind", "number": "SUP-201", "city": "Rotterdam" } }
+  ],
+  "cases": [
+    { "id": "input-table-suggest-default", "props": { "state": "default" } },
+    { "id": "input-table-suggest-open", "props": { "state": "open", "open": true } },
+    { "id": "input-table-suggest-narrow", "props": { "state": "open", "open": true, "narrow": true } },
+    { "id": "input-table-suggest-selected", "props": { "state": "selected" } },
+    { "id": "input-table-suggest-empty-results", "props": { "state": "empty" } },
+    { "id": "input-table-suggest-disabled", "props": { "state": "disabled" } },
+    { "id": "input-table-suggest-readonly", "props": { "state": "readonly" } },
+    { "id": "input-table-suggest-custom", "props": { "state": "open", "open": true, "custom": true } }
+  ],
+  "label": "Supplier",
+  "wide": "32rem",
+  "narrow": "16rem"
+}

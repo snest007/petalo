@@ -1,12 +1,16 @@
 sap.ui.define([
   "sap/ui/core/Core", "sap/ui/core/Theming", "sap/ui/core/AnimationMode",
-  "sap/ui/core/ControlBehavior", "sap/ui/core/Rendering", "ref/fixtures",
-], (Core, Theming, AnimationMode, ControlBehavior, Rendering, fixtureSets) => {
+  "sap/ui/core/ControlBehavior", "sap/ui/core/Rendering", "sap/base/i18n/Localization", "ref/fixtures",
+], (Core, Theming, AnimationMode, ControlBehavior, Rendering, Localization, fixtureSets) => {
   const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
   const run = async () => {
+    const sets = await Promise.all(fixtureSets)
     await Core.ready()
     ControlBehavior.setAnimationMode(AnimationMode.none)
     const query = new URLSearchParams(location.search)
+    const dir = query.get("dir") === "rtl" ? "rtl" : "ltr"
+    document.documentElement.dir = dir
+    if (dir === "rtl") Localization.setRTL(true)
     const theme = query.get("theme") ?? "sap_horizon"
     const density = query.get("density") === "compact" ? "compact" : "cozy"
     if (!["sap_horizon", "sap_horizon_dark", "sap_horizon_hcb", "sap_horizon_hcw"].includes(theme)) {
@@ -22,17 +26,17 @@ sap.ui.define([
     })
     document.body.style.cssText = "margin:0;padding:1rem;background:var(--sapBackgroundColor);font-family:var(--sapFontFamily)"
     const root = document.getElementById("root")
-    root.style.cssText = "display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start"
+    root.style.cssText = "direction:ltr;display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start"
     if (query.has("demo")) {
       const demo = await new Promise((resolve, reject) => sap.ui.require(["ref/demo"], resolve, reject))
       await demo.render(root)
     } else {
       const only = query.get("only")
-      window.__fixtures = fixtureSets.flatMap((set) => set.cases
+      window.__fixtures = sets.flatMap((set) => set.cases
         .filter((c) => (!only || c.id.startsWith(only)) && !set.skipCompare?.includes(c.id))
         .map((c) => ({ id: c.id, tolerance: set.tolerance ?? 0.02 })))
       const renders = []
-      for (const set of fixtureSets) {
+      for (const set of sets) {
         for (const c of set.cases) {
           if ((only && !c.id.startsWith(only)) || set.skipCompare?.includes(c.id)) continue
           const slot = document.createElement("div")
@@ -41,6 +45,7 @@ sap.ui.define([
           const cell = document.createElement("div")
           cell.id = `${c.id}-cell`
           cell.dataset.fixture = c.id
+          cell.dir = dir
           cell.style.cssText = "display:inline-flex;padding:0.25rem;line-height:normal"
           slot.append(cell)
           root.append(slot)

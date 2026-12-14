@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { applyAllowedWrappers, captureAX, correctCalendarHeaderBugs, diffTree, normalizeAX, normalizeSnapshot, reconcileSegmentedButtonRef, relocateTableLoadingOverlay, type AXNode } from "./a11y-tree-normalize"
-import { writeMatrixCoverage } from "./a11y-tree-coverage"
+import { matrices, writeMatrixCoverage } from "./a11y-tree-coverage"
 
 test("normalize only whitespace in quoted accessible names", () => {
   expect(normalizeSnapshot('- button "  Save  \\n changes  " [disabled]\n  - text: Keep  spacing')).toEqual([
@@ -347,6 +347,13 @@ test("ratchet baseline schema rejects duplicate identities missing fingerprints 
   expect(() => parseTreeBaseline({ version: 1, entries: [{ ...entry, fingerprint: undefined }] })).toThrow(/Malformed/)
   expect(() => parseTreeBaseline({ version: 1, entries: [{ ...entry, owner: "P6" }] })).toThrow(/Incorrect baseline owner/)
   expect(() => parseTreeBaseline({ version: 2, entries: [] })).toThrow(/Malformed/)
+})
+
+test("every configured accessibility matrix can be recorded and read", async () => {
+  const { differenceEntry, parseTreeBaseline } = await import("./a11y-tree-baseline")
+  const entries = matrices.map(matrix =>
+    differenceEntry(`${matrix}/input-table-suggest-default`, '/wrappers/ax/0: ours undefined; UI5 {}'))
+  expect(parseTreeBaseline({ version: 1, entries }).entries).toEqual(entries)
 })
 
 test("baseline CLI refuses overwrite incomplete capture and pruning uncaptured owning cases", () => {

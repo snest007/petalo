@@ -1,0 +1,135 @@
+/* OpenUI5 sap.m Input/Table Horizon suggestions and UI5 InputTableSuggest.css at 42f99b4. */
+.fiori-input-table-suggest {
+  min-inline-size: 0;
+}
+.fiori-input-table-suggest__popup {
+  inline-size: var(--radix-popover-trigger-width);
+  min-inline-size: 0;
+  min-block-size: 0;
+  max-block-size: var(--radix-popover-content-available-height);
+  border-radius: var(--sapPopover_BorderCornerRadius);
+  box-shadow: var(--sapContent_Shadow1);
+}
+.fiori-input-table-suggest__grid {
+  overflow: auto;
+  margin: var(--sapElement_BorderWidth);
+  color: var(--sapList_TextColor);
+  background: var(--sapList_Background);
+  font: var(--sapFontSize) var(--sapFontFamily);
+}
+.fiori-input-table-suggest__header,
+.fiori-input-table-suggest__row {
+  display: grid;
+  grid-template-columns: repeat(var(--suggest-columns), minmax(0, 1fr));
+  align-items: stretch;
+}
+.fiori-input-table-suggest__sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+.fiori-input-table-suggest__header {
+  background: var(--sapList_HeaderBackground);
+  color: var(--sapList_HeaderTextColor);
+}
+.fiori-input-table-suggest__row {
+  cursor: pointer;
+  background: var(--sapList_Background);
+}
+.fiori-input-table-suggest__row:hover { background: var(--sapList_Hover_Background); }
+.fiori-input-table-suggest__row[data-selected] {
+  background: var(--sapList_SelectionBackgroundColor);
+  box-shadow: inset 0 calc(-1 * var(--sapList_BorderWidth)) var(--sapList_SelectionBorderColor);
+}
+.fiori-input-table-suggest__row[data-selected]:hover { background: var(--sapList_Hover_SelectionBackground); }
+.fiori-input-table-suggest__row[data-active] {
+  outline: var(--sapContent_FocusWidth) var(--sapContent_FocusStyle) var(--sapContent_FocusColor);
+  outline-offset: calc(-1 * var(--fiori-input-margin-top-bottom));
+}
+.fiori-input-table-suggest[data-preview] .fiori-field:focus-within::after { content: none; }
+.fiori-input-table-suggest__cell,
+.fiori-input-table-suggest__column {
+  align-content: center;
+  min-block-size: var(--fiori-input-table-suggest-row-height);
+  padding-inline: var(--fiori-table-cell-horizontal-padding);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fiori-input-table-suggest__cell:first-child,
+.fiori-input-table-suggest__column:first-child {
+  padding-inline-start: var(--fiori-first-table-cell-horizontal-padding);
+}
+.fiori-input-table-suggest__column {
+  border-block-end: var(--sapList_BorderWidth) solid var(--sapList_BorderColor);
+  font-family: var(--sapFontSemiboldDuplexFamily);
+  font-weight: normal;
+}
+.fiori-input-table-suggest__cell {
+  /* sap.m Label's inline box in ColumnListItemRenderer sits above the cell's
+     midpoint. Preserve its baseline while keeping the row a CSS grid. */
+  padding-block-end: calc(3 * var(--sapElement_BorderWidth));
+  border-block-start: var(--sapList_BorderWidth) solid transparent;
+}
+.fiori-input-table-suggest__row + .fiori-input-table-suggest__row > .fiori-input-table-suggest__cell {
+  border-block-start-color: var(--sapList_BorderColor);
+}
+.fiori-input-table-suggest :is([data-slot="input-table-suggest-column"], [data-slot="input-table-suggest-cell"])[data-align="center"] {
+  text-align: center;
+}
+.fiori-input-table-suggest :is([data-slot="input-table-suggest-column"], [data-slot="input-table-suggest-cell"])[data-align="end"] {
+  text-align: end;
+}
+.fiori-input-table-suggest__popin {
+  grid-column: 1 / -1;
+  padding: var(--fiori-table-cell-horizontal-padding) var(--fiori-first-table-cell-horizontal-padding);
+  margin: var(--sapElement_BorderWidth);
+}
+[data-density="compact"] .fiori-input-table-suggest__popin {
+  padding-block: var(--fiori-table-cell-vertical-padding);
+}
+.fiori-input-table-suggest__popin-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--fiori-table-cell-horizontal-padding);
+  padding-block-start: var(--sapElement_BorderWidth);
+}
+.fiori-input-table-suggest__popin-entry + .fiori-input-table-suggest__popin-entry {
+  margin-block-start: var(--fiori-table-cell-horizontal-padding);
+}
+.fiori-input-table-suggest [data-slot="input-table-suggest-popin-label"] { color: var(--sapContent_LabelColor); }
+
+/* UI5 InputTableSuggestPopoverTemplate's phone surface shares Input's responsive viewport. */
+.fiori-input-table-suggest .fiori-input-table-suggest__phone {
+  position: fixed;
+  inset: 0;
+  transform: none;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  border-radius: 0;
+}
+.fiori-input-table-suggest__phone [data-slot="dialog-body"],
+.fiori-input-table-suggest__phone .fiori-popup__root { flex: 1; }
+.fiori-input-table-suggest__phone-header {
+  padding-inline: var(--fiori-popup-header-footer-padding-s);
+  background: var(--sapPageHeader_Background);
+}
+.fiori-input-table-suggest__phone-footer {
+  display: flex;
+  justify-content: end;
+  gap: var(--fiori-input-margin-top-bottom);
+  margin-block-start: auto;
+  padding-inline: var(--fiori-popup-header-footer-padding-s);
+  background: var(--sapPageFooter_Background);
+}
+
+/* sap.m Table.less in HC uses an extra table frame and a heavier header rule. */
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-input-table-suggest__grid {
+  border: var(--sapList_BorderWidth) solid var(--sapList_HeaderBorderColor);
+}
+:is([data-theme="sap_horizon_hcb"], [data-theme="sap_horizon_hcw"]) .fiori-input-table-suggest__column {
+  border-block-end: calc(2 * var(--sapList_BorderWidth)) solid var(--sapList_HeaderBorderColor);
+}

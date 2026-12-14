@@ -45,6 +45,9 @@ const customizationProofs = {
   "SplitterLayout.children": "splitter-layout",
   "SplitterElement.className": "splitter-layout",
   "SplitterElement.children": "splitter-layout",
+  "InputTableSuggest.className": "input-table-suggest",
+  "InputTableSuggest.icon": "input-table-suggest",
+  "InputTableSuggest.valueStateMessage": "input-table-suggest",
   "Input.children": "h7-input-custom",
   "SuggestionItem.className": "h7-input-custom",
   "SuggestionItem.renderContent": "h7-input-custom",
@@ -655,7 +658,7 @@ for (const file of program.getSourceFiles().filter((source) => /registry\/ui\/[^
 }
 let code: string, css: string
 const names = fixtureFiles.map((file) => file.slice(0, -4))
-const supplementalNames = ["analytical-table-custom", "data-table-custom", "data-table-empty", "picker-field-custom", "popup-controls-custom", "render-helpers-custom", "adapt-filter-custom", "responsive-custom", "select-slots-custom", "variant-custom", "h8-badge-custom", "h8-native-channels", "h7-input-custom", "h7-message-box-custom", "h7-hostile", "h7-value-state-links", "navigation-menu-hostile"]
+const supplementalNames = ["input-table-suggest", "analytical-table-custom", "data-table-custom", "data-table-empty", "picker-field-custom", "popup-controls-custom", "render-helpers-custom", "adapt-filter-custom", "responsive-custom", "select-slots-custom", "variant-custom", "h8-badge-custom", "h8-native-channels", "h7-input-custom", "h7-message-box-custom", "h7-hostile", "h7-value-state-links", "navigation-menu-hostile"]
 test.beforeAll(async () => {
   const imports = Object.keys(metadata).map((file, index) => `import * as M${index} from ${JSON.stringify(resolve(`registry/ui/${file}`))};`).join("\n")
   const fixtures = fixtureFiles.map((file, index) => `import F${index} from ${JSON.stringify(resolve(`docs/src/fixtures/${file}`))};`).join("\n")
@@ -767,6 +770,10 @@ test.beforeAll(async () => {
         C('Button',{badge:C('ButtonBadge',{design:'InlineText',text:'1',texts:{oneItem:count=>count+' update'}})},'Inbox'),
         C('ToggleButton',{badge:badge(),defaultPressed:true},'Pinned'),
         C('Toolbar',{'aria-label':'Badge actions'},C('ToolbarButton',{badge:badge()},'Notifications'))),
+      'input-table-suggest':()=>C('InputTableSuggest',{'aria-label':'Supplier',defaultOpen:true,defaultValue:'Nor',
+        columns:[{id:'name',header:'Name'},{id:'key',header:'Supplier ID'}],
+        rows:[{key:'SUP-052',value:'Northwind',cells:{name:'Northwind',key:'SUP-052'}}],
+        icon:text('Lookup'),valueState:'critical',valueStateMessage:text('Review the city')}),
       'h7-input-custom':()=>C('Input',{showSuggestions:true,defaultOpen:true,'aria-label':'City'},
         C('SuggestionItemGroup',{headerText:'Europe'}, h(modules.find(m=>m.Input).SuggestionItem,{text:'Berlin',additionalText:'DE',
           renderContent:({defaultContent})=>defaultContent}))),
@@ -820,6 +827,7 @@ test.beforeAll(async () => {
         if(fill)for(const key of descriptor.content){const point=name+'.'+key;if(Object.hasOwn(optional,point))props[key]=optional[point]}
         if(!custom){if(props.children!==undefined)props.children=customize(props.children,false,fill);return React.cloneElement(node,props)}
         const record=key=>descriptor.names.forEach(alias=>seen.add(alias+'.'+key));
+        if(name==='InputTableSuggest')Object.assign(props,{role:'presentation',tabIndex:13,'aria-hidden':true,'aria-haspopup':'menu','aria-controls':'foreign','aria-activedescendant':'foreign'});
         if(name==='UserSettingsDialog'){
           const view=entry=>({...entry,content:customize(entry.content,true,fill)});
           const item=entry=>({...view(entry),tabs:entry.tabs?.map(view),pages:entry.pages?.map(view)});
@@ -1437,4 +1445,23 @@ test("AnalyticalCardHeader and NumericSideIndicator protect custom roles, names,
     'NumericSideIndicator: ignored owned prop "aria-hidden".',
     'NumericSideIndicator: ignored owned prop "tabIndex".',
   ]))
+})
+
+
+test("Input Table Suggest retains its slot, value state name and popup ownership under hostile props", async ({ page }) => {
+  const warnings: string[] = []
+  page.on("console", message => { if (message.type() === "warning") warnings.push(message.text()) })
+  await mountHarness(page)
+  await page.evaluate(() => (window as any).e4Customization.mount("input-table-suggest", "input-table-suggest", true))
+  const input = page.getByRole("textbox", { name: "Supplier" })
+  const popup = page.getByRole("dialog", { name: "Available Values" })
+  await expect(input).toHaveAttribute("aria-hasPopup", "dialog")
+  await expect(input).toHaveAttribute("aria-controls", (await popup.getAttribute("id"))!)
+  await expect(input).not.toHaveAttribute("tabindex")
+  await expect(input).not.toHaveAttribute("aria-hidden")
+  await expect(input).toHaveAccessibleDescription(/Suggestions Available Review the city/)
+  await expect(popup.getByRole("columnheader", { name: "Supplier ID" })).toBeVisible()
+  for (const key of ["role", "tabIndex", "aria-hidden", "aria-haspopup", "aria-controls", "aria-activedescendant"]) {
+    expect(warnings).toContain(`InputTableSuggest: ignored input ownership prop ${key}`)
+  }
 })
