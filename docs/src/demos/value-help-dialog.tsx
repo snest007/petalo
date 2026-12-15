@@ -102,7 +102,7 @@ function ValueHelpDialogDemo() {
           Settle failures with <code>status: "error"</code>. Apply responses in request order or discard older
           responses in the caller. The following example keeps the latest response.
         </p>
-        <pre className="overflow-auto">{`const latest = useRef<symbol | null>(null)
+        <code className="block whitespace-pre-wrap wrap-anywhere">{`const latest = useRef<symbol | null>(null)
 const [result, setResult] = useState<{
   items: ValueHelpItem[]
   completion?: ValueHelpExternalSearch["completion"]
@@ -134,7 +134,7 @@ const [result, setResult] = useState<{
     },
     completion: result.completion
   }}
-/>`}</pre>
+/>`}</code>
       </section>
     </div>
   )
