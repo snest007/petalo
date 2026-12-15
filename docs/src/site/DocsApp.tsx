@@ -21,6 +21,7 @@ for (const face of document.fonts) {
 export function DocsApp() {
   const route = useDocsRoute()
   const [commandOpen, setCommandOpen] = React.useState(false)
+  const [drawer, setDrawer] = React.useState<HTMLDialogElement | null>(null)
   const page = pageByName.get(route)
   const block = blocks.find(({ name }) => name === route)
   const title = publicRoutes.find(({ name }) => name === route)?.title ?? "All component demos"
@@ -44,7 +45,8 @@ export function DocsApp() {
 
   return <DocsDisplayProvider>
     <div className="docs-root">
-      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title} category={block ? "Floorplans" : page?.category} onSearch={openSearch}>
+      {route === "home" ? <HomePage onSearch={openSearch} /> : <DocsShell route={route} title={title}
+        category={block ? "Floorplans" : page?.category} onSearch={openSearch} onDrawerChange={setDrawer}>
         {page ? <ComponentPage key={route} page={page} /> :
           <main key={route} id="docs-content" data-docs-route={route} className={route === "all" ? "docs-all" : "docs-special"}>
             <h1>{title}</h1>
@@ -54,7 +56,7 @@ export function DocsApp() {
               : <>{demos.map(({ title, Demo }) => <Section key={title} title={title}><Demo /></Section>)}<IconsPage /></>}
           </main>}
       </DocsShell>}
-      <CommandSearch open={commandOpen} onClose={() => setCommandOpen(false)} />
+      <CommandSearch open={commandOpen} drawer={drawer} onClose={() => setCommandOpen(false)} />
     </div>
   </DocsDisplayProvider>
 }

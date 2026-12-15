@@ -53,8 +53,11 @@ function search(query: string) {
   return matches.sort((a, b) => Number(isExact(b)) - Number(isExact(a))).slice(0, 30)
 }
 
-function SearchCommands({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = React.useState("")
+function SearchCommands({ query, setQuery, onClose }: {
+  query: string
+  setQuery: (query: string) => void
+  onClose: () => void
+}) {
   const list = React.useRef<HTMLDivElement>(null)
   const matches = search(query)
 
@@ -89,27 +92,45 @@ function SearchCommands({ onClose }: { onClose: () => void }) {
   </Command>
 }
 
-export function CommandSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const origin = React.useRef<Element | null>(null)
-  // A native modal drawer makes everything outside it inert, including a body-level portal.
-  const container = open ? document.querySelector<HTMLElement>(".docs-drawer[open]") ?? document.querySelector<HTMLElement>(".docs-root") : null
+type SearchProps = { drawer?: HTMLDialogElement | null; onClose: () => void }
 
-  return <Dialog open={open} onOpenChange={(next) => { if (!next) onClose() }}>
-    <DialogContent className="docs-search-dialog" container={container} aria-modal="true"
-      onOpenAutoFocus={() => { origin.current = document.activeElement }}
-      onCloseAutoFocus={(event) => {
-        // There are multiple Search buttons, and a shortcut can start from any focused control.
-        event.preventDefault()
-        if (origin.current instanceof HTMLElement) origin.current.focus({ preventScroll: true })
-      }}
-      onEscapeKeyDown={(event) => {
-        if (event.isComposing || event.keyCode === 229) event.preventDefault()
-      }}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>Search documentation</DialogTitle>
-        <DialogDescription>Use the arrow keys to navigate and Enter to open a result.</DialogDescription>
-      </DialogHeader>
-      <SearchCommands onClose={onClose} />
-    </DialogContent>
+function SearchPanel({ drawer, onClose }: SearchProps) {
+  // React remounts a portal's contents when its container changes. Keep the query
+  // and the original opener for this search session above the portal.
+  const [query, setQuery] = React.useState("")
+  const origin = React.useRef<Element | null>(null)
+  const panel = React.useRef<HTMLDivElement>(null)
+  const container = drawer ?? document.querySelector<HTMLElement>(".docs-root")
+
+  function restoreFocus(event: Event) {
+    event.preventDefault()
+    // Radix FocusScope defers unmount autofocus. A replacement panel already owns focus.
+    if (panel.current) return
+    const previous = origin.current
+    const target = previous instanceof HTMLElement && previous !== document.body && previous.getClientRects().length
+      ? previous
+      : Array.from(document.querySelectorAll<HTMLElement>(".docs-search-trigger")).find((button) => button.getClientRects().length)
+        ?? document.getElementById("docs-menu")
+    target?.focus({ preventScroll: true })
+  }
+
+  return <DialogContent ref={panel} className="docs-search-dialog" container={container} aria-modal="true"
+    onOverlayClick={(event) => { if (!event.ctrlKey) onClose() }}
+    onOpenAutoFocus={() => { origin.current ??= document.activeElement }}
+    onCloseAutoFocus={restoreFocus}
+    onEscapeKeyDown={(event) => {
+      if (event.isComposing || event.keyCode === 229) event.preventDefault()
+    }}>
+    <DialogHeader className="sr-only">
+      <DialogTitle>Search documentation</DialogTitle>
+      <DialogDescription>Use the arrow keys to navigate and Enter to open a result.</DialogDescription>
+    </DialogHeader>
+    <SearchCommands query={query} setQuery={setQuery} onClose={onClose} />
+  </DialogContent>
+}
+
+export function CommandSearch({ open, ...props }: SearchProps & { open: boolean }) {
+  return <Dialog open={open} onOpenChange={(next) => { if (!next) props.onClose() }}>
+    {open && <SearchPanel {...props} />}
   </Dialog>
 }

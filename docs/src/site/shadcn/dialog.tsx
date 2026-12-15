@@ -22,11 +22,14 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
 }
 
 // Search provides its own Esc button. The portal stays in the Docs theme or the open mobile drawer.
-export function DialogContent({ container, className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+export function DialogContent({ container, onOverlayClick, className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   container: React.ComponentProps<typeof DialogPortal>["container"]
+  onOverlayClick?: React.MouseEventHandler<HTMLDivElement>
 }) {
   return <DialogPortal container={container}>
-    <DialogOverlay />
+    {/* Radix usePointerDownOutside defers its document listener. The first completed
+        tap can arrive earlier, so listen on the overlay from the moment it mounts. */}
+    <DialogOverlay onClick={onOverlayClick} />
     <DialogPrimitive.Content data-slot="dialog-content" className={cn("fixed z-50 outline-none", className)} {...props}>
       {children}
     </DialogPrimitive.Content>

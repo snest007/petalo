@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs"
 import { expect, test, type Page } from "@playwright/test"
 
 const floorplan = "flexible-column-layout-floorplan"
+
+test("the Docs build serves the installed cmdk license verbatim", async ({ request }) => {
+  const response = await request.get("/licenses/cmdk.txt")
+  expect(response.status()).toBe(200)
+  expect(await response.text()).toBe(readFileSync("node_modules/cmdk/LICENSE.md", "utf8"))
+})
 
 test("search keeps one focus ring and distinguishes a category from its first component", async ({ page }) => {
   await page.goto("/#/button")
@@ -39,13 +46,90 @@ test("search keeps one focus ring and distinguishes a category from its first co
 test.describe("search from the mobile navigation drawer", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test("empty results clear selection and tapping the icon opens its filtered page", async ({ page }) => {
-    await page.goto("/#/button")
+  async function openDrawerSearch(page: Page) {
+    const trigger = page.getByRole("button", { name: "Search documentation" })
     await page.getByRole("button", { name: "Toggle component navigation" }).tap()
-    await page.getByRole("button", { name: "Search documentation" }).tap()
+    await trigger.tap()
     const dialog = page.getByRole("dialog", { name: "Search documentation" })
     const input = dialog.getByRole("combobox")
     await expect(input).toBeFocused()
+    return { trigger, dialog, input }
+  }
+
+  for (const [shortcut, x, y] of [["Meta+k", 384, 830], ["Control+k", 10, 10]] as const) {
+    test(`the first backdrop tap closes search after reopening with ${shortcut}`, async ({ page }) => {
+      await page.goto("/#/button")
+      const { trigger, dialog, input } = await openDrawerSearch(page)
+      const close = dialog.getByRole("button", { name: /Close search/ })
+      await input.fill("book")
+      await expect(input).toHaveValue("book")
+      for (const key of ["Tab", "Shift+Tab"]) {
+        await page.keyboard.press(key)
+        await expect(close).toBeFocused()
+        await page.keyboard.press(key)
+        await expect(input).toBeFocused()
+      }
+      await page.keyboard.press("Escape")
+      await expect(trigger).toBeFocused()
+      // Tap after autofocus but before Radix usePointerDownOutside's deferred document listener.
+      const now = Date.now()
+      await page.clock.install({ time: now })
+      await page.clock.pauseAt(now + 1000)
+      await page.keyboard.press(shortcut)
+      await expect(input).toBeFocused()
+      await expect(input).toHaveValue("")
+      await expect(dialog.getByRole("option")).toHaveCount(12)
+      await page.touchscreen.tap(x, y)
+      await page.clock.resume()
+      await expect(dialog).toBeHidden()
+      await expect(trigger).toBeFocused()
+      await expect(page.locator(".docs-drawer")).toBeVisible()
+    })
+  }
+
+  for (const change of ["landscape", "portrait again", "history back"]) {
+    test(`drawer search keeps its query, focus and interaction across ${change}`, async ({ page }) => {
+      await page.goto("/#/button")
+      await expect(page.locator('#docs-content[data-docs-route="button"]')).toBeVisible()
+      if (change === "history back") {
+        await page.goto("/#/input")
+        await expect(page.locator('#docs-content[data-docs-route="input"]')).toBeVisible()
+      }
+      const { trigger, dialog, input } = await openDrawerSearch(page)
+      await input.fill("Object Page")
+      await expect(dialog.getByRole("option")).toHaveCount(2)
+      if (change === "history back") {
+        await page.goBack()
+        await expect(page.locator('#docs-content[data-docs-route="button"]')).toBeVisible()
+        await expect(page.locator(".docs-drawer")).toBeHidden()
+      } else {
+        await page.setViewportSize({ width: 844, height: 390 })
+        await expect(page.locator(".docs-sidebar")).toBeVisible()
+        await expect(input).toBeFocused()
+        await expect(input).toHaveValue("Object Page")
+        if (change === "portrait again") {
+          await page.setViewportSize({ width: 390, height: 844 })
+          await expect(page.locator(".docs-drawer")).toBeVisible()
+        }
+      }
+      await expect(input).toBeFocused()
+      await expect(input).toHaveValue("Object Page")
+      await input.press("ArrowDown")
+      await expect(dialog.getByRole("option", { selected: true })).toHaveText("Object PageLayout")
+      await dialog.getByRole("button", { name: /Close search/ }).tap()
+      await expect(dialog).toBeHidden()
+      const entry = change === "history back" ? page.locator("#docs-menu") : trigger
+      await expect(entry).toBeFocused()
+      await expect(page.locator("body")).toHaveCSS("pointer-events", "auto")
+      await entry.tap()
+      if (change === "history back") await expect(trigger).toBeVisible()
+      else await expect(input).toBeFocused()
+    })
+  }
+
+  test("empty results clear selection and tapping the icon opens its filtered page", async ({ page }) => {
+    await page.goto("/#/button")
+    const { dialog, input } = await openDrawerSearch(page)
     await input.fill("@petalo/")
     await expect(dialog.getByRole("option")).toHaveCount(30)
     await input.press("ArrowUp")
