@@ -28,6 +28,7 @@ export function DocsApp() {
   React.useEffect(() => {
     document.fonts.ready.then(() => (document.documentElement.dataset.ready = "true"))
     function onShortcut(event: KeyboardEvent) {
+      if (event.isComposing || event.keyCode === 229) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
         event.preventDefault()
         setCommandOpen(true)

@@ -2,6 +2,68 @@ import { expect, test, type Page } from "@playwright/test"
 
 const floorplan = "flexible-column-layout-floorplan"
 
+test("search keeps one focus ring and distinguishes a category from its first component", async ({ page }) => {
+  await page.goto("/#/button")
+  const trigger = page.getByRole("button", { name: "Search documentation" })
+  await trigger.click()
+  const dialog = page.getByRole("dialog", { name: "Search documentation" })
+  const input = dialog.getByRole("combobox")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveCSS("outline-style", "none")
+  await expect(dialog.locator(".docs-search-field")).toHaveCSS("outline-style", "solid")
+  const options = dialog.getByRole("option")
+  await expect(options).toHaveCount(12)
+  await expect(input).toHaveAttribute("aria-activedescendant", (await options.first().getAttribute("id"))!)
+
+  // Both rows lead to #/button. Using the route as the value would select both.
+  await input.fill("button")
+  const selected = dialog.getByRole("option", { selected: true })
+  await expect(selected).toHaveText("ActionsComponent category")
+  await input.press("ArrowDown")
+  await expect(selected).toHaveText("ButtonActions")
+  await expect(input).toHaveAttribute("aria-activedescendant", (await options.nth(1).getAttribute("id"))!)
+  await input.press("Escape")
+  await expect(trigger).toBeFocused()
+  await page.keyboard.press("Meta+k")
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue("")
+  await input.press("Tab")
+  const close = dialog.getByRole("button", { name: /Close search/ })
+  await expect(close).toBeFocused()
+  await expect(dialog.locator(".docs-search-field")).toHaveCSS("outline-style", "none")
+  await close.press("Enter")
+  await expect(trigger).toBeFocused()
+  await expect(page).toHaveURL(/#\/button$/)
+})
+
+test.describe("search from the mobile navigation drawer", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test("empty results clear selection and tapping the icon opens its filtered page", async ({ page }) => {
+    await page.goto("/#/button")
+    await page.getByRole("button", { name: "Toggle component navigation" }).tap()
+    await page.getByRole("button", { name: "Search documentation" }).tap()
+    const dialog = page.getByRole("dialog", { name: "Search documentation" })
+    const input = dialog.getByRole("combobox")
+    await expect(input).toBeFocused()
+    await input.fill("@petalo/")
+    await expect(dialog.getByRole("option")).toHaveCount(30)
+    await input.press("ArrowUp")
+    await expect(dialog.getByRole("option").last()).toHaveAttribute("aria-selected", "true")
+    await expect(dialog.getByRole("option").last()).toBeInViewport({ ratio: 1 })
+    await input.fill("@petalo/no-such-item")
+    await expect(dialog.getByRole("status")).toHaveText("No matches found.")
+    await expect(input).not.toHaveAttribute("aria-activedescendant", /.+/)
+    await input.press("Enter")
+    await expect(input).toBeFocused()
+    await input.fill("search")
+    await expect(dialog.getByRole("option")).toHaveText(["SearchNavigation", "searchIcons"])
+    await dialog.getByRole("option", { name: "search Icons", exact: true }).tap()
+    await expect(page).toHaveURL(/#\/icons\?icon=search$/)
+    await expect(page.getByLabel("Filter icons")).toHaveValue("search")
+  })
+})
+
 test("component search recognizes UI5 terminology and opens the existing Tab Bar route", async ({ page }) => {
   await page.goto("/#/filter-bar")
   await expect(page.getByRole("heading", { name: "Filter Bar", level: 1 })).toBeVisible()

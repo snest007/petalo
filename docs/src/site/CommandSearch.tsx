@@ -1,5 +1,6 @@
 import * as React from "react"
-import { DocsIcon } from "./DocsIcons"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./shadcn/command"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./shadcn/dialog"
 import { blocks, categories, iconNames, registryItems, sidebarPages } from "./catalog"
 
 type SearchEntry = { title: string; name: string; group: string; terms?: string[]; installNames?: string[] }
@@ -52,67 +53,63 @@ function search(query: string) {
   return matches.sort((a, b) => Number(isExact(b)) - Number(isExact(a))).slice(0, 30)
 }
 
-export function CommandSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
+function SearchCommands({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = React.useState("")
-  const [selected, setSelected] = React.useState(0)
-  const dialog = React.useRef<HTMLDialogElement>(null)
-  const field = React.useRef<HTMLInputElement>(null)
-  const list = React.useRef<HTMLUListElement>(null)
-  const listId = React.useId()
+  const list = React.useRef<HTMLDivElement>(null)
   const matches = search(query)
 
-  React.useLayoutEffect(() => {
-    if (open && !dialog.current?.open) {
-      setQuery("")
-      setSelected(0)
-      dialog.current?.showModal()
-      field.current?.focus()
-    } else if (!open && dialog.current?.open) {
-      dialog.current.close()
-    }
-  }, [open])
+  // A new query returns to the first row, even when that row is unchanged after a manual scroll.
+  React.useLayoutEffect(() => { if (list.current) list.current.scrollTop = 0 }, [query])
 
-  React.useEffect(() => {
-    list.current?.children[selected]?.scrollIntoView({ block: "nearest" })
-  }, [selected])
-
-  function choose(index: number) {
-    const match = matches[index]
-    if (!match) return
+  function choose(entry: SearchEntry) {
     onClose()
-    location.hash = `#/${match.name}`
+    location.hash = `#/${entry.name}`
   }
 
-  return <dialog className="docs-search-dialog" aria-label="Search documentation" ref={dialog}
-    onCancel={(event) => { event.preventDefault(); onClose() }}
-    onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
-    <div className="docs-search-inner">
-      <div className="docs-search-field">
-        <DocsIcon name="search" />
-        <input ref={field} value={query} placeholder="Search components, floorplans, icons…"
-          role="combobox" aria-label="Search documentation" aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
-          aria-activedescendant={matches.length ? `${listId}-${selected}` : undefined}
-          onChange={(event) => { setQuery(event.target.value); setSelected(0) }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault()
-              choose(selected)
-            }
-            if (matches.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-              event.preventDefault()
-              const step = event.key === "ArrowDown" ? 1 : -1
-              setSelected((value) => (value + step + matches.length) % matches.length)
-            }
-          }} />
-        <button type="button" aria-label="Close search" onClick={onClose}><kbd>Esc</kbd></button>
-      </div>
-      {!matches.length && <p role="status">No matches found.</p>}
-      <ul id={listId} ref={list} role="listbox" aria-label="Search results">
-        {matches.map((entry, index) => <li key={`${entry.name}/${entry.group}`} id={`${listId}-${index}`} role="option"
-          aria-selected={index === selected} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(index)}>
-          <strong>{entry.title}</strong><span>{entry.group}</span>
-        </li>)}
-      </ul>
-    </div>
-  </dialog>
+  // cmdk's Vim bindings would treat the existing Ctrl+K shortcut as ArrowUp.
+  return <Command label="Search documentation" shouldFilter={false} loop vimBindings={false}>
+    <CommandInput value={query} onValueChange={setQuery} placeholder="Search components, floorplans, icons…">
+      <DialogClose aria-keyshortcuts="Escape"
+        onKeyDown={(event) => { if (event.key === "Enter") event.stopPropagation() }}>
+        <kbd>Esc</kbd><span className="sr-only"> Close search</span>
+      </DialogClose>
+    </CommandInput>
+    <CommandEmpty><p role="status">No matches found.</p></CommandEmpty>
+    <CommandList ref={list} label="Search results">
+      {matches.length > 0 && <CommandGroup value="results">
+        {matches.map((entry) => {
+          // Categories share their first component's route. Titles can also repeat across groups.
+          const id = `${entry.group}/${entry.name}`
+          return <CommandItem key={id} value={id} onSelect={() => choose(entry)}>
+            <strong>{entry.title}</strong><span>{entry.group}</span>
+          </CommandItem>
+        })}
+      </CommandGroup>}
+    </CommandList>
+  </Command>
+}
+
+export function CommandSearch({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const origin = React.useRef<Element | null>(null)
+  // A native modal drawer makes everything outside it inert, including a body-level portal.
+  const container = open ? document.querySelector<HTMLElement>(".docs-drawer[open]") ?? document.querySelector<HTMLElement>(".docs-root") : null
+
+  return <Dialog open={open} onOpenChange={(next) => { if (!next) onClose() }}>
+    <DialogContent className="docs-search-dialog" container={container} aria-modal="true"
+      onOpenAutoFocus={() => { origin.current = document.activeElement }}
+      onCloseAutoFocus={(event) => {
+        // There are multiple Search buttons, and a shortcut can start from any focused control.
+        event.preventDefault()
+        if (origin.current instanceof HTMLElement) origin.current.focus({ preventScroll: true })
+      }}
+      onEscapeKeyDown={(event) => {
+        if (event.isComposing || event.keyCode === 229) event.preventDefault()
+      }}>
+      <DialogHeader className="sr-only">
+        <DialogTitle>Search documentation</DialogTitle>
+        <DialogDescription>Use the arrow keys to navigate and Enter to open a result.</DialogDescription>
+      </DialogHeader>
+      <SearchCommands onClose={onClose} />
+    </DialogContent>
+  </Dialog>
 }
