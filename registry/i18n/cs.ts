@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Tlačítko Status objektu",
   "OBJECT_STATUS_ICON": "Stavová ikona",
   "OI_ARIA_ROLE": "ID objektu",
+  "PAGE_NAVBUTTON_TEXT": "Zpět",
   "PANEL_ICON": "Rozbalit/sbalit",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produkty",

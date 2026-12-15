@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Objektumstátus gomb",
   "OBJECT_STATUS_ICON": "Státusikon",
   "OI_ARIA_ROLE": "Objektumazonosító",
+  "PAGE_NAVBUTTON_TEXT": "Vissza",
   "PANEL_ICON": "Kibontás/visszazárás",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Termékek",

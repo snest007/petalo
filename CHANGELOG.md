@@ -1,5 +1,26 @@
 # Registry changelog
 
+## 2026-12-15
+
+Changes since `29df4012`. These two items install independently. If you have edited a local copy, review the changes with `npx shadcn add @petalo/value-help-dialog --diff` before updating it.
+
+### Input Table Suggest
+
+Install with `npx shadcn add @petalo/input-table-suggest`. In the [supplier example](https://snest007.github.io/petalo/#/input-table-suggest), type **Nor** to see two Northwind suppliers. Use ↓ to preview the Shanghai row and Enter to confirm. The field shows **Northwind** and the selected key is **SUP-052**. Editing clears the key. The existing Input API is unchanged.
+
+Use `selectedKey` and `onSelectedKeyChange(key, detail)` for business identity. The experimental `InputTableSuggestSelectionDetail` includes the row, value and interaction source. Style owned parts with the experimental `classNames` map and `InputTableSuggestSlot`. When a phone editor closes on Enter, the field can deliver both key handlers during capture. The selection runs first and each handler runs once unless propagation is stopped.
+
+### Value Help Dialog
+
+Install with `npx shadcn add @petalo/value-help-dialog`. The dialog sizes to the viewport and uses full-screen navigation on phones. In the [Products example](https://snest007.github.io/petalo/#/value-help-dialog), select a product and press OK to add a token. Type **PD-101** and press F4. Cancel or OK without a new selection keeps the draft and token. Selecting **Keyboard** and confirming replaces the matching draft with a token.
+
+- **Experimental `defaultSearchValue`** seeds each new search session. The dialog filters local rows on open. For server searches, supply the initial matching `items`.
+- **Experimental `externalSearch`** takes precedence over the existing `onSearch(query)` callback. To opt into completion announcements, move the request to `onRequest(query, requestId)` and update `items` and `completion: { requestId, status: "success" }` together. Echo the supplied symbol. A success supersedes earlier pending requests. Report failures with `status: "error"`. The app controls which responses can replace its rows. See [the example](docs/src/demos/value-help-dialog.tsx) and the exported `ValueHelpSearchQuery` and `ValueHelpExternalSearch` types.
+
+Existing `onSearch` consumers can keep supplying `items` as before. Local searches and accepted external completions refresh the polite region even when the result count repeats. Browser accessibility checks cover the region and accessible content. Spoken output depends on the screen reader.
+
+These experimental surfaces follow the [extension contract](docs/extension-contract.md) for at least one published registry release.
+
 ## 2026-12-11
 
 Changes since the registry deployment of `c1b40017`.

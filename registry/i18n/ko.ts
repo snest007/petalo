@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "오브젝트 상태 버튼",
   "OBJECT_STATUS_ICON": "상태 아이콘",
   "OI_ARIA_ROLE": "오브젝트 식별자",
+  "PAGE_NAVBUTTON_TEXT": "뒤로",
   "PANEL_ICON": "펼치기/접기",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "제품",

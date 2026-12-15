@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Objekto būsenos mygtukas",
   "OBJECT_STATUS_ICON": "Būsenos piktograma",
   "OI_ARIA_ROLE": "Objekto identifikatorius",
+  "PAGE_NAVBUTTON_TEXT": "Atgal",
   "PANEL_ICON": "Išplėsti / sutraukti",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produktai",

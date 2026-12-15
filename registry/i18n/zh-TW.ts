@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "物件狀態按鈕",
   "OBJECT_STATUS_ICON": "狀態圖示",
   "OI_ARIA_ROLE": "物件識別碼",
+  "PAGE_NAVBUTTON_TEXT": "返回",
   "PANEL_ICON": "展開/收縮",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "產品",

@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Objektin tilan painike",
   "OBJECT_STATUS_ICON": "Tilan kuvake",
   "OI_ARIA_ROLE": "Objektitunnus",
+  "PAGE_NAVBUTTON_TEXT": "Paluu",
   "PANEL_ICON": "Laajenna/tiivistä",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Tuotteet",

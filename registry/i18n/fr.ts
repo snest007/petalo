@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Bouton de statut d'objet",
   "OBJECT_STATUS_ICON": "Icône de statut",
   "OI_ARIA_ROLE": "Identifiant d'objet",
+  "PAGE_NAVBUTTON_TEXT": "Retour",
   "PANEL_ICON": "Développer/Réduire",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Produits",

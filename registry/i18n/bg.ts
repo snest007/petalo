@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Бутон за статус на обект",
   "OBJECT_STATUS_ICON": "Икона за статус",
   "OI_ARIA_ROLE": "Идентификатор на обект",
+  "PAGE_NAVBUTTON_TEXT": "Назад",
   "PANEL_ICON": "Разширяване/скриване",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Продукти",

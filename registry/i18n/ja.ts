@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "オブジェクトステータスボタン",
   "OBJECT_STATUS_ICON": "ステータスアイコン",
   "OI_ARIA_ROLE": "オブジェクト ID",
+  "PAGE_NAVBUTTON_TEXT": "戻る",
   "PANEL_ICON": "展開/圧縮",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "製品",

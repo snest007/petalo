@@ -3,45 +3,70 @@
 .fiori-vhd {
   width: min(60rem, 94vw);
 }
-.fiori-vhd .fiori-popup__content,
+/* sap.ui.comp ValueHelpDialog._getDefaultContentWidth. Dialog._calcMaxSizes
+   caps the viewport surface at 90% × 94%. The inline fixture sizes independently. */
+.fiori-vhd[data-vhd-viewport] {
+  --fiori-vhd-width: 1080px;
+  --fiori-vhd-open-height: var(--fiori-vhd-measured-height, fit-content);
+}
+.fiori-vhd[data-vhd-device="tablet"] {
+  --fiori-vhd-width: 600px;
+}
+@media (orientation: landscape) {
+  .fiori-vhd[data-vhd-device="tablet"] {
+    --fiori-vhd-width: 920px;
+  }
+}
 .fiori-vhd__main {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
-  overflow: auto;
 }
 .fiori-vhd__tabs {
   flex: 1 1 auto;
   min-height: 0;
 }
 .fiori-vhd__tabs .fiori-tabs__header {
+  flex-shrink: 0;
   background: var(--sapPageHeader_Background);
   box-shadow: none;
   border-bottom: 0.0625rem solid var(--sapPageHeader_BorderColor, var(--sapObjectHeader_BorderColor));
 }
 .fiori-vhd__tabs .fiori-tabs__content {
-  padding: 0;
   background: transparent;
   border-bottom: none;
 }
+.fiori-vhd__tabs .fiori-tabs__content:not([hidden]),
+.fiori-vhd__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.fiori-vhd__tabs .fiori-tabs__panel {
+  overflow: hidden;
+}
 .fiori-vhd__search-page,
 .fiori-vhd__conditions,
+.fiori-vhd__filter-page,
 .fiori-vhd__body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 1rem 3rem 0;
+  padding: 1rem var(--fiori-popup-content-padding-m-l) 0;
 }
-/* Single selection: no tab bar; the dialog content already pads 1rem (S) / 2rem (M, L). */
+.fiori-vhd__body {
+  padding: 0;
+}
 .fiori-vhd__body > .fiori-vhd__search-page {
-  padding-top: 0;
+  flex: 1 1 auto;
+  min-block-size: 0;
 }
 .fiori-vhd__search-row {
   display: flex;
   align-items: center;
   gap: 1rem;
+  flex-shrink: 0;
 }
 .fiori-vhd__search-row .fiori-vhd__search {
   flex: 1 1 auto;
@@ -55,12 +80,17 @@
 }
 .fiori-vhd__filters {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
   gap: 0 1rem;
   margin-top: 0.25rem;
 }
+.fiori-vhd__search-page > .fiori-vhd__filters {
+  max-block-size: 50%;
+  overflow: auto;
+}
 .fiori-vhd__section-title {
   margin: 0;
+  flex-shrink: 0;
   color: var(--sapGroup_TitleTextColor);
   font-family: var(--sapFontHeaderFamily);
   font-size: var(--sapFontHeader5Size);
@@ -75,6 +105,7 @@
 
 /* Result table: semantic <table> styled like sap.m.Table (ui5-table) with --sapList tokens. */
 .fiori-vhd__table-wrap {
+  min-block-size: 0;
   overflow: auto;
 }
 .fiori-vhd__table {
@@ -86,6 +117,9 @@
   color: var(--sapList_TextColor);
 }
 .fiori-vhd__table th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   height: var(--fiori-list-item-base-height);
   padding: 0.25rem 1rem;
   background: var(--sapList_HeaderBackground);
@@ -105,7 +139,8 @@
 }
 .fiori-vhd__table :is(th, td).fiori-vhd__select-cell {
   width: 1px;
-  padding: 0 0 0 0.25rem;
+  padding: 0;
+  padding-inline-start: 0.25rem;
 }
 .fiori-vhd__table tr[data-row] {
   position: relative;
@@ -132,12 +167,14 @@
     inset 0 var(--sapContent_FocusWidth) 0 0 var(--sapContent_FocusColor),
     inset 0 calc(-1 * var(--sapContent_FocusWidth)) 0 0 var(--sapContent_FocusColor);
 }
-.fiori-vhd__table tr[data-row]:focus-visible td:first-child {
+.fiori-vhd__table tr[data-row]:focus-visible td:first-child,
+.fiori-vhd__table:dir(rtl) tr[data-row]:focus-visible td:last-child {
   box-shadow:
     inset var(--sapContent_FocusWidth) var(--sapContent_FocusWidth) 0 0 var(--sapContent_FocusColor),
     inset 0 calc(-1 * var(--sapContent_FocusWidth)) 0 0 var(--sapContent_FocusColor);
 }
-.fiori-vhd__table tr[data-row]:focus-visible td:last-child {
+.fiori-vhd__table tr[data-row]:focus-visible td:last-child,
+.fiori-vhd__table:dir(rtl) tr[data-row]:focus-visible td:first-child {
   box-shadow:
     inset calc(-1 * var(--sapContent_FocusWidth)) var(--sapContent_FocusWidth) 0 0 var(--sapContent_FocusColor),
     inset 0 calc(-1 * var(--sapContent_FocusWidth)) 0 0 var(--sapContent_FocusColor);
@@ -148,23 +185,31 @@
 }
 
 /* Define Conditions */
+.fiori-vhd__conditions,
+.fiori-vhd__filter-page {
+  overflow: auto;
+}
 .fiori-vhd__condition {
   display: grid;
   grid-template-columns: minmax(10rem, 14rem) 1fr auto;
   align-items: center;
   gap: 0 0.5rem;
+  flex-shrink: 0;
 }
 .fiori-vhd__condition-values {
   display: flex;
   gap: 0.5rem;
+  min-width: 0;
 }
 .fiori-vhd__condition-values > * {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 .fiori-vhd__add-row {
   display: flex;
   justify-content: flex-end;
   margin-top: 0.5rem;
+  flex-shrink: 0;
   padding-inline-end: calc(var(--fiori-button-base-min-width) + 0.5rem);
 }
 
@@ -172,7 +217,7 @@
 .fiori-vhd__selected {
   flex-shrink: 0;
   margin-top: auto;
-  padding: 1rem 3rem 0.5rem;
+  padding: 1rem var(--fiori-popup-content-padding-m-l) 0.5rem;
 }
 .fiori-vhd--single .fiori-vhd__selected {
   display: none;
@@ -186,6 +231,7 @@
   box-sizing: border-box;
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
   align-content: flex-start;
   gap: var(--fiori-tokenizer-gap);
@@ -246,13 +292,60 @@
 @media (max-width: 40rem) {
   .fiori-vhd__search-page,
   .fiori-vhd__conditions,
+  .fiori-vhd__filter-page,
   .fiori-vhd__selected {
-    padding-inline: 1rem;
+    padding-inline: var(--fiori-popup-content-padding-s);
   }
 }
-/* Legacy sap.ui.comp.ValueHelpDialog is absent from pinned open-source libraries.
-   sap.ui.mdc/valuehelp/Dialog.js/createDialog sets stretch: Device.system.phone.
-   This ports sap.m.DialogRenderer.js/sapMDialogStretched and Dialog.js/_calcMaxSizes phone
-   stretch geometry only; the composite body remains guideline-based. */
-.fiori-vhd--phone.fiori-dialog { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; border-radius: 0; }
-.fiori-vhd--phone .fiori-vhd__main { min-height: 0; overflow: auto; }
+/* DialogRenderer.js sapMDialogStretched and Dialog._calcMaxSizes. */
+.fiori-vhd--phone.fiori-dialog[data-vhd-viewport] {
+  --fiori-vhd-width: 100%;
+  --fiori-vhd-open-height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 0;
+}
+.fiori-vhd__phone-menu {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  margin: 0 var(--fiori-popup-content-padding-s);
+  padding: 0;
+  list-style: none;
+}
+.fiori-vhd__phone-menu > li {
+  border-block-end: var(--sapList_BorderWidth) solid var(--sapList_BorderColor);
+  background: var(--sapList_Background);
+}
+.fiori-vhd__phone-menu > li > button {
+  width: 100%;
+  height: var(--fiori-list-item-base-height);
+  padding-inline: var(--fiori-popup-content-padding-s);
+}
+.fiori-vhd__phone-menu svg {
+  color: var(--sapContent_IconColor);
+}
+.fiori-vhd--phone .fiori-vhd__search-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.fiori-vhd--phone .fiori-vhd__search-actions {
+  justify-content: flex-end;
+}
+.fiori-vhd--phone .fiori-vhd__filter-page .fiori-vhd__filters {
+  grid-template-columns: 1fr;
+}
+.fiori-vhd--phone .fiori-vhd__condition {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+.fiori-vhd--phone .fiori-vhd__condition-values {
+  grid-area: 2 / 1;
+}
+.fiori-vhd--phone .fiori-vhd__condition > button {
+  grid-area: 2 / 2;
+}

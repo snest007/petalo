@@ -376,6 +376,7 @@ const texts = {
   "OBJECT_STATUS_ACTIVE": "Κουμπί Κατάστασης Αντικειμένου",
   "OBJECT_STATUS_ICON": "Εικονίδιο Κατάστασης",
   "OI_ARIA_ROLE": "Αναγνωριστικό Αντικειμένου",
+  "PAGE_NAVBUTTON_TEXT": "Πίσω",
   "PANEL_ICON": "Επέκταση/Σύμπτυξη",
   "POPOVER_RESIZE_HANDLE_ARIA_LABEL": "Resize popover",
   "PRODUCT_SWITCH_CONTAINER_LABEL": "Προϊόντα",
