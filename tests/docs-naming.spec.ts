@@ -129,9 +129,9 @@ test.describe("search from the mobile navigation drawer", () => {
 
   for (const change of hostChanges) {
     for (const { edit, query, keys, range } of [
-      { edit: "end caret", query: "Object Pag", keys: [], range: [10, 10, "none"] },
-      { edit: "middle caret", query: "Objct Page", keys: Array<string>(7).fill("ArrowLeft"), range: [3, 3, "none"] },
-      { edit: "backward selection", query: "Object Pagx", keys: ["Shift+ArrowLeft"], range: [10, 11, "backward"] },
+      { edit: "end caret", query: "Object Pag", keys: [], range: [10, 10] },
+      { edit: "middle caret", query: "Objct Page", keys: Array<string>(7).fill("ArrowLeft"), range: [3, 3] },
+      { edit: "backward selection", query: "Object Pagx", keys: ["Shift+ArrowLeft"], range: [10, 11] },
     ]) {
       test(`drawer search preserves the ${edit} across ${change}`, async ({ page }) => {
         const { dialog, input, changeHost } = await openBeforeHostChange(page, change)
@@ -139,12 +139,15 @@ test.describe("search from the mobile navigation drawer", () => {
         await page.keyboard.type(query)
         await expect(input).toHaveValue(query)
         for (const key of keys) await page.keyboard.press(key)
-        expect(await selection()).toEqual(range)
+        const before = await selection()
+        expect(before.slice(0, 2)).toEqual(range)
+        if (range[0] !== range[1]) expect(before[2]).toBe("backward")
 
         await changeHost()
         await expect(input).toBeFocused()
         await expect(input).toHaveValue(query)
-        expect.soft(await selection()).toEqual(range)
+        // Chromium reports a collapsed selection's direction according to the platform.
+        expect.soft(await selection()).toEqual(before)
         await page.keyboard.press("e")
         await expect(input).toHaveValue("Object Page")
         await expect(dialog.getByRole("option")).toHaveText(["Object PageFloorplans", "Object PageLayout"])
@@ -184,9 +187,19 @@ test.describe("search from the mobile navigation drawer", () => {
     await expect(command).toBeFocused()
     await page.keyboard.press("Tab")
     await expect(input).toBeFocused()
-    expect(await input.evaluate((field: HTMLInputElement) => [
-      field.selectionStart, field.selectionEnd, field.selectionDirection,
-    ])).toEqual([0, 11, "none"])
+    await expect(input).toHaveValue("Object Pagx")
+    const selection = await input.evaluate((field: HTMLInputElement) => {
+      // Radix FocusScope calls select() on Tab wrap. Read the native direction
+      // for that operation, which is "none" on macOS and "forward" on Linux.
+      const native = document.createElement("input")
+      native.value = field.value
+      native.select()
+      return {
+        actual: [field.selectionStart, field.selectionEnd, field.selectionDirection],
+        nativeDirection: native.selectionDirection,
+      }
+    })
+    expect(selection.actual).toEqual([0, 11, selection.nativeDirection])
   })
 
   for (const change of ["landscape", "portrait again", "history back"]) {
