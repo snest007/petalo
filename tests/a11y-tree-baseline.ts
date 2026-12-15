@@ -13,7 +13,7 @@ export const groups: Record<string, string[]> = {
   P1: ["segmented-button", "label", "split-button", "button-badge"],
   P1b: ["numeric-input"],
   P1c: ["button", "toggle-button"],
-  P1d: ["input", "textarea"],
+  P1d: ["input", "textarea", "input-table-suggest"],
   P1e: ["checkbox", "radio-group", "switch"],
   P1f: ["slider", "rating-indicator"],
   P1g: ["step-input"],
@@ -83,7 +83,7 @@ export function parseTreeBaseline(value: unknown): TreeBaseline {
   if (!baseline || baseline.version !== 1 || !Array.isArray(baseline.entries)) throw new Error("Malformed accessibility tree baseline")
   const identities = new Set<string>()
   for (const entry of baseline.entries) {
-    if (!entry || !["webcomponents/ltr", "webcomponents/rtl", "phone/ltr", "openui5/ltr", "wcr/ltr", "wcr/rtl"].includes(entry.matrix) || typeof entry.caseId !== "string" || !entry.caseId || typeof entry.path !== "string" || !entry.path.startsWith("/") || typeof entry.kind !== "string" || !entry.kind || !/^[a-f0-9]{64}$/.test(entry.fingerprint ?? "")) throw new Error("Malformed accessibility tree baseline entry")
+    if (!entry || !["webcomponents/ltr", "webcomponents/rtl", "phone/ltr", "openui5/ltr", "openui5/rtl", "wcr/ltr", "wcr/rtl"].includes(entry.matrix) || typeof entry.caseId !== "string" || !entry.caseId || typeof entry.path !== "string" || !entry.path.startsWith("/") || typeof entry.kind !== "string" || !entry.kind || !/^[a-f0-9]{64}$/.test(entry.fingerprint ?? "")) throw new Error("Malformed accessibility tree baseline entry")
     if (caseOwner(entry.caseId) !== entry.owner) throw new Error(`Incorrect baseline owner for ${entry.caseId}`)
     const key = entryKey(entry)
     if (identities.has(key)) throw new Error(`Duplicate baseline identity ${key}`)

@@ -3,6 +3,16 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-14 — Ship tabular input suggestions as one Registry item
+
+Orca item 43 uses one text field with an anchored table of suggestions. The field displays the chosen record name
+and the app receives its business key. The assisted sample sets the display and keyboard behavior. The key/value
+sample supplies the stable selection identity. The component is independent of the Value Help Dialog.
+
+OpenUI5 1.154.0 is the local table and responsive pop-in oracle. UI5 Web Components merge
+`42f99b4a8a17eeaaaf53891a9de64c98ca9b1d77` supplies the local announcement and popup relationship design.
+Petalo reuses its installed Input and popup primitives. [P1df](tasks/done/P1df-input-table-suggest.md)
+
 ## 2026-12-14 — Use SAP Fiori catalog labels in Docs
 
 Item 31 uses the SAP v1.154 catalog title that matches the control Petalo references. Registry metadata owns

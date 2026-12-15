@@ -11,7 +11,7 @@ Schedule work for the needs below. [Maintenance decision and release evidence](d
 | Wave | Open or planned | Scheduling |
 |---|---|---|
 | H (issue #1 follow-up) | Complete | [Final release acceptance](returns/done/H19.md#final-release-acceptance) records 15 existing capabilities, two deliveries and five deferrals. The exact published revision passed all 17 CI tasks and all three Pages tasks. |
-| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. [P6f](returns/done/P6f.md#独立复验与归档) passed local review. |
+| P (accessibility and localization parity) | P1c, P1d, P1db, P1dc, P1dd, P1de, P2, P4–P6 | Systematic parity work is paused. Revisit the affected component for a reported keyboard, screen-reader, value or locale problem, or a specific SAP compatibility requirement. [P1de](tasks/P1de-input-reset-owner-timing.md) is deferred. The [Input return](returns/P1dd.md#independent-review-and-return) documents the unmerged candidate. [P6f](returns/done/P6f.md#独立复验与归档) and [P1df](returns/done/P1df.md#independent-local-review) passed local review. |
 | X (extension rollout) | 37 candidate groups | [Select](returns/done/X5.md), [List](returns/done/X12.md) and [Tree](returns/done/X13.md) shipped. Schedule a group when a workbench or another consumer needs styling, content, layout or interaction that its public API cannot express. |
 | S (Storybook) | S5 | Full [state coverage](tasks/S5-storybook-coverage.md) is deferred. Address the relevant example when users cannot find a component, its instructions are unclear, or the example differs from shipped behavior. |
 | E (quality infrastructure) | E15 | [E15b](returns/done/E15b.md) isolated the whole-page scans and pixel comparisons. All 17 CI jobs passed on main. The original runner slowdown is still unexplained. Revisit [E15](tasks/E15-linux-shard-1-readiness.md) if it recurs or new logs identify the cause. [Investigation record](returns/E15.md) |
@@ -115,7 +115,7 @@ Maintain the row format below for the [localization audit](../../scripts/i18n-au
 | P1 | segmented-button, label, split-button, button-badge |
 | P1b | numeric-input |
 | P1c | button, toggle-button |
-| P1d | input, textarea |
+| P1d | input, textarea, input-table-suggest |
 | P1e | checkbox, radio-group, switch |
 | P1f | slider, rating-indicator |
 | P1g | step-input |
@@ -142,6 +142,7 @@ Register Wave H components under the P group for their demo category. Apply
 - [ ] [P1dc Input Clear after form reset](tasks/P1dc-input-clear-form-reset.md) — S (continue P1d and P1db), [return](returns/P1dc.md)
 - [ ] [P1dd Input edit behavior after native reset](tasks/P1dd-input-reset-edit-boundary.md) — S (continue P1d, P1db and P1dc), [return](returns/P1dd.md)
 - [ ] [P1de Input reset form ownership and event timing](tasks/P1de-input-reset-owner-timing.md) — S (deferred, continues P1d through P1dd)
+- [x] [P1df Input Table Suggest](tasks/done/P1df-input-table-suggest.md) — M, Orca item 43
 - [x] [P1e Checkbox, RadioGroup and Switch](tasks/done/P1e-parity-choice-controls.md) — L, [return](returns/done/P1e.md)
 - [x] [P1eb Choice controls in VariantManagement](tasks/done/P1eb-choice-controls-variant-management.md) — S (continue P1e after reviewing P6 ownership), [return](returns/done/P1eb.md)
 - [x] [P1ec Choice control form validation and keyboard parity](tasks/done/P1ec-choice-control-form-keyboard.md) — S (continue P1e and P1eb), [return](returns/done/P1ec.md)
