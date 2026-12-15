@@ -72,7 +72,7 @@ function SearchCommands({ query, setQuery, onClose }: {
   // cmdk's Vim bindings would treat the existing Ctrl+K shortcut as ArrowUp.
   return <Command label="Search documentation" shouldFilter={false} loop vimBindings={false}>
     <CommandInput value={query} onValueChange={setQuery} placeholder="Search components, floorplans, icons…">
-      <DialogClose aria-keyshortcuts="Escape"
+      <DialogClose data-slot="docs-search-close" aria-keyshortcuts="Escape"
         onKeyDown={(event) => { if (event.key === "Enter") event.stopPropagation() }}>
         <kbd>Esc</kbd><span className="sr-only"> Close search</span>
       </DialogClose>
@@ -93,6 +93,11 @@ function SearchCommands({ query, setQuery, onClose }: {
 }
 
 type SearchProps = { drawer?: HTMLDialogElement | null; onClose: () => void }
+type QuerySelection = Parameters<HTMLInputElement["setSelectionRange"]>
+
+function readSelection(input: HTMLInputElement): QuerySelection {
+  return [input.selectionStart, input.selectionEnd, input.selectionDirection ?? undefined]
+}
 
 function SearchPanel({ drawer, onClose }: SearchProps) {
   // React remounts a portal's contents when its container changes. Keep the query
@@ -100,7 +105,39 @@ function SearchPanel({ drawer, onClose }: SearchProps) {
   const [query, setQuery] = React.useState("")
   const origin = React.useRef<Element | null>(null)
   const panel = React.useRef<HTMLDivElement>(null)
+  const focusedControl = React.useRef<HTMLElement>(null)
+  const selectionOnBlur = React.useRef<QuerySelection | null>(null)
   const container = drawer ?? document.querySelector<HTMLElement>(".docs-root")
+
+  React.useLayoutEffect(() => {
+    function saveSelection(event: FocusEvent) {
+      const input = focusedControl.current
+      if (input instanceof HTMLInputElement && event.target === input) {
+        selectionOnBlur.current = readSelection(input)
+      }
+    }
+    // Native showModal()/close() can blur the input before the portal remounts.
+    // Capture before Radix FocusScope's focusout handler tries to focus and select it.
+    document.addEventListener("blur", saveSelection, true)
+    return () => document.removeEventListener("blur", saveSelection, true)
+  }, [])
+
+  function focusOnOpen(event: Event) {
+    origin.current ??= document.activeElement
+    const previous = focusedControl.current
+    const nextPanel = panel.current
+    if (!previous || !nextPanel) return
+    const slot = previous.dataset.slot
+    const next = slot === "dialog-content" ? nextPanel : nextPanel.querySelector<HTMLElement>(`[data-slot="${slot}"]`)
+    if (!next) return
+
+    // Radix FocusScope's mount autofocus selects its first input. Restore the
+    // corresponding focused control and read the old input directly if removal did not fire blur.
+    const selection = previous instanceof HTMLInputElement ? selectionOnBlur.current ?? readSelection(previous) : null
+    event.preventDefault()
+    next.focus({ preventScroll: true })
+    if (selection && next instanceof HTMLInputElement) next.setSelectionRange(...selection)
+  }
 
   function restoreFocus(event: Event) {
     event.preventDefault()
@@ -116,7 +153,15 @@ function SearchPanel({ drawer, onClose }: SearchProps) {
 
   return <DialogContent ref={panel} className="docs-search-dialog" container={container} aria-modal="true"
     onOverlayClick={(event) => { if (!event.ctrlKey) onClose() }}
-    onOpenAutoFocus={() => { origin.current ??= document.activeElement }}
+    onFocusCapture={({ target }) => {
+      if (target instanceof HTMLElement && target.matches(
+        '[data-slot="command"],[data-slot="command-input"],[data-slot="docs-search-close"],[data-slot="dialog-content"]',
+      )) {
+        focusedControl.current = target
+        selectionOnBlur.current = null
+      }
+    }}
+    onOpenAutoFocus={focusOnOpen}
     onCloseAutoFocus={restoreFocus}
     onEscapeKeyDown={(event) => {
       if (event.isComposing || event.keyCode === 229) event.preventDefault()

@@ -87,6 +87,108 @@ test.describe("search from the mobile navigation drawer", () => {
     })
   }
 
+  const hostChanges = ["landscape", "portrait again", "history back", "history forward"] as const
+
+  async function openBeforeHostChange(page: Page, change: typeof hostChanges[number]) {
+    const route = (name: string) => page.locator(`#docs-content[data-docs-route="${name}"]`)
+    await page.goto("/#/button")
+    await expect(route("button")).toBeVisible()
+    if (change === "history back" || change === "history forward") {
+      await page.goto("/#/input")
+      await expect(route("input")).toBeVisible()
+      if (change === "history forward") {
+        await page.goBack()
+        await expect(route("button")).toBeVisible()
+      }
+    }
+    const search = await openDrawerSearch(page)
+    const inDrawer = page.locator(".docs-drawer > .docs-search-dialog")
+    const inRoot = page.locator(".docs-root > .docs-search-dialog")
+    await expect(inDrawer).toBeVisible()
+    if (change === "portrait again") {
+      await page.setViewportSize({ width: 844, height: 390 })
+      await expect(inRoot).toBeVisible()
+      await expect(search.input).toBeFocused()
+    }
+    return {
+      ...search,
+      async changeHost() {
+        if (change === "history back") {
+          await page.goBack()
+          await expect(route("button")).toBeVisible()
+        } else if (change === "history forward") {
+          await page.goForward()
+          await expect(route("input")).toBeVisible()
+        } else {
+          await page.setViewportSize(change === "landscape" ? { width: 844, height: 390 } : { width: 390, height: 844 })
+        }
+        await expect(change === "portrait again" ? inDrawer : inRoot).toBeVisible()
+      },
+    }
+  }
+
+  for (const change of hostChanges) {
+    for (const { edit, query, keys, range } of [
+      { edit: "end caret", query: "Object Pag", keys: [], range: [10, 10, "none"] },
+      { edit: "middle caret", query: "Objct Page", keys: Array<string>(7).fill("ArrowLeft"), range: [3, 3, "none"] },
+      { edit: "backward selection", query: "Object Pagx", keys: ["Shift+ArrowLeft"], range: [10, 11, "backward"] },
+    ]) {
+      test(`drawer search preserves the ${edit} across ${change}`, async ({ page }) => {
+        const { dialog, input, changeHost } = await openBeforeHostChange(page, change)
+        const selection = () => input.evaluate((field: HTMLInputElement) => [field.selectionStart, field.selectionEnd, field.selectionDirection])
+        await page.keyboard.type(query)
+        await expect(input).toHaveValue(query)
+        for (const key of keys) await page.keyboard.press(key)
+        expect(await selection()).toEqual(range)
+
+        await changeHost()
+        await expect(input).toBeFocused()
+        await expect(input).toHaveValue(query)
+        expect.soft(await selection()).toEqual(range)
+        await page.keyboard.press("e")
+        await expect(input).toHaveValue("Object Page")
+        await expect(dialog.getByRole("option")).toHaveText(["Object PageFloorplans", "Object PageLayout"])
+      })
+    }
+
+    test(`drawer search preserves the close button focus across ${change}`, async ({ page }) => {
+      const { dialog, input, changeHost } = await openBeforeHostChange(page, change)
+      const close = dialog.getByRole("button", { name: /Close search/ })
+      await page.keyboard.type("Object Pagx")
+      await expect(input).toHaveValue("Object Pagx")
+      await page.keyboard.press("Shift+ArrowLeft")
+      await page.keyboard.press("Tab")
+      await expect(close).toBeFocused()
+
+      await changeHost()
+      await expect(close).toBeFocused()
+      await page.keyboard.press("Shift+Tab")
+      await expect(input).toBeFocused()
+      // Radix's ordinary tab loop selects the whole input. The old backward selection must not reappear.
+      expect(await input.evaluate((field: HTMLInputElement) => [field.selectionStart, field.selectionEnd])).toEqual([0, 11])
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+    })
+  }
+
+  test("drawer search preserves command focus after tapping empty results", async ({ page }) => {
+    const { dialog, input, changeHost } = await openBeforeHostChange(page, "landscape")
+    const command = dialog.locator('[data-slot="command"]')
+    await page.keyboard.type("Object Pagx")
+    await expect(input).toHaveValue("Object Pagx")
+    await page.keyboard.press("Shift+ArrowLeft")
+    await dialog.getByRole("status").filter({ hasText: "No matches found." }).tap()
+    await expect(command).toBeFocused()
+
+    await changeHost()
+    await expect(command).toBeFocused()
+    await page.keyboard.press("Tab")
+    await expect(input).toBeFocused()
+    expect(await input.evaluate((field: HTMLInputElement) => [
+      field.selectionStart, field.selectionEnd, field.selectionDirection,
+    ])).toEqual([0, 11, "none"])
+  })
+
   for (const change of ["landscape", "portrait again", "history back"]) {
     test(`drawer search keeps its query, focus and interaction across ${change}`, async ({ page }) => {
       await page.goto("/#/button")
