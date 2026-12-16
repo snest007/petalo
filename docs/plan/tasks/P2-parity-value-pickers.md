@@ -12,13 +12,17 @@ run the full tree matrix).
 
 ## Review finding
 
-`color-palette-popover: outside pointer dismisses without selection` intermittently closes the palette and leaves
-the opener unfocused. On clean main `2d2a787`, 23 of 24 runs passed and one failed at the same `toBeFocused()`
-assertion as H2. The H2 merge candidate passed 22 of 24 with the same macOS Chromium setup, six workers and
-retries disabled. The demo, spec, and ColorPalettePopover and Popover code are identical across those revisions.
-Trace the outside pointer’s focus change and `onCloseAutoFocus` in `registry/ui/color-palette-popover.tsx`.
-Radix FocusScope dispatches that callback on a timer after unmount. Check which element was saved in
-`previousFocus` and which element receives focus last before choosing a production fix.
+The old outside-pointer test could scroll **Choose color** out of view while trying to reach **Toggle default**.
+On Linux ARM64 with six workers and zero retries, the original test passed 23 of 24 on public main `e667a3c4`
+and 22 of 24 on the Docs search [PR #12](https://github.com/snest007/petalo/pull/12) merge tree `657085c3`.
+In six captured failures across those trees, opener clipping closed the palette and focus returned to
+**Choose color** before the trusted outside click moved focus to **Toggle default**. The
+[GitHub x64 failure](https://github.com/snest007/petalo/actions/runs/49533703686/job/153075848878)
+recorded the same failed focus assertion. Its log has no browser event ordering.
+
+The [popover spec](../../../tests/color-palette-popover.spec.ts) covers the two paths independently. It clicks
+an exposed outside button while the palette is open and uses a real wheel gesture to clip the opener in a
+separate test. Both paths assert dismissal, focus restoration, and an empty selection history.
 
 ## How
 
