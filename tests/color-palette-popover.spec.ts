@@ -116,9 +116,59 @@ test("color-palette-popover: recent Home/End and Up/Down reset reopen hint", asy
 })
 
 test("color-palette-popover: outside pointer dismisses without selection", async ({ page }) => {
+  // Give the palette room to flip above its opener and leave Toggle default exposed below it.
+  await page.setViewportSize({ ...page.viewportSize()!, height: 480 })
   await open(page)
-  await demo(page).locator("#color-palette-popover-default-toggle").click()
+  const toggle = demo(page).locator("#color-palette-popover-default-toggle")
+  await expect(opener(page)).toBeInViewport({ ratio: 1 })
+  await expect(toggle).toBeInViewport({ ratio: 1 })
+  await expect(surface(page)).toHaveAttribute("data-side", "top")
+  const clickState = await toggle.evaluateHandle((button) => {
+    const rect = button.getBoundingClientRect()
+    const x = rect.x + rect.width / 2
+    const y = rect.y + rect.height / 2
+    const state = { x, y, hit: button.contains(document.elementFromPoint(x, y)), clickedWhileOpen: false }
+    button.addEventListener("click", (event) => {
+      const opener = document.getElementById("color-palette-popover-opener")
+      state.clickedWhileOpen = event.isTrusted && event instanceof PointerEvent && event.pointerType === "mouse"
+        && opener?.getAttribute("aria-expanded") === "true" && !!document.getElementById("color-palette-popover-surface")
+    }, { capture: true, once: true })
+    return state
+  })
+  const { x, y, hit } = await clickState.jsonValue()
+  expect(hit).toBe(true)
+  // A coordinate click hits the exposed button without Playwright scrolling the opener out of view.
+  await page.mouse.click(x, y)
+  expect(await clickState.evaluate((state) => state.clickedWhileOpen)).toBe(true)
   await expect(surface(page)).toBeHidden(); await expect(opener(page)).toBeFocused()
+  await expect(events(page)).toHaveText("[]")
+})
+
+test("color-palette-popover: scrolling the opener out of view dismisses without selection", async ({ page }) => {
+  await open(page)
+  await expect(opener(page)).toBeInViewport({ ratio: 1 })
+  const scrollState = await opener(page).evaluateHandle((button) => {
+    const scroller = button.closest(".docs-scroll")!
+    const rect = button.getBoundingClientRect()
+    const state = {
+      x: rect.x + rect.width / 2,
+      y: rect.y + rect.height / 2,
+      delta: Math.ceil(rect.bottom - scroller.getBoundingClientRect().top + rect.height),
+      clippedWhileOpen: false,
+    }
+    // UI5 Popover._onOpenerIntersection closes on clipping. Capture it before focus can scroll back.
+    scroller.addEventListener("scroll", () => {
+      if (button.getAttribute("aria-expanded") === "true" && button.getBoundingClientRect().bottom < scroller.getBoundingClientRect().top) {
+        state.clippedWhileOpen = true
+      }
+    })
+    return state
+  })
+  const { x, y, delta } = await scrollState.jsonValue()
+  await page.mouse.move(x, y)
+  await page.mouse.wheel(0, delta)
+  await expect(surface(page)).toBeHidden(); await expect(opener(page)).toBeFocused()
+  expect(await scrollState.evaluate((state) => state.clippedWhileOpen)).toBe(true)
   await expect(events(page)).toHaveText("[]")
 })
 
