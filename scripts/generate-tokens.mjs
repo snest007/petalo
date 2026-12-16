@@ -112,6 +112,16 @@ const wcrDensityParams = (selector) => {
 const wcrCozy = wcrDensityParams(":root{")
 const wcrCompact = wcrDensityParams("[data-ui5-compact-size]{")
 
+// InputTableSuggest has no Web Components 2.28 theme file. Its tabular
+// heights come from the two density parameters of the installed sap.m oracle.
+const sapm = dirname(require.resolve("@openui5/sap.m/package.json"))
+const tabularSuggestionsLess = readFileSync(join(sapm, "src/sap/m/themes/base/SuggestionsPopover.less"), "utf8")
+const tabularHeight = (suffix) => {
+  const value = new RegExp(`--_sap_m_SuggestionsPopover_TabularItemHeight${suffix}:\\s*([^;]+);`).exec(tabularSuggestionsLess)?.[1]
+  if (!value) throw new Error(`Missing OpenUI5 SuggestionsPopover tabular height ${suffix}`)
+  return value
+}
+
 function readComponentParams(theme) {
   const cozy = new Map(), compact = new Map()
   for (const dir of ui5ParamDirs) {
@@ -129,6 +139,18 @@ function readComponentParams(theme) {
   }
   for (const [k, v] of [...wcrCozy, ...wcrBase, ...(theme.startsWith("sap_horizon_hc") ? wcrHighContrast : wcrHorizon)]) cozy.set(k, v)
   for (const [k, v] of wcrCompact) compact.set(k, v)
+  cozy.set("--_ui5_input_table_suggest_row_height", tabularHeight(""))
+  compact.set("--_ui5_input_table_suggest_row_height", tabularHeight("Compact"))
+  // The Web Components value-state message padding is physical. Expose its
+  // horizontal parts so the tabular input can mirror them with the icon.
+  for (const variant of ["", "_phone"]) {
+    const source = `--_ui5_value_state_message_padding${variant}`
+    const parts = cozy.get(source)?.split(/\s+/)
+    if (parts?.length !== 4) throw new Error(`Expected four padding lengths in ${theme} ${source}`)
+    const key = `--_ui5_input_table_suggest_value_state${variant}_padding_inline`
+    cozy.set(`${key}_start`, parts[3])
+    cozy.set(`${key}_end`, parts[1])
+  }
   return { cozy, compact }
 }
 

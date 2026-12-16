@@ -119,6 +119,19 @@ const nativeKeys = name => {
   // Public subcomponents owned by the same registry item; fixture wrapper imports are not audit roots.
   const children = { card: ['CardHeader'], calendar: ['CalendarLegend', 'CalendarLegendItem'], table: ['TableHeaderRow','TableHeaderCell','TableHeaderCellActionAI','TableRow','TableCell','TableGroupRow','TableSelectionMulti','TableSelectionSingle','TableGrowing','TableRowAction','TableRowActionNavigation'], list: ['ListItemStandard','ListItemCustom','ListItemGroup'], tree: ['TreeItem'], 'notification-list': ['NotificationListItem','NotificationListGroupItem'], 'upload-collection': ['UploadCollectionItem'], timeline: ['TimelineItem'], tabs: ['Tab','TabSeparator'], menu: ['MenuItem','MenuItemGroup'], 'navigation-menu': ['NavigationMenuItem','Menu','MenuItem','ListItem','ResponsivePopover'], tokenizer: ['Token'] }
   for (const child of children[name] ?? []) for (const pkg of packages) if (existsSync(`node_modules/@ui5/${pkg}/dist/${child}.js`)) sources.push(`node_modules/@ui5/${pkg}/dist/${child}.js`)
+  const seen = new Set()
+  if (name === 'input-table-suggest') {
+    // InputTableSuggest itself first landed after 2.28.1. Record the pinned
+    // Input/Text Table channels it reuses and the tabular-only native sources.
+    for (const file of ['sap/m/Input', 'sap/m/SuggestionsPopover', 'sap/m/inputUtils/SuggestionsPopoverDialogMixin', 'sap/m/TableRenderer', 'sap/m/ColumnListItemRenderer']) {
+      const path = `node_modules/@openui5/sap.m/src/${file}.js`
+      const source = readFileSync(path, 'utf8')
+      keyReferences(path, source)
+      sourceHashes[path] = createHash('sha256').update(source).digest('hex')
+      seen.add(resolve(path))
+    }
+    sources.push('node_modules/@ui5/webcomponents/dist/features/InputSuggestions.js')
+  }
   if (name === 'input') for (const file of ['features/InputSuggestions', 'SuggestionItem', 'SuggestionItemGroup']) {
     sources.push(`node_modules/@ui5/webcomponents/dist/${file}.js`)
   }
@@ -126,10 +139,14 @@ const nativeKeys = name => {
     sources.push(...['UserSettingsAccountView', 'UserSettingsNotificationsView', 'UserSettingsNotificationsViewItem', 'UserSettingsNotificationsViewGroup']
       .map(component => `node_modules/@ui5/webcomponents-fiori/dist/${component}.js`))
   }
-  const seen = new Set()
   // NavigationMenu's direct inherited text owners are listed above. Their
   // unrelated popup, selection and end-content implementations have separate inventories.
-  const keys = sources.flatMap(file => scan(file, seen, name !== 'navigation-menu'))
+  const keys = sources.flatMap(file => scan(file, seen, !['navigation-menu', 'input-table-suggest'].includes(name)))
+  if (name === 'input-table-suggest') keys.push(
+    'INPUT_SUGGESTIONS_SHOW_ALL', 'INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUP', 'INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUPS',
+    'INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUP', 'INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUPS',
+    'VALUE_STATE_ERROR', 'VALUE_STATE_WARNING', 'VALUE_STATE_SUCCESS', 'VALUE_STATE_INFORMATION',
+  )
   if (name === 'upload-collection') {
     // UploadCollectionItemTemplate consumes the inherited ListItem.deleteText.
     const listItem = 'node_modules/@ui5/webcomponents/dist/ListItem.js'
@@ -611,6 +628,12 @@ unrendered('navigation-menu', ['MENU_ITEM_LOADING'],
   'The standalone destination item has no loading prop or asynchronously loaded submenu in the H10 card.')
 unrendered('navigation-menu', ['DELETE', 'ARIA_LABEL_LIST_ITEM_CHECKBOX', 'ARIA_LABEL_LIST_ITEM_RADIO_BUTTON', 'LIST_ITEM_SELECTED', 'LIST_ITEM_NOT_SELECTED'],
   'NavigationMenuTemplate.js and MenuItemTemplate.js use List selectionMode=None. Standalone destination rows do not render List selection controls or descriptions.')
+unrendered('input-table-suggest', ['INPUT_SUGGESTIONS_SHOW_ALL', 'INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUP',
+  'INPUT_SUGGESTIONS_ONE_HIT_WITH_GROUPS', 'INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUP', 'INPUT_SUGGESTIONS_MORE_HITS_WITH_GROUPS'],
+  'Input._addShowMoreButton is disabled by both approved samples. Input._applySuggestionAcc group branches are inactive for ungrouped table rows.')
+unrendered('input-table-suggest', ['LIST_ITEM_GROUP_HEADER', 'LIST_ROLE_LISTBOX_GROUP_DESCRIPTION', 'GROUP_HEADER_TEXT',
+  'ARIA_LABEL_LIST_SELECTABLE', 'LIST_ITEM_POSITION'],
+  'InputSuggestions renders these only for the list implementation. Tabular suggestions announce a table row, its cells and its position.')
 unrendered('input', ['POPOVER_ARIA_DESCRIBEDBY_RESIZABLE', 'POPOVER_HANDLE_ARIA_ROLEDESCRIPTION',
   'POPOVER_RESIZE_HANDLE_ARIA_LABEL', 'POPOVER_RESIZE_HANDLE_TOOLTIP'],
   'InputSuggestionsTemplate and InputPopoverTemplate leave their Popup resize handles disabled.')

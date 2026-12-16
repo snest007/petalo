@@ -6525,6 +6525,11 @@
   --fiori-wcr-x-analyticaltable-headeractivetextcolor: var(--sapList_HeaderTextColor);
   --fiori-wcr-objectpage-sectiontitletextdecoration: none;
   --fiori-wcr-form-headerborderwidth: var(--sapList_BorderWidth);
+  --fiori-input-table-suggest-row-height: 2.5rem;
+  --fiori-input-table-suggest-value-state-padding-inline-start: 1.875rem;
+  --fiori-input-table-suggest-value-state-padding-inline-end: .5rem;
+  --fiori-input-table-suggest-value-state-phone-padding-inline-start: 2.375rem;
+  --fiori-input-table-suggest-value-state-phone-padding-inline-end: .5rem;
 }
 
 [data-density="compact"] {
@@ -6807,6 +6812,7 @@
   --fiori-wcr-x-toolbarheight: 2rem;
   --fiori-wcr-x-toolbarpopovercontentpadding: 0.1875rem 0.375rem;
   --fiori-wcr-x-toolbarseparatorheight: 1.5rem;
+  --fiori-input-table-suggest-row-height: 2rem;
   --fiori-file-uploader-display-input-width: calc(100% - var(--fiori-input-icon-width));
   --fiori-file-uploader-tokenizer-width: calc(100% - 2 * var(--fiori-input-icon-width) - var(--fiori-input-inner-space-to-tokenizer));
   --fiori-range-slider-progress-focus-top: calc(-1 * ((var(--fiori-slider-handle-height) / 2) + .1875rem) + var(--fiori-slider-progress-border-width) + .0625rem - .125rem - .0625rem);
@@ -7109,6 +7115,7 @@
   --fiori-wcr-x-toolbarheight: 2rem;
   --fiori-wcr-x-toolbarpopovercontentpadding: 0.1875rem 0.375rem;
   --fiori-wcr-x-toolbarseparatorheight: 1.5rem;
+  --fiori-input-table-suggest-row-height: 2rem;
   --fiori-file-uploader-display-input-width: calc(100% - var(--fiori-input-icon-width));
   --fiori-file-uploader-tokenizer-width: calc(100% - 2 * var(--fiori-input-icon-width) - var(--fiori-input-inner-space-to-tokenizer));
   --fiori-range-slider-progress-focus-top: calc(-1 * ((var(--fiori-slider-handle-height) / 2) + .1875rem) + var(--fiori-slider-progress-border-width) + .0625rem - .125rem - .0625rem);
@@ -7897,6 +7904,7 @@
   --fiori-wcr-x-toolbarheight: 2rem;
   --fiori-wcr-x-toolbarpopovercontentpadding: 0.1875rem 0.375rem;
   --fiori-wcr-x-toolbarseparatorheight: 1.5rem;
+  --fiori-input-table-suggest-row-height: 2rem;
   --fiori-file-uploader-display-input-width: calc(100% - var(--fiori-input-icon-width));
   --fiori-file-uploader-tokenizer-width: calc(100% - 2 * var(--fiori-input-icon-width) - var(--fiori-input-inner-space-to-tokenizer));
   --fiori-range-slider-progress-focus-left: calc(-1 * ((var(--fiori-slider-handle-width) / 2) + .1875rem + var(--fiori-slider-progress-border-width)) - .125rem);
@@ -8692,6 +8700,7 @@
   --fiori-wcr-x-toolbarheight: 2rem;
   --fiori-wcr-x-toolbarpopovercontentpadding: 0.1875rem 0.375rem;
   --fiori-wcr-x-toolbarseparatorheight: 1.5rem;
+  --fiori-input-table-suggest-row-height: 2rem;
   --fiori-file-uploader-display-input-width: calc(100% - var(--fiori-input-icon-width));
   --fiori-file-uploader-tokenizer-width: calc(100% - 2 * var(--fiori-input-icon-width) - var(--fiori-input-inner-space-to-tokenizer));
   --fiori-range-slider-progress-focus-left: calc(-1 * ((var(--fiori-slider-handle-width) / 2) + .1875rem + var(--fiori-slider-progress-border-width)) - .125rem);

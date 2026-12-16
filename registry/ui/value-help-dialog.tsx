@@ -4,9 +4,9 @@
 
 import * as React from "react"
 import { useFioriTexts, useFioriLocale, collatorIncludes } from "@/lib/fiori-locale"
-import { useIsPhone } from "@/lib/use-is-phone"
+import { useIsMobileDevice, useIsPhone } from "@/lib/use-is-phone"
 
-import { decline, search as searchIcon } from "@/lib/fiori-icons"
+import { decline, navigationRightArrow, search as searchIcon, slimArrowLeft } from "@/lib/fiori-icons"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -37,6 +37,14 @@ type ConditionOperator = "EQ" | "BT" | "Contains" | "StartsWith" | "EndsWith" | 
 type ValueHelpCondition = { operator: ConditionOperator; values: [string] | [string, string] }
 type ValueHelpValue = { keys: string[]; conditions: ValueHelpCondition[] }
 type ValueHelpResult = ValueHelpValue & { items: ValueHelpItem[] }
+type ValueHelpSearchQuery = { search: string; filters: Record<string, string> }
+type ValueHelpExternalSearch = {
+  /** Echo this request ID in completion when the application settles this request. */
+  onRequest: (query: ValueHelpSearchQuery, requestId: symbol) => void
+  /** Commit a successful completion and its matching items together. Success supersedes older pending requests. An error settles only that request. */
+  completion?: { requestId: symbol; status: "success" | "error" }
+}
+type PhonePage = "start" | "search" | "conditions" | "filters"
 
 const operatorLabels: Record<ConditionOperator, string> = {
   EQ: "equal to",
@@ -95,6 +103,7 @@ type ValueHelpTexts = {
   from: string
   to: string
   noData: string
+  back?: string
 }
 const defaultTexts: Required<ValueHelpTexts> = {
   searchAndSelectWithCount: count => `Search and Select (${count})`, // UI5 valuehelp.SELECTFROMLIST
@@ -121,6 +130,7 @@ const defaultTexts: Required<ValueHelpTexts> = {
   from: "From",
   to: "To",
   noData: "No data",
+  back: "Back", // OpenUI5 sap.m PAGE_NAVBUTTON_TEXT
 }
 
 /** @accessibility title names the dialog. texts names search, conditions, selection and token-removal controls; operatorTexts names operators. Arrow Up/Down and Home/End move result-row focus; Space toggles multiple selection, Enter/Space confirms single selection, and Escape cancels and restores focus. */
@@ -137,7 +147,7 @@ type ValueHelpDialogProps = {
   /** Column holding the description; tokens show the key only without it. */
   descriptionField?: string
   selectionMode?: "single" | "multiple"
-  /** "Define Conditions" tab (multi selection only). Default true. */
+  /** "Define Conditions" tab or phone page (multi selection only). Default true. */
   supportConditions?: boolean
   /** Title above the condition rows (the field's label), e.g. "Product". Defaults to `title`. */
   conditionLabel?: string
@@ -146,8 +156,12 @@ type ValueHelpDialogProps = {
   filters?: ValueHelpColumn[]
   /** Initial selection when the dialog opens. */
   defaultValue?: ValueHelpValue
-  /** Server-side search: called on Go; pass the new `items`. Without it the dialog filters `items` itself. */
+  /** Experimental. Fresh basic search on each open. The local results are filtered immediately. Supply the initial matching items for external search. */
+  defaultSearchValue?: string
+  /** Legacy server-side search: called on Go; pass the new `items`. Use externalSearch for completion announcements. */
   onSearch?: (query: { search: string; filters: Record<string, string> }) => void
+  /** Experimental. Request-correlated server search. When present, onRequest handles submission in place of onSearch. */
+  externalSearch?: ValueHelpExternalSearch
   onConfirm?: (result: ValueHelpResult) => void
   onCancel?: () => void
   locale?: string
@@ -161,6 +175,7 @@ type ValueHelpDialogProps = {
 }
 
 const emptyCondition = (op: ConditionOperator): ValueHelpCondition => ({ operator: op, values: [""] })
+const initialSearchNotification: { revision: number; pending: symbol[]; count?: number } = { revision: 0, pending: [] }
 
 function ValueHelpDialog({
   open: openProp,
@@ -177,7 +192,9 @@ function ValueHelpDialog({
   operators = ["EQ", "BT", "Contains", "StartsWith", "EndsWith", "LT", "LE", "GT", "GE", "NE"],
   filters = [],
   defaultValue,
+  defaultSearchValue,
   onSearch,
+  externalSearch,
   onConfirm,
   onCancel,
   texts,
@@ -188,13 +205,15 @@ function ValueHelpDialog({
   children,
 }: ValueHelpDialogProps) {
   const phone = useIsPhone()
+  const mobileDevice = useIsMobileDevice()
   const { locale, localized, hasProvider } = useFioriLocale(localeProp)
   const matchLocale = localized ? locale : undefined
   const t = useFioriTexts<Required<ValueHelpTexts>>(defaultTexts, defaultTextsKeys, texts, localeProp)
   // Conditions.getFormattedTitle, FilterableListContent.getFormattedTitle and
   // MTable._updateHeaderText choose numbered keys for nonzero counts. Preserve
-  // the pre-E5 scalar-title/count behavior without a locale/text provider.
-  const countedTitle = (base: string, explicitBase: string | undefined, count: number, formatted: (count: number) => string, explicitCounted: ((count: number) => string) | undefined) => explicitCounted ? formatted(count) : explicitBase !== undefined ? `${base} (${count})` : count > 0 || !(localized || hasProvider) ? formatted(count) : base
+  // the existing desktop defaults. Phone page titles use the no-count keys when
+  // empty, as in ValueHelpDialog._getTabSearchAndSelectText/_getTabRangesText.
+  const countedTitle = (base: string, explicitBase: string | undefined, count: number, formatted: (count: number) => string, explicitCounted: ((count: number) => string) | undefined) => explicitCounted ? formatted(count) : explicitBase !== undefined ? `${base} (${count})` : count > 0 || !(phone || localized || hasProvider) ? formatted(count) : base
   const opLabel = { ...operatorLabels, ...operatorTexts }
   const multi = selectionMode === "multiple"
   const withConditions = multi && supportConditions
@@ -212,34 +231,117 @@ function ValueHelpDialog({
   const [keys, setKeys] = React.useState<string[]>(defaultValue?.keys ?? [])
   const [conditions, setConditions] = React.useState<ValueHelpCondition[]>(initialConditions)
   const [tab, setTab] = React.useState("search")
-  const [searchText, setSearchText] = React.useState("")
+  const [phonePage, setPhonePage] = React.useState<PhonePage>("start")
+  const [searchText, setSearchText] = React.useState(defaultSearchValue ?? "")
   const [filterValues, setFilterValues] = React.useState<Record<string, string>>({})
   const [showFilters, setShowFilters] = React.useState(false)
-  const [applied, setApplied] = React.useState<{ search: string; filters: Record<string, string> }>({ search: "", filters: {} })
-  const tableRef = React.useRef<HTMLTableSectionElement>(null)
+  const [applied, setApplied] = React.useState<ValueHelpSearchQuery>({ search: defaultSearchValue ?? "", filters: {} })
+  const [searchNotification, setSearchNotification] = React.useState(initialSearchNotification)
+  const [focusedRowKey, setFocusedRowKey] = React.useState<string>()
+  const surfaceRef = React.useRef<HTMLDivElement>(null)
+  const returnFocusRef = React.useRef<HTMLElement>(null)
+  const phoneFocus = React.useRef<string>(null)
+  const filterId = React.useId()
+  const [wasOpen, setWasOpen] = React.useState(open)
+  const completion = externalSearch?.completion
+  const completedIndex = completion ? searchNotification.pending.indexOf(completion.requestId) : -1
 
-  // A fresh session each time the dialog opens.
-  React.useEffect(() => {
-    if (!open) return
-    setKeys(defaultValue?.keys ?? [])
-    setConditions(initialConditions())
-    setTab("search")
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Initialize the draft before mounting the first page and measuring the dialog.
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    setSearchNotification(initialSearchNotification)
+    if (open) {
+      setKeys(defaultValue?.keys ?? [])
+      setConditions(initialConditions())
+      setTab("search")
+      setPhonePage("start")
+      setShowFilters(false)
+      setFocusedRowKey(undefined)
+      if (defaultSearchValue !== undefined) {
+        // ValueHelpDialog.setBasicSearchText seeds the field. The Fiori guideline
+        // also applies that basic search as the dialog opens.
+        setSearchText(defaultSearchValue)
+        setFilterValues({})
+        setApplied({ search: defaultSearchValue, filters: {} })
+      }
+    }
+  } else if (open && completion && completedIndex >= 0) {
+    // SAP ValueHelpDialog.update reads the count on dataReceived. Here the
+    // caller commits the result and its request ID in the same render.
+    if (completion.status === "success") {
+      setSearchNotification({
+        revision: searchNotification.revision + 1,
+        pending: searchNotification.pending.slice(completedIndex + 1),
+        count: items.length,
+      })
+    } else {
+      setSearchNotification({
+        ...searchNotification,
+        pending: searchNotification.pending.filter(id => id !== completion.requestId),
+      })
+    }
+  }
 
+  const attachSurface = React.useCallback((node: HTMLDivElement | null) => {
+    surfaceRef.current = node
+    if (node && portal && !phone) {
+      // sap.ui.comp ValueHelpDialog.onAfterRendering fixes the first rendered height.
+      node.style.removeProperty("--fiori-vhd-measured-height")
+      node.style.setProperty("--fiori-vhd-measured-height", `${node.getBoundingClientRect().height}px`)
+    }
+    return () => { surfaceRef.current = null }
+  }, [phone, portal])
+
+  const navigatePhone = (next: PhonePage, focus: string) => {
+    phoneFocus.current = focus
+    setPhonePage(next)
+  }
+  React.useLayoutEffect(() => {
+    if (!phoneFocus.current) return
+    surfaceRef.current?.querySelector<HTMLElement>(phoneFocus.current)?.focus()
+    phoneFocus.current = null
+  }, [phonePage])
+
+  const usesExternalRows = !!(onSearch || externalSearch)
   const rows = React.useMemo(() => {
-    if (onSearch) return items
+    if (usesExternalRows) return items
     const s = applied.search.trim()
+    const searchKeys = [...new Set([...columns, ...filters].map(({ key }) => key))]
     return items.filter(
       (it) =>
-        (!s || columns.some((c) => collatorIncludes(it[c.key] ?? "", s, matchLocale))) &&
+        (!s || searchKeys.some((key) => collatorIncludes(it[key] ?? "", s, matchLocale))) &&
         Object.entries(applied.filters).every(([k, v]) => !v.trim() || collatorIncludes(it[k] ?? "", v.trim(), matchLocale))
     )
-  }, [items, applied, columns, onSearch, matchLocale])
+  }, [items, applied, columns, filters, usesExternalRows, matchLocale])
+
+  // ValueHelpDialog._updateView: the phone starts with navigation rows; the
+  // advanced filter page returns to the results after FilterBar fires search.
+  const phoneFilters = phone && phonePage === "filters"
+  const phoneStart = phone && withConditions && phonePage === "start"
+  const phoneConditions = phone && withConditions && phonePage === "conditions"
+  const showBack = phoneFilters || (phone && withConditions && !phoneStart)
+  const showResults = phone ? !(phoneStart || phoneFilters || phoneConditions) : !withConditions || tab === "search"
 
   const go = () => {
     const q = { search: searchText, filters: filterValues }
     setApplied(q)
-    onSearch?.(q)
+    if (externalSearch) {
+      const requestId = Symbol()
+      setSearchNotification(previous => ({ ...previous, pending: [...previous.pending, requestId] }))
+      externalSearch.onRequest(q, requestId)
+    } else if (onSearch) {
+      onSearch(q)
+    } else {
+      setSearchNotification(previous => ({ ...previous, revision: previous.revision + 1 }))
+    }
+    if (phoneFilters) navigatePhone("search", '[data-vhd-phone-filters]')
+  }
+  const submitSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return
+    // When Go returns from the phone filter page, Enter must not activate
+    // the Show Filters button that just received focus.
+    e.preventDefault()
+    go()
   }
   const tokenText = (key: string) => {
     const it = items.find((i) => i[keyField] === key)
@@ -268,66 +370,72 @@ function ValueHelpDialog({
   const allSelected = visibleKeys.length > 0 && visibleKeys.every((k) => keys.includes(k))
   const someSelected = visibleKeys.some((k) => keys.includes(k))
 
-  // Roving tab stop on the result rows.
-  React.useLayoutEffect(() => {
-    const trs = [...(tableRef.current?.querySelectorAll<HTMLElement>("tr[data-row]") ?? [])]
-    if (trs.length && !trs.some((r) => r.tabIndex === 0)) trs[0].tabIndex = 0
-  })
+  // A new portal or filter result set must already have a tab stop on first paint.
+  const rowTabStop = focusedRowKey !== undefined && visibleKeys.includes(focusedRowKey) ? focusedRowKey : visibleKeys[0]
 
   const itemsTitle = countedTitle(t.items, texts?.items, rows.length, t.itemsWithCount, texts?.itemsWithCount)
+  const localCount = showResults || searchNotification.revision > 0 ? rows.length : undefined
+  const announcedCount = externalSearch ? searchNotification.count : onSearch ? undefined : localCount
+  const announcedTitle = announcedCount === rows.length ? itemsTitle : announcedCount === undefined ? "" :
+    countedTitle(t.items, texts?.items, announcedCount, t.itemsWithCount, texts?.itemsWithCount)
+  const resultsAnnouncement = announcedCount === 0 ? `${announcedTitle}: ${t.noData}` : announcedTitle
   const searchTitle = countedTitle(t.searchAndSelect, texts?.searchAndSelect, keys.length, t.searchAndSelectWithCount, texts?.searchAndSelectWithCount)
   const conditionsTitle = countedTitle(t.defineConditions, texts?.defineConditions, filledConditions.length, t.defineConditionsWithCount, texts?.defineConditionsWithCount)
-  const searchPage = (
+  const searchField = (
+    <Input
+      type="search"
+      aria-label={t.search}
+      placeholder={t.search}
+      value={searchText}
+      onChange={(e) => setSearchText(e.target.value)}
+      onKeyDown={submitSearch}
+      wrapperClassName="fiori-vhd__search"
+      icon={
+        <InputIcon>
+          {phone && !phoneFilters
+            ? <Button variant="transparent" size="icon" aria-label={t.go} onClick={go}><Icon icon={searchIcon} /></Button>
+            : <Icon icon={searchIcon} />}
+        </InputIcon>
+      }
+    />
+  )
+  const filterFields = (
+    <div className="fiori-vhd__filters" data-slot="value-help-filters" id={filterId}>
+      {filters.map((f, index) => (
+        <FilterBarItem key={f.key} label={f.label} fieldId={`${filterId}-${index}`}>
+          <Input
+            id={`${filterId}-${index}`}
+            value={filterValues[f.key] ?? ""}
+            onChange={(e) => setFilterValues((v) => ({ ...v, [f.key]: e.target.value }))}
+            onKeyDown={submitSearch}
+          />
+        </FilterBarItem>
+      ))}
+    </div>
+  )
+  const searchPage = phoneFilters ? (
+    <div className="fiori-vhd__filter-page">
+      {searchField}
+      {filterFields}
+    </div>
+  ) : (
     <div className="fiori-vhd__search-page">
-      <div
-        className="fiori-vhd__search-row"
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && e.target instanceof HTMLInputElement) go()
-        }}
-      >
-        <Input
-          type="search"
-          aria-label={t.search}
-          placeholder={t.search}
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          wrapperClassName="fiori-vhd__search"
-          icon={
-            <InputIcon>
-              <Icon icon={searchIcon} />
-            </InputIcon>
-          }
-        />
+      <div className="fiori-vhd__search-row">
+        {searchField}
         <div className="fiori-vhd__search-actions">
-          <Button variant="emphasized" onClick={go}>
-            {t.go}
-          </Button>
-          {filters.length > 0 && (
-            <Button variant="transparent" aria-expanded={showFilters} onClick={() => setShowFilters((s) => !s)}>
+          {!phone && <Button variant="emphasized" onClick={go}>{t.go}</Button>}
+          {filters.length > 0 && (phone ? (
+            <Button variant="transparent" data-vhd-phone-filters="" onClick={() => navigatePhone("filters", '[data-vhd-back]')}>
+              {t.showFilters}
+            </Button>
+          ) : (
+            <Button variant="transparent" aria-expanded={showFilters} aria-controls={showFilters ? filterId : undefined} onClick={() => setShowFilters((s) => !s)}>
               {showFilters ? t.hideFilters : t.showFilters}
             </Button>
-          )}
-        </div>
-      </div>
-      {filters.length > 0 && showFilters && (
-        <div
-          className="fiori-vhd__filters"
-          data-slot="value-help-filters"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && e.target instanceof HTMLInputElement) go()
-          }}
-        >
-          {filters.map((f) => (
-            <FilterBarItem key={f.key} label={f.label} fieldId={`vhd-filter-${f.key}`}>
-              <Input
-                id={`vhd-filter-${f.key}`}
-                value={filterValues[f.key] ?? ""}
-                onChange={(e) => setFilterValues((v) => ({ ...v, [f.key]: e.target.value }))}
-              />
-            </FilterBarItem>
           ))}
         </div>
-      )}
+      </div>
+      {!phone && filters.length > 0 && showFilters && filterFields}
       <h2 className="fiori-vhd__section-title fiori-vhd__items-title">{itemsTitle}</h2>
       <div className="fiori-vhd__table-wrap">
         <table className="fiori-vhd__table" aria-label={itemsTitle} aria-multiselectable={multi || undefined} role="grid">
@@ -337,6 +445,7 @@ function ValueHelpDialog({
                 <th className="fiori-vhd__select-cell" scope="col">
                   <Checkbox
                     aria-label={t.selectAll}
+                    disabled={rows.length === 0}
                     checked={allSelected ? true : someSelected ? "indeterminate" : false}
                     onCheckedChange={() =>
                       setKeys((ks) => (allSelected ? ks.filter((k) => !visibleKeys.includes(k)) : [...new Set([...ks, ...visibleKeys])]))
@@ -352,7 +461,6 @@ function ValueHelpDialog({
             </tr>
           </thead>
           <tbody
-            ref={tableRef}
             onKeyDown={(e) => {
               const tr = (e.target as HTMLElement).closest<HTMLElement>("tr[data-row]")
               if (!tr || e.target !== tr) return
@@ -362,7 +470,6 @@ function ValueHelpDialog({
               if (n !== undefined) {
                 e.preventDefault()
                 const next = trs[Math.min(Math.max(n, 0), trs.length - 1)]
-                trs.forEach((r) => (r.tabIndex = r === next ? 0 : -1))
                 next.focus()
                 return
               }
@@ -381,11 +488,9 @@ function ValueHelpDialog({
                   data-row=""
                   data-selected={multi && selected ? "" : undefined}
                   aria-selected={multi ? selected : undefined}
-                  tabIndex={-1}
+                  tabIndex={rowTabStop === k ? 0 : -1}
                   onClick={() => choose(row)}
-                  onFocus={(e) =>
-                    tableRef.current?.querySelectorAll<HTMLElement>("tr[data-row]").forEach((r) => (r.tabIndex = r === e.currentTarget ? 0 : -1))
-                  }
+                  onFocus={() => setFocusedRowKey(k)}
                 >
                   {multi && (
                     <td className="fiori-vhd__select-cell">
@@ -444,9 +549,21 @@ function ValueHelpDialog({
             <div className="fiori-vhd__condition-values">
               <Input
                 aria-label={c.operator === "BT" ? t.from : t.value}
-                placeholder={c.operator === "BT" ? t.from : undefined}
+                placeholder={c.operator === "BT" ? t.from : phone ? t.value : undefined}
                 value={c.values[0]}
                 onChange={(e) => set({ ...c, values: c.operator === "BT" ? [e.target.value, c.values[1] ?? ""] : [e.target.value] })}
+                onPaste={(e) => {
+                  // P13nConditionPanel's value input duplicates single-value operators for multiline pastes.
+                  if (c.operator === "BT") return
+                  const pasted = e.clipboardData.getData("text/plain").split(/\r\n|\r|\n/).map(value => value.trim()).filter(Boolean)
+                  if (pasted.length < 2) return
+                  e.preventDefault()
+                  setConditions(cs => [
+                    ...cs.slice(0, i + (conditionFilled(c) ? 1 : 0)),
+                    ...pasted.map((value): ValueHelpCondition => ({ operator: c.operator, values: [value] })),
+                    ...cs.slice(i + 1),
+                  ])
+                }}
               />
               {c.operator === "BT" && (
                 <Input
@@ -491,11 +608,39 @@ function ValueHelpDialog({
     ...filledConditions.map((c, i) => ({ kind: "condition" as const, id: i as string | number, text: formatCondition(c) })),
   ]
 
+  const focusAfterTokenRemoval = (button: HTMLButtonElement) => {
+    const list = button.closest('[role="list"]')
+    const index = [...(list?.querySelectorAll<HTMLButtonElement>("button") ?? [])].indexOf(button)
+    requestAnimationFrame(() => {
+      if (!list?.isConnected) return
+      const buttons = list.querySelectorAll<HTMLButtonElement>("button")
+      const fallback = tab === "conditions" && !phone
+        ? surfaceRef.current?.querySelector<HTMLElement>('[data-slot="value-help-condition"] input')
+        : surfaceRef.current?.querySelector<HTMLElement>('[data-vhd-confirm]')
+      const next = buttons[Math.min(index, buttons.length - 1)] ?? fallback
+      next?.focus()
+    })
+  }
   const selectedArea = multi && (
     <div className="fiori-vhd__selected" data-slot="value-help-selected">
       <h2 className="fiori-vhd__section-title">{selectedTitle}</h2>
       <div className="fiori-vhd__tokens-row">
-        <div className="fiori-vhd__tokens" role="list" aria-label={selectedTitle}>
+        <div
+          className="fiori-vhd__tokens"
+          role="list"
+          aria-label={selectedTitle}
+          onKeyDown={(e) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return
+            const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button")]
+            const current = buttons.indexOf(e.target as HTMLButtonElement)
+            if (current < 0) return
+            // Tokenizer.js uses ItemNavigation, which reverses horizontal movement in RTL.
+            const rtl = getComputedStyle(e.currentTarget).direction === "rtl"
+            const next = { ArrowLeft: current + (rtl ? 1 : -1), ArrowRight: current + (rtl ? -1 : 1), Home: 0, End: buttons.length - 1 }[e.key]!
+            e.preventDefault()
+            buttons[Math.min(Math.max(next, 0), buttons.length - 1)]?.focus()
+          }}
+        >
           {tokens.map((tk) => (
             <div key={`${tk.kind}-${tk.id}`} role="listitem" className="fiori-vhd__token" data-slot="value-help-token">
               <span className="fiori-vhd__token-text">{tk.text}</span>
@@ -504,18 +649,15 @@ function ValueHelpDialog({
                 className="fiori-vhd__token-remove"
                 aria-label={`${t.removeToken} ${tk.text}`}
                 title={t.removeToken}
-                onClick={() => removeToken(tk.kind, tk.id)}
+                onClick={(e) => {
+                  if (e.currentTarget === document.activeElement) focusAfterTokenRemoval(e.currentTarget)
+                  removeToken(tk.kind, tk.id)
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Delete" || e.key === "Backspace") {
                     e.preventDefault()
-                    const list = e.currentTarget.closest('[role="list"]')
-                    const buttons = [...(list?.querySelectorAll<HTMLElement>(".fiori-vhd__token-remove") ?? [])]
-                    const i = buttons.indexOf(e.currentTarget)
+                    focusAfterTokenRemoval(e.currentTarget)
                     removeToken(tk.kind, tk.id)
-                    requestAnimationFrame(() => {
-                      const left = [...(list?.querySelectorAll<HTMLElement>(".fiori-vhd__token-remove") ?? [])]
-                      left[Math.min(i, left.length - 1)]?.focus()
-                    })
                   }
                 }}
               >
@@ -541,6 +683,36 @@ function ValueHelpDialog({
     </div>
   )
 
+  const phoneMenu = (
+    <ul
+      className="fiori-vhd__phone-menu"
+      aria-label={title}
+      role="list"
+      onKeyDown={(e) => {
+        // List.js uses vertical ItemNavigation for directional keys.
+        if (e.altKey || e.ctrlKey || e.metaKey) return
+        const target = { ArrowUp: "search", Home: "search", ArrowDown: "conditions", End: "conditions" }[e.key]
+        if (!target) return
+        e.preventDefault()
+        e.currentTarget.querySelector<HTMLElement>(`[data-vhd-phone-${target}]`)?.focus()
+      }}
+    >
+      <li>
+        <Button variant="transparent" className="justify-between font-(family-name:--sapFontFamily) text-(--sapList_TextColor)" data-vhd-phone-search="" onClick={() => navigatePhone("search", '[data-vhd-back]')}>
+          {searchTitle}<Icon icon={navigationRightArrow} />
+        </Button>
+      </li>
+      <li>
+        <Button variant="transparent" className="justify-between font-(family-name:--sapFontFamily) text-(--sapList_TextColor)" data-vhd-phone-conditions="" onClick={() => navigatePhone("conditions", '[data-vhd-back]')}>
+          {conditionsTitle}<Icon icon={navigationRightArrow} />
+        </Button>
+      </li>
+    </ul>
+  )
+  // ValueHelpDialog._updateDlgTitle/_createHeaderBar use a page title and Back on phone subpages.
+  const pageTitle = phoneFilters ? t.showFilters : phoneConditions ? conditionsTitle
+    : phone && multi && !phoneStart ? searchTitle : title
+
   return (
     <Dialog
       open={open}
@@ -552,35 +724,69 @@ function ValueHelpDialog({
     >
       {children}
       <DialogContent
+        ref={attachSurface}
         portal={portal}
         aria-describedby={undefined}
         data-slot="value-help-dialog"
-        className={cn("fiori-vhd", phone && "fiori-vhd--phone", !multi && "fiori-vhd--single", className)}
+        data-vhd-device={phone ? "phone" : mobileDevice ? "tablet" : "desktop"}
+        data-vhd-viewport={portal || undefined}
+        className={cn("fiori-vhd", portal && "w-(--fiori-vhd-width) h-(--fiori-vhd-open-height)", phone && "fiori-vhd--phone", !multi && "fiori-vhd--single", className)}
         onOpenAutoFocus={(e) => {
-          if (!portal) e.preventDefault()
+          if (!portal) {
+            e.preventDefault()
+          } else {
+            const active = document.activeElement
+            returnFocusRef.current = active instanceof HTMLElement ? active : null
+          }
+        }}
+        onCloseAutoFocus={() => {
+          // Callers may open via an input's value-help action instead of DialogTrigger.
+          const previous = returnFocusRef.current
+          requestAnimationFrame(() => {
+            if (previous?.isConnected && document.activeElement === document.body) previous.focus()
+          })
         }}
       >
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          {showBack && (
+            <Button
+              variant="transparent" size="icon" aria-label={t.back} title={t.back} data-vhd-back=""
+              onClick={() => phoneFilters
+                ? navigatePhone("search", '[data-vhd-phone-filters]')
+                : navigatePhone("start", phoneConditions ? '[data-vhd-phone-conditions]' : '[data-vhd-phone-search]')}
+            >
+              <Icon icon={slimArrowLeft} />
+            </Button>
+          )}
+          <DialogTitle>{pageTitle}</DialogTitle>
         </DialogHeader>
+        {/* InvisibleMessage.js/announce replaces identical text. Keep the polite
+            region mounted across phone pages and replace its content per search. */}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          <span key={searchNotification.revision}>{resultsAnnouncement}</span>
+        </span>
         <div className="fiori-vhd__main">
-          {withConditions ? (
+          {phoneStart ? phoneMenu : phone ? (
+            <div className="fiori-vhd__body">{phoneConditions ? conditionsPage : searchPage}</div>
+          ) : withConditions ? (
             <Tabs value={tab} onValueChange={setTab} className="fiori-vhd__tabs">
               <TabsList aria-label={title}>
                 <TabsTrigger value="search">{searchTitle}</TabsTrigger>
                 <TabsTrigger value="conditions">{conditionsTitle}</TabsTrigger>
               </TabsList>
-              <TabsContent value="search">{searchPage}</TabsContent>
-              <TabsContent value="conditions">{conditionsPage}</TabsContent>
+              <TabsContent value="search" className="p-0">{searchPage}</TabsContent>
+              <TabsContent value="conditions" className="p-0">{conditionsPage}</TabsContent>
             </Tabs>
           ) : (
             <div className="fiori-vhd__body">{searchPage}</div>
           )}
-          {selectedArea}
+          {(!phone || phoneStart || (!withConditions && !phoneFilters)) && selectedArea}
         </div>
         <DialogFooter>
-          {multi && (
-            <Button variant="emphasized" onClick={() => confirm(result())}>
+          {phoneFilters ? (
+            <Button variant="emphasized" onClick={go}>{t.go}</Button>
+          ) : multi && (
+            <Button variant="emphasized" data-vhd-confirm="" onClick={() => confirm(result())}>
               {t.ok}
             </Button>
           )}
@@ -602,6 +808,8 @@ export {
   type ValueHelpCondition,
   type ValueHelpValue,
   type ValueHelpResult,
+  type ValueHelpSearchQuery,
+  type ValueHelpExternalSearch,
   type ConditionOperator,
   type ValueHelpTexts,
 }
@@ -632,5 +840,6 @@ const defaultTextsKeys = {
   "removeCondition": "CONDITIONPANEL_REMOVE_CONDITION_TOOLTIP",
   "removeAll": "CONDITIONPANEL_REMOVE_ALL",
   "operator": "valuehelp.DEFINECONDITIONS_OPERATORLABEL",
-  "noData": "LIST_NO_DATA"
+  "noData": "LIST_NO_DATA",
+  back: "PAGE_NAVBUTTON_TEXT",
 } as const

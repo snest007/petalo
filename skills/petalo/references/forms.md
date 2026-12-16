@@ -10,6 +10,7 @@
 | [file-uploader](#file-uploader) | Select local files for a caller-managed upload flow. |
 | [form](#form) | Arrange related labels and fields for one record in responsive groups. |
 | [input](#input) | Enter one line of text, a number or a formatted string. |
+| [input-table-suggest](#input-table-suggest) | Choose a single record while seeing its name, identifier and another distinguishing attribute. |
 | [label](#label) | Give a form field a persistent, accessible name. |
 | [multi-combobox](#multi-combobox) | Select several predefined options from a filterable list and display selections as tokens. |
 | [multi-input](#multi-input) | Collect several values as caller-managed tokens, with suggestions and optional value help. |
@@ -203,6 +204,26 @@ Main exports: `Input`, `InputIcon`, `SuggestionItem`, `SuggestionItemGroup`.
 
 ```bash
 npx shadcn add @petalo/input
+```
+
+## input-table-suggest
+
+Choose a single record while seeing its name, identifier and another distinguishing attribute.
+
+### Use when
+
+- Show column headings and allow users to distinguish rows that share a display name.
+- Keep the editable value separate from the committed business key.
+
+### Don't use when
+
+- Suggest a short label or one secondary text value. → [input](forms.md#input)
+- Search a larger dataset with several filter fields. → [value-help-dialog](overlays.md#value-help-dialog)
+
+Main exports: `InputTableSuggest`.
+
+```bash
+npx shadcn add @petalo/input-table-suggest
 ```
 
 ## label

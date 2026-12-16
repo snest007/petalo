@@ -92,11 +92,12 @@ function Navigation({ route, onNavigate }: { route: string; onNavigate?: () => v
   </nav>
 }
 
-export function DocsShell({ route, title, category, onSearch, children }: {
+export function DocsShell({ route, title, category, onSearch, onDrawerChange, children }: {
   route: string
   title: string
   category?: string
   onSearch: () => void
+  onDrawerChange?: (drawer: HTMLDialogElement | null) => void
   children: React.ReactNode
 }) {
   const wide = React.useSyncExternalStore(subscribeDesktop, desktop)
@@ -110,9 +111,16 @@ export function DocsShell({ route, title, category, onSearch, children }: {
 
   React.useLayoutEffect(() => {
     if (wide || !drawer.current) return
-    if (mobileOpen && !drawer.current.open) drawer.current.showModal()
-    if (!mobileOpen && drawer.current.open) drawer.current.close()
-  }, [wide, mobileOpen])
+    if (!mobileOpen) {
+      if (drawer.current.open) drawer.current.close()
+      return
+    }
+    if (!drawer.current.open) drawer.current.showModal()
+    // A native modal makes the rest of the site inert. Release the search portal host on
+    // both route changes (drawer closes) and breakpoint changes (drawer unmounts).
+    onDrawerChange?.(drawer.current)
+    return () => onDrawerChange?.(null)
+  }, [wide, mobileOpen, onDrawerChange])
 
   React.useLayoutEffect(() => {
     if (!wide || !focusToggle.current) return
