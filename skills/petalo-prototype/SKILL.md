@@ -16,6 +16,14 @@ Load the **`petalo`** skill alongside this workflow. Before writing JSX, consult
 
 Never guess UI5 Web Components attributes (`design="Emphasized"`, `<Icon name="...">`) or vanilla shadcn variants (`variant="outline"`, `useToast()`).
 
+## Phase 0 — Check or bootstrap the workspace (empty-folder safe)
+
+Why: designers often open an empty directory and drop in a PRD or wireframe; guessing Vite/Tailwind v4/shadcn config or hitting interactive CLI prompts wastes minutes before the first screen renders.
+
+1. Inspect the workspace before installing anything:
+   - If `components.json` already configures `@petalo` and `src/styles/fiori/` exists, skip scaffolding.
+   - If the folder is empty (or has no `@petalo` setup), follow `references/bootstrap-vite.md` after Phase 1 IA confirmation (or immediately if the user asked to skip planning) to scaffold React 19 + Vite + Tailwind v4 and run `npx -y shadcn@latest init ... --yes` + `add` non-interactively.
+
 ## Phase 1 — Align Information Architecture before coding
 
 Why: jumping straight into hundreds of lines of JSX locks in the wrong floorplan, misses critical edge states, and causes expensive rewrites.

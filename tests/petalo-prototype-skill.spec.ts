@@ -14,6 +14,7 @@ test("petalo-prototype skill bundle has valid frontmatter, size budget and exist
   expect(Buffer.byteLength(content, "utf8")).toBeLessThan(8000)
   expect(content).toMatch(/^---\nname: petalo-prototype\ndescription: /m)
   for (const rel of [
+    "references/bootstrap-vite.md",
     "references/ia-brief-template.md",
     "references/prototype-states-and-bar.md",
     "references/ux-audit-checklist.md",
