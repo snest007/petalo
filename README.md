@@ -46,8 +46,7 @@ implementation, and a good choice when you want a maintained library you consume
   and keyboard models and ARIA are ported from UI5's source. Customization points such as `asChild` keep the
   component's roles, states and focus handling.
 
-What you give up: updates are not automatic. When you have edited a copied file, you merge upstream changes
-yourself (`npx shadcn add --diff` shows what changed), as with any shadcn registry.
+Merge upstream updates into your copied files using the [file-by-file install workflow](#install-into-an-app).
 
 ## Status: all four phases done (foundation, core, complex controls, layouts & floorplans)
 
@@ -73,8 +72,8 @@ Browse [Storybook](https://snest007.github.io/petalo/storybook/) for individual 
 
 Requires Tailwind CSS v4 and React 19.
 
-Use the one-shot install in a new, disposable app. For an existing app, follow the
-[configuration, preview and merge steps](skills/petalo-prototype/references/bootstrap-vite.md#install-into-an-existing-app).
+For an existing app, follow the [configuration, preview and merge steps](skills/petalo/references/install-existing.md)
+when adding components, floorplans, fonts or language packs. Use the preset below in a new, disposable app.
 
 ```bash
 npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json
@@ -133,7 +132,7 @@ Fiori behaviour this library reproduces (beyond appearance):
 
 ## Localization
 
-Install the locale utilities and optional SAP translations:
+Use the [installation steps for your app](#install-into-an-app) to add the locale utilities and optional SAP translations:
 
 ```bash
 npx shadcn add @petalo/i18n-de

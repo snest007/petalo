@@ -41,7 +41,7 @@ function entry(item) {
 const output = join(root, "skills/petalo")
 const generated = new Map()
 const all = [...components, ...blocks].sort((a, b) => compare(a.name, b.name))
-const curatedReferences = ["tokens-cheatsheet.md", "api-gotchas.md"]
+const curatedReferences = ["tokens-cheatsheet.md", "api-gotchas.md", "install-existing.md"]
 for (const file of curatedReferences) {
   generated.set(`references/${file}`, readFileSync(join(root, "scripts/skill", file), "utf8"))
 }

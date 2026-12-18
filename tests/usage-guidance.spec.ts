@@ -93,6 +93,10 @@ test("skill generation converges, removes stale files and parses compound demos 
     expect(data).toContain("`createDataTableColumnHelper`")
     expect(data).not.toContain("`DataTableProps`")
     const skillDoc = readFileSync(join(temp, "skills/petalo/SKILL.md"), "utf8")
+    expect(skillDoc).toContain("[Install into an existing app](references/install-existing.md)")
+    expect(readFileSync(join(temp, "skills/petalo/references/install-existing.md"), "utf8")).toBe(
+      readFileSync(join(temp, "scripts/skill/install-existing.md"), "utf8"),
+    )
     expect(skillDoc).toContain("references/tokens-cheatsheet.md")
     expect(skillDoc).toContain("references/api-gotchas.md")
     expect(readFileSync(join(temp, "skills/petalo/references/tokens-cheatsheet.md"), "utf8")).toContain("--sapBackgroundColor")
