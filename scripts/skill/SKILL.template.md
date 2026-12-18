@@ -9,14 +9,22 @@ Choose a floorplan for the page's task, then read the relevant category referenc
 
 ## Install
 
-Requires React 19 and Tailwind CSS v4. Configure the `@petalo` registry before adding items:
+Requires React 19 and Tailwind CSS v4.
+
+### New, disposable app
+
+In a fresh app, install the Petalo preset and any other items you need before adding custom code. These commands can replace component files and theme values.
 
 ```bash
 npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json
-npx shadcn add @petalo/<name>
+npx shadcn add @petalo/<name> --yes --overwrite
 ```
 
-Components install into `@/components/ui/<name>`; floorplan blocks install into `@/components/<name>`.
+### Existing app
+
+Use [Install into an existing app](references/install-existing.md) before running the per-item commands in the category references. Configure `@petalo` in `components.json`, keeping any existing configuration and CSS entry. Preview the requested item and its dependencies, resolve file and CSS conflicts individually, then read back the installed item and verify that local customizations still work.
+
+With the default aliases, components install into `@/components/ui/<name>` and floorplan blocks into `@/components/<name>`.
 Read the installed source for props; the references list composition exports, not the full API.
 Replace floorplan sample data and action handlers with the application's own data flow.
 
@@ -27,6 +35,11 @@ Replace floorplan sample data and action handlers with the application's own dat
 - Keep at most one `Button variant="emphasized"` per page or dialog; label actions with verbs.
 - Give fields visible labels and icon buttons accessible names. Keep keyboard rings on `:focus-visible`.
 - Use the actual React prop names and enum values; SAPUI5 APIs are not interchangeable with this registry.
+
+## Quick references (read before coding)
+
+- [Tokens & Styling Cheatsheet](references/tokens-cheatsheet.md) — top semantic `--sap*` tokens, Tailwind v4 syntax (`text-(length:...)`, `compact:`), theme/density/RTL switches, and styling anti-patterns.
+- [API Gotchas & Composition Recipes](references/api-gotchas.md) — top 20 props/enums/imports agents frequently guess wrong (vs UI5 Web Components and vanilla shadcn) plus multi-component wiring recipes.
 
 ## Floorplan picker
 

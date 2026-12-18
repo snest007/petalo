@@ -46,8 +46,7 @@ implementation, and a good choice when you want a maintained library you consume
   and keyboard models and ARIA are ported from UI5's source. Customization points such as `asChild` keep the
   component's roles, states and focus handling.
 
-What you give up: updates are not automatic. When you have edited a copied file, you merge upstream changes
-yourself (`npx shadcn add --diff` shows what changed), as with any shadcn registry.
+Merge upstream updates into your copied files using the [file-by-file install workflow](#install-into-an-app).
 
 ## Status: all four phases done (foundation, core, complex controls, layouts & floorplans)
 
@@ -72,6 +71,9 @@ Browse [Storybook](https://snest007.github.io/petalo/storybook/) for individual 
 ## Install into an app
 
 Requires Tailwind CSS v4 and React 19.
+
+For an existing app, follow the [configuration, preview and merge steps](skills/petalo/references/install-existing.md)
+when adding components, floorplans, fonts or language packs. Use the preset below in a new, disposable app.
 
 ```bash
 npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json
@@ -130,7 +132,7 @@ Fiori behaviour this library reproduces (beyond appearance):
 
 ## Localization
 
-Install the locale utilities and optional SAP translations:
+Use the [installation steps for your app](#install-into-an-app) to add the locale utilities and optional SAP translations:
 
 ```bash
 npx shadcn add @petalo/i18n-de
@@ -162,8 +164,14 @@ and separators are accepted as an input extension. Calendars remain Gregorian.
 ## Use with coding agents
 
 Copy `skills/petalo` into your project's `.claude/skills/` or `.agents/skills/` directory. The skill helps agents
-choose components and floorplans using this registry's APIs. Its category references are generated from the same item
-metadata as the docs and registry; run `pnpm skill:build` after editing usage guidance.
+choose components and floorplans, look up semantic `--sap*` tokens, and avoid common API pitfalls using this registry.
+Its category references are generated from the same item metadata as the docs and registry; run `pnpm skill:build`
+after editing usage guidance.
+
+For UX prototyping workflows (turning a PRD, sketch, or screenshot into a multi-page interactive Fiori prototype with
+IA alignment, 5-state coverage, a collapsible UX Review Bar, and a static anti-drift checker), copy
+`skills/petalo-prototype` alongside `skills/petalo`. The [bootstrap recipe](skills/petalo-prototype/references/bootstrap-vite.md)
+covers both a fresh Vite scaffold and installation into an existing app.
 
 ## Develop
 
