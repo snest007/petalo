@@ -17,13 +17,13 @@ Load the **`petalo`** skill alongside this workflow. Before writing JSX, consult
 
 Never guess UI5 Web Components attributes (`design="Emphasized"`, `<Icon name="...">`), vanilla shadcn variants (`variant="outline"`, `useToast()`), or invent Tailwind SaaS widgets that violate SAP Fiori Design Guidelines.
 
-## Phase 0 — Check or bootstrap the workspace (empty-folder safe)
+## Phase 0 — Check or bootstrap the workspace
 
 Why: designers often open an empty directory and drop in a PRD or wireframe; missing SAP `72` font, wrong Tailwind v4 config, or interactive CLI prompts break fidelity before the first screen renders.
 
-1. Inspect the workspace before installing anything:
-   - If `components.json` already configures `@petalo` and `src/styles/fiori/` exists, skip scaffolding and only add missing items.
-   - If the folder is empty (or has no `@petalo` setup), follow `references/bootstrap-vite.md` after Phase 1 IA confirmation (or immediately if the user asked to skip planning) to scaffold React 19 + Vite + Tailwind v4, install `@petalo/fiori-font` (SAP `72` font) + baseline items, and run `npx -y shadcn@latest init ... --yes` non-interactively.
+1. Inspect the workspace before installing anything. Follow [the bootstrap recipe](references/bootstrap-vite.md) after Phase 1 IA confirmation (or immediately if the user asked to skip planning).
+   - **New, disposable app**. Use the Vite scaffold and batch install, including `@petalo/fiori-font` (SAP `72` font).
+   - **Existing app**. Use the recipe's existing-app path. Check `components.json`, preserve local configuration and customizations, and preview and verify the files for the items you need.
 
 ## Phase 1 — Align Information Architecture before coding
 

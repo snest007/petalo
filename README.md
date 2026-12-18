@@ -73,6 +73,9 @@ Browse [Storybook](https://snest007.github.io/petalo/storybook/) for individual 
 
 Requires Tailwind CSS v4 and React 19.
 
+Use the one-shot install in a new, disposable app. For an existing app, follow the
+[configuration, preview and merge steps](skills/petalo-prototype/references/bootstrap-vite.md#install-into-an-existing-app).
+
 ```bash
 npx shadcn@latest init https://snest007.github.io/petalo/r/petalo.json
 ```
@@ -168,7 +171,8 @@ after editing usage guidance.
 
 For UX prototyping workflows (turning a PRD, sketch, or screenshot into a multi-page interactive Fiori prototype with
 IA alignment, 5-state coverage, a collapsible UX Review Bar, and a static anti-drift checker), copy
-`skills/petalo-prototype` alongside `skills/petalo`.
+`skills/petalo-prototype` alongside `skills/petalo`. The [bootstrap recipe](skills/petalo-prototype/references/bootstrap-vite.md)
+covers both a fresh Vite scaffold and installation into an existing app.
 
 ## Develop
 
