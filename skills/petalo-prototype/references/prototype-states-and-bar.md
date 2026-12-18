@@ -151,15 +151,22 @@ export function PrototypeReviewBar({ state, onChange }: PrototypeReviewBarProps)
 }
 ```
 
-Apply `reviewState` cleanly on the prototype wrapper:
+Apply `reviewState` onto **`document.documentElement` (`<html>`)** via `useEffect` (not only on an inner `<div>`), because Radix-portalled `Dialog`, `MessageBox`, `SelectContent`, `Popover`, and `Toast` mount on `document.body` and must inherit `data-theme`, `data-density`, and `dir`:
 
 ```tsx
-<div
-  data-theme={review.theme}
-  data-density={review.density === "compact" ? "compact" : undefined}
-  dir={review.dir}
-  className="h-screen bg-(--sapBackgroundColor) text-(--sapTextColor)"
->
+React.useEffect(() => {
+  const html = document.documentElement
+  html.setAttribute("data-theme", review.theme)
+  if (review.density === "compact") html.setAttribute("data-density", "compact")
+  else html.removeAttribute("data-density")
+  html.setAttribute("dir", review.dir)
+}, [review.theme, review.density, review.dir])
+```
+
+And give the prototype container bounded viewport height:
+
+```tsx
+<div className="h-screen bg-(--sapBackgroundColor) text-(--sapTextColor)">
   {/* Prototype screens */}
   <PrototypeReviewBar state={review} onChange={setReview} />
 </div>

@@ -44,7 +44,6 @@ Write these 6 minimal files instead of running an interactive `create-vite` wiza
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true,
     "types": ["vite/client"],
-    "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
@@ -105,7 +104,7 @@ Prefer `pnpm` when available (fall back to `npm install` if `pnpm` is missing):
 
 ```bash
 pnpm add react@19 react-dom@19
-pnpm add -D vite @vitejs/plugin-react tailwindcss@4 @tailwindcss/vite@4 typescript @types/react@19 @types/react-dom@19 @types/node
+pnpm add -D vite @vitejs/plugin-react tailwindcss@4 @tailwindcss/vite@4 typescript@5.9 @types/react@19 @types/react-dom@19 @types/node
 npx -y shadcn@latest init https://snest007.github.io/petalo/r/petalo.json --yes
 ```
 
