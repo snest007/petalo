@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -15,6 +15,7 @@ test("petalo-prototype skill bundle has valid frontmatter, size budget and exist
   expect(content).toMatch(/^---\nname: petalo-prototype\ndescription: /m)
   for (const rel of [
     "references/bootstrap-vite.md",
+    "references/fiori-guideline-guardrails.md",
     "references/ia-brief-template.md",
     "references/prototype-states-and-bar.md",
     "references/ux-audit-checklist.md",
@@ -25,10 +26,10 @@ test("petalo-prototype skill bundle has valid frontmatter, size budget and exist
   }
 })
 
-test("check-prototype.mjs flags RED visual drift and hallucinated APIs, and passes GREEN clean prototype code", async () => {
+test("check-prototype.mjs flags RED visual drift, API hallucinations and Fiori guideline violations, and passes GREEN clean code", async () => {
   const temp = mkdtempSync(join(tmpdir(), "petalo-proto-check-"))
   try {
-    // RED fixture: typical AI drift & UI5/vanilla-shadcn API hallucinations
+    // RED fixture 1: typical AI drift & UI5/vanilla-shadcn API hallucinations
     const badFile = join(temp, "bad-screen.tsx")
     writeFileSync(
       badFile,
@@ -52,7 +53,39 @@ test("check-prototype.mjs flags RED visual drift and hallucinated APIs, and pass
         "}",
       ].join("\n")
     )
-    const red = spawnSync(process.execPath, [checker, badFile], { encoding: "utf8" })
+
+    // RED fixture 2: SAP Fiori Guideline structural violations (invented cards, Grid Table ObjectIdentifier, missing transparent, header Tag, spliced Tabs)
+    const badFioriList = join(temp, "bad-fiori-list.tsx")
+    writeFileSync(
+      badFioriList,
+      [
+        "export function BadList() {",
+        "  return (",
+        "    <DynamicPage>",
+        '      <div className="bg-(--sapTile_Background) p-3">KPI</div>',
+        "      <Tabs><TabsList /></Tabs>",
+        "      <AnalyticalTable rowHeight={52} columns={[{ cell: () => <ObjectIdentifier title=\"A\" /> }]} />",
+        "    </DynamicPage>",
+        "  )",
+        "}",
+      ].join("\n")
+    )
+    const badFioriObject = join(temp, "bad-fiori-object.tsx")
+    writeFileSync(
+      badFioriObject,
+      [
+        "export function BadObject() {",
+        "  return (",
+        "    <ObjectPage>",
+        '      <ObjectPageHeaderFacet title="Scope"><Tag>Standard</Tag></ObjectPageHeaderFacet>',
+        '      <ObjectPageSubSection titleText="Items"><Table /></ObjectPageSubSection>',
+        "    </ObjectPage>",
+        "  )",
+        "}",
+      ].join("\n")
+    )
+
+    const red = spawnSync(process.execPath, [checker, badFile, badFioriList, badFioriObject], { encoding: "utf8" })
     expect(red.status).toBe(1)
     for (const rule of [
       "hardcoded-tailwind-color",
@@ -71,6 +104,12 @@ test("check-prototype.mjs flags RED visual drift and hallucinated APIs, and pass
       "multiple-emphasized-buttons",
       "to-fixed-display",
       "physical-rtl-direction",
+      "wild-tile-card",
+      "grid-table-object-identifier",
+      "grid-table-inflated-row-height",
+      "object-page-table-missing-transparent",
+      "object-page-header-tag",
+      "tabs-spliced-in-list-report",
     ]) {
       expect(red.stdout, `expected rule ${rule}`).toContain(`(${rule})`)
     }

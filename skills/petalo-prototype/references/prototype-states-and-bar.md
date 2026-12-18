@@ -25,13 +25,13 @@ Always include at least one **inline validation state** in editable screens: sub
 Never put `Lorem ipsum`, `Item 1`, `Test User`, `foo@bar.com`, or placeholder numbers (`12345`) into a UX prototype.
 
 - **Identifiers**: realistic ERP numbering (`PO-4500018421`, `MAT-90421`, `SUP-100284`).
-- **Amounts & dates**: format with `Intl.NumberFormat(locale, { style: "currency", currency })` and `Intl.DateTimeFormat(locale, { dateStyle: "medium" })` (never raw `.toFixed(2)`).
-- **Status distribution**: realistic mix across `positive`, `critical`, `negative`, `information`, `none` (e.g. 60% normal/approved, 25% pending/warning, 15% blocked/overdue).
-- **Mandatory stress record**: include at least one row/object with a long title (50+ characters, or mixed CJK + Latin SKU codes like `精密伺服电机控制器模组 / Precision Servo Drive Module REV-4B`) and a large amount (`1,248,950.00 EUR`) so wrapping, truncation, and right-aligned number columns are visible during review.
+- **Amounts & dates**: format with `Intl.NumberFormat` / `Intl.DateTimeFormat` (never raw `.toFixed(2)`). In financial tables, prefer right-aligned numbers paired with ISO currency/unit codes (`3,030.00 EUR`, `100 PC`) via `ObjectNumber` or aligned columns.
+- **Status distribution**: realistic mix across `positive`, `critical`, `negative`, `information`, `none` (e.g. 60% normal, 25% warning, 15% critical/negative).
+- **Mandatory stress record**: include at least one row/object with a long description (50+ characters) and a large monetary figure (`12,494,400.00 CNY`) so truncation and right-aligned number columns are verified during review.
 
-## 3. Drop-in UX Review Bar recipe
+## 3. Drop-in UX Review Bar recipe (English default + Language toggle)
 
-Keep review controls out of the Fiori page's business chrome by placing them in a collapsible, floating review bar (or behind a single compact toggle button in the bottom-end corner). Removing `<PrototypeReviewBar>` leaves a clean production-ready Fiori tree.
+Keep review controls out of the Fiori page's business chrome by placing them in a collapsible, floating review bar in the bottom-end corner. Default `locale` to **`"en-US"`** and expose a `Language` switcher (`EN` / secondary locale) so designers can review English SAP Fiori fidelity and localized layouts side by side. Removing `<PrototypeReviewBar>` leaves a clean production-ready Fiori tree.
 
 ```tsx
 import * as React from "react"
@@ -42,11 +42,13 @@ import { SegmentedButton, SegmentedButtonItem } from "@/components/ui/segmented-
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { decline, inspect } from "@/lib/fiori-icons"
 
+export type PrototypeLocale = "en-US" | "zh-CN"
 export type HorizonTheme = "sap_horizon" | "sap_horizon_dark" | "sap_horizon_hcb" | "sap_horizon_hcw"
 export type HorizonDensity = "cozy" | "compact"
 export type PrototypeScenario = "default" | "empty" | "no-results" | "error" | "read-only"
 
 export type PrototypeReviewState = {
+  locale: PrototypeLocale
   theme: HorizonTheme
   density: HorizonDensity
   dir: "ltr" | "rtl"
@@ -83,9 +85,21 @@ export function PrototypeReviewBar({ state, onChange }: PrototypeReviewBarProps)
       className="fixed bottom-4 end-4 z-50 flex flex-wrap items-end gap-3 rounded-(--sapElement_BorderCornerRadius) border border-(--sapGroup_ContentBorderColor) bg-(--sapGroup_ContentBackground) p-3 shadow-fiori-2"
     >
       <div className="flex flex-col gap-1">
+        <Label>Language</Label>
+        <SegmentedButton
+          aria-label="Interface language"
+          value={state.locale}
+          onValueChange={(v) => onChange({ ...state, locale: v as PrototypeLocale })}
+        >
+          <SegmentedButtonItem value="en-US">EN</SegmentedButtonItem>
+          <SegmentedButtonItem value="zh-CN">中文</SegmentedButtonItem>
+        </SegmentedButton>
+      </div>
+
+      <div className="flex flex-col gap-1">
         <Label htmlFor="ux-review-scenario">State</Label>
         <Select value={state.scenario} onValueChange={(v) => onChange({ ...state, scenario: v as PrototypeScenario })}>
-          <SelectTrigger id="ux-review-scenario" className="w-36">
+          <SelectTrigger id="ux-review-scenario" wrapperClassName="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -101,7 +115,7 @@ export function PrototypeReviewBar({ state, onChange }: PrototypeReviewBarProps)
       <div className="flex flex-col gap-1">
         <Label htmlFor="ux-review-theme">Theme</Label>
         <Select value={state.theme} onValueChange={(v) => onChange({ ...state, theme: v as HorizonTheme })}>
-          <SelectTrigger id="ux-review-theme" className="w-40">
+          <SelectTrigger id="ux-review-theme" wrapperClassName="w-40">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -151,23 +165,17 @@ export function PrototypeReviewBar({ state, onChange }: PrototypeReviewBarProps)
 }
 ```
 
-Apply `reviewState` onto **`document.documentElement` (`<html>`)** via `useEffect` (not only on an inner `<div>`), because Radix-portalled `Dialog`, `MessageBox`, `SelectContent`, `Popover`, and `Toast` mount on `document.body` and must inherit `data-theme`, `data-density`, and `dir`:
+Apply `reviewState` onto **`document.documentElement` (`<html>`)** via `useEffect` (not only on an inner `<div>`), because Radix-portalled `Dialog`, `MessageBox`, `SelectContent`, `Popover`, and `Toast` mount on `document.body` and must inherit `lang`, `data-theme`, `data-density`, and `dir`:
 
 ```tsx
 React.useEffect(() => {
   const html = document.documentElement
+  html.setAttribute("lang", review.locale)
   html.setAttribute("data-theme", review.theme)
   if (review.density === "compact") html.setAttribute("data-density", "compact")
   else html.removeAttribute("data-density")
   html.setAttribute("dir", review.dir)
-}, [review.theme, review.density, review.dir])
+}, [review.locale, review.theme, review.density, review.dir])
 ```
 
-And give the prototype container bounded viewport height:
-
-```tsx
-<div className="h-screen bg-(--sapBackgroundColor) text-(--sapTextColor)">
-  {/* Prototype screens */}
-  <PrototypeReviewBar state={review} onChange={setReview} />
-</div>
-```
+And wrap the app in `<FioriLocaleProvider locale={review.locale} dir={review.dir} texts={review.locale === "zh-CN" ? zhCN : undefined}>` inside a bounded viewport container (`h-screen`).

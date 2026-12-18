@@ -108,20 +108,22 @@ pnpm add -D vite @vitejs/plugin-react tailwindcss@4 @tailwindcss/vite@4 typescri
 npx -y shadcn@latest init https://snest007.github.io/petalo/r/petalo.json --yes
 ```
 
-## 4. Add Review Bar baseline + IA-chosen items in one command
+## 4. Add Review Bar baseline + SAP 72 font + IA-chosen items in one command
 
-Always include the baseline items needed by `PrototypeReviewBar` and the 5-state contract (`button`, `icons`, `label`, `segmented-button`, `select`, `message-strip`, `toast`, `illustrated-message`) alongside the floorplans and controls chosen in Phase 1:
+Always include `@petalo/fiori-font` (SAP `72` font for authentic Horizon typography in UX reviews), the baseline items needed by `PrototypeReviewBar` and the 5-state contract (`button`, `icons`, `label`, `segmented-button`, `select`, `message-strip`, `toast`, `illustrated-message`), plus the floorplans and controls chosen in Phase 1:
 
 ```bash
 npx -y shadcn@latest add \
+  @petalo/fiori-font \
   @petalo/button @petalo/icons @petalo/label @petalo/segmented-button @petalo/select \
   @petalo/message-strip @petalo/toast @petalo/illustrated-message \
   @petalo/app-shell @petalo/list-report @petalo/object-page-floorplan \
   --yes --overwrite
 ```
 
-- **Localized prototypes**: add matching optional packs such as `@petalo/i18n-zh-CN`, `@petalo/i18n-de`, or `@petalo/i18n-ar` and wrap the app in `<FioriLocaleProvider locale="..." texts={pack}>`.
-- **Fonts**: Petalo falls back cleanly to system + CJK fonts (`PingFang SC`, `Microsoft YaHei`, `Noto Sans CJK SC`) with zero extra install. Add `@petalo/fiori-font` only if the user's project is licensed to use SAP 72.
+- **Default English + Language toggle**: default the prototype UI to English (`en-US`, Petalo's built-in default texts). When the designer also needs Chinese/German/Arabic review, add `@petalo/i18n-zh-CN`, `@petalo/i18n-de`, or `@petalo/i18n-ar` and toggle `<FioriLocaleProvider locale={locale} texts={locale === "zh-CN" ? zhCN : undefined}>` from `PrototypeReviewBar`.
+- **Fonts (production handoff note)**: `@petalo/fiori-font` loads SAP `72` from jsDelivr so UX review screens match SAP Fiori Horizon 1:1. Remind the team during production handoff that the `72` font files are SAP-licensed (not Apache-2.0) — remove the `@import "./styles/fiori/fiori-font.css";` line if their production target is not SAP-licensed.
+- **Brand mark**: copy Petalo's 4-petal mark (`public/petalo-mark.svg`) into the prototype's `public/` directory (or pass it via `logoSrc`) instead of keeping a placeholder SVG rectangle in `ShellBarBranding`.
 
 ## Cold-start pitfalls to avoid
 

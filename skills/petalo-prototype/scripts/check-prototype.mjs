@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Static UX guardrail checker for Petalo prototypes.
+// Static UX & SAP Fiori Guideline guardrail checker for Petalo prototypes.
 // Zero dependencies; exits 1 on errors (or on warnings when --strict is passed).
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { extname, join, relative, resolve } from "node:path"
@@ -97,6 +97,14 @@ const WARN_RULES = [
   },
 ]
 
+function lineNumberAt(content, index) {
+  let line = 1
+  for (let i = 0; i < index; i++) {
+    if (content.charCodeAt(i) === 10) line++
+  }
+  return line
+}
+
 function collectFiles(target) {
   const full = resolve(target)
   const info = statSync(full)
@@ -123,11 +131,15 @@ export function scanFiles(targets) {
     const content = readFileSync(file, "utf8")
     const lines = content.split(/\r?\n/)
     let emphasizedCount = 0
+    const hasAnalyticalTable = /<AnalyticalTable\b/.test(content)
+    const isLaunchpadTileFile = content.includes("launchpad-app-tile")
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i]
       const trimmed = line.trim()
       if (trimmed.startsWith("//") || trimmed.startsWith("*")) continue
       if (/\bvariant\s*=\s*["']emphasized["']/.test(line)) emphasizedCount++
+
       for (const rule of ERROR_RULES) {
         if (rule.pattern.test(line) && !(rule.ignore && rule.ignore.test(line))) {
           findings.push({ severity: "error", rule: rule.id, file, line: i + 1, message: rule.message })
@@ -138,7 +150,83 @@ export function scanFiles(targets) {
           findings.push({ severity: "warn", rule: rule.id, file, line: i + 1, message: rule.message })
         }
       }
+
+      // Fiori Guideline: avoid hand-rolled SaaS metric/KPI cards outside official Launchpad tiles.
+      if (!isLaunchpadTileFile && /bg-\(--sapTile_Background\)/.test(line)) {
+        findings.push({
+          severity: "error",
+          rule: "wild-tile-card",
+          file,
+          line: i + 1,
+          message: "Avoid hand-rolled `bg-(--sapTile_Background)` cards in List Report or Object Page; use Petalo `Form`, `Card`, or `ObjectPageHeaderFacet`.",
+        })
+      }
+
+      // Fiori Guideline: Grid Table (AnalyticalTable) stays single-line compact.
+      if (hasAnalyticalTable && /<ObjectIdentifier\b/.test(line)) {
+        findings.push({
+          severity: "error",
+          rule: "grid-table-object-identifier",
+          file,
+          line: i + 1,
+          message: "Do not render 2-line `<ObjectIdentifier>` inside Grid Table (`AnalyticalTable`); use a single-line `<Link>` (`ID (Description)`) or separate atomic columns.",
+        })
+      }
+      if (hasAnalyticalTable && /\browHeight\s*=\s*\{\s*(?:4[5-9]|[5-9]\d|\d{3,})\s*\}/.test(line)) {
+        findings.push({
+          severity: "error",
+          rule: "grid-table-inflated-row-height",
+          file,
+          line: i + 1,
+          message: "Keep `AnalyticalTable` single-line compact (`rowHeight <= 44` or default); inflated rows indicate non-Fiori multi-line cells.",
+        })
+      }
     }
+
+    // Fiori Guideline: ObjectPageSubSection wrapping a table must pass `transparent` to avoid double white-box overflow.
+    for (const match of content.matchAll(/<ObjectPageSubSection\b([^>]*)>([\s\S]*?)<\/ObjectPageSubSection>/g)) {
+      const attrs = match[1] ?? ""
+      const body = match[2] ?? ""
+      if (!/\btransparent\b/.test(attrs) && /<(?:Table|DataTable|AnalyticalTable)\b/.test(body)) {
+        findings.push({
+          severity: "error",
+          rule: "object-page-table-missing-transparent",
+          file,
+          line: lineNumberAt(content, match.index ?? 0),
+          message: "Pass `transparent` on `<ObjectPageSubSection transparent>` when wrapping a table to avoid double white-box padding overflow.",
+        })
+      }
+    }
+
+    // Fiori Guideline: ObjectPageHeaderFacet uses ObjectAttribute / ObjectNumber / ObjectStatus, not decorative Tag pills.
+    for (const match of content.matchAll(/<ObjectPageHeaderFacet\b[^>]*>([\s\S]*?)<\/ObjectPageHeaderFacet>/g)) {
+      const body = match[1] ?? ""
+      const tagMatch = /<Tag\b/.exec(body)
+      if (tagMatch) {
+        findings.push({
+          severity: "warn",
+          rule: "object-page-header-tag",
+          file,
+          line: lineNumberAt(content, (match.index ?? 0) + match[0].indexOf(tagMatch[0])),
+          message: "Avoid `<Tag>` pills inside `<ObjectPageHeaderFacet>`; use `<ObjectAttribute>`, `<ObjectNumber large>`, or `<ObjectStatus large>`.",
+        })
+      }
+    }
+
+    // Fiori Guideline: List Report multi-views belong in Page Variants (My Views) or DynamicPage subheader, not spliced inside a table box.
+    if (/<DynamicPage\b/.test(content) && !/<ObjectPage\b/.test(content) && !/\bsubheader\s*=/.test(content)) {
+      const tabsMatch = /<Tabs\b/.exec(content)
+      if (tabsMatch && /<(?:AnalyticalTable|DataTable|Table)\b/.test(content)) {
+        findings.push({
+          severity: "warn",
+          rule: "tabs-spliced-in-list-report",
+          file,
+          line: lineNumberAt(content, tabsMatch.index),
+          message: "Avoid splicing `<Tabs>` inside a List Report table box; use Page Variants (`My Views`) or `DynamicPage`'s `subheader` slot.",
+        })
+      }
+    }
+
     if (emphasizedCount > 1) {
       findings.push({
         severity: "warn",
