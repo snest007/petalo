@@ -22,7 +22,7 @@ Mirror `registry/blocks/list-report.tsx` and SAP Fiori Elements:
 - **`DynamicPageTitle`**:
   - Left (`heading` / `snappedHeading`): `<VariantManagement>` (`My Views`, with a `"standard"` key default).
   - Right (`actions`): keep minimal — subtle transparent global links/actions (e.g. secondary navigation link + Share `ActionSheet`). Avoid oversized badged buttons in the title.
-- **`DynamicPageHeader`**: `<FilterBar>` only. Mark mandatory scoping filters (`Ledger`, `Plant`, `Period`, `Currency Type`) with `required: true`.
+- **`DynamicPageHeader`**: `<FilterBar showToggle={false} showExpandedSummary={false}>` only (hiding the redundant expanded summary row because `DynamicPageTitle.snappedSubheading` owns the collapsed filter summary per SAP Fiori List Report v1.154). Mark mandatory scoping filters (`Ledger`, `Plant`, `Period`, `Currency Type`) with `required: true`.
 - **Between `DynamicPageHeader` and the Table**: **NOTHING** except transient status `<MessageStrip>` banners (error, read-only, or background-job confirmation with link).
   - **FORBIDDEN**: inserting hand-rolled KPI summary cards (`<div className="... bg-(--sapTile_Background)">`) between FilterBar and Table. Fiori List Reports do not have SaaS stat card strips.
 - **Multi-perspective stock/category views** (e.g. Standard / General Stock / Sales Order Stock / Project Stock):

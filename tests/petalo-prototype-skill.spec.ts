@@ -78,12 +78,15 @@ test("check-prototype.mjs flags RED visual drift, API hallucinations and Fiori g
         "  return (",
         "    <ObjectPage>",
         '      <ObjectPageHeaderFacet title="Scope"><Tag>Standard</Tag></ObjectPageHeaderFacet>',
-        '      <ObjectPageSubSection titleText="Items"><Table /></ObjectPageSubSection>',
+        '      <ObjectPageSubSection titleText="Items"><Toolbar><Title>Items</Title></Toolbar><Table /></ObjectPageSubSection>',
+        "      <SideNavigation><SideNavigationItem text=\"Main\" /></SideNavigation>",
+        "      <PrototypeReviewBar state={s} onChange={setS} />",
         "    </ObjectPage>",
         "  )",
         "}",
       ].join("\n")
     )
+    writeFileSync(join(temp, "index.css"), '@import "tailwindcss";\n@import "./styles/fiori/fiori.css";\n')
 
     const red = spawnSync(process.execPath, [checker, badFile, badFioriList, badFioriObject], { encoding: "utf8" })
     expect(red.status).toBe(1)
@@ -110,11 +113,16 @@ test("check-prototype.mjs flags RED visual drift, API hallucinations and Fiori g
       "object-page-table-missing-transparent",
       "object-page-header-tag",
       "tabs-spliced-in-list-report",
+      "toolbar-title-missing-spacer",
+      "unnecessary-side-navigation",
+      "missing-html-theme-sync",
+      "missing-fiori-font-import",
     ]) {
       expect(red.stdout, `expected rule ${rule}`).toContain(`(${rule})`)
     }
 
     // GREEN fixture: the real PrototypeReviewBar recipe extracted from references/prototype-states-and-bar.md
+    writeFileSync(join(temp, "index.css"), '@import "tailwindcss";\n@import "./styles/fiori/fiori.css";\n@import "./styles/fiori/fiori-font.css";\n')
     const refMd = readFileSync(join(skillDir, "references/prototype-states-and-bar.md"), "utf8")
     const tsxBlocks = [...refMd.matchAll(/```tsx\n([\s\S]*?)```/g)].map((m) => m[1])
     expect(tsxBlocks.length).toBeGreaterThanOrEqual(1)

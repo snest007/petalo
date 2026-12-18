@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Static UX & SAP Fiori Guideline guardrail checker for Petalo prototypes.
 // Zero dependencies; exits 1 on errors (or on warnings when --strict is passed).
-import { readdirSync, readFileSync, statSync } from "node:fs"
-import { extname, join, relative, resolve } from "node:path"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { dirname, extname, join, relative, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 
 const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx"])
@@ -227,6 +227,47 @@ export function scanFiles(targets) {
       }
     }
 
+    // Fiori Guideline: Petalo Toolbar defaults to end-aligned flex; a Toolbar holding a <Title> needs <ToolbarSpacer /> to keep the heading at the start edge.
+    for (const match of content.matchAll(/<Toolbar\b[^>]*>([\s\S]*?)<\/Toolbar>/g)) {
+      const body = match[1] ?? ""
+      if (/<Title\b/.test(body) && !/<ToolbarSpacer\b/.test(body)) {
+        findings.push({
+          severity: "warn",
+          rule: "toolbar-title-missing-spacer",
+          file,
+          line: lineNumberAt(content, match.index ?? 0),
+          message: "Add `<ToolbarSpacer />` after `<Title>` inside `<Toolbar>` so the table/section title stays start-aligned instead of drifting to the trailing edge.",
+        })
+      }
+    }
+
+    // Fiori Guideline: Single-app analytical / List Report / FCL workspaces use a clean top ShellBar without a persistent SideNavigation rail.
+    for (const match of content.matchAll(/<SideNavigation\b[^>]*>([\s\S]*?)<\/SideNavigation>/g)) {
+      const body = match[1] ?? ""
+      const itemCount = (body.match(/<SideNavigationItem\b/g) ?? []).length
+      if (itemCount > 0 && itemCount <= 2) {
+        findings.push({
+          severity: "warn",
+          rule: "unnecessary-side-navigation",
+          file,
+          line: lineNumberAt(content, match.index ?? 0),
+          message: `Found \`<SideNavigation>\` with only ${itemCount} item(s); omit persistent side navigation for single-app List Report / FCL workbenches and use a clean top \`ShellBar\`.`,
+        })
+      }
+    }
+
+    // Portalled overlays (Dialog, MessageBox, SelectContent, Popover, Toast) mount on document.body and require theme/density/dir sync on document.documentElement.
+    const reviewBarMatch = /<PrototypeReviewBar\b/.exec(content)
+    if (reviewBarMatch && !content.includes("document.documentElement")) {
+      findings.push({
+        severity: "warn",
+        rule: "missing-html-theme-sync",
+        file,
+        line: lineNumberAt(content, reviewBarMatch.index),
+        message: "Sync `data-theme`, `data-density`, and `dir` onto `document.documentElement` via `useEffect` so Radix-portalled dialogs and menus inherit theme switches.",
+      })
+    }
+
     if (emphasizedCount > 1) {
       findings.push({
         severity: "warn",
@@ -237,6 +278,28 @@ export function scanFiles(targets) {
       })
     }
   }
+
+  // Project-level check: when scanning a real Vite app root with src/index.css, confirm SAP 72 font (@petalo/fiori-font) is imported.
+  const checkedCss = new Set()
+  for (const target of targets) {
+    const full = resolve(target)
+    const baseDir = statSync(full).isDirectory() ? full : dirname(full)
+    for (const candidate of [join(baseDir, "index.css"), join(baseDir, "src/index.css"), join(dirname(baseDir), "index.css")]) {
+      if (checkedCss.has(candidate) || !existsSync(candidate)) continue
+      checkedCss.add(candidate)
+      const css = readFileSync(candidate, "utf8")
+      if (css.includes("fiori.css") && !css.includes("fiori-font.css")) {
+        findings.push({
+          severity: "warn",
+          rule: "missing-fiori-font-import",
+          file: candidate,
+          line: 1,
+          message: "Install `@petalo/fiori-font` (`fiori-font.css`) so UX review prototypes render SAP `72` typography instead of falling back to Arial/Helvetica.",
+        })
+      }
+    }
+  }
+
   return { files, findings }
 }
 
