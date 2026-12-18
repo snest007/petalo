@@ -21,6 +21,14 @@ test("list-report: floorplan anatomy — variant title, filter bar in the header
   const table = (await lr.getByRole("grid").boundingBox())!
   expect(title.y + title.height).toBeLessThanOrEqual(hdr.y + 1)
   expect(hdr.y + hdr.height).toBeLessThan(table.y)
+  // Decision 2026-12-18: expanded single-line title (no subheading) follows SAPUI5 1.154 (~61px Cozy, ~49px Compact),
+  // not UI5 WC 2.28's fixed 4rem content-box min-height (81px).
+  expect(title.height).toBeLessThanOrEqual(64)
+  await page.evaluate(() => document.documentElement.setAttribute("data-density", "compact"))
+  const compactTitle = (await lr.locator("[data-slot=dynamic-page-title]").boundingBox())!
+  expect(compactTitle.height).toBeLessThanOrEqual(52)
+  // List Report v1.154: filter summary appears in snappedSubheading only, not above expanded filter fields.
+  await expect(header.locator("[data-slot=filter-bar-summary]")).toHaveCount(0)
 })
 
 test("list-report: Go applies the filters and updates the count", async ({ page }) => {
@@ -45,6 +53,8 @@ test("list-report: header snaps on scroll and shows the filter summary in the ti
   await lr.getByRole("button", { name: "Expand Header", exact: true }).press("Enter")
   await expect(lr.getByRole("button", { name: "Go", exact: true })).toBeVisible()
   await lr.getByRole("button", { name: "Go", exact: true }).click()
+  await expect(lr.getByRole("search").getByRole("button", { name: "Adapt Filters (1)", exact: true })).toBeVisible()
+  await expect(lr.locator("[data-slot=filter-bar-summary]")).toHaveCount(0)
   await lr.getByRole("button", { name: "Collapse Header", exact: true }).press("Enter")
   await expect(lr.locator("[data-slot=list-report-summary]")).toHaveText("1 filter active: Supplier")
   await expect(lr.locator("#list-report-variants").getByTitle("Select View", { exact: true })).toBeVisible()

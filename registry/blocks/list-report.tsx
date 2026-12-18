@@ -195,6 +195,7 @@ export default function ListReport() {
             <FilterBar
               className="!p-0 !bg-transparent"
               showToggle={false}
+              showExpandedSummary={false}
               id="list-report-filter-bar"
               filters={filters} state={views.state} onStateChange={views.setState} initialState={views.savedState}
               onGo={go}

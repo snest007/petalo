@@ -3,6 +3,22 @@
 Owner decisions that change a rule or how cards run. [AGENTS.md](../../AGENTS.md) holds the core rules and this file
 records their rationale and dates, newest first. Record findings for individual cards in their Review findings sections.
 
+## 2026-12-18 — Align DynamicPageTitle height and alignment with SAPUI5 1.154
+
+The owner selected SAPUI5 1.154 (`@openui5/themelib_sap_horizon@1.154.0` `sap_horizon/DynamicPageTitle.less`) as the
+height and vertical alignment baseline for `DynamicPageTitle` over `@ui5/webcomponents-fiori@2.28.1`'s
+`DynamicPageTitle-parameters.css`. UI5 Web Components 2.28 sets a fixed `4rem` `content-box` `min-height` plus `0.5rem`
+top and bottom padding (`81px` total) without vertically centering the heading, which leaves ~32px of dead whitespace
+beneath single-line title bars without a subheading (such as expanded List Report `VariantManagement`).
+
+`registry/styles/components/dynamic-page.css` now uses `min-height: var(--fiori-x-toolbar-height)` (`2.75rem` Cozy /
+`2rem` Compact, yielding ~61px Cozy and ~49px Compact including padding) with `justify-content: center` and
+`align-self: center` on `.fiori-dynamic-page-title__heading` (dropping UI5 WC's `0.3125rem` top-padding workaround in
+`registry/ui/dynamic-page.tsx`). Against the pinned UI5 Web Components reference, the title height shifts the
+Compact LTR border in High Contrast Black and High Contrast White. Only `expanded`, `footer` and `no-pin` in those
+themes use 3% in `tests/visual.spec.ts`. The six cells differ by 2.106%–2.153%. The other 48 use 2%, and all cells
+require exact size parity.
+
 ## 2026-12-14 — Ship tabular input suggestions as one Registry item
 
 Orca item 43 uses one text field with an anchored table of suggestions. The field displays the chosen record name
