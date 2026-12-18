@@ -28,6 +28,11 @@ Replace floorplan sample data and action handlers with the application's own dat
 - Give fields visible labels and icon buttons accessible names. Keep keyboard rings on `:focus-visible`.
 - Use the actual React prop names and enum values; SAPUI5 APIs are not interchangeable with this registry.
 
+## Quick references (read before coding)
+
+- [Tokens & Styling Cheatsheet](references/tokens-cheatsheet.md) — top semantic `--sap*` tokens, Tailwind v4 syntax (`text-(length:...)`, `compact:`), theme/density/RTL switches, and styling anti-patterns.
+- [API Gotchas & Composition Recipes](references/api-gotchas.md) — top 20 props/enums/imports agents frequently guess wrong (vs UI5 Web Components and vanilla shadcn) plus multi-component wiring recipes.
+
 ## Floorplan picker
 
 {{FLOORPLAN_PICKER}}

@@ -41,6 +41,10 @@ function entry(item) {
 const output = join(root, "skills/petalo")
 const generated = new Map()
 const all = [...components, ...blocks].sort((a, b) => compare(a.name, b.name))
+const curatedReferences = ["tokens-cheatsheet.md", "api-gotchas.md"]
+for (const file of curatedReferences) {
+  generated.set(`references/${file}`, readFileSync(join(root, "scripts/skill", file), "utf8"))
+}
 for (const category of categories) {
   generated.set(`references/${category.toLowerCase()}.md`, `# ${category}\n\n` + table(["Item", "Summary"], all.filter((item) => item.category === category).map((item) => [`[${item.name}](#${item.name})`, summary(item)])) + "\n\n" + all.filter((item) => item.category === category).map(entry).join("\n\n") + "\n")
 }
@@ -86,4 +90,4 @@ for (const [file, content] of generated) {
   mkdirSync(join(output, file, ".."), { recursive: true })
   writeFileSync(join(output, file), content)
 }
-console.log(`skills/petalo written (${all.length} items, ${categories.length} references, SKILL.md ${bytes} bytes)`)
+console.log(`skills/petalo written (${all.length} items, ${categories.length + curatedReferences.length} references, SKILL.md ${bytes} bytes)`)

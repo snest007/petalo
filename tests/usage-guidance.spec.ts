@@ -92,6 +92,11 @@ test("skill generation converges, removes stale files and parses compound demos 
     expect(data).toContain("## data-table")
     expect(data).toContain("`createDataTableColumnHelper`")
     expect(data).not.toContain("`DataTableProps`")
+    const skillDoc = readFileSync(join(temp, "skills/petalo/SKILL.md"), "utf8")
+    expect(skillDoc).toContain("references/tokens-cheatsheet.md")
+    expect(skillDoc).toContain("references/api-gotchas.md")
+    expect(readFileSync(join(temp, "skills/petalo/references/tokens-cheatsheet.md"), "utf8")).toContain("--sapBackgroundColor")
+    expect(readFileSync(join(temp, "skills/petalo/references/api-gotchas.md"), "utf8")).toContain("deleteIcon")
     // Exercise the parser with a new compound demo and an aliased runtime export, without maintaining
     // a parallel category/export list in the generator.
     write(temp, "docs/src/demos/usage-probe.tsx", 'export default defineDemo({ category: "Data", docs: [{ name: "usage-probe", props: [{ name: "useDocumentedProbe(options)" }, { name: "documentedProbe()" }, { name: "ProbeContext.value" }] }], Demo() {} })\n')
