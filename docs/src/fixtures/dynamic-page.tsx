@@ -18,11 +18,6 @@ export const dpContent = "Content of the dynamic page."
 
 export default defineFixtures<Props>({
   name: "dynamic-page",
-  // Owner decision 2026-12-18 (docs/plan/decisions.md): DynamicPageTitle follows OpenUI5 1.154's density-aware
-  // height (--fiori-x-toolbar-height) and centered heading rather than UI5 WC 2.28's fixed 4rem content-box
-  // min-height (81px). In compact HCB/HCW this removes ~12px of empty title slack, shifting the high-contrast
-  // header border slightly (2.1%–2.2% differing pixels vs ui5-dynamic-page).
-  tolerance: 0.03,
   cases: [
     { id: "dynamic-page-expanded", props: {} },
     { id: "dynamic-page-snapped", props: { snapped: true } },

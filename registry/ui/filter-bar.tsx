@@ -127,6 +127,8 @@ type FilterBarProps = Omit<React.ComponentProps<"div">, "title"> & {
   /**
    * Show the active-filter count summary row while expanded. Default true (OpenUI5 standalone FilterBar).
    * Set false inside DynamicPageHeader (e.g. List Report v1.154) where snappedSubheading owns the summary.
+   * The standalone collapsed summary still displays the active filter names.
+   * @experimental
    */
   showExpandedSummary?: boolean
   texts?: Partial<FilterBarTexts>

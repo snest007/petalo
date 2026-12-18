@@ -14,8 +14,10 @@ beneath single-line title bars without a subheading (such as expanded List Repor
 `registry/styles/components/dynamic-page.css` now uses `min-height: var(--fiori-x-toolbar-height)` (`2.75rem` Cozy /
 `2rem` Compact, yielding ~61px Cozy and ~49px Compact including padding) with `justify-content: center` and
 `align-self: center` on `.fiori-dynamic-page-title__heading` (dropping UI5 WC's `0.3125rem` top-padding workaround in
-`registry/ui/dynamic-page.tsx`). `docs/src/fixtures/dynamic-page.tsx` documents `tolerance: 0.03` for the compact
-HCB/HCW border-position delta (`2.1%–2.2%`) against the pinned UI5 Web Components reference.
+`registry/ui/dynamic-page.tsx`). Against the pinned UI5 Web Components reference, the title height shifts the
+Compact LTR border in High Contrast Black and High Contrast White. Only `expanded`, `footer` and `no-pin` in those
+themes use 3% in `tests/visual.spec.ts`. The six cells differ by 2.106%–2.153%. The other 48 use 2%, and all cells
+require exact size parity.
 
 ## 2026-12-14 — Ship tabular input suggestions as one Registry item
 

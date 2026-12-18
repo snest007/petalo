@@ -2,7 +2,7 @@ import * as React from "react"
 import { ArgTypes, Controls, DocsContext, DocsStory, Primary, Title as DocsTitle } from "@storybook/addon-docs/blocks"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useArgs } from "storybook/preview-api"
-import { fn } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 import { FilterBar, FilterBarItem, type FilterBarProps, type FilterDefinition } from "@/components/ui/filter-bar"
 import { Input } from "@/components/ui/input"
 import { Title } from "@/components/ui/title"
@@ -28,6 +28,34 @@ type Story = StoryObj<typeof meta>
 export const Playground: Story = {}
 export const Expanded: Story = {}
 export const Collapsed: Story = { args: { expanded: false, activeFilters: ["Supplier", "Product"] } }
+export const WithoutExpandedSummary: Story = {
+  args: {
+    showExpandedSummary: false,
+    values: { supplier: [{ operator: "Contains", values: ["Northwind"] }] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const summary = () => canvasElement.querySelector("[data-slot=filter-bar-summary]")
+    const hide = canvas.getByRole("button", { name: /^Hide Filter Bar$/ })
+    await expect(hide).toHaveAttribute("aria-expanded", "true")
+    await expect(canvas.getByRole("textbox", { name: "Supplier" })).toHaveValue("Northwind")
+    await expect(summary()).toBeNull()
+
+    hide.focus()
+    await expect(hide).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    const show = await canvas.findByRole("button", { name: /^Show Filter Bar$/ })
+    await expect(show).toHaveAttribute("aria-expanded", "false")
+    await expect(show).toHaveFocus()
+    const collapsedSummary = await canvas.findByText("1 filter active: Supplier", { exact: true })
+    await expect(collapsedSummary).toBeVisible()
+    await expect(collapsedSummary).toHaveAttribute("aria-live", "polite")
+
+    await userEvent.keyboard(" ")
+    await expect(await canvas.findByRole("button", { name: /^Hide Filter Bar$/ })).toHaveFocus()
+    await expect(summary()).toBeNull()
+  },
+}
 export const LiveMode: Story = { args: { liveMode: true, showGoButton: false } }
 export const WithoutSearch: Story = { args: { search: false } }
 export const CustomFields: Story = { args: { filters: undefined }, render: function CustomOrderFilters(args) { const [, updateArgs] = useArgs<FilterBarProps>(); return <FilterBar {...args} onSearchChange={(searchValue) => { args.onSearchChange?.(searchValue); updateArgs({ searchValue }) }} onExpandedChange={(expanded) => { args.onExpandedChange?.(expanded); updateArgs({ expanded }) }}><FilterBarItem label="Order number" fieldId="filter-bar-story-order"><Input id="filter-bar-story-order" defaultValue="1001" /></FilterBarItem></FilterBar> } }
@@ -151,6 +179,14 @@ function ItemDocs() {
   return <main><DocsTitle /><p>{guide.description}</p>
     <section aria-label="Install component"><div className="flex items-center gap-3"><pre><code>{command}</code></pre><Button aria-label="Copy install command" onClick={async () => { await navigator.clipboard.writeText(command); setCopied(true) }}>{copied ? "Copied" : "Copy"}</Button></div><span role="status" className="sr-only">{copied ? "Install command copied" : ""}</span></section>
     <section aria-label="Usage guidance"><p>{guide.usage.summary}</p><h2>When to use</h2><ul>{guide.usage.useWhen.map((text) => <li key={text}>{text}</li>)}</ul><h2>Don't use</h2><ul>{guide.usage.avoidWhen.map((entry) => <li key={entry.when}>{entry.when}{" "}{entry.use.map((alternative, index) => <React.Fragment key={alternative}>{index > 0 && ", "}<a href={docsLink(alternative)} target="_top">{alternative}</a></React.Fragment>)}</li>)}</ul></section>
+    <section aria-label="Customise">
+      <h2>Customise</h2>
+      <p>With declarative filters, FilterBar shows the active-filter count while expanded by default. If your page already shows the count, set the experimental <code>showExpandedSummary</code> prop to <code>false</code>. The collapsed FilterBar still lists the active filter names.</p>
+      <pre><code>{`import { FilterBar } from "@/components/ui/filter-bar"
+
+<FilterBar filters={purchaseOrderFilters} showExpandedSummary={false} />`}</code></pre>
+      <p>In the Without Expanded Summary example, focus Hide Filter Bar and press Enter to see the active Supplier filter.</p>
+    </section>
     <section aria-label="Accessibility"><h2>Accessibility</h2><ul><li>{accessibilityNote}</li></ul></section>
     <section aria-label="Localization"><h2>Localization</h2>{textKeys.length ? <><p>Override these props for application terminology. Function texts receive their parameters in UI5 order.</p><table><thead><tr><th>Text prop / key</th><th>UI5 key</th><th>English default</th></tr></thead><tbody>{textKeys.map(([key, ui5, value]) => <tr key={key}><td><code>{key}</code></td><td>{ui5}</td><td>{value}</td></tr>)}</tbody></table></> : <p>Supply application labels and native accessible names through the component's content and aria props. The Direction toolbar applies RTL to each example.</p>}</section>
     <h2>Playground</h2><div data-fiori-primary><Primary /></div><div data-fiori-controls><Controls /></div>

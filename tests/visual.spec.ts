@@ -17,6 +17,15 @@ const matches = (id: string) => !prefixes || prefixes.some((prefix) => id.starts
 // never needs to import the fixture modules (which reference browser-only UI5 code).
 type CaseInfo = { id: string; tolerance: number }
 
+// The 2026-12-18 decision in docs/plan/decisions.md uses SAPUI5 1.154's density-aware
+// title height. Its shorter compact title shifts the HCB/HCW border against the WC 2.28
+// reference in these expanded LTR states (2.106%–2.153% differing pixels).
+const dynamicPageTitleToleranceCases = new Set([
+  "dynamic-page-expanded",
+  "dynamic-page-footer",
+  "dynamic-page-no-pin",
+])
+
 // One full-page screenshot per page, then each [data-fixture] cell is cropped out of it. Shooting
 // cells one by one costs ~100ms each, which doesn't scale to hundreds of fixtures.
 async function shoot(page: Page, url: string, ids?: string[]): Promise<Map<string, PNG>> {
@@ -66,7 +75,7 @@ async function shoot(page: Page, url: string, ids?: string[]): Promise<Map<strin
   return shots
 }
 
-const report: Record<string, { ratio: number; size: string }> = {}
+const report: Record<string, { ratio: number; size: string; tolerance: number }> = {}
 
 // Each pass loads the full UI5 reference page, which is CPU-bound. Run in parallel on the
 // 4-vCPU CI runner, three of them at once took 58-97s and some missed the 60s readiness wait.
@@ -107,6 +116,8 @@ for (const { theme, density, direction } of passes) {
       const dir = `test-results/visual/${theme}-${density}${direction === "rtl" ? "-rtl" : ""}`
       mkdirSync(dir, { recursive: true })
       const failures: string[] = []
+      const compactHighContrastLtr = density === "compact" && direction === "ltr" &&
+        (theme === "sap_horizon_hcb" || theme === "sap_horizon_hcw")
       expect(ref.size, "UI5 page rendered no fixtures").toBeGreaterThan(0)
       for (const f of cases.filter((c) => ref.has(c.id))) {
         const a = ours.get(f.id)
@@ -116,8 +127,9 @@ for (const { theme, density, direction } of passes) {
           continue
         }
         const key = `${theme}/${density}/${direction}/${f.id}`
+        const tolerance = compactHighContrastLtr && dynamicPageTitleToleranceCases.has(f.id) ? 0.03 : f.tolerance
         if (a.width !== b.width || a.height !== b.height) {
-          report[key] = { ratio: 1, size: `${a.width}x${a.height} vs ui5 ${b.width}x${b.height}` }
+          report[key] = { ratio: 1, size: `${a.width}x${a.height} vs ui5 ${b.width}x${b.height}`, tolerance }
           failures.push(`${f.id}: size ${a.width}x${a.height} vs UI5 ${b.width}x${b.height}`)
           writeFileSync(`${dir}/${f.id}-ours.png`, PNG.sync.write(a))
           writeFileSync(`${dir}/${f.id}-ui5.png`, PNG.sync.write(b))
@@ -126,8 +138,8 @@ for (const { theme, density, direction } of passes) {
         const diff = new PNG({ width: a.width, height: a.height })
         const n = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.1 })
         const ratio = n / (a.width * a.height)
-        report[key] = { ratio, size: `${a.width}x${a.height}` }
-        if (ratio > f.tolerance) {
+        report[key] = { ratio, size: `${a.width}x${a.height}`, tolerance }
+        if (ratio > tolerance) {
           failures.push(`${f.id}: ${(ratio * 100).toFixed(1)}% pixels differ`)
           writeFileSync(`${dir}/${f.id}-ours.png`, PNG.sync.write(a))
           writeFileSync(`${dir}/${f.id}-ui5.png`, PNG.sync.write(b))

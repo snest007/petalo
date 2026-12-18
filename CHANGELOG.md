@@ -1,5 +1,13 @@
 # Registry changelog
 
+## Unreleased
+
+### Experimental APIs
+
+- **FilterBar.** Set `showExpandedSummary={false}` when the surrounding page supplies the expanded filter count. With declarative filters, FilterBar shows its count by default and lists the active filter names after collapse. List Report supplies the collapsed summary in its own page title. [Storybook example](docs/stories/navigation/filter-bar.stories.tsx)
+
+This prop is experimental for at least one published registry release under the [extension contract](docs/extension-contract.md).
+
 ## 2026-12-15
 
 Changes since `29df4012`. These two items install independently. If you have edited a local copy, review the changes with `npx shadcn add @petalo/value-help-dialog --diff` before updating it.

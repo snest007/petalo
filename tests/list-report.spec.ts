@@ -53,6 +53,8 @@ test("list-report: header snaps on scroll and shows the filter summary in the ti
   await lr.getByRole("button", { name: "Expand Header", exact: true }).press("Enter")
   await expect(lr.getByRole("button", { name: "Go", exact: true })).toBeVisible()
   await lr.getByRole("button", { name: "Go", exact: true }).click()
+  await expect(lr.getByRole("search").getByRole("button", { name: "Adapt Filters (1)", exact: true })).toBeVisible()
+  await expect(lr.locator("[data-slot=filter-bar-summary]")).toHaveCount(0)
   await lr.getByRole("button", { name: "Collapse Header", exact: true }).press("Enter")
   await expect(lr.locator("[data-slot=list-report-summary]")).toHaveText("1 filter active: Supplier")
   await expect(lr.locator("#list-report-variants").getByTitle("Select View", { exact: true })).toBeVisible()
