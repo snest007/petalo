@@ -21,6 +21,12 @@ test("list-report: floorplan anatomy — variant title, filter bar in the header
   const table = (await lr.getByRole("grid").boundingBox())!
   expect(title.y + title.height).toBeLessThanOrEqual(hdr.y + 1)
   expect(hdr.y + hdr.height).toBeLessThan(table.y)
+  // Decision 2026-12-18: expanded single-line title (no subheading) follows SAPUI5 1.154 (~61px Cozy, ~49px Compact),
+  // not UI5 WC 2.28's fixed 4rem content-box min-height (81px).
+  expect(title.height).toBeLessThanOrEqual(64)
+  await page.evaluate(() => document.documentElement.setAttribute("data-density", "compact"))
+  const compactTitle = (await lr.locator("[data-slot=dynamic-page-title]").boundingBox())!
+  expect(compactTitle.height).toBeLessThanOrEqual(52)
 })
 
 test("list-report: Go applies the filters and updates the count", async ({ page }) => {

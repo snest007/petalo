@@ -111,14 +111,18 @@
   }
 }
 
-/* Title */
+/* Title — aligned to OpenUI5 1.154 sap_horizon/DynamicPageTitle.less (see docs/plan/decisions.md):
+   use the density-aware toolbar height instead of UI5 Web Components 2.28's fixed 4rem content-box
+   min-height so title bars without a subheading (e.g. List Report VariantManagement) stay compact
+   and vertically centered instead of leaving empty space beneath the heading. */
 .fiori-dynamic-page-title {
   position: relative;
   display: flex;
   flex-direction: column;
-  box-sizing: content-box; /* as the UI5 host: min-height excludes the padding */
+  justify-content: center;
+  box-sizing: content-box; /* min-height excludes the vertical title padding */
   width: 100%;
-  min-height: var(--fiori-dynamic-page-title-min-height);
+  min-height: var(--fiori-x-toolbar-height);
   padding-top: var(--fiori-dynamic-page-title-padding-top);
   padding-bottom: var(--fiori-dynamic-page-title-padding-bottom);
   border-bottom: var(--fiori-dynamic-page-title-border);
@@ -171,7 +175,9 @@
 .fiori-dynamic-page-title__wrapper {
   display: flex;
 }
+/* OpenUI5 1.154 sap_horizon/DynamicPageTitle.less: .sapFDynamicPageTitleMainHeading { align-self: center; } */
 .fiori-dynamic-page-title__heading {
+  align-self: center;
   flex-shrink: 1;
   min-width: 1px;
 }

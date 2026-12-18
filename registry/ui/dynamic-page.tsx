@@ -489,8 +489,9 @@ function DynamicPageTitle({
           id={`${id}-heading`}
           className={cn(
             "fiori-dynamic-page-title__heading",
-            // ::slotted([ui5-title]) in the heading slots: object header title font, color and size (size H5 only).
-            "[&>[data-slot=title]]:pt-(--fiori-dynamic-page-title-heading-padding-top) [&>[data-slot=title]]:font-(family-name:--sapObjectHeader_Title_FontFamily) [&>[data-slot=title]]:text-(--sapObjectHeader_Title_TextColor)",
+            // OpenUI5 1.154 sap_horizon/DynamicPageTitle.less centers the heading with the actions toolbar;
+            // keep the Horizon object header title font, color and size tokens (size H5).
+            "[&>[data-slot=title]]:font-(family-name:--sapObjectHeader_Title_FontFamily) [&>[data-slot=title]]:text-(--sapObjectHeader_Title_TextColor)",
             snapped
               ? "[&>[data-slot=title][data-size=H5]]:text-(length:--sapObjectHeader_Title_SnappedFontSize)"
               : "[&>[data-slot=title][data-size=H5]]:text-(length:--sapObjectHeader_Title_FontSize)"
