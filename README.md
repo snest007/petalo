@@ -162,8 +162,13 @@ and separators are accepted as an input extension. Calendars remain Gregorian.
 ## Use with coding agents
 
 Copy `skills/petalo` into your project's `.claude/skills/` or `.agents/skills/` directory. The skill helps agents
-choose components and floorplans using this registry's APIs. Its category references are generated from the same item
-metadata as the docs and registry; run `pnpm skill:build` after editing usage guidance.
+choose components and floorplans, look up semantic `--sap*` tokens, and avoid common API pitfalls using this registry.
+Its category references are generated from the same item metadata as the docs and registry; run `pnpm skill:build`
+after editing usage guidance.
+
+For UX prototyping workflows (turning a PRD, sketch, or screenshot into a multi-page interactive Fiori prototype with
+IA alignment, 5-state coverage, a collapsible UX Review Bar, and a static anti-drift checker), copy
+`skills/petalo-prototype` alongside `skills/petalo`.
 
 ## Develop
 
