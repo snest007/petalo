@@ -124,6 +124,11 @@ type FilterBarProps = Omit<React.ComponentProps<"div">, "title"> & {
   onExpandedChange?: (expanded: boolean) => void
   /** Show the collapse/expand toggle in the header row. Default true. */
   showToggle?: boolean
+  /**
+   * Show the active-filter count summary row while expanded. Default true (OpenUI5 standalone FilterBar).
+   * Set false inside DynamicPageHeader (e.g. List Report v1.154) where snappedSubheading owns the summary.
+   */
+  showExpandedSummary?: boolean
   texts?: Partial<FilterBarTexts>
   /** Width of a filter column (search and every field). Default 13.125rem, Fiori's field width. */
   fieldWidth?: string
@@ -161,6 +166,7 @@ function FilterBar({
   defaultExpanded = true,
   onExpandedChange,
   showToggle = true,
+  showExpandedSummary = true,
   texts,
   fieldWidth = "13.125rem",
   className,
@@ -243,6 +249,7 @@ function FilterBar({
     : activeFilters
   const hiddenCount = (filters?.filter((filter) => values[filter.key]?.length && !keys.includes(filter.key)).length ?? 0) + (filters && !search && searchText ? 1 : 0)
   const count = assigned.length
+  const showSummary = !expanded || (!!filters && showExpandedSummary)
 
   return (
     <FilterBarContext.Provider value={ctx}>
@@ -254,11 +261,11 @@ function FilterBar({
         style={{ "--fiori-x-filter-min-width": fieldWidth, ...style } as React.CSSProperties}
         {...props}
       >
-        {(titleSlot || showToggle || !expanded || filters) && (
+        {(titleSlot || showToggle || showSummary) && (
           <div className="fiori-filter-bar__header">
             <div className="fiori-filter-bar__title">
               {titleSlot}
-              {(!expanded || filters) && (
+              {showSummary && (
                 <div className="fiori-filter-bar__summary" data-slot="filter-bar-summary" aria-live="polite">
                   {expanded ? filterExpandedSummary(count, hiddenCount, t) : filterSummary(assigned, t)}
                 </div>

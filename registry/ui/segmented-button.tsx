@@ -83,7 +83,8 @@ function SegmentedButton({ className, selectionMode = "single", itemsFitContent,
   const synchronize = React.useCallback(() => {
     const ordered = [...registry.current].filter(([, item]) => item.node.isConnected)
       .sort(([, a], [, b]) => a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-      .map(([id, item]) => ({ id, ...item, hidden: item.node.hidden }))
+      // TypeScript 7 widens HTMLElement.hidden to boolean | "until-found"; coerce to strict boolean.
+      .map(([id, item]) => ({ id, ...item, hidden: Boolean(item.node.hidden) }))
     setItems((previous) => previous.length === ordered.length && previous.every((item, i) =>
       item.id === ordered[i].id && item.value === ordered[i].value && item.node === ordered[i].node &&
       item.disabled === ordered[i].disabled && item.hidden === ordered[i].hidden) ? previous : ordered)

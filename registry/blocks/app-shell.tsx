@@ -23,10 +23,11 @@ import { actionSettings, customer, globe, home, menu2, product, settings, sysHel
 // SAP Fiori launchpad-style shell: a ShellBar wired to the notifications, user menu and product switch popovers, above a
 // side navigation slot and the page's content. Sample data is inline; replace it with your own.
 
+// Default brand mark: Petalo 4-petal emblem (matches public/petalo-mark.svg).
 const LOGO =
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="24" viewBox="0 0 48 24"><path d="M0 0h48L24 24H0z" fill="#0070f2"/><path d="M6 6h14v3H9v2h10v7H5v-3h11v-2H6z" fill="#fff"/></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="152 152 720 720" width="24" height="24" fill="none"><defs><linearGradient id="p1" x1="305" y1="538" x2="465" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0C44DB"/><stop offset="40%" stop-color="#0284FF"/><stop offset="100%" stop-color="#08C7FF"/></linearGradient><linearGradient id="p2" x1="486" y1="305" x2="829" y2="465" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0936C4"/><stop offset="40%" stop-color="#0875FA"/><stop offset="100%" stop-color="#00BBFF"/></linearGradient><linearGradient id="p3" x1="719" y1="486" x2="559" y2="829" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#06238D"/><stop offset="40%" stop-color="#0E55EA"/><stop offset="100%" stop-color="#01A5FF"/></linearGradient><linearGradient id="p4" x1="538" y1="719" x2="195" y2="559" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0936C4"/><stop offset="40%" stop-color="#0875FA"/><stop offset="100%" stop-color="#00BBFF"/></linearGradient><clipPath id="o"><rect x="150" y="450" width="318" height="118"/></clipPath></defs><path d="M330 486h32a176 176 0 0 1 176 176v32a148 148 0 0 1-148 148H264a82 82 0 0 1-82-82V634a148 148 0 0 1 148-148Z" fill="url(#p4)"/><path d="M662 486h32a148 148 0 0 1 148 148v126a82 82 0 0 1-82 82H634a148 148 0 0 1-148-148v-32a176 176 0 0 1 176-176Z" fill="url(#p3)"/><path d="M634 182h126a82 82 0 0 1 82 82v126a148 148 0 0 1-148 148h-32a176 176 0 0 1-176-176v-32a148 148 0 0 1 148-148Z" fill="url(#p2)"/><path d="M264 182h126a148 148 0 0 1 148 148v32a176 176 0 0 1-176 176h-32a148 148 0 0 1-148-148V264a82 82 0 0 1 82-82Z" fill="url(#p1)"/><g clip-path="url(#o)"><path d="M330 486h32a176 176 0 0 1 176 176v32a148 148 0 0 1-148 148H264a82 82 0 0 1-82-82V634a148 148 0 0 1 148-148Z" fill="url(#p4)"/></g></svg>`
   )
 
 const PRODUCTS = [

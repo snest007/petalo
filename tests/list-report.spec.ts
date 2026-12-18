@@ -27,6 +27,8 @@ test("list-report: floorplan anatomy — variant title, filter bar in the header
   await page.evaluate(() => document.documentElement.setAttribute("data-density", "compact"))
   const compactTitle = (await lr.locator("[data-slot=dynamic-page-title]").boundingBox())!
   expect(compactTitle.height).toBeLessThanOrEqual(52)
+  // List Report v1.154: filter summary appears in snappedSubheading only, not above expanded filter fields.
+  await expect(header.locator("[data-slot=filter-bar-summary]")).toHaveCount(0)
 })
 
 test("list-report: Go applies the filters and updates the count", async ({ page }) => {
